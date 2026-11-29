@@ -9,14 +9,27 @@ import { YANDEX_DISK_FOLDER } from '@/lib/yandex/constants'
  * роли ломал отрисовку слоя трекера (`Object.keys(undefined)` в его бандле),
  * а сам трек можно было удалить прямо из настроек трекера.
  */
-export const NOTES_ROOT_FOLDER = 'Приложения/Nmap Uploader'
+export const NOTES_ROOT_FOLDER = 'Приложения/yamapper'
 export const NOTES_FOLDER = `${NOTES_ROOT_FOLDER}/notes`
 export const NOTES_MANIFEST_PATH = `${NOTES_FOLDER}/index.json`
 export const NOTES_GEOMETRY_FOLDER = `${NOTES_FOLDER}/geometry`
 const NOTES_ICONS_FOLDER = `${NOTES_FOLDER}/icons`
 
 /**
- * Прежнее место заметок — внутри папки Блокнота.
+ * Прежнее имя папки приложения — до переименования в `yamapper`.
+ *
+ * Оставлено для миграции: у тех, кто уже пользовался заметками, данные лежат
+ * здесь, и папка целиком переезжает на новое имя. Переносить только `notes`
+ * нельзя: рядом лежат архивы `legacy-notes-*` из прошлой миграции.
+ */
+export const PREVIOUS_NOTES_ROOT_FOLDER = 'Приложения/Nmap Uploader'
+export const PREVIOUS_NOTES_FOLDER = `${PREVIOUS_NOTES_ROOT_FOLDER}/notes`
+export const PREVIOUS_NOTES_MANIFEST_PATH = `${PREVIOUS_NOTES_FOLDER}/index.json`
+const PREVIOUS_NOTES_GEOMETRY_FOLDER = `${PREVIOUS_NOTES_FOLDER}/geometry`
+const PREVIOUS_NOTES_ICONS_FOLDER = `${PREVIOUS_NOTES_FOLDER}/icons`
+
+/**
+ * Самое старое место заметок — внутри папки Блокнота.
  *
  * Оставлено для миграции и как запасной вариант: если перенос не удался,
  * сессия продолжает работать здесь, чтобы не показать пустой список поверх
@@ -27,7 +40,13 @@ export const LEGACY_NOTES_MANIFEST_PATH = `${LEGACY_NOTES_FOLDER}/index.json`
 const LEGACY_NOTES_GEOMETRY_FOLDER = `${LEGACY_NOTES_FOLDER}/geometry`
 const LEGACY_NOTES_ICONS_FOLDER = `${LEGACY_NOTES_FOLDER}/icons`
 
-type NotesStorageLocation = 'current' | 'legacy'
+/**
+ * Где сейчас лежат заметки этой сессии.
+ *
+ * `previous` и `notebook` — запасные места на случай, когда перенос на новое
+ * имя не удался: читать и писать продолжаем там, где данные уже есть.
+ */
+export type NotesStorageLocation = 'current' | 'previous' | 'notebook'
 
 let storageLocation: NotesStorageLocation = 'current'
 
@@ -36,13 +55,42 @@ export const setNotesStorageLocation = (location: NotesStorageLocation): void =>
   storageLocation = location
 }
 
-const isLegacy = (): boolean => storageLocation === 'legacy'
+const manifestPathByLocation = (): string => {
+  switch (storageLocation) {
+    case 'previous':
+      return PREVIOUS_NOTES_MANIFEST_PATH
+    case 'notebook':
+      return LEGACY_NOTES_MANIFEST_PATH
+    default:
+      return NOTES_MANIFEST_PATH
+  }
+}
 
-export const notesManifestPath = (): string =>
-  isLegacy() ? LEGACY_NOTES_MANIFEST_PATH : NOTES_MANIFEST_PATH
+const geometryFolderByLocation = (): string => {
+  switch (storageLocation) {
+    case 'previous':
+      return PREVIOUS_NOTES_GEOMETRY_FOLDER
+    case 'notebook':
+      return LEGACY_NOTES_GEOMETRY_FOLDER
+    default:
+      return NOTES_GEOMETRY_FOLDER
+  }
+}
+
+const iconsFolderByLocation = (): string => {
+  switch (storageLocation) {
+    case 'previous':
+      return PREVIOUS_NOTES_ICONS_FOLDER
+    case 'notebook':
+      return LEGACY_NOTES_ICONS_FOLDER
+    default:
+      return NOTES_ICONS_FOLDER
+  }
+}
+
+export const notesManifestPath = (): string => manifestPathByLocation()
 
 export const notesShardPath = (shardId: string): string =>
-  `${isLegacy() ? LEGACY_NOTES_GEOMETRY_FOLDER : NOTES_GEOMETRY_FOLDER}/${shardId}.json`
+  `${geometryFolderByLocation()}/${shardId}.json`
 
-export const notesIconsFolder = (): string =>
-  isLegacy() ? LEGACY_NOTES_ICONS_FOLDER : NOTES_ICONS_FOLDER
+export const notesIconsFolder = (): string => iconsFolderByLocation()

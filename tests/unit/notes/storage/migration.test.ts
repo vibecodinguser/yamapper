@@ -15,28 +15,28 @@ import {
   NOTES_ROOT_FOLDER,
   notesManifestPath,
   notesShardPath,
+  PREVIOUS_NOTES_MANIFEST_PATH,
+  PREVIOUS_NOTES_ROOT_FOLDER,
   setNotesStorageLocation,
 } from '@/lib/notes/storage/paths'
 import { YANDEX_DISK_FOLDER } from '@/lib/yandex/constants'
 
 type FakeClient = NotesMigrationClient & {
   moved: Array<{ from: string; to: string }>
-  ensured: number
+  ensured: string[]
 }
 
 const createClient = (existing: readonly string[], failMoveOnce = false): FakeClient => {
   const moved: Array<{ from: string; to: string }> = []
+  const ensured: string[] = []
   let failed = false
-  const ensured = { count: 0 }
 
   return {
     moved,
-    get ensured() {
-      return ensured.count
-    },
+    ensured,
     exists: async (logicalPath) => existing.includes(logicalPath),
-    ensureRoot: async () => {
-      ensured.count += 1
+    ensureParent: async (logicalPath) => {
+      ensured.push(logicalPath)
     },
     move: async (from, to) => {
       if (failMoveOnce && !failed) {
@@ -54,33 +54,68 @@ describe('заметки: пути хранения', () => {
     // манифесте заметок, поэтому путь не должен быть вложен в Блокнот.
     expect(NOTES_FOLDER.startsWith(`${YANDEX_DISK_FOLDER}/`)).toBe(false)
     expect(NOTES_FOLDER.startsWith(`${NOTES_ROOT_FOLDER}/`)).toBe(true)
-    expect(NOTES_FOLDER).toBe('Приложения/Nmap Uploader/notes')
+    expect(NOTES_FOLDER).toBe('Приложения/yamapper/notes')
   })
 
-  it('помнит прежнее место только для миграции', () => {
+  it('помнит прежние места только для миграции', () => {
+    expect(PREVIOUS_NOTES_ROOT_FOLDER).toBe('Приложения/Nmap Uploader')
+    expect(PREVIOUS_NOTES_MANIFEST_PATH).toBe('Приложения/Nmap Uploader/notes/index.json')
     expect(LEGACY_NOTES_FOLDER).toBe(`${YANDEX_DISK_FOLDER}/notes`)
     expect(LEGACY_NOTES_MANIFEST_PATH).toBe(`${LEGACY_NOTES_FOLDER}/index.json`)
   })
 })
 
-describe('заметки: миграция из папки Блокнота', () => {
-  it('ничего не делает, если прежней папки нет', async () => {
+describe('заметки: миграция на актуальное место', () => {
+  it('ничего не делает, если старых папок нет', async () => {
     const client = createClient([])
 
     expect(await planNotesMigration(client)).toEqual({ action: 'none' })
   })
 
-  it('переносит папку на новое место, если новых заметок ещё нет', async () => {
+  it('переименовывает папку приложения из Nmap Uploader в yamapper', async () => {
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
+
+    expect(await planNotesMigration(client)).toEqual({
+      action: 'moved',
+      from: PREVIOUS_NOTES_ROOT_FOLDER,
+      to: NOTES_ROOT_FOLDER,
+      fallback: 'previous',
+    })
+  })
+
+  it('переносит заметки из Блокнота, если папки приложения ещё нет', async () => {
     const client = createClient([LEGACY_NOTES_MANIFEST_PATH])
 
     expect(await planNotesMigration(client)).toEqual({
       action: 'moved',
       from: LEGACY_NOTES_FOLDER,
       to: NOTES_FOLDER,
+      fallback: 'notebook',
     })
   })
 
-  it('убирает устаревшую папку из Блокнота, если заметки уже на новом месте', async () => {
+  it('выбирает папку приложения, если есть обе старые копии', async () => {
+    const client = createClient([LEGACY_NOTES_MANIFEST_PATH, PREVIOUS_NOTES_MANIFEST_PATH])
+
+    expect(await planNotesMigration(client)).toEqual({
+      action: 'moved',
+      from: PREVIOUS_NOTES_ROOT_FOLDER,
+      to: NOTES_ROOT_FOLDER,
+      fallback: 'previous',
+    })
+  })
+
+  it('убирает папку старого имени, если заметки уже на актуальном месте', async () => {
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH, NOTES_MANIFEST_PATH])
+
+    const plan = await planNotesMigration(client, 1_700_000_000_000)
+
+    expect(plan.action).toBe('archived')
+    expect(plan.from).toBe(PREVIOUS_NOTES_ROOT_FOLDER)
+    expect(plan.to).toBe(`${NOTES_ROOT_FOLDER}/legacy-notes-1700000000000`)
+  })
+
+  it('убирает папку из Блокнота, если заметки уже на актуальном месте', async () => {
     const client = createClient([LEGACY_NOTES_MANIFEST_PATH, NOTES_MANIFEST_PATH])
 
     const plan = await planNotesMigration(client, 1_700_000_000_000)
@@ -99,19 +134,24 @@ describe('заметки: запуск миграции', () => {
     setNotesStorageLocation('current')
   })
 
-  it('выполняет перенос один раз на токен', async () => {
-    const client = createClient([LEGACY_NOTES_MANIFEST_PATH])
+  it('создаёт родителя назначения и переносит папку', async () => {
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
 
     expect(await migrateLegacyNotesFolder({ token: 'token', client })).toBe('moved')
-    expect(client.ensured).toBe(1)
-    expect(client.moved).toEqual([{ from: LEGACY_NOTES_FOLDER, to: NOTES_FOLDER }])
+    expect(client.ensured).toEqual([NOTES_ROOT_FOLDER])
+    expect(client.moved).toEqual([{ from: PREVIOUS_NOTES_ROOT_FOLDER, to: NOTES_ROOT_FOLDER }])
+  })
 
+  it('выполняет перенос один раз на токен', async () => {
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
+
+    expect(await migrateLegacyNotesFolder({ token: 'token', client })).toBe('moved')
     expect(await migrateLegacyNotesFolder({ token: 'token', client })).toBe('moved')
     expect(client.moved).toHaveLength(1)
   })
 
   it('повторяет попытку после ошибки', async () => {
-    const client = createClient([LEGACY_NOTES_MANIFEST_PATH], true)
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH], true)
 
     await expect(migrateLegacyNotesFolder({ token: 'token', client })).rejects.toThrow('network')
     expect(await migrateLegacyNotesFolder({ token: 'token', client })).toBe('moved')
@@ -123,11 +163,11 @@ describe('заметки: запуск миграции', () => {
 
     expect(await migrateLegacyNotesFolder({ token: 'token', client })).toBe('none')
     expect(client.moved).toHaveLength(0)
-    expect(client.ensured).toBe(0)
+    expect(client.ensured).toHaveLength(0)
   })
 
   it('после успешного переноса работает с новой папкой', async () => {
-    const client = createClient([LEGACY_NOTES_MANIFEST_PATH])
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
 
     await migrateLegacyNotesFolder({ token: 'token', client })
 
@@ -135,18 +175,28 @@ describe('заметки: запуск миграции', () => {
     expect(notesShardPath('2026-11')).toBe(`${NOTES_FOLDER}/geometry/2026-11.json`)
   })
 
-  it('после неудачи продолжает сессию в прежней папке, чтобы не показать пустоту', async () => {
+  it('после неудачи продолжает сессию в папке старого имени', async () => {
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH], true)
+
+    await expect(migrateLegacyNotesFolder({ token: 'token', client })).rejects.toThrow('network')
+
+    expect(notesManifestPath()).toBe(PREVIOUS_NOTES_MANIFEST_PATH)
+    expect(notesShardPath('2026-11')).toBe(
+      `${PREVIOUS_NOTES_ROOT_FOLDER}/notes/geometry/2026-11.json`,
+    )
+  })
+
+  it('после неудачи переноса из Блокнота работает в Блокноте', async () => {
     const client = createClient([LEGACY_NOTES_MANIFEST_PATH], true)
 
     await expect(migrateLegacyNotesFolder({ token: 'token', client })).rejects.toThrow('network')
 
     expect(notesManifestPath()).toBe(LEGACY_NOTES_MANIFEST_PATH)
-    expect(notesShardPath('2026-11')).toBe(`${LEGACY_NOTES_FOLDER}/geometry/2026-11.json`)
   })
 
   it('ведёт отдельную миграцию для каждого токена', async () => {
-    const first = createClient([LEGACY_NOTES_MANIFEST_PATH])
-    const second = createClient([LEGACY_NOTES_MANIFEST_PATH])
+    const first = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
+    const second = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
 
     await migrateLegacyNotesFolder({ token: 'first', client: first })
     await migrateLegacyNotesFolder({ token: 'second', client: second })
@@ -160,7 +210,7 @@ describe('заметки: сброс кэша миграции', () => {
   it('снимает запомненный результат', async () => {
     resetNotesMigrationCache()
     setNotesStorageLocation('current')
-    const client = createClient([LEGACY_NOTES_MANIFEST_PATH])
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
 
     await migrateLegacyNotesFolder({ token: 'token', client })
     resetNotesMigrationCache()
@@ -178,7 +228,7 @@ describe('заметки: отметка о переносе', () => {
   })
 
   it('запоминает пользователя после успешного переноса', async () => {
-    const client = createClient([LEGACY_NOTES_MANIFEST_PATH])
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
 
     await migrateLegacyNotesFolder({ token: 'token', userId: 'user-1', client })
 
@@ -193,7 +243,7 @@ describe('заметки: отметка о переносе', () => {
     const result = await migrateLegacyNotesFolder({
       token: 'token',
       userId: 'user-1',
-      client: { exists, move: vi.fn(), ensureRoot: vi.fn() },
+      client: { exists, move: vi.fn(), ensureParent: vi.fn() },
     })
 
     expect(result).toBe('none')
@@ -202,7 +252,7 @@ describe('заметки: отметка о переносе', () => {
 
   it('проверяет Диск заново для другого пользователя', async () => {
     await browser.storage.local.set({ [NOTES_MIGRATION_DONE_KEY]: 'user-1' })
-    const client = createClient([LEGACY_NOTES_MANIFEST_PATH])
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH])
 
     expect(await migrateLegacyNotesFolder({ token: 'token', userId: 'user-2', client })).toBe(
       'moved',
@@ -211,7 +261,7 @@ describe('заметки: отметка о переносе', () => {
   })
 
   it('не ставит отметку, если перенос не удался', async () => {
-    const client = createClient([LEGACY_NOTES_MANIFEST_PATH], true)
+    const client = createClient([PREVIOUS_NOTES_MANIFEST_PATH], true)
 
     await expect(
       migrateLegacyNotesFolder({ token: 'token', userId: 'user-1', client }),

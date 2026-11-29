@@ -13,13 +13,11 @@ describe('yandex: ресурсы Диска', () => {
     const fetchMock = vi.fn(async () => jsonResponse(200, { type: 'dir' }))
     vi.stubGlobal('fetch', fetchMock)
 
-    expect(await diskResourceExists({ logicalPath: 'Приложения/Nmap Uploader', token: 't' })).toBe(
-      true,
-    )
+    expect(await diskResourceExists({ logicalPath: 'Приложения/yamapper', token: 't' })).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(1)
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(new URL(url).searchParams.get('path')).toBe('/Приложения/Nmap Uploader')
+    expect(new URL(url).searchParams.get('path')).toBe('/Приложения/yamapper')
     expect((init.headers as Record<string, string>).Authorization).toBe('OAuth t')
   })
 
@@ -38,7 +36,7 @@ describe('yandex: ресурсы Диска', () => {
 
     await moveDiskResource({
       from: 'Приложения/Блокнот/notes',
-      to: 'Приложения/Nmap Uploader/notes',
+      to: 'Приложения/yamapper/notes',
       token: 't',
     })
 
@@ -47,7 +45,7 @@ describe('yandex: ресурсы Диска', () => {
     expect(init.method).toBe('POST')
     expect(url).toContain('/move?')
     expect(params.get('from')).toBe('/Приложения/Блокнот/notes')
-    expect(params.get('path')).toBe('/Приложения/Nmap Uploader/notes')
+    expect(params.get('path')).toBe('/Приложения/yamapper/notes')
     expect(params.get('overwrite')).toBe('false')
   })
 
