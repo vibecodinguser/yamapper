@@ -47,10 +47,8 @@ skills-lock.json
 *.sln
 *.sw?
 # Локальные инструкции агентов и постановки задач: не в репозитории.
-# GEMINI.md — симлинк на AGENTS.md для Gemini CLI.
 AGENTS.md
 .cursorignore
-GEMINI.md
 TASK.md
 # Глоссарий живёт в хранилище документации; в корне — симлинк на docs/GLOSSARY.md.
 /GLOSSARY.md
