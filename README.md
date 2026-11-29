@@ -25,4 +25,4 @@
 
 ## Обратная связь и справка
 
-Не нашли описания функции в [справке](https://vibecodinguser.github.io/yamapper)? Обнаружили ошибку или хотите предложить что-то новое? Отправьте нам сообщение через [специальную форму](https://vibecodinguser.github.io/yamapper/suggest).
+Не нашли описания функции в [справке](https://vibecodinguser.github.io/yamapper)? Обнаружили ошибку или хотите предложить что-то новое? Отправьте нам сообщение через [специальную форму](https://vibecodinguser.github.io/yamapper/feedback).
