@@ -281,7 +281,7 @@ describe('SettingsTab: блок «О версии»', () => {
 
     const link = screen.getByRole('link', { name: 'Предложить функцию' })
 
-    expect(link.getAttribute('href')).toBe('https://vibecodinguser.github.io/yamapper/suggest')
+    expect(link.getAttribute('href')).toBe('https://vibecodinguser.github.io/yamapper/feedback')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
   })

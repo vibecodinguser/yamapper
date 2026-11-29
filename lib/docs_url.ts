@@ -7,7 +7,7 @@
  * внутрь `chrome-extension://`.
  *
  * `cleanUrls: true` на сайте отдаёт страницы без `.html`, отсюда `/versions`
- * и `/suggest` без расширения.
+ * и `/feedback` без расширения.
  */
 export const DOCS_SITE_URL = 'https://vibecodinguser.github.io/yamapper'
 
@@ -15,4 +15,4 @@ export const DOCS_SITE_URL = 'https://vibecodinguser.github.io/yamapper'
 export const VERSIONS_URL = `${DOCS_SITE_URL}/versions`
 
 /** Форма «Предложить функцию»: собирает текст и открывает задачу на GitHub. */
-export const SUGGEST_URL = `${DOCS_SITE_URL}/suggest`
+export const FEEDBACK_URL = `${DOCS_SITE_URL}/feedback`

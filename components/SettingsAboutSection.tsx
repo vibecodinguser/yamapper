@@ -1,6 +1,6 @@
 import { Lightbulb } from 'lucide-react'
 import { useTranslate } from '@/hooks/useLocale'
-import { SUGGEST_URL, VERSIONS_URL } from '@/lib/docs_url'
+import { FEEDBACK_URL, VERSIONS_URL } from '@/lib/docs_url'
 import packageJson from '../package.json'
 
 const SETTINGS_FOOTER_ICON_SIZE = 16
@@ -24,7 +24,7 @@ export const SettingsAboutSection = () => {
           {t('common.version')} {packageJson.version}
         </a>
         <div className="footer-links">
-          <a href={SUGGEST_URL} target="_blank" rel="noopener noreferrer" className="footer-link">
+          <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" className="footer-link">
             <Lightbulb size={SETTINGS_FOOTER_ICON_SIZE} aria-hidden />
             {t('settings.suggestFeature')}
           </a>

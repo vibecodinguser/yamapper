@@ -39,7 +39,7 @@ const issueBody = computed(() =>
     contact.value.trim() || 'не указан',
     '',
     '---',
-    'Отправлено со страницы справки: https://vibecodinguser.github.io/yamapper/suggest',
+    'Отправлено со страницы справки: https://vibecodinguser.github.io/yamapper/feedback',
   ].join('\n'),
 )
 

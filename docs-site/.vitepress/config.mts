@@ -61,7 +61,7 @@ export default defineConfig({
 
   // Страницы сайта лежат в `pages/`, а `.vitepress` — рядом с ней, а не внутри:
   // srcDir делает `pages` корнем контента, поэтому URL не меняются
-  // (`/guide/faq`, `/suggest` и т. д.), а статика (`public/`) по-прежнему
+  // (`/guide/faq`, `/feedback` и т. д.), а статика (`public/`) по-прежнему
   // ищется рядом со страницами — внутри `pages/`.
   srcDir: 'pages',
 
@@ -111,7 +111,7 @@ export default defineConfig({
         text: 'Проект',
         items: [
           { text: 'Версии', link: '/versions' },
-          { text: 'Предложить улучшение', link: '/suggest' },
+          { text: 'Предложить улучшение', link: '/feedback' },
         ],
       },
     ],
