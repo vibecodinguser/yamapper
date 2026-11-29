@@ -3,23 +3,40 @@
  *
  * Разделы справки свёрнуты в `<details>`. При переходе по ссылке вида
  * `/guide/editor/#cut` браузер прокручивает к закрытому блоку, и человек видит
- * только заголовок — содержимое остаётся скрытым. Поэтому после смены маршрута
- * и при изменении хеша открываем все `<details>` на пути к цели и повторяем
- * прокрутку: раскрытие меняет высоту страницы, и позиция из первого прохода
- * уезжает.
+ * только заголовок — содержимое остаётся скрытым.
+ *
+ * Одних хуков роутера мало: VitePress перерисовывает содержимое после смены
+ * маршрута и после гидратации, и открытый до этого `<details>` заменяется
+ * закрытым. Поэтому цель ищется заново на каждое изменение DOM, но только в
+ * коротком окне после перехода: иначе человек не смог бы закрыть раздел,
+ * который читает.
  */
 
-/** Возвращает `true`, если цель нашлась и обрабатывать больше нечего. */
-const revealAnchorTarget = (): boolean => {
-  const { hash } = window.location
-  if (!hash || hash.length < 2) return true
+/** Сколько миллисекунд после перехода ещё дожидаемся отрисовки страницы. */
+const REVEAL_WINDOW_MS = 3000
 
-  let id = hash.slice(1)
+/** Время, до которого раскрытие разрешено. */
+let revealUntil = 0
+
+const decodeHash = (): string | null => {
+  const { hash } = window.location
+  if (!hash || hash.length < 2) return null
+
+  const raw = hash.slice(1)
   try {
-    id = decodeURIComponent(id)
+    return decodeURIComponent(raw)
   } catch {
-    // Битую последовательность оставляем как есть: браузер ищет по сырому id.
+    // Битая последовательность: ищем по сырому id, как это делает браузер.
+    return raw
   }
+}
+
+/** Раскрывает `<details>` на пути к цели. Возвращает `true`, если что-то открыл. */
+const revealAnchorTarget = (): boolean => {
+  if (Date.now() > revealUntil) return false
+
+  const id = decodeHash()
+  if (!id) return false
 
   const target = document.getElementById(id)
   if (!target) return false
@@ -34,32 +51,32 @@ const revealAnchorTarget = (): boolean => {
     node = node.parentElement
   }
 
+  // Раскрытие меняет высоту страницы: позиция из первой прокрутки уезжает.
   if (opened) {
     target.scrollIntoView({ block: 'start' })
   }
-  return true
+  return opened
 }
 
-/**
- * Повторяет попытку, пока цель не появится в DOM.
- *
- * Хук смены маршрута срабатывает раньше, чем Vue отрисует содержимое страницы,
- * поэтому одного прохода мало: ищем цель несколько кадров подряд. Предел нужен,
- * чтобы битый якорь не крутил цикл бесконечно.
- */
-const revealWhenReady = (attempt = 0): void => {
-  if (revealAnchorTarget()) return
-  if (attempt >= 40) return
-  window.setTimeout(() => revealWhenReady(attempt + 1), 50)
+/** Открывает окно ожидания: следующий проход начнёт раскрывать. */
+const scheduleReveal = (): void => {
+  revealUntil = Date.now() + REVEAL_WINDOW_MS
+  revealAnchorTarget()
 }
 
 export const installAnchorReveal = (): void => {
-  // Первая загрузка: контент появляется после гидратации, поэтому с задержкой.
-  revealWhenReady()
-  window.addEventListener('hashchange', () => revealWhenReady())
+  // Гидратация и перерисовка страницы: содержимое появляется позже хуков
+  // роутера, поэтому следим за DOM, а не за одним событием.
+  const observer = new MutationObserver(() => {
+    revealAnchorTarget()
+  })
+  observer.observe(document.body, { childList: true, subtree: true })
+
+  window.addEventListener('hashchange', scheduleReveal)
+  scheduleReveal()
 }
 
-/** Хук для смены маршрута внутри SPA: контент появляется после навигации. */
+/** Хук для смены маршрута внутри SPA: сбрасывает окно ожидания. */
 export const revealAnchorAfterRouteChange = (): void => {
-  revealWhenReady()
+  scheduleReveal()
 }
