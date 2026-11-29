@@ -51,10 +51,11 @@ AGENTS.md
 .cursorignore
 GEMINI.md
 TASK.md
-# Документация (ADR, чеклисты, планы) живёт в отдельном репозитории
-# https://github.com/vibecodinguser/yamapper-docs и клонируется в docs/ рядом
-# с исходниками. Общая справка для пользователей — в docs-site/.
-docs/
+# Документация (ADR, чеклисты, планы) живёт в Obsidian-хранилище
+# ~/Documents/AlladinCave/Projects/YaMapper и подключена симлинком docs/.
+# В репозиторий не попадает: он публичный, документация — приватная.
+# Общая справка для пользователей — в docs-site/.
+/docs
 .worktrees/
 
 # ОС
