@@ -49,7 +49,7 @@ export const ruMessages = {
   },
   settings: {
     title: 'Настройки',
-    openAria: 'Настройки расширения',
+    openAria: 'Настройки YaMapper',
     splitViewButton: 'Раздельный вид',
     splitViewAria: 'Раздельный вид',
     notesButton: 'Заметки',

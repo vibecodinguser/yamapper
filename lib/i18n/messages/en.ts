@@ -50,7 +50,7 @@ export const enMessages = {
   },
   settings: {
     title: 'Settings',
-    openAria: 'Extension settings',
+    openAria: 'YaMapper settings',
     splitViewButton: 'Split view',
     splitViewAria: 'Split view',
     notesButton: 'Notes',
