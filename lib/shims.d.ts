@@ -66,6 +66,3 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
-
-/** URL релизов: переменная RELEASES_URL либо значение по умолчанию из `lib/releases_url.ts`. */
-declare const __RELEASES_URL__: string

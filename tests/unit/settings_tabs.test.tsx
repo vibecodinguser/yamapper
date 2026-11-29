@@ -276,14 +276,22 @@ describe('SettingsTab: содержимое раздела «Стиль»', () =
 describe('SettingsTab: блок «О версии»', () => {
   afterEach(cleanup)
 
-  it('ведёт на обсуждения по ссылке «Предложить функцию»', () => {
+  it('ведёт на форму предложения функции на сайте справки', () => {
     renderTab()
 
     const link = screen.getByRole('link', { name: 'Предложить функцию' })
 
-    expect(link.getAttribute('href')).toBe('https://github.com/vibecodinguser/yamapper/discussions')
+    expect(link.getAttribute('href')).toBe('https://vibecodinguser.github.io/yamapper/suggest')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
+  it('ведёт на страницу версий сайта справки', () => {
+    renderTab()
+
+    const link = screen.getByRole('link', { name: /Версия/ })
+
+    expect(link.getAttribute('href')).toBe('https://vibecodinguser.github.io/yamapper/versions')
   })
 
   it('остаётся видимым на любой вкладке', () => {

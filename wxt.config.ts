@@ -1,5 +1,4 @@
 import { resolve } from 'node:path'
-import { loadEnv } from 'vite'
 import { defineConfig } from 'wxt'
 import { FIREFOX_EXTENSION_ID } from './lib/firefox_extension_id'
 import { chromeDevManifestKey } from './lib/manifest/chrome_dev_key'
@@ -8,7 +7,6 @@ import {
   moveNspdHostPermissionsToOptional,
 } from './lib/manifest/nspd_optional_hosts'
 import { moveYandexPermissionsToOptional } from './lib/manifest/yandex_optional_hosts'
-import { RELEASES_URL_DEFAULT } from './lib/releases_url'
 import { patchReactDomForAmo } from './lib/vite_patch_react_dom_amo'
 import packageJson from './package.json'
 
@@ -123,16 +121,10 @@ function buildManifest({ browser, command }: { browser: string; command: string 
   }
 }
 
-function configureVite({ mode }: { mode: string }) {
-  const env = loadEnv(mode, import.meta.dirname, '')
-  const releasesUrl = env.RELEASES_URL?.trim() || RELEASES_URL_DEFAULT
-
+function configureVite() {
   return {
-    envPrefix: ['VITE_', 'WXT_', 'YANDEX_', 'RELEASES_'],
+    envPrefix: ['VITE_', 'WXT_', 'YANDEX_'],
     plugins: [patchReactDomForAmo()],
-    define: {
-      __RELEASES_URL__: JSON.stringify(releasesUrl),
-    },
     resolve: {
       // jszip/browser подменяет lib на browserify-бандл с setimmediate → Function().
       mainFields: ['module', 'jsnext', 'main'],
