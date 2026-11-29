@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { hideGoToTooltip } from '@/lib/go_to_dom'
 import {
   ensureSettingsButton,
   getSettingsButton,
@@ -10,6 +11,8 @@ import {
   syncSettingsButtonPressed,
 } from '@/lib/settings_popup/button'
 import { SETTINGS_BUTTON_ID } from '@/lib/settings_popup/protocol'
+
+const TOOLTIP_ID = 'nmapUploaderGoToTooltip'
 
 const renderAppBar = (): HTMLElement => {
   document.body.innerHTML = `
@@ -29,6 +32,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  hideGoToTooltip()
+  document.getElementById(TOOLTIP_ID)?.remove()
   document.body.replaceChildren()
 })
 
@@ -95,9 +100,39 @@ describe('кнопка настроек в шапке редактора', () =>
     renderAppBar()
 
     const ru = ensureSettingsButton({ locale: 'ru', onClick: () => {} })
-    expect(ru?.getAttribute('aria-label')).toBe('Настройки расширения')
+    expect(ru?.getAttribute('aria-label')).toBe('Настройки YaMapper')
 
     const en = ensureSettingsButton({ locale: 'en', onClick: () => {} })
-    expect(en?.getAttribute('aria-label')).toBe('Extension settings')
+    expect(en?.getAttribute('aria-label')).toBe('YaMapper settings')
+  })
+
+  it('показывает нативную подсказку при наведении, а не title браузера', () => {
+    renderAppBar()
+    const button = ensureSettingsButton({ locale: 'ru', onClick: () => {} })
+
+    expect(button?.hasAttribute('title')).toBe(false)
+
+    button?.dispatchEvent(new MouseEvent('mouseenter'))
+
+    const tooltip = document.getElementById(TOOLTIP_ID)
+    expect(tooltip?.classList.contains('nk-popup_view_tooltip')).toBe(true)
+    expect(tooltip?.querySelector('.yamapper-popup__content')?.textContent).toBe(
+      'Настройки YaMapper',
+    )
+
+    button?.dispatchEvent(new MouseEvent('mouseleave'))
+    expect(tooltip?.classList.contains('yamapper-popup--visible')).toBe(false)
+  })
+
+  it('скрывает подсказку при клике по кнопке', () => {
+    renderAppBar()
+    const button = ensureSettingsButton({ locale: 'ru', onClick: () => {} })
+
+    button?.dispatchEvent(new MouseEvent('mouseenter'))
+    const tooltip = document.getElementById(TOOLTIP_ID)
+    expect(tooltip?.classList.contains('yamapper-popup--visible')).toBe(true)
+
+    button?.click()
+    expect(tooltip?.classList.contains('yamapper-popup--visible')).toBe(false)
   })
 })

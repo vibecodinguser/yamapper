@@ -7,6 +7,7 @@
  * карты, которые привязаны к нижнему блоку `.nk-map-region-view`.
  */
 import { getOwnedElementById, markNmapOwned } from '@/lib/go_to/ownership'
+import { hideGoToTooltip, showGoToTooltip } from '@/lib/go_to_dom'
 import type { Locale } from '@/lib/i18n/locale.types'
 import { createTranslator } from '@/lib/i18n/translate'
 import { parseStaticSvg } from '@/lib/parse_static_svg'
@@ -47,16 +48,40 @@ const bindClick = (button: HTMLButtonElement, onClick: () => void): void => {
   button.addEventListener('click', (event) => {
     event.preventDefault()
     event.stopPropagation()
+    hideGoToTooltip()
     onClick()
   })
+}
+
+/**
+ * Подсказка — как у нативных кнопок шапки: редактор не показывает браузерный
+ * `title`, а рисует `.nk-popup_view_tooltip` под кнопкой. Поэтому `title` не
+ * ставим (иначе поверх всплывёт ещё и подсказка браузера), а показываем тот же
+ * тултип, что у кнопок нижнего тулбара карты.
+ */
+const bindTooltip = (button: HTMLButtonElement): void => {
+  if (button.dataset.yamapperSettingsTooltipBound === 'true') {
+    return
+  }
+  button.dataset.yamapperSettingsTooltipBound = 'true'
+  const show = (): void => {
+    // Подпись читаем при показе: `ensureSettingsButton` обновляет её при смене
+    // языка, а обработчик остаётся тем же.
+    const label = button.getAttribute('aria-label')
+    if (label) {
+      showGoToTooltip(label, button, 'bottom-left')
+    }
+  }
+  button.addEventListener('mouseenter', show)
+  button.addEventListener('focus', show)
+  button.addEventListener('mouseleave', hideGoToTooltip)
+  button.addEventListener('blur', hideGoToTooltip)
 }
 
 const resolveLabel = (locale: Locale): string => createTranslator(locale)(SETTINGS_BUTTON_ICON_REF)
 
 const applyLabel = (button: HTMLButtonElement, locale: Locale): void => {
-  const label = resolveLabel(locale)
-  button.setAttribute('aria-label', label)
-  button.title = label
+  button.setAttribute('aria-label', resolveLabel(locale))
 }
 
 const createSettingsButton = ({ locale, onClick }: SettingsButtonOptions): HTMLButtonElement => {
@@ -73,6 +98,7 @@ const createSettingsButton = ({ locale, onClick }: SettingsButtonOptions): HTMLB
   button.appendChild(iconHost)
 
   bindClick(button, onClick)
+  bindTooltip(button)
   return markNmapOwned(button)
 }
 
@@ -99,6 +125,7 @@ export const ensureSettingsButton = ({
     }
     applyLabel(existing, locale)
     bindClick(existing, onClick)
+    bindTooltip(existing)
     return existing
   }
 

@@ -168,6 +168,38 @@ describe('showGoToTooltip / hideGoToTooltip', () => {
     rectSpy.mockRestore()
   })
 
+  it('выравнивает подсказку bottom-left по левому краю, как нативная в шапке', () => {
+    Object.defineProperty(document.documentElement, 'offsetWidth', {
+      configurable: true,
+      value: 2000,
+    })
+
+    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    rectSpy.mockImplementation(function (this: HTMLElement) {
+      if (this.id === 'alignTarget') return new DOMRect(100, 200, 40, 32)
+      if (this.id === TOOLTIP_ID) {
+        const left = Number.parseFloat(this.style.left)
+        const top = Number.parseFloat(this.style.top)
+        return new DOMRect(
+          Number.isFinite(left) ? left : 0,
+          Number.isFinite(top) ? top : 0,
+          120,
+          24,
+        )
+      }
+      return new DOMRect(0, 0, 0, 0)
+    })
+
+    const target = createAlignTarget(new DOMRect(100, 200, 40, 32))
+    showGoToTooltip('Настройки YaMapper', target, 'bottom-left')
+
+    const tooltip = document.getElementById(TOOLTIP_ID)
+    expect(tooltip?.style.left).toBe('100px')
+    expect(tooltip?.style.top).toBe('237px')
+
+    rectSpy.mockRestore()
+  })
+
   it('hideGoToTooltip скрывает тултип и очищает текст', () => {
     const target = createAlignTarget(new DOMRect(10, 10, 20, 20))
 

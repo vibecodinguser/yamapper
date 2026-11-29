@@ -1,5 +1,5 @@
 import { getOwnedElementById, markNmapOwned } from '@/lib/go_to/ownership'
-import { GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
+import { ensureGoToStyles, GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
 import { applyGoToTheme } from '@/lib/go_to_theme'
 
 export const queryAllByDomId = (id: string): HTMLElement[] => {
@@ -111,8 +111,12 @@ const ensureTooltipElement = (): HTMLElement => {
 export const showGoToTooltip = (
   text: string,
   alignTo: Element,
-  position: 'left' | 'right' | 'top' | 'bottom',
+  position: 'left' | 'right' | 'top' | 'bottom' | 'bottom-left',
 ): void => {
+  // Тултип может появиться на странице, где go-to стили не подключали
+  // (например, кнопка настроек в шапке). Без них он остался бы без
+  // позиционирования и оформления нативных `.nk-popup_view_tooltip`.
+  ensureGoToStyles()
   const tooltip = ensureTooltipElement()
   applyGoToTheme(tooltip)
   const content = getTooltipContentElement()
@@ -142,6 +146,12 @@ export const showGoToTooltip = (
         break
       case 'bottom':
         left = alignRect.left + (alignRect.width - tooltipRect.width) / 2
+        top = alignRect.top + alignRect.height + gap
+        break
+      // Нативные тултипы шапки выравниваются по левому краю кнопки
+      // (`nk-popup_direction_bottom-left`), а не по центру.
+      case 'bottom-left':
+        left = alignRect.left
         top = alignRect.top + alignRect.height + gap
         break
       default:
