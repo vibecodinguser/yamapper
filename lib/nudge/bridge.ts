@@ -10,7 +10,7 @@
  * - контур (`elements` + `onChangeElementCoords`) — двигаем все части контура;
  * - простая геометрия (`onChangeCoords`) — двигаем геометрию объекта целиком.
  *
- * Устройство редактора описано в `docs/nmaps-editor-internals.md`.
+ * Устройство редактора описано в `docs/editor/nmaps-editor-internals.md`.
  */
 
 import { captureCommand, type EditorCommand, findCommandManager } from '@/lib/editor_commands'

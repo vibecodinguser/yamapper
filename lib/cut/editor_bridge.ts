@@ -6,7 +6,7 @@
  * элемента. Сверх этого инструмент берёт у активности только менеджер команд,
  * и находит его по набору методов, а не по минифицированному имени поля.
  *
- * Устройство редактора описано в `docs/nmaps-editor-internals.md`.
+ * Устройство редактора описано в `docs/editor/nmaps-editor-internals.md`.
  */
 
 import { captureCommand, findCommandManager } from '@/lib/editor_commands'
