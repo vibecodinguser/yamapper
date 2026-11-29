@@ -1,5 +1,4 @@
 import type { Theme } from 'vitepress'
-import { inBrowser } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { installAnchorReveal, revealAnchorAfterRouteChange } from './anchor_reveal'
 import FeatureRequestForm from './components/FeatureRequestForm.vue'
@@ -18,9 +17,10 @@ export default {
     app.component('SettingsTree', SettingsTree)
 
     // Ссылка с якорем на свёрнутый раздел должна открыть его: иначе человек
-    // попадает на заголовок аккордеона вместо нужного абзаца. На сервере
-    // `requestAnimationFrame` и DOM отсутствуют — подключаем только в браузере.
-    if (inBrowser) {
+    // попадает на заголовок аккордеона вместо нужного абзаца. Проверка на
+    // `window` явная: при сборке `enhanceApp` вызывается и на сервере, где
+    // DOM и `requestAnimationFrame` отсутствуют.
+    if (typeof window !== 'undefined') {
       installAnchorReveal()
       router.onAfterRouteChange = revealAnchorAfterRouteChange
     }
