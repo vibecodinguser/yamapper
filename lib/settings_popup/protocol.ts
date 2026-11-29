@@ -12,7 +12,7 @@ export const SETTINGS_POPUP_ID = 'yamapper-settings-popup'
 export const SETTINGS_POPUP_STYLES_ID = 'yamapper-settings-popup-styles'
 /** Кнопка в шапке редактора (`.nk-app-bar-view`). */
 export const SETTINGS_BUTTON_ID = 'yamapperSettingsButton'
-/** Подпись кнопки: та же, что у заголовка настроек. */
+/** Подпись и подсказка кнопки: «Настройки YaMapper». */
 export const SETTINGS_BUTTON_ICON_REF: MessageKey = 'settings.openAria'
 /** Название попапа для скринридеров. */
 export const SETTINGS_POPUP_TITLE_REF: MessageKey = 'settings.title'
