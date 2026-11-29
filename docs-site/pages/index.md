@@ -15,6 +15,22 @@ YaMapper убирает барьер между вашими геоданным�
 
 **YaMapper не является официальным продуктом Яндекса и никак с ним не связан.**
 
+## Установка
+
+Ставится из магазина браузера: [Chrome Web Store](https://chromewebstore.google.com/detail/nmapuploader/ohnbeklcgbilmddjahpkmgdlhljgjamd)
+для Chrome и Яндекс.Браузера, [addons.mozilla.org](https://addons.mozilla.org/ru/firefox/addon/nmap-uploader/)
+для Firefox. После установки откройте [редактор Народной карты](https://n.maps.yandex.ru/);
+если вкладка была открыта заранее — обновите её, иначе кнопки не появятся.
+
+Что нужно:
+
+- современный браузер с Manifest V3 — Chrome 137+ или Firefox 140+;
+- аккаунт Яндекс ID: загруженные данные и заметки сохраняются на ваш Яндекс Диск;
+- доступ к `n.maps.yandex.ru`.
+
+Какие разрешения спрашивает расширение и зачем — в разделе
+[«Приватность»](/guide/support#privacy).
+
 ## Что умеет
 
 - **[Загрузка и конвертация](/guide/editor/#upload)** — SHP (`.zip`), GeoJSON,

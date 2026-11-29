@@ -64,7 +64,7 @@
 
 Поддерживаются `.zip`, `.geojson`, `.gpx`, `.kml`, `.kmz`, `.topojson`, `.wkt`.
 Для Shapefile нужен `.zip` с набором файлов; одиночный `.shp` не подойдёт.
-Подробнее — в разделе [«Форматы»](/guide/formats).
+Подробнее — в разделе [«Форматы»](/guide/editor/#formats).
 
 ### Shapefile загрузился без названий или с «кракозябрами» {#shapefile-encoding}
 
