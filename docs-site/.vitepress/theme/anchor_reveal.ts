@@ -8,9 +8,11 @@
  * прокрутку: раскрытие меняет высоту страницы, и позиция из первого прохода
  * уезжает.
  */
-const revealAnchorTarget = (): void => {
+
+/** Возвращает `true`, если цель нашлась и обрабатывать больше нечего. */
+const revealAnchorTarget = (): boolean => {
   const { hash } = window.location
-  if (!hash || hash.length < 2) return
+  if (!hash || hash.length < 2) return true
 
   let id = hash.slice(1)
   try {
@@ -20,7 +22,7 @@ const revealAnchorTarget = (): void => {
   }
 
   const target = document.getElementById(id)
-  if (!target) return
+  if (!target) return false
 
   let opened = false
   let node: HTMLElement | null = target
@@ -35,17 +37,29 @@ const revealAnchorTarget = (): void => {
   if (opened) {
     target.scrollIntoView({ block: 'start' })
   }
+  return true
+}
+
+/**
+ * Повторяет попытку, пока цель не появится в DOM.
+ *
+ * Хук смены маршрута срабатывает раньше, чем Vue отрисует содержимое страницы,
+ * поэтому одного прохода мало: ищем цель несколько кадров подряд. Предел нужен,
+ * чтобы битый якорь не крутил цикл бесконечно.
+ */
+const revealWhenReady = (attempt = 0): void => {
+  if (revealAnchorTarget()) return
+  if (attempt >= 40) return
+  window.setTimeout(() => revealWhenReady(attempt + 1), 50)
 }
 
 export const installAnchorReveal = (): void => {
-  // Первая загрузка страницы: контент уже в DOM, ждать смены маршрута нечего.
-  requestAnimationFrame(revealAnchorTarget)
-  window.addEventListener('hashchange', () => {
-    requestAnimationFrame(revealAnchorTarget)
-  })
+  // Первая загрузка: контент появляется после гидратации, поэтому с задержкой.
+  revealWhenReady()
+  window.addEventListener('hashchange', () => revealWhenReady())
 }
 
 /** Хук для смены маршрута внутри SPA: контент появляется после навигации. */
 export const revealAnchorAfterRouteChange = (): void => {
-  requestAnimationFrame(() => requestAnimationFrame(revealAnchorTarget))
+  revealWhenReady()
 }
