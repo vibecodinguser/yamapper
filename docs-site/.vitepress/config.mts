@@ -104,6 +104,7 @@ export default defineConfig({
         items: [
           { text: 'Вопросы и ошибки', link: '/guide/faq' },
           { text: 'Поддержка', link: '/guide/support' },
+          { text: 'Приватность', link: '/guide/privacy' },
         ],
       },
       {
