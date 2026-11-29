@@ -4,7 +4,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 type AreaId = 'editor' | 'moderation' | 'style' | 'other'
 
 const ISSUE_URL = 'https://github.com/vibecodinguser/yamapper/issues/new'
-const DISCUSSIONS_URL = 'https://github.com/vibecodinguser/yamapper/discussions'
 const DRAFT_KEY = 'yamapper-feature-request-draft'
 
 const areas: ReadonlyArray<{ id: AreaId; label: string }> = [
@@ -110,16 +109,6 @@ onMounted(() => {
 
 watch([title, area, problem, proposal, contact], saveDraft)
 
-const copyBody = async (): Promise<void> => {
-  try {
-    await navigator.clipboard.writeText(issueBody.value)
-    status.value = 'Текст скопирован. Вставьте его в обсуждение или новую задачу на GitHub.'
-  } catch {
-    status.value =
-      'Браузер не дал скопировать автоматически. Выделите текст в поле «Как должно работать» и скопируйте вручную.'
-  }
-}
-
 const resetForm = (): void => {
   title.value = ''
   area.value = 'editor'
@@ -133,11 +122,6 @@ const resetForm = (): void => {
 
 <template>
   <form class="fr-form" novalidate @submit.prevent>
-    <p class="fr-note">
-      Форма ничего не отправляет на сервер: она собирает текст и открывает новую задачу на
-      GitHub с уже заполненным описанием. Аккаунт GitHub нужен только для отправки.
-    </p>
-
     <label class="fr-field">
       <span class="fr-label">Название <span class="fr-required">*</span></span>
       <input
@@ -148,7 +132,6 @@ const resetForm = (): void => {
         placeholder="Например: показывать площадь полигона в заметке"
         required
       />
-      <span class="fr-hint">Коротко, одной строкой — так проще найти предложение в списке.</span>
     </label>
 
     <label class="fr-field">
@@ -167,7 +150,6 @@ const resetForm = (): void => {
         placeholder="Опишите ситуацию: что вы делали, что ожидали и что получилось."
         required
       />
-      <span class="fr-hint">Минимум 10 символов. Конкретный пример помогает больше, чем общая фраза.</span>
     </label>
 
     <label class="fr-field">
@@ -200,22 +182,12 @@ const resetForm = (): void => {
         :aria-disabled="!canSubmit"
         @click="onIssueClick"
       >
-        Открыть задачу на GitHub
+        Отправить
       </a>
-      <button type="button" class="fr-button" @click="copyBody">Скопировать текст</button>
       <button type="button" class="fr-button fr-button--ghost" @click="resetForm">
         Очистить
       </button>
     </div>
-
-    <p v-if="!canSubmit" class="fr-hint fr-hint--warn">
-      Заполните название (от 3 символов) и описание проблемы (от 10 символов).
-    </p>
-
-    <p class="fr-hint">
-      Предпочитаете обсуждение вместо задачи?
-      <a :href="DISCUSSIONS_URL" target="_blank" rel="noopener noreferrer">Написать в Discussions</a>.
-    </p>
 
     <p class="fr-status" role="status" aria-live="polite">{{ status }}</p>
   </form>
@@ -228,16 +200,6 @@ const resetForm = (): void => {
   gap: 18px;
   max-width: 640px;
   margin-top: 20px;
-}
-
-.fr-note {
-  margin: 0;
-  padding: 12px 14px;
-  border-left: 3px solid var(--vp-c-brand-1);
-  background: var(--vp-c-bg-soft);
-  border-radius: 4px;
-  font-size: 14px;
-  color: var(--vp-c-text-2);
 }
 
 .fr-field {
@@ -277,15 +239,6 @@ const resetForm = (): void => {
 .fr-textarea {
   resize: vertical;
   min-height: 96px;
-}
-
-.fr-hint {
-  font-size: 13px;
-  color: var(--vp-c-text-3);
-}
-
-.fr-hint--warn {
-  color: var(--vp-c-warning-1, #a26b00);
 }
 
 .fr-actions {
