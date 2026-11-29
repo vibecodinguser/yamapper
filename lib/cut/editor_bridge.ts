@@ -9,6 +9,7 @@
  * Устройство редактора описано в `docs/nmaps-editor-internals.md`.
  */
 
+import { captureCommand, findCommandManager } from '@/lib/editor_commands'
 import type { LineCoordinates } from './geometry'
 import { type CutMapLike, unwrapYMap } from './mode'
 import { type CutTarget, resolveCutTarget } from './targets'
@@ -39,22 +40,6 @@ type CollectionLike = {
 type RelationLike = {
   addGeoObject?: (geoObject: GeoObjectLike) => unknown
   removeGeoObject?: (geoObject: GeoObjectLike) => unknown
-}
-
-/** Команда редактора: то, что кладётся в историю отмены. */
-type CommandLike = {
-  apply: () => unknown
-  undo: () => unknown
-  redo?: () => unknown
-}
-
-/** Менеджер команд активности: через него идёт любая правка и её отмена. */
-type CommandManagerLike = {
-  apply: (command: CommandLike) => unknown
-  undo: () => unknown
-  redo: () => unknown
-  canUndo: () => boolean
-  canRedo: () => boolean
 }
 
 type GeometryRestrictionsLike = {
@@ -317,83 +302,6 @@ const canEditElements = (candidate: ActivityLike, attrs: ViewAttrsLike | null): 
   if (!attrs.geoObjectFactory || !attrs.geometryFactory) return false
   if (!readElementRoleId(candidate, attrs)) return false
   return readElements(readElementsCollection(attrs)).length > 0
-}
-
-const isCommandManager = (value: unknown): value is CommandManagerLike => {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Record<string, unknown>
-  return (
-    typeof candidate.apply === 'function' &&
-    typeof candidate.undo === 'function' &&
-    typeof candidate.redo === 'function' &&
-    typeof candidate.canUndo === 'function' &&
-    typeof candidate.canRedo === 'function'
-  )
-}
-
-const isCommand = (value: unknown): value is CommandLike => {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Record<string, unknown>
-  return typeof candidate.apply === 'function' && typeof candidate.undo === 'function'
-}
-
-/**
- * Находит менеджер команд активности.
- *
- * В `attrs` редактор его не отдаёт, а имя поля в бандле минифицировано и
- * меняется от сборки к сборке. Набор методов (`apply`, `undo`, `redo`,
- * `canUndo`, `canRedo`) при этом стабилен, поэтому ищем по нему. Если
- * подходящих полей нет или их несколько, инструмент не включается: угадывать,
- * в чью историю писать, нельзя.
- */
-const findCommandManager = (activity: ActivityLike): CommandManagerLike | null => {
-  let values: unknown[]
-  try {
-    values = Object.values(activity)
-  } catch {
-    return null
-  }
-
-  const found = new Set<CommandManagerLike>()
-  for (const value of values) {
-    if (isCommandManager(value)) found.add(value)
-  }
-  if (found.size !== 1) return null
-
-  const [manager] = found
-  return manager
-}
-
-/**
- * Забирает команду, которую редактор собирался применить, не применяя её.
- *
- * `onChangeElementCoords` сам кладёт правку в историю. Чтобы разрез был одной
- * записью, на время вызова подменяем `apply` менеджера: редактор собирает свою
- * команду как обычно (правка координат и фиксация элемента в контуре), а мы
- * включаем её в общую команду разреза.
- */
-const captureCommand = (commands: CommandManagerLike, run: () => unknown): CommandLike | null => {
-  const captured: unknown[] = []
-  const target = commands as unknown as Record<string, unknown>
-  const hadOwnApply = Object.hasOwn(target, 'apply')
-  const ownApply = target.apply
-
-  target.apply = (command: unknown) => {
-    captured.push(command)
-  }
-  try {
-    run()
-  } catch {
-    return null
-  } finally {
-    if (hadOwnApply) target.apply = ownApply
-    else Reflect.deleteProperty(target, 'apply')
-  }
-
-  // Ноль команд — редактор отказал в правке (например, лимит вершин);
-  // больше одной — порядок их применения нам неизвестен.
-  const [command] = captured
-  return captured.length === 1 && isCommand(command) ? command : null
 }
 
 type ElementAddition = {

@@ -220,6 +220,12 @@ export type Messages = {
     unsupported: string
     notTarget: string
   }
+  nudge: {
+    button: string
+    hint: string
+    rejected: string
+    unavailable: string
+  }
   objectTracker: {
     menuTrack: string
     menuUntrack: string

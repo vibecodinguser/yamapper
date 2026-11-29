@@ -219,6 +219,12 @@ export const enMessages = {
     unsupported: 'Could not cut — the editor rejected the change',
     notTarget: 'Cutting is available only for a vegetation or water line',
   },
+  nudge: {
+    button: 'Move with arrow keys',
+    hint: 'Arrow keys to move, Shift for larger steps, Esc to exit',
+    rejected: 'The editor rejected the move',
+    unavailable: 'Nothing to move: the editor did not provide geometry',
+  },
   objectTracker: {
     menuTrack: 'Watch',
     menuUntrack: 'Stop watching',

@@ -1,0 +1,44 @@
+/**
+ * Инструмент сдвига объекта стрелками в редакторе Народной карты.
+ *
+ * Скрипт работает в MAIN world и стартует на `document_start`: классы
+ * активностей редактора объявляются при исполнении бандла НЯК, и хук должен
+ * стоять на их прототипах раньше, чем редактор откроет объект.
+ */
+import { defineContentScript } from 'wxt/utils/define-content-script'
+import { removeEditorMessage, showEditorMessage } from '@/lib/editor_toast'
+import { createTranslator, readNativeLocale, type TranslateFn } from '@/lib/i18n'
+import { NudgeController, setNudgeState } from '@/lib/nudge'
+
+// noinspection JSUnusedGlobalSymbols
+export default defineContentScript({
+  matches: ['https://n.maps.yandex.ru/*'],
+  runAt: 'document_start',
+  world: 'MAIN',
+
+  main() {
+    try {
+      // MAIN-мир видит настоящий `<html lang>` редактора: это тот же язык,
+      // которому следует всё расширение (ADR 0021).
+      const t: TranslateFn = createTranslator(readNativeLocale())
+
+      const controller = new NudgeController({
+        getTranslator: () => t,
+        onMessage: (text) => showEditorMessage(text),
+      })
+
+      const stop = controller.start()
+
+      window.addEventListener('pagehide', () => {
+        stop()
+        removeEditorMessage()
+      })
+    } catch (error: unknown) {
+      // Без этого падение при инициализации выглядит как «скрипт не загрузился»:
+      // состояние осталось бы пустым и причина была бы не видна.
+      const message = error instanceof Error ? error.message : String(error)
+      console.error('[nmap_nudge] failed to start', error)
+      setNudgeState(`error:${message.slice(0, 120)}`)
+    }
+  },
+})

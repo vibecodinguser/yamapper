@@ -1,4 +1,4 @@
-#yamapper-cut-toast {
+#yamapper-editor-toast {
   position: fixed;
   top: 64px;
   left: 50%;
@@ -17,6 +17,6 @@
   pointer-events: none;
 }
 
-#yamapper-cut-toast[hidden] {
+#yamapper-editor-toast[hidden] {
   display: none;
 }
