@@ -14,6 +14,9 @@
    сдвигал текст вбок. `scrollbar-gutter` резервирует место под полосу всегда.
    `overflow-y: scroll` — запасной вариант для браузеров без этой поддержки. */
 html {
+  /* `scrollbar-gutter` действует только на прокручиваемом элементе: при
+     `overflow-y: visible` браузер правило игнорирует. */
+  overflow-y: auto;
   scrollbar-gutter: stable;
 }
 
