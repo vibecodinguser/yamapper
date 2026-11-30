@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { YANDEX_PERMISSION_REQUEST } from '@/lib/manifest/yandex_optional_hosts'
+import { PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
 import { ensureYandexAuth } from '@/lib/yandex/auth'
 import { saveAuth } from '@/lib/yandex/storage'
 import { launchWebAuthFlow, permissionsMock } from '@/tests/setup/browser_mock'
@@ -12,6 +13,15 @@ describe('ensureYandexAuth без разрешений Яндекса', () => {
     await saveAuth({ token: 'test-token', user: STORED_USER })
 
     await expect(ensureYandexAuth({ interactive: false })).resolves.toBeNull()
+    expect(launchWebAuthFlow).not.toHaveBeenCalled()
+  })
+
+  it('для интерактивного входа отвечает PERMISSION_REQUIRED, а не падает на identity', async () => {
+    permissionsMock.revoke(...YANDEX_PERMISSION_REQUEST.origins)
+
+    await expect(ensureYandexAuth({ interactive: true })).rejects.toMatchObject({
+      code: PERMISSION_REQUIRED,
+    })
     expect(launchWebAuthFlow).not.toHaveBeenCalled()
   })
 

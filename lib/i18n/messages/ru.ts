@@ -88,6 +88,8 @@ export const ruMessages = {
   auth: {
     authError: 'Ошибка авторизации',
     authCancelled: 'Авторизация отменена',
+    permissionRequired:
+      'Нужен доступ к Яндекс.Диску. Разрешите его в запросе браузера и повторите вход',
     folderReadError: 'Ошибка чтения папок',
     uploadError: 'Ошибка загрузки',
   },

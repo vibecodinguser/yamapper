@@ -89,6 +89,8 @@ export const enMessages = {
   auth: {
     authError: 'Authentication error',
     authCancelled: 'Authentication cancelled',
+    permissionRequired:
+      'Yandex Disk access is required. Allow it in the browser prompt and sign in again',
     folderReadError: 'Failed to read folders',
     uploadError: 'Upload error',
   },

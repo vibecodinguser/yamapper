@@ -1,3 +1,5 @@
+import { ProcessingError } from '@/lib/errors'
+import { PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
 import { fetchYandexUser, verifyDiskAccess } from './auth_client'
 import { launchYandexAuth } from './auth_flow'
 import { loadUserAvatarDataUrl } from './avatar'
@@ -51,6 +53,11 @@ export const buildAuthPayload = async (
  * `launchWebAuthFlow` без жеста пользователя откроет окно поверх страницы.
  * Поэтому в этом состоянии расширение молчит: до включения «Блокнота» или
  * «НСПД» оно не делает ни одного запроса к Яндексу (ADR 0022).
+ *
+ * Для интерактивного входа разрешения обязательны: без `identity` в фоне
+ * вообще нет `browser.identity`, и `launchYandexAuth` падает с TypeError.
+ * Выдать их может только клик пользователя на странице расширения, поэтому
+ * фон отвечает `PERMISSION_REQUIRED`, а не пытается открыть окно входа.
  */
 export const ensureYandexAuth = async ({
   interactive = false,
@@ -62,10 +69,16 @@ export const ensureYandexAuth = async ({
   }
 
   const stored = await getStoredAuth()
-  if (!interactive && !(await hasYandexPermissions())) {
-    // Токен остаётся в хранилище: как только разрешения выдадут, сессия
-    // восстановится без повторного входа.
-    return null
+  if (!(await hasYandexPermissions())) {
+    if (!interactive) {
+      // Токен остаётся в хранилище: как только разрешения выдадут, сессия
+      // восстановится без повторного входа.
+      return null
+    }
+    throw new ProcessingError(
+      PERMISSION_REQUIRED,
+      'Yandex permissions are required for interactive sign-in',
+    )
   }
 
   if (stored && (await isStoredAuthValid({ token: stored.token }))) {

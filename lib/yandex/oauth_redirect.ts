@@ -1,5 +1,7 @@
 import { browser } from 'wxt/browser'
+import { ProcessingError } from '@/lib/errors'
 import { FIREFOX_EXTENSION_ID } from '@/lib/firefox_extension_id'
+import { PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
 
 /**
  * SHA1 в hex от gecko.id — так Firefox строит redirect URI для OAuth:
@@ -83,7 +85,18 @@ const normalizeRedirectUri = (uri: string): string => uri.replace(/\/?$/, '/')
 
 /** Redirect URI для OAuth — всегда browser.identity.getRedirectURL(). */
 export const getOAuthRedirectUri = (): string => {
-  const browserRedirect = browser.identity.getRedirectURL()
+  /*
+   * `identity` объявлен необязательным разрешением (ADR 0022), и до его
+   * выдачи `browser.identity` в Chromium просто нет. Без этой проверки вход
+   * падал бы с TypeError «Cannot read properties of undefined», а не с
+   * понятной причиной отказа.
+   */
+  const identity = browser.identity
+  if (!identity?.getRedirectURL) {
+    throw new ProcessingError(PERMISSION_REQUIRED, 'browser.identity is unavailable')
+  }
+
+  const browserRedirect = identity.getRedirectURL()
   const override = import.meta.env.YANDEX_REDIRECT_URI?.trim()
 
   if (override && normalizeRedirectUri(override) !== normalizeRedirectUri(browserRedirect)) {

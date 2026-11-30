@@ -91,6 +91,7 @@ export type Messages = {
   auth: {
     authError: string
     authCancelled: string
+    permissionRequired: string
     folderReadError: string
     uploadError: string
   }

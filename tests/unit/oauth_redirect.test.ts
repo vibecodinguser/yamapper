@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { browser } from 'wxt/browser'
 import { FIREFOX_EXTENSION_ID } from '@/lib/firefox_extension_id'
+import { PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
 import {
   FIREFOX_OAUTH_REDIRECT_URI,
   getOAuthRedirectUri,
@@ -62,5 +64,20 @@ describe('getOAuthRedirectUri', () => {
   it('игнорирует пустой YANDEX_REDIRECT_URI', () => {
     vi.stubEnv('YANDEX_REDIRECT_URI', '   ')
     expect(getOAuthRedirectUri()).toBe(getRedirectURL())
+  })
+
+  it('без выданного identity отвечает PERMISSION_REQUIRED, а не TypeError', () => {
+    // `identity` — необязательное разрешение (ADR 0022): до его выдачи
+    // browser.identity в Chromium отсутствует.
+    const identity = browser.identity
+    Object.defineProperty(browser, 'identity', { configurable: true, value: undefined })
+    try {
+      getOAuthRedirectUri()
+      expect.unreachable('getOAuthRedirectUri должен бросить PERMISSION_REQUIRED')
+    } catch (error) {
+      expect(error).toMatchObject({ code: PERMISSION_REQUIRED })
+    } finally {
+      Object.defineProperty(browser, 'identity', { configurable: true, value: identity })
+    }
   })
 })

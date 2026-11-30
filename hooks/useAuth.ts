@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { browser } from 'wxt/browser'
 import { requestEnsureAuth } from '@/lib/yandex/auth_message'
 import type { YandexUser } from '@/lib/yandex/client'
+import { requestYandexAccess } from '@/lib/yandex/disk_settings'
 
 type AuthState = {
   user: YandexUser | null
@@ -90,6 +91,15 @@ export const useAuth = () => {
     setState(startLogin)
 
     try {
+      /*
+       * Разрешения Яндекса необязательные (ADR 0022). Без `identity` в фоне
+       * нет `browser.identity`, и вход падает ещё до окна OAuth. Спрашиваем
+       * доступ здесь, пока жив жест пользователя: `handleLogin` вызывается
+       * из обработчика клика по дропзоне попапа полигонов.
+       */
+      const granted = await requestYandexAccess()
+      if (!granted) return
+
       const response = (await browser.runtime.sendMessage({ action: 'login' })) as
         | AuthMessageResponse
         | undefined
