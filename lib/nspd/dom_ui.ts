@@ -6,9 +6,17 @@
 import { CADASTRAL_NUMBER_REGEX } from '@/lib/nspd/extractor'
 
 export const NSPD_ACTION_BUTTON_CLASS = 'nmap-nspd-upload-btn'
+export const NSPD_KEEP_TAB_OPEN_CLASS = 'nmap-nspd-keep-tab-open'
+export const NSPD_KEEP_TAB_OPEN_INPUT_ID = 'nmapNspdKeepTabOpen'
 export const NSPD_TOAST_CONTAINER_ID = 'nmapNspdToastContainer'
 export const NSPD_FLOATING_WIDGET_ID = 'nmapNspdFloatingWidget'
 export const NSPD_FLOATING_LABEL_ID = 'nmapNspdFloatingWidgetLabel'
+
+export type FloatingWidgetOptions = {
+  /** Галочка «Не закрывать вкладку»: оставить вкладку НСПД открытой после выгрузки. */
+  keepTabOpen?: boolean
+  onKeepTabOpenChange?: (keepTabOpen: boolean) => void
+}
 
 type NspdToastType = 'success' | 'error' | 'info'
 
@@ -131,10 +139,66 @@ export const createNspdUploadButton = (onUpload: () => void): HTMLButtonElement 
   return btn
 }
 
+/**
+ * Галочка «Не закрывать вкладку» рядом с кнопкой выгрузки.
+ *
+ * Настройка общая для всех кнопок: и плавающий виджет, и кнопка в карточке
+ * объекта закрывают вкладку одинаково. Галочка только показывает и меняет
+ * состояние — решение принимает `dom_injector` при успешной выгрузке.
+ */
+const createKeepTabOpenToggle = ({
+  keepTabOpen = false,
+  onKeepTabOpenChange,
+}: FloatingWidgetOptions): HTMLLabelElement => {
+  const label = document.createElement('label')
+  label.className = NSPD_KEEP_TAB_OPEN_CLASS
+  label.style.cssText = `
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    color: #111111 !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    white-space: nowrap !important;
+    font-family: "Yandex Sans Text", "YS Text", Arial, Helvetica, sans-serif !important;
+  `
+
+  const input = document.createElement('input')
+  input.type = 'checkbox'
+  input.id = NSPD_KEEP_TAB_OPEN_INPUT_ID
+  input.checked = keepTabOpen
+  input.style.cssText = `
+    width: 14px !important;
+    height: 14px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    accent-color: #fc0 !important;
+  `
+  input.addEventListener('change', () => {
+    onKeepTabOpenChange?.(input.checked)
+  })
+
+  const text = document.createElement('span')
+  text.textContent = 'Не закрывать вкладку'
+
+  label.append(input, text)
+  return label
+}
+
+/** Синхронизирует галочку с сохранённой настройкой без перерисовки виджета. */
+export const setFloatingWidgetKeepTabOpen = (keepTabOpen: boolean): void => {
+  const input = document.getElementById(NSPD_KEEP_TAB_OPEN_INPUT_ID) as HTMLInputElement | null
+  if (input) input.checked = keepTabOpen
+}
+
 /** Отображает или обновляет плавающий виджет с кнопкой действия в верхней части экрана карты. */
 export const updateFloatingWidget = (
   identifier: string | null,
   onUpload: (identifier: string | null, btn: HTMLButtonElement) => void,
+  options: FloatingWidgetOptions = {},
 ): void => {
   if (typeof document === 'undefined' || !document.body) return
 
@@ -226,4 +290,8 @@ export const updateFloatingWidget = (
       widget.appendChild(uploadBtn)
     }
   }
+
+  // Галочка общая для всех вариантов виджета: она не зависит от того, выбран
+  // объект по номеру, реестровый или ещё никакой.
+  widget.appendChild(createKeepTabOpenToggle(options))
 }

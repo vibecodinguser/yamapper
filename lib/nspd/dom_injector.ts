@@ -9,6 +9,7 @@ import {
   NSPD_FLOATING_WIDGET_ID,
   NSPD_TOAST_CONTAINER_ID,
   updateFloatingWidget as renderFloatingWidget,
+  setFloatingWidgetKeepTabOpen,
   showNspdToast,
 } from '@/lib/nspd/dom_ui'
 import {
@@ -18,6 +19,11 @@ import {
   sanitizeCadastralFileName,
 } from '@/lib/nspd/extractor'
 import { nspdFeatureStore } from '@/lib/nspd/feature_store'
+import {
+  NSPD_KEEP_TAB_OPEN_STORAGE_KEY,
+  readKeepNspdTabOpen,
+  setKeepNspdTabOpen,
+} from '@/lib/nspd/keep_tab_open'
 import { inspectAndStorePayload } from '@/lib/nspd/network_interceptor'
 
 export {
@@ -48,6 +54,17 @@ const tryFetchNspdGeometry = async (cadNum: string): Promise<boolean> => {
   }
 
   return false
+}
+
+/** Текущее значение галочки «Не закрывать вкладку»; по умолчанию закрываем. */
+let keepNspdTabOpen = false
+
+/** Галочка в виджете: запоминаем и сохраняем между открытиями НСПД. */
+const handleKeepNspdTabOpenChange = (keepTabOpen: boolean): void => {
+  keepNspdTabOpen = keepTabOpen
+  setKeepNspdTabOpen(keepTabOpen).catch((error: unknown) => {
+    console.warn('[yamapper] nspd keep-tab-open save failed:', error)
+  })
 }
 
 /** Выполняет отправку полигонов в расширение и завершает работу с вкладкой. */
@@ -99,9 +116,14 @@ const handleUploadNspdObjects = async (
 
     if (response?.ok) {
       showNspdToast(`Полигон ${primaryName} успешно сохранён в Блокнот!`, 'success', 2000)
-      setTimeout(() => {
-        void browser.runtime.sendMessage({ action: 'CLOSE_CURRENT_TAB' })
-      }, 700)
+      // Галочка в виджете: если её поставили, вкладку НСПД оставляем открытой.
+      // Настройку читаем в момент выгрузки: её могли переключить в другой
+      // вкладке уже после того, как этот виджет отрисовался.
+      if (!(await readKeepNspdTabOpen())) {
+        setTimeout(() => {
+          void browser.runtime.sendMessage({ action: 'CLOSE_CURRENT_TAB' })
+        }, 700)
+      }
     } else {
       const errorMsg =
         response?.error === 'PERMISSION_REQUIRED'
@@ -170,18 +192,25 @@ const syncFloatingWidgetWithRecent = (): void => {
 
 /** Отображает или обновляет плавающий виджет с кнопкой действия. */
 export const updateFloatingWidget = (identifier: string | null): void => {
-  renderFloatingWidget(identifier, (num, btn) => {
-    if (num) {
-      void handleUploadNspdObjects(num, btn)
-    } else {
-      const recent = nspdFeatureStore.getRecent()
-      if (recent.length > 0) {
-        void handleUploadNspdObjects(null, btn)
+  renderFloatingWidget(
+    identifier,
+    (num, btn) => {
+      if (num) {
+        void handleUploadNspdObjects(num, btn)
       } else {
-        showNspdToast('Кликните по участку или объекту на карте для выбора контура', 'error')
+        const recent = nspdFeatureStore.getRecent()
+        if (recent.length > 0) {
+          void handleUploadNspdObjects(null, btn)
+        } else {
+          showNspdToast('Кликните по участку или объекту на карте для выбора контура', 'error')
+        }
       }
-    }
-  })
+    },
+    {
+      keepTabOpen: keepNspdTabOpen,
+      onKeepTabOpenChange: handleKeepNspdTabOpenChange,
+    },
+  )
 }
 
 /** Ищет карточки свойств объектов на странице НСПД и монтирует кнопку. */
@@ -218,6 +247,29 @@ export const scanAndMountNspdButtons = (): number => {
 /** Запускает наблюдатель DOM на странице nspd.gov.ru. */
 export const startNspdDomObserver = (): (() => void) => {
   console.log('[yamapper] NSPD DOM observer starting on', window.location.href)
+
+  /** Приводит виджет к сохранённой настройке: начальное чтение и чужие вкладки. */
+  const syncKeepTabOpen = (keepTabOpen: boolean): void => {
+    keepNspdTabOpen = keepTabOpen
+    setFloatingWidgetKeepTabOpen(keepTabOpen)
+  }
+
+  readKeepNspdTabOpen()
+    .then(syncKeepTabOpen)
+    .catch((error: unknown) => {
+      console.warn('[yamapper] nspd keep-tab-open read failed:', error)
+    })
+
+  const handleStorageChange = (
+    changes: Record<string, { newValue?: unknown }>,
+    areaName: string,
+  ): void => {
+    if (areaName !== 'local' || !(NSPD_KEEP_TAB_OPEN_STORAGE_KEY in changes)) return
+    syncKeepTabOpen(changes[NSPD_KEEP_TAB_OPEN_STORAGE_KEY]?.newValue === true)
+  }
+
+  browser.storage.onChanged.addListener(handleStorageChange)
+
   updateFloatingWidget(null)
   scanAndMountNspdButtons()
 
@@ -242,6 +294,7 @@ export const startNspdDomObserver = (): (() => void) => {
 
   return () => {
     observer.disconnect()
+    browser.storage.onChanged.removeListener(handleStorageChange)
     if (typeof window !== 'undefined') {
       window.removeEventListener('nmap:nspd-feature-stored', handleFeatureStored)
     }

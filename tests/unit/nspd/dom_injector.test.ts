@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { browser } from 'wxt/browser'
 import {
   createNspdUploadButton,
   findCadastralElements,
@@ -11,10 +12,35 @@ import {
   showNspdToast,
   updateFloatingWidget,
 } from '@/lib/nspd/dom_injector'
+import { nspdFeatureStore } from '@/lib/nspd/feature_store'
+import { NSPD_KEEP_TAB_OPEN_STORAGE_KEY } from '@/lib/nspd/keep_tab_open'
+import { resetBrowserMocks } from '@/tests/setup/browser_mock'
+
+const CADASTRAL_NUMBER = '77:01:0001001:999'
+
+const stubUploadedObject = (): void => {
+  nspdFeatureStore.add({
+    cadastralNumber: CADASTRAL_NUMBER,
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [37.6, 55.7],
+          [37.61, 55.7],
+          [37.61, 55.71],
+          [37.6, 55.71],
+          [37.6, 55.7],
+        ],
+      ],
+    },
+  })
+}
 
 describe('NSPD dom injector', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     document.body.innerHTML = ''
+    nspdFeatureStore.clear()
+    await resetBrowserMocks()
     vi.restoreAllMocks()
   })
 
@@ -119,5 +145,50 @@ describe('NSPD dom injector', () => {
     expect(container?.textContent).toContain(
       'Полигон 77:01:0001001:1234 успешно сохранён в Блокнот!',
     )
+  })
+
+  it('закрывает вкладку после успешной выгрузки, пока галочка снята', async () => {
+    vi.useFakeTimers()
+    stubUploadedObject()
+    const sendMessage = vi
+      .spyOn(browser.runtime, 'sendMessage')
+      .mockResolvedValue({ ok: true } as never)
+
+    updateFloatingWidget(CADASTRAL_NUMBER)
+    const uploadButton = document.querySelector(
+      `#${NSPD_FLOATING_WIDGET_ID} .${NSPD_ACTION_BUTTON_CLASS}`,
+    ) as HTMLButtonElement
+    uploadButton.click()
+
+    await vi.advanceTimersByTimeAsync(800)
+
+    expect(sendMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'UPLOAD_NSPD_GEOJSON' }),
+    )
+    expect(sendMessage).toHaveBeenCalledWith({ action: 'CLOSE_CURRENT_TAB' })
+    vi.useRealTimers()
+  })
+
+  it('оставляет вкладку открытой, если галочка «Не закрывать вкладку» стоит', async () => {
+    vi.useFakeTimers()
+    stubUploadedObject()
+    await browser.storage.local.set({ [NSPD_KEEP_TAB_OPEN_STORAGE_KEY]: true })
+    const sendMessage = vi
+      .spyOn(browser.runtime, 'sendMessage')
+      .mockResolvedValue({ ok: true } as never)
+
+    updateFloatingWidget(CADASTRAL_NUMBER)
+    const uploadButton = document.querySelector(
+      `#${NSPD_FLOATING_WIDGET_ID} .${NSPD_ACTION_BUTTON_CLASS}`,
+    ) as HTMLButtonElement
+    uploadButton.click()
+
+    await vi.advanceTimersByTimeAsync(800)
+
+    expect(sendMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'UPLOAD_NSPD_GEOJSON' }),
+    )
+    expect(sendMessage).not.toHaveBeenCalledWith({ action: 'CLOSE_CURRENT_TAB' })
+    vi.useRealTimers()
   })
 })

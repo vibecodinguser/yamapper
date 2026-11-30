@@ -5,7 +5,9 @@ import {
   NSPD_ACTION_BUTTON_CLASS,
   NSPD_FLOATING_LABEL_ID,
   NSPD_FLOATING_WIDGET_ID,
+  NSPD_KEEP_TAB_OPEN_INPUT_ID,
   NSPD_TOAST_CONTAINER_ID,
+  setFloatingWidgetKeepTabOpen,
   showNspdToast,
   updateFloatingWidget,
 } from '@/lib/nspd/dom_ui'
@@ -99,6 +101,39 @@ describe('NSPD dom_ui', () => {
       updateFloatingWidget('77:01:0001001:500', onUpload)
       expect(document.getElementById(NSPD_FLOATING_LABEL_ID)).toBeNull()
       expect(widget?.textContent).toContain('77:01:0001001:500')
+    })
+
+    it('показывает снятую галочку «Не закрывать вкладку» и сообщает о переключении', () => {
+      const onKeepTabOpenChange = vi.fn()
+      updateFloatingWidget('77:01:0001001:999', vi.fn(), {
+        keepTabOpen: false,
+        onKeepTabOpenChange,
+      })
+
+      const input = document.getElementById(NSPD_KEEP_TAB_OPEN_INPUT_ID) as HTMLInputElement
+      expect(input).not.toBeNull()
+      expect(input.checked).toBe(false)
+      expect(input.closest('label')?.textContent).toContain('Не закрывать вкладку')
+
+      input.checked = true
+      input.dispatchEvent(new Event('change'))
+      expect(onKeepTabOpenChange).toHaveBeenCalledWith(true)
+    })
+
+    it('рисует галочку отмеченной, если вкладку решили не закрывать', () => {
+      updateFloatingWidget('77:01:0001001:999', vi.fn(), { keepTabOpen: true })
+
+      const input = document.getElementById(NSPD_KEEP_TAB_OPEN_INPUT_ID) as HTMLInputElement
+      expect(input.checked).toBe(true)
+    })
+
+    it('переключает галочку по сохранённой настройке без перерисовки', () => {
+      updateFloatingWidget('77:01:0001001:999', vi.fn(), { keepTabOpen: false })
+
+      setFloatingWidgetKeepTabOpen(true)
+
+      const input = document.getElementById(NSPD_KEEP_TAB_OPEN_INPUT_ID) as HTMLInputElement
+      expect(input.checked).toBe(true)
     })
   })
 })
