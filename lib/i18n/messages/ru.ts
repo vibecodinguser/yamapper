@@ -10,6 +10,7 @@ export const ruMessages = {
   },
   header: {
     closeSidebar: 'Закрыть панель',
+    help: 'Открыть справку',
   },
   dateField: {
     label: 'Дата блокнота',

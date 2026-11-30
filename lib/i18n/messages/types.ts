@@ -14,6 +14,7 @@ export type Messages = {
   }
   header: {
     closeSidebar: string
+    help: string
   }
   dateField: {
     label: string

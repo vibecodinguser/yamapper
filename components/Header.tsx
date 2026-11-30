@@ -1,4 +1,5 @@
 import { useLocale } from '@/hooks/useLocale'
+import { DOCS_SITE_URL } from '@/lib/docs_url'
 import { requestCloseSettingsPopup } from '@/lib/settings_popup_notify'
 
 /**
@@ -27,7 +28,39 @@ export const Header = () => {
 
   return (
     <header className="sidepanel-header nk-sidebar-header-view nk-grid nk-section nk-section_level_1">
-      <div className="header-title nk-sidebar-header-view__title nk-sidebar-header-view__title_centered nk-grid__col nk-grid__col_shift_1 nk-grid__col_span_10">
+      {/*
+       * Справка — нативная иконка `nk-icon_id_info` из шапки редактора: тот же
+       * глиф 22px и тот же цвет (`--icon-color`: `#666` в светлой теме,
+       * `#bfbfbf` в тёмной). Стоит в левой колонке сетки — там, где в нативной
+       * шапке боковой панели иконка действия, — и зеркалит закрытие справа.
+       */}
+      <a
+        className="header-help-btn nk-grid__col nk-icon nk-icon_id_info nk-icon_align_auto nk-icon_interactive"
+        href={DOCS_SITE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={t('header.help')}
+        aria-label={t('header.help')}
+      >
+        <svg
+          viewBox="0 0 22 22"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+          className="header-help-icon"
+        >
+          {/* Дословный контур нативного `nk-icon_id_info` из шапки редактора. */}
+          <path
+            fill="currentColor"
+            fillRule="evenodd"
+            clipRule="evenodd"
+            d="M21 11c0 5.523-4.477 10-10 10S1 16.523 1 11 5.477 1 11 1s10 4.477 10 10m-2 0a8 8 0 1 1-16 0 8 8 0 0 1 16 0m-8.538 5.504c-1.025 0-1.362-.628-1.362-1.21 0-.244.077-.611.138-.825l1.07-4.612H9.056a.25.25 0 0 1-.243-.307l.076-.325a.35.35 0 0 1 .28-.265l2.838-.5a.5.5 0 0 1 .573.608l-1.44 5.982a.189.189 0 0 0 .33.164l1.165-1.425a.322.322 0 0 1 .514.386l-.7 1.013c-.734 1.07-1.407 1.316-1.988 1.316m.338-9.862c0 .505.398.933 1.102.933.688 0 1.193-.383 1.346-.995.03-.122.046-.26.046-.367 0-.505-.398-.933-1.102-.933-.673 0-1.193.382-1.346.994-.03.123-.046.26-.046.368"
+          />
+        </svg>
+        <span className="header-help-label">{t('header.help')}</span>
+      </a>
+
+      <div className="header-title nk-sidebar-header-view__title nk-sidebar-header-view__title_centered nk-grid__col nk-grid__col_span_10">
         {t('settings.title')}
       </div>
 

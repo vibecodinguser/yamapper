@@ -88,4 +88,29 @@ describe('шапка панели', () => {
 
     expect(posted.map((message) => message.action)).toContain(CLOSE_SETTINGS_POPUP_ACTION)
   })
+
+  it('ведёт на главную страницу справки', () => {
+    renderHeader()
+
+    const link = screen.getByRole('link', { name: 'Открыть справку' })
+
+    expect(link.getAttribute('href')).toBe('https://vibecodinguser.github.io/yamapper')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(link.closest('header')).not.toBeNull()
+  })
+
+  it('стоит в колонке сетки нативной шапки и рисует нативный глиф', () => {
+    const { container } = renderHeader()
+
+    const link = container.querySelector('.header-help-btn')
+    expect(link?.classList.contains('nk-grid__col')).toBe(true)
+    expect(link?.classList.contains('nk-icon_id_info')).toBe(true)
+
+    const svg = link?.querySelector('.header-help-icon')
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 22 22')
+    // Дословный контур нативного `nk-icon_id_info` из шапки редактора.
+    expect(svg?.querySelector('path')?.getAttribute('d')).toContain('M21 11c0 5.523')
+    expect(svg?.querySelector('path')?.getAttribute('fill')).toBe('currentColor')
+  })
 })

@@ -10,6 +10,7 @@ export const enMessages = {
   },
   header: {
     closeSidebar: 'Close panel',
+    help: 'Open help',
   },
   dateField: {
     label: 'Notebook date',

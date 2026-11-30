@@ -101,14 +101,15 @@ body {
 
 /*
  * Шапка панели — как нативная шапка боковой панели редактора
- * (`.nk-sidebar-header-view`): заголовок по центру, иконка закрытия справа.
+ * (`.nk-sidebar-header-view`): иконка справки слева, заголовок по центру,
+ * иконка закрытия справа.
  *
  * Числа сняты с живого CSS редактора: `.nk-sidebar-header-view` — строка 22px и
  * отступы 12px сверху/снизу (высота 46px), `.nk-grid` — `display:flex` с
- * полями 16px, `.nk-grid__col_shift_1` — сдвиг 32px, `.nk-grid__col_span_10` —
- * ширина 312px, `.nk-icon` — бокс 22px. При ширине попапа 408px сумма
- * `16 + 32 + 312 + 8 + 24 + 16` даёт ровно 408, поэтому заголовок встаёт точно
- * по центру, как в редакторе.
+ * полями 16px, `.nk-grid__col_shift_1` — сдвиг 32px (его занимает колонка
+ * справки), `.nk-grid__col_span_10` — ширина 312px, `.nk-icon` — бокс 22px.
+ * При ширине попапа 408px сумма `16 + 32 + 312 + 8 + 24 + 16` даёт ровно 408,
+ * поэтому заголовок встаёт точно по центру, как в редакторе.
  *
  * `position: sticky` — отличие от редактора: там шапка живёт в своей панели, а
  * у нас контент настроек прокручивается под ней.
@@ -123,10 +124,51 @@ body {
   background-color: var(--background);
 }
 
+/*
+ * Справка — нативная иконка `nk-icon_id_info` из шапки редактора. Колонка 32px
+ * (`.nk-grid__col_shift_1`), внутри бокс иконки 22px; цвет — `--icon-color`,
+ * как у нативной иконки (`#666` в светлой теме, `#bfbfbf` в тёмной), при
+ * наведении — `--icon-hovered-color`.
+ */
+.header-help-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 32px;
+  height: 22px;
+  color: var(--icon-color);
+  text-decoration: none;
+}
+
+.header-help-btn:hover {
+  color: var(--icon-hovered-color);
+}
+
+.header-help-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.header-help-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+/* Подпись нужна скринридеру и линтеру («ссылка без текста»), но не занимает
+   места: иконка в шапке остаётся 22px, как в редакторе. */
+.header-help-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .header-title {
   flex-shrink: 0;
   width: 312px;
-  margin-left: 32px;
   overflow: hidden;
   font-size: var(--font-size-header);
   line-height: var(--line-height-header);
