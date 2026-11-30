@@ -105,12 +105,12 @@ describe('шапка панели', () => {
 
     const link = container.querySelector('.header-help-btn')
     expect(link?.classList.contains('nk-grid__col')).toBe(true)
-    expect(link?.classList.contains('nk-icon_id_info')).toBe(true)
+    expect(link?.classList.contains('nk-icon_id_editor-help')).toBe(true)
+    expect(link?.classList.contains('nk-icon_colored')).toBe(true)
 
     const svg = link?.querySelector('.header-help-icon')
     expect(svg?.getAttribute('viewBox')).toBe('0 0 22 22')
-    // Дословный контур нативного `nk-icon_id_info` из шапки редактора.
-    expect(svg?.querySelector('path')?.getAttribute('d')).toContain('M21 11c0 5.523')
-    expect(svg?.querySelector('path')?.getAttribute('fill')).toBe('currentColor')
+    // Дословный контур нативного `nk-icon_id_editor-help` из шапки редактора.
+    expect(svg?.querySelector('path')?.getAttribute('d')).toContain('M11 21c5.523 0 10-4.477')
   })
 })
