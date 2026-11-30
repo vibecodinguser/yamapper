@@ -9,6 +9,7 @@
     "dev": "wxt -b firefox",
     "dev:chrome": "WXT_NO_BROWSER=1 wxt",
     "dev:stop": "bash scripts/stop-dev-server.sh",
+    "design:icons": "node scripts/export_design_icons.mjs",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",

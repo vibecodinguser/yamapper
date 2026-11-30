@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1570" viewBox="0 0 720 1570">
+<rect width="720" height="1570" fill="#ffffff"/>
+<defs><pattern id="hatch-diagonal" width="32" height="32" patternUnits="userSpaceOnUse"><g transform="scale(4)" ><path d="M-2 10 L10 -2" stroke="#2f7fd6" stroke-width="2"/></g></pattern><pattern id="hatch-back-diagonal" width="32" height="32" patternUnits="userSpaceOnUse"><g transform="scale(4)" ><path d="M-2 -2 L10 10" stroke="#2f7fd6" stroke-width="2"/></g></pattern><pattern id="hatch-grid" width="32" height="32" patternUnits="userSpaceOnUse"><g transform="scale(4)" ><path d="M-2 10 L10 -2 M-2 -2 L10 10" stroke="#2f7fd6" stroke-width="2"/></g></pattern><pattern id="hatch-horizontal" width="32" height="32" patternUnits="userSpaceOnUse"><g transform="scale(4)" ><path d="M0 4 H8" stroke="#2f7fd6" stroke-width="2"/></g></pattern><pattern id="hatch-dots" width="32" height="32" patternUnits="userSpaceOnUse"><g transform="scale(4)" ><circle cx="4" cy="4" r="1" fill="#2f7fd6"/></g></pattern></defs>
+<text x="24" y="32" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#111">YaMapper · элементы редактора карты</text>
+<text x="24" y="58" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#666">77 глифов · натуральные размеры в исходных файлах, на листе приведены к ячейке 84px</text>
+<text x="24" y="100" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#0b5cad">app</text>
+<line x1="24" y1="106" x2="696" y2="106" stroke="#d8e2ec" stroke-width="1"/>
+<g transform="translate(38.00 114.00) scale(0.6222)" fill="none"><circle cx="45" cy="45" r="30" stroke="currentColor" stroke-width="5"/><ellipse cx="45" cy="45" rx="13" ry="30" stroke="currentColor" stroke-width="5"/><path d="M15 45h60" stroke="currentColor" stroke-width="5"/></g>
+<text x="66" y="183" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">go-to-service</text>
+<text x="66" y="193" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">90×90</text>
+<g transform="translate(122.00 114.00) scale(0.6222)" fill="none"><rect x="12" y="15" width="30" height="60" rx="4" stroke="currentColor" stroke-width="5"/><rect x="48" y="15" width="30" height="60" rx="4" stroke="currentColor" stroke-width="5"/></g>
+<text x="150" y="183" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">go-to-split</text>
+<text x="150" y="193" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">90×90</text>
+<g transform="translate(206.00 114.00) scale(2.3333)" fill="none"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g>
+<text x="234" y="183" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">notes-notebook</text>
+<text x="234" y="193" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(290.00 114.00) scale(2.3333)" fill="none"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 14v5h14v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="318" y="183" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">polygon-upload</text>
+<text x="318" y="193" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(374.00 114.00) scale(2.3333)" fill="none"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 3v15M15 6v15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 10h4v4h-4z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.5"/></g>
+<text x="402" y="183" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">nspd-map</text>
+<text x="402" y="193" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(458.00 114.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 3v12m0-12-4 4m4-4 4 4M5 14v5h14v-5"/> </g>
+<text x="486" y="183" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">upload-arrow</text>
+<text x="486" y="193" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(542.00 114.00) scale(2.3333)" fill="none"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></g>
+<text x="570" y="183" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">settings-gear</text>
+<text x="570" y="193" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(626.00 114.00) scale(2.3333)" fill="none"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 6.5 17.5 10" stroke="currentColor" stroke-width="2"/></g>
+<text x="654" y="183" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">notes-edit-pencil</text>
+<text x="654" y="193" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(38.00 220.00) scale(2.3333)" fill="currentColor"><circle cx="9" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="15" cy="19" r="1.6"/></g>
+<text x="66" y="289" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">menu-grip</text>
+<text x="66" y="299" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(122.00 220.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></g>
+<text x="150" y="289" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">group-chevron</text>
+<text x="150" y="299" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(206.00 220.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/></g>
+<text x="234" y="289" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">group-pencil</text>
+<text x="234" y="299" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(290.00 220.00) scale(2.5455)" ><path d="m3.7 14.5 1.3 1 7.8-3.5 1.4.7 3.3.4c.6.3.3 1.2.3 1.2-.4.6-1 .6-1.6.4-.5-.2-.8-1.8-.8-1.8l-1.2-.2c.1.1.7 2.5 1.2 2.8.6.4 2.3.7 3.3-.2.9-.9.7-2.3-.7-2.9L14.9 11 18 9.7c1.4-.7 1.6-2 .7-3-1-.9-2.7-.5-3.3-.2-.5.4-1.2 2.8-1.2 2.8l1.2-.2s.3-1.5.9-1.8c.5-.2 1.1-.1 1.5.5 0-.1.3.8-.3 1.1l-3.3.4-1.4.7L5 6.6l-1.3 1 7.1 3.4-7.1 3.45z"/></g>
+<text x="318" y="289" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">cut-scissors</text>
+<text x="318" y="299" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<g transform="translate(374.00 220.00) scale(2.5455)" ><path d="M11 2 8 6h2v3h2V6h2zM11 20l-3-4h2v-3h2v3h2zM2 11l4-3v2h3v2H6v2zM20 11l-4-3v2h-3v2h3v2z"/></g>
+<text x="402" y="289" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">nudge-arrows</text>
+<text x="402" y="299" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<text x="24" y="344" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#0b5cad">nmaps</text>
+<line x1="24" y1="350" x2="696" y2="350" stroke="#d8e2ec" stroke-width="1"/>
+<g transform="translate(38.00 358.00) scale(2.5455)" ><path fill="currentColor" d="m9.586 11-5.44-5.44a.5.5 0 0 1 0-.706l.708-.708a.5.5 0 0 1 .707 0L11 9.586l5.44-5.44a.5.5 0 0 1 .706 0l.708.708a.5.5 0 0 1 0 .707L12.414 11l5.44 5.44a.5.5 0 0 1 0 .706l-.708.708a.5.5 0 0 1-.707 0L11 12.414l-5.44 5.44a.5.5 0 0 1-.706 0l-.708-.708a.5.5 0 0 1 0-.707z"/></g>
+<text x="66" y="427" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">close</text>
+<text x="66" y="437" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<g transform="translate(122.00 358.00) scale(2.5455)" ><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" fill="#8fcb69"/><path fill="#fff" d="m16.255 6.922-5.659 7.308 1.406 1.089 5.659-7.308zM5.578 10.413l-1.239 1.274L8.054 15.3l5.609-7.291-1.409-1.084-4.392 5.709z"/></g></g>
+<text x="150" y="427" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">commit-published</text>
+<text x="150" y="437" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<g transform="translate(206.00 358.00) scale(2.5455)" ><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" fill="#8fcb69"/><path fill="#fff" d="m7.92 10.446-1.24 1.275 3.716 3.612 5.609-7.291-1.41-1.084-4.391 5.709z"/></g></g>
+<text x="234" y="427" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">commit-approved</text>
+<text x="234" y="437" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<g transform="translate(290.00 358.00) scale(2.5455)" ><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" fill="#fc5"/><path fill="#fff" d="M12 5h-2v6.535l4.277 2.852 1.11-1.664L12 10.465z"/></g></g>
+<text x="318" y="427" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">commit-pending</text>
+<text x="318" y="437" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<g transform="translate(374.00 358.00) scale(2.5455)" ><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" fill="#ff6464"/><path fill="#fff" d="m8.172 6.757 7.07 7.071-1.414 1.415-7.07-7.071z"/><path fill="#fff" d="m15.243 8.172-7.071 7.07-1.415-1.414 7.071-7.07z"/></g></g>
+<text x="402" y="427" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">commit-rejected</text>
+<text x="402" y="437" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<g transform="translate(458.00 358.00) scale(2.5455)" ><path fill="#fc0" d="M2 2h14l5 9-5 9H2z"/><path fill="#664c0e" d="M6 15V7h2.7l1.3 6 1.3-6H14v8h-2V9l-1.3 6H9.3L8 9v6z"/></g>
+<text x="486" y="427" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">moderator</text>
+<text x="486" y="437" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<g transform="translate(542.00 358.00) scale(2.5455)" ><g fill-rule="evenodd"><path d="M6 16.5c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V8.01a.51.51 0 0 0-.51-.51H6.51a.506.506 0 0 0-.51.51zm1.5.5V9h7v8zM13 5h3.248a.75.75 0 1 1 .001 1.5H5.751A.75.75 0 0 1 5 5.75c0-.414.341-.75.752-.75H9v-.508a.995.995 0 0 1 1.01-.992h1.98a1 1 0 0 1 1.01.992z"/><path d="M9.5 10a.5.5 0 0 1 .5.5v5a.5.5 0 1 1-1 0v-5a.5.5 0 0 1 .5-.5m3 0a.5.5 0 0 1 .5.5v5a.5.5 0 1 1-1 0v-5a.5.5 0 0 1 .5-.5"/></g></g>
+<text x="570" y="427" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">delete-small</text>
+<text x="570" y="437" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<g transform="translate(626.00 358.00) scale(2.5455)" ><path d="M17.646 13.646a.5.5 0 0 0 .707 0l2.94-2.939c.63-.63.184-1.707-.707-1.707h-1.602A7.5 7.5 0 0 0 5.9 4.51a.476.476 0 0 0 .066.686l.773.629a.54.54 0 0 0 .73-.068A5.5 5.5 0 0 1 11.5 4c2.869 0 5.225 2.197 5.5 5h-1.586c-.89 0-1.337 1.077-.707 1.707zM4.353 7.354a.5.5 0 0 0-.707 0L.707 10.293C.077 10.923.523 12 1.414 12h1.602A7.5 7.5 0 0 0 16.1 16.49a.475.475 0 0 0-.066-.686l-.773-.628a.54.54 0 0 0-.73.067A5.5 5.5 0 0 1 10.5 17c-2.87 0-5.225-2.197-5.5-5h1.586c.89 0 1.337-1.077.707-1.707z"/></g>
+<text x="654" y="427" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">reload</text>
+<text x="654" y="437" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">22×22</text>
+<text x="24" y="482" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#0b5cad">notes/kinds</text>
+<line x1="24" y1="488" x2="696" y2="488" stroke="#d8e2ec" stroke-width="1"/>
+<g transform="translate(38.00 496.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/></g>
+<text x="66" y="565" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">point</text>
+<text x="66" y="575" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(122.00 496.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 9 8l5 6 6-11"/></g>
+<text x="150" y="565" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">line</text>
+<text x="150" y="575" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(206.00 496.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 6-3 10H7z"/></g>
+<text x="234" y="565" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">polygon</text>
+<text x="234" y="575" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(290.00 496.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/></g>
+<text x="318" y="565" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">square</text>
+<text x="318" y="575" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(374.00 496.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></g>
+<text x="402" y="565" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">circle</text>
+<text x="402" y="575" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<text x="24" y="620" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#0b5cad">notes/builtin</text>
+<line x1="24" y1="626" x2="696" y2="626" stroke="#d8e2ec" stroke-width="1"/>
+<g transform="translate(38.00 634.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g>
+<text x="66" y="703" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">map-pin</text>
+<text x="66" y="713" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(122.00 634.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></g>
+<text x="150" y="703" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">flag</text>
+<text x="150" y="713" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(206.00 634.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+<text x="234" y="703" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">home</text>
+<text x="234" y="713" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(290.00 634.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></g>
+<text x="318" y="703" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">building-2</text>
+<text x="318" y="713" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(374.00 634.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></g>
+<text x="402" y="703" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">landmark</text>
+<text x="402" y="713" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(458.00 634.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></g>
+<text x="486" y="703" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">store</text>
+<text x="486" y="713" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(542.00 634.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M14 9h-4"/><path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"/></g>
+<text x="570" y="703" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">hospital</text>
+<text x="570" y="713" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(626.00 634.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 5v16"/><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"/><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"/><path d="M6 5v16"/><circle cx="12" cy="9" r="2"/></g>
+<text x="654" y="703" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">school</text>
+<text x="654" y="713" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(38.00 740.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9h4"/><path d="M12 7v5"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9"/><path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14"/></g>
+<text x="66" y="809" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">church</text>
+<text x="66" y="819" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(122.00 740.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></g>
+<text x="150" y="809" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">factory</text>
+<text x="150" y="819" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(206.00 740.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5"/><path d="M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16"/><path d="M2 21h13"/><path d="M3 9h11"/></g>
+<text x="234" y="809" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">fuel</text>
+<text x="234" y="819" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(290.00 740.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></g>
+<text x="318" y="809" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">parking-square</text>
+<text x="318" y="819" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(374.00 740.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></g>
+<text x="402" y="809" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">utensils</text>
+<text x="402" y="819" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(458.00 740.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22v-6.57"/><path d="M12 11h.01"/><path d="M12 7h.01"/><path d="M14 15.43V22"/><path d="M15 16a5 5 0 0 0-6 0"/><path d="M16 11h.01"/><path d="M16 7h.01"/><path d="M8 11h.01"/><path d="M8 7h.01"/><rect x="4" y="2" width="16" height="20" rx="2"/></g>
+<text x="486" y="809" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">hotel</text>
+<text x="486" y="819" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(542.00 740.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/><path d="M12 22v-3"/></g>
+<text x="570" y="809" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">tree-pine</text>
+<text x="570" y="819" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(626.00 740.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/></g>
+<text x="654" y="809" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">trees</text>
+<text x="654" y="819" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(38.00 846.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></g>
+<text x="66" y="915" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">mountain</text>
+<text x="66" y="925" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(122.00 846.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></g>
+<text x="150" y="915" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">waves</text>
+<text x="150" y="925" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(206.00 846.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v16"/><path d="m19 13 2-1a9 9 0 0 1-18 0l2 1"/><path d="M9 11h6"/><circle cx="12" cy="4" r="2"/></g>
+<text x="234" y="915" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">anchor</text>
+<text x="234" y="925" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(290.00 846.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.189V14"/><path d="M12 2v3"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-8.188-3.639a2 2 0 0 0-1.624 0L3 14a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></g>
+<text x="318" y="915" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">ship</text>
+<text x="318" y="925" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(374.00 846.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></g>
+<text x="402" y="915" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">plane</text>
+<text x="402" y="925" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(458.00 846.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></g>
+<text x="486" y="915" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">train-front</text>
+<text x="486" y="925" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(542.00 846.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></g>
+<text x="570" y="915" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">bus</text>
+<text x="570" y="925" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(626.00 846.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></g>
+<text x="654" y="915" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">car</text>
+<text x="654" y="925" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(38.00 952.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></g>
+<text x="66" y="1021" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">bike</text>
+<text x="66" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(122.00 952.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/></g>
+<text x="150" y="1021" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">person-standing</text>
+<text x="150" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(206.00 952.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></g>
+<text x="234" y="1021" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">camera</text>
+<text x="234" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(290.00 952.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z"/></g>
+<text x="318" y="1021" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">cross</text>
+<text x="318" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(374.00 952.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></g>
+<text x="402" y="1021" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">star</text>
+<text x="402" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(458.00 952.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g>
+<text x="486" y="1021" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">triangle-alert</text>
+<text x="486" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(542.00 952.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></g>
+<text x="570" y="1021" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">info</text>
+<text x="570" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(626.00 952.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="8" rx="1"/><path d="M17 14v7"/><path d="M7 14v7"/><path d="M17 3v3"/><path d="M7 3v3"/><path d="M10 14 2.3 6.3"/><path d="m14 6 7.7 7.7"/><path d="m8 6 8 8"/></g>
+<text x="654" y="1021" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">construction</text>
+<text x="654" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(38.00 1058.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></g>
+<text x="66" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">droplets</text>
+<text x="66" y="1137" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(122.00 1058.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></g>
+<text x="150" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">zap</text>
+<text x="150" y="1137" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(206.00 1058.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/></g>
+<text x="234" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">radio-tower</text>
+<text x="234" y="1137" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(290.00 1058.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></g>
+<text x="318" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">route</text>
+<text x="318" y="1137" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(374.00 1058.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></g>
+<text x="402" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">hammer</text>
+<text x="402" y="1137" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(458.00 1058.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></g>
+<text x="486" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">wrench</text>
+<text x="486" y="1137" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(542.00 1058.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></g>
+<text x="570" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">shield</text>
+<text x="570" y="1137" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(626.00 1058.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></g>
+<text x="654" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">leaf</text>
+<text x="654" y="1137" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<g transform="translate(38.00 1164.00) scale(2.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></g>
+<text x="66" y="1233" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">fish</text>
+<text x="66" y="1243" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">24×24</text>
+<text x="24" y="1288" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#0b5cad">map</text>
+<line x1="24" y1="1294" x2="696" y2="1294" stroke="#d8e2ec" stroke-width="1"/>
+<g transform="translate(38.00 1302.00) scale(2.8000)" ><circle cx="10" cy="10" r="9" fill="#ffffff" fill-opacity="0.9"/><circle cx="10" cy="10" r="7" fill="#2f7fd6"/></g>
+<text x="66" y="1371" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">point-marker</text>
+<text x="66" y="1381" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">20×20</text>
+<g transform="translate(122.00 1302.00) scale(2.1538)" ><circle cx="13" cy="13" r="12" fill="#2f3b45" fill-opacity="0.92" stroke="#ffffff" stroke-width="2"/><text x="13" y="13" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">3</text></g>
+<text x="150" y="1371" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">cluster-3</text>
+<text x="150" y="1381" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">26×26</text>
+<g transform="translate(206.00 1302.00) scale(1.7500)" ><circle cx="16" cy="16" r="15" fill="#2f3b45" fill-opacity="0.92" stroke="#ffffff" stroke-width="2"/><text x="16" y="16" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">12</text></g>
+<text x="234" y="1371" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">cluster-12</text>
+<text x="234" y="1381" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">32×32</text>
+<g transform="translate(290.00 1302.00) scale(1.4737)" ><circle cx="19" cy="19" r="18" fill="#2f3b45" fill-opacity="0.92" stroke="#ffffff" stroke-width="2"/><text x="19" y="19" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="central">42</text></g>
+<text x="318" y="1371" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">cluster-42</text>
+<text x="318" y="1381" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">38×38</text>
+<g transform="translate(374.00 1302.00) scale(1.2727)" ><circle cx="22" cy="22" r="21" fill="#2f3b45" fill-opacity="0.92" stroke="#ffffff" stroke-width="2"/><text x="22" y="22" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="600" text-anchor="middle" dominant-baseline="central">128</text></g>
+<text x="402" y="1371" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">cluster-128</text>
+<text x="402" y="1381" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">44×44</text>
+<text x="24" y="1426" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#0b5cad">map/hatch</text>
+<line x1="24" y1="1432" x2="696" y2="1432" stroke="#d8e2ec" stroke-width="1"/>
+<rect x="38" y="1444" width="56" height="48" fill="#eef4fa" stroke="#d8e2ec"/>
+<rect x="38" y="1444" width="56" height="48" fill="url(#hatch-diagonal)"/>
+<text x="66" y="1509" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">diagonal</text>
+<text x="66" y="1519" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">8×8</text>
+<rect x="122" y="1444" width="56" height="48" fill="#eef4fa" stroke="#d8e2ec"/>
+<rect x="122" y="1444" width="56" height="48" fill="url(#hatch-back-diagonal)"/>
+<text x="150" y="1509" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">back-diagonal</text>
+<text x="150" y="1519" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">8×8</text>
+<rect x="206" y="1444" width="56" height="48" fill="#eef4fa" stroke="#d8e2ec"/>
+<rect x="206" y="1444" width="56" height="48" fill="url(#hatch-grid)"/>
+<text x="234" y="1509" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">grid</text>
+<text x="234" y="1519" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">8×8</text>
+<rect x="290" y="1444" width="56" height="48" fill="#eef4fa" stroke="#d8e2ec"/>
+<rect x="290" y="1444" width="56" height="48" fill="url(#hatch-horizontal)"/>
+<text x="318" y="1509" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">horizontal</text>
+<text x="318" y="1519" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">8×8</text>
+<rect x="374" y="1444" width="56" height="48" fill="#eef4fa" stroke="#d8e2ec"/>
+<rect x="374" y="1444" width="56" height="48" fill="url(#hatch-dots)"/>
+<text x="402" y="1509" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#333" text-anchor="middle">dots</text>
+<text x="402" y="1519" font-family="Arial, Helvetica, sans-serif" font-size="8" fill="#999" text-anchor="middle">8×8</text>
+</svg>
