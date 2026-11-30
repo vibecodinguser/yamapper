@@ -91,33 +91,6 @@ export const parseCenterMapMessage = (
 }
 
 /**
- * Ищет дату трекера в кнопках интерфейса и уведомляет слушателей при
- * изменении. Возвращает последнюю увиденную дату.
- */
-export const checkAndNotifyTrackerDate = ({
-  lastDate,
-  onDateChange,
-}: {
-  lastDate: string
-  onDateChange: (newDate: string) => void
-}): string => {
-  if (typeof document === 'undefined') return lastDate
-
-  const btns = document.querySelectorAll('.nk-button__text')
-  for (const btn of btns) {
-    const txt = btn.textContent?.trim() || ''
-    if (/\d{2}\.\d{2}\.\d{4}/.test(txt)) {
-      if (txt !== lastDate) {
-        onDateChange(txt)
-        return txt
-      }
-      break
-    }
-  }
-  return lastDate
-}
-
-/**
  * Выбирает дату трекера кликом по нативному выпадающему списку `nk-select`.
  *
  * Редактор не даёт API для выбора даты, поэтому повторяем жест пользователя.
@@ -190,13 +163,6 @@ const setTrackerDateInDom = (
   return checkInterval
 }
 
-type MapBridgeOptions = {
-  /** Период опроса даты трекера: редактор не присылает событий о её смене. */
-  trackerPollIntervalMs?: number
-  /** Куда отдать новую дату (раньше — в iframe панели настроек). */
-  onTrackerDateChange?: (date: string) => void
-}
-
 type MapBridge = {
   handleRuntimeMessage: (message: Record<string, unknown>) => void
   dispose: () => void
@@ -207,14 +173,13 @@ type MapBridge = {
  *
  * Выбор точки (рисование в заметках и загрузке) отдаётся обратно в background:
  * ответ нужен панели, а она живёт в другом документе расширения.
+ *
+ * Дату трекера мост только выставляет (`SET_TRACKER_DATE`): обратной передачи
+ * нет — у панели нет слушателя, а заметки живут по собственной дате объекта.
  */
-export const createMapBridge = ({
-  trackerPollIntervalMs = 1000,
-  onTrackerDateChange,
-}: MapBridgeOptions = {}): MapBridge => {
+export const createMapBridge = (): MapBridge => {
   /** Кто запустил выбор координат: попап или блок создания в панели. */
   let activePickSource: string | undefined
-  let lastTrackerDate = ''
 
   const handleCenterMap = (message: Record<string, unknown>): void => {
     const params = parseCenterMapMessage(message)
@@ -269,23 +234,11 @@ export const createMapBridge = ({
     }
   }
 
-  const pollTrackerDate = (): void => {
-    lastTrackerDate = checkAndNotifyTrackerDate({
-      lastDate: lastTrackerDate,
-      onDateChange: (date) => {
-        onTrackerDateChange?.(date)
-      },
-    })
-  }
-
   document.addEventListener(NMAPS_POINT_PICKED_EVENT, handlePointPicked)
-  const trackerInterval = setInterval(pollTrackerDate, trackerPollIntervalMs)
-  pollTrackerDate()
 
   return {
     handleRuntimeMessage,
     dispose: () => {
-      clearInterval(trackerInterval)
       document.removeEventListener(NMAPS_POINT_PICKED_EVENT, handlePointPicked)
     },
   }

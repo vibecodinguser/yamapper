@@ -3,11 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 import mapBridgeScript from '@/entrypoints/map-bridge.content'
-import {
-  calculateZoomFromBbox,
-  checkAndNotifyTrackerDate,
-  parseCenterMapMessage,
-} from '@/lib/map_bridge'
+import { calculateZoomFromBbox, parseCenterMapMessage } from '@/lib/map_bridge'
 import { NMAPS_POINT_PICKED_EVENT } from '@/lib/nmaps_pick_point_notify'
 import { POINT_PICKED_ACTION, START_POINT_PICKING_ACTION } from '@/lib/pick_point_action'
 import { createContentScriptContext } from '@/tests/setup/content_script_context'
@@ -54,20 +50,6 @@ describe('map_bridge: вычисления', () => {
     expect(res?.latitude).toBe(55.75)
     expect(res?.zoom).toBeGreaterThan(5)
   })
-
-  it('находит дату трекера и сообщает о смене один раз', () => {
-    document.body.innerHTML = '<button class="nk-button__text">21.10.2026</button>'
-    const onDateChange = vi.fn()
-
-    const first = checkAndNotifyTrackerDate({ lastDate: '', onDateChange })
-    expect(first).toBe('21.10.2026')
-    expect(onDateChange).toHaveBeenCalledWith('21.10.2026')
-
-    const second = checkAndNotifyTrackerDate({ lastDate: '21.10.2026', onDateChange })
-    expect(second).toBe('21.10.2026')
-    expect(onDateChange).toHaveBeenCalledTimes(1)
-    document.body.innerHTML = ''
-  })
 })
 
 describe('map-bridge.content', () => {
@@ -86,6 +68,7 @@ describe('map-bridge.content', () => {
     ctx.runInvalidated()
     document.body.replaceChildren()
     vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
   it('пересылает центр карты в MAIN-мир событием', () => {
@@ -97,6 +80,32 @@ describe('map-bridge.content', () => {
 
     expect(handler).toHaveBeenCalledTimes(1)
     document.removeEventListener('nmaps:centerMap', handler)
+  })
+
+  it('выставляет дату трекера кликом по пункту нативного списка', () => {
+    vi.useFakeTimers()
+    document.body.innerHTML = `
+      <div class="nk-select nk-select_theme_islands nk-select_size_m">
+        <button class="nk-select__button">01.01.2026</button>
+      </div>
+    `
+    mapBridgeScript.main?.(ctx)
+
+    messageListener?.({ action: 'SET_TRACKER_DATE', date: '05.03.2026' })
+
+    // Список редактор открывает асинхронно: пункт появляется уже после клика.
+    const popup = document.createElement('div')
+    popup.className = 'nk-popup'
+    const item = document.createElement('div')
+    item.className = 'nk-menu__item'
+    item.textContent = '05.03.2026'
+    popup.appendChild(item)
+    document.body.appendChild(popup)
+    const clickSpy = vi.spyOn(item, 'click')
+
+    vi.advanceTimersByTime(100)
+
+    expect(clickSpy).toHaveBeenCalledTimes(1)
   })
 
   it('возвращает выбранные координаты в background вместе с меткой источника', () => {
