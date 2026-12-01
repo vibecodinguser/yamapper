@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { browser } from 'wxt/browser'
 import {
   NSPD_KEEP_TAB_OPEN_STORAGE_KEY,
   readKeepNspdTabOpen,
