@@ -62,13 +62,37 @@ export const buildAuthPayload = async (
  * Неудача не ошибка: старый токен мог ещё работать, а мог и нет — тогда
  * сработает реактивный путь по `401`.
  */
-const renewStoredAuthSilently = async (): Promise<void> => {
+const renewStoredAuthSilently = async (): Promise<boolean> => {
   try {
     const auth = await launchYandexAuth({ interactive: false })
     await saveAuth(auth)
+    return true
   } catch {
     // Продление было упреждающим: показывать пользователю нечего.
+    return false
   }
+}
+
+/**
+ * Пауза между неудачными попытками продления.
+ *
+ * Без неё отозванный доступ заставлял бы `createPorts` запускать молчаливый
+ * OAuth на каждое сообщение заметок — то есть на каждую правку. Попытки
+ * редкие: следующий шанс через час или после перезапуска service worker.
+ */
+const RENEW_RETRY_MS = 60 * 60 * 1000
+
+/** Время последней неудачной попытки; `null` — попыток ещё не было. */
+let lastRenewAttemptAt: number | null = null
+
+/**
+ * Разрешает немедленную попытку продления.
+ *
+ * Нужна после явного входа: пользователь только что дал доступ, ждать час
+ * до следующей попытки нелепо. В тестах сбрасывает состояние между случаями.
+ */
+export const resetRenewBackoff = (): void => {
+  lastRenewAttemptAt = null
 }
 
 /**
@@ -80,13 +104,22 @@ const renewStoredAuthSilently = async (): Promise<void> => {
  * появления `expires_at`) остаются на реактивном пути — дата появится при
  * следующем обычном входе.
  */
-export const renewStoredAuthIfDue = async (): Promise<void> => {
+export const renewStoredAuthIfDue = async ({
+  now = Date.now,
+}: {
+  now?: () => number
+} = {}): Promise<void> => {
   const stored = await getStoredAuth()
   if (!stored?.expiry) return
-  if (!shouldRenewToken({ expiry: stored.expiry, now: Date.now() })) return
+  const moment = now()
+  if (!shouldRenewToken({ expiry: stored.expiry, now: moment })) return
+  if (lastRenewAttemptAt !== null && moment - lastRenewAttemptAt < RENEW_RETRY_MS) return
   if (await isExplicitLogout()) return
   if (!(await hasYandexPermissions())) return
-  await renewStoredAuthSilently()
+
+  lastRenewAttemptAt = moment
+  const renewed = await renewStoredAuthSilently()
+  if (renewed) lastRenewAttemptAt = null
 }
 
 /**
@@ -145,6 +178,7 @@ export const ensureYandexAuth = async ({
   if (interactive) {
     const auth = await launchYandexAuth({ interactive: true, forceConfirm: true })
     await saveAuth(auth)
+    resetRenewBackoff()
     return auth
   }
 

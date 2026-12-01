@@ -6,6 +6,8 @@ import {
   fetchYandexAvatarDataUrl,
   getStoredAuth,
   launchYandexAuth,
+  renewStoredAuthIfDue,
+  resetRenewBackoff,
   saveAuth,
 } from '@/lib/yandex/client'
 import {
@@ -47,6 +49,9 @@ function mockOAuthRedirectUrl(options: OAuthRedirectUrlOptions = {}): void {
 
 async function resetAuth(): Promise<void> {
   await clearAuth()
+  // Пауза после неудачного продления живёт в модуле: без сброса один
+  // сценарий гасил бы попытки в следующем.
+  resetRenewBackoff()
 }
 
 async function authHappyPath(): Promise<void> {
@@ -164,6 +169,25 @@ async function doesNotRenewFarFromExpiry(): Promise<void> {
   assertNotCalled(launchWebAuthFlow)
 }
 
+const MINUTE_MS = 60 * 1000
+
+async function failedRenewalBacksOff(): Promise<void> {
+  const now = Date.now()
+  await saveAuth({
+    token: 'stored-token',
+    user: { id: '1', login: 'cached' },
+    expiry: { expiresAt: now + 2 * DAY_MS, ttlMs: 365 * DAY_MS },
+  })
+  launchWebAuthFlow.mockRejectedValue(new Error('network is down'))
+
+  await renewStoredAuthIfDue({ now: () => now })
+  await renewStoredAuthIfDue({ now: () => now + 59 * MINUTE_MS })
+  assertCalledOnce(launchWebAuthFlow)
+
+  await renewStoredAuthIfDue({ now: () => now + 61 * MINUTE_MS })
+  assert.equal(launchWebAuthFlow.mock.calls.length, 2)
+}
+
 async function interactivePassport(): Promise<void> {
   mockOAuthRedirectUrl()
 
@@ -231,6 +255,7 @@ function oauthTests(): void {
   it('ensureYandexAuth: при просроченном токене запускает silent OAuth', refreshExpiredToken)
   it('ensureYandexAuth: продлевает токен заранее, без окна входа', renewsBeforeExpiry)
   it('ensureYandexAuth: не продлевает токен, если срок ещё далёк', doesNotRenewFarFromExpiry)
+  it('renewStoredAuthIfDue: после неудачи не повторяет попытку каждый раз', failedRenewalBacksOff)
   it(
     'ensureYandexAuth: без interactive возвращает null, если silent OAuth недоступен',
     silentUnavailable,
