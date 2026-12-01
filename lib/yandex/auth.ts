@@ -113,6 +113,16 @@ const AUTH_FLOW_POLL_MS = 250
  */
 let authFlowInFlight = false
 
+/**
+ * Сообщение для диагностики: по нему видно, почему продление не случилось.
+ *
+ * `console.info`, а не `debug`: политика «Default» в DevTools не показывает
+ * подробный уровень, и ручной прогон оставался бы без подсказки.
+ */
+const logRenewSkip = (reason: string): void => {
+  console.info(`[yamapper] token renewal skipped: ${reason}`)
+}
+
 const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error)
 
@@ -152,14 +162,29 @@ export const renewStoredAuthIfDue = async ({
   const stored = await getStoredAuth()
   if (!stored?.expiry) return
   const moment = now()
-  if (!shouldRenewToken({ expiry: stored.expiry, now: moment })) return
-  if (lastRenewAttemptAt !== null && moment - lastRenewAttemptAt < RENEW_RETRY_MS) return
-  if (await isExplicitLogout()) return
-  if (!(await hasYandexPermissions())) return
+  if (!shouldRenewToken({ expiry: stored.expiry, now: moment })) {
+    const daysLeft = Math.round((stored.expiry.expiresAt - moment) / (24 * 60 * 60 * 1000))
+    logRenewSkip(`до истечения ${daysLeft} дн.`)
+    return
+  }
+  if (lastRenewAttemptAt !== null && moment - lastRenewAttemptAt < RENEW_RETRY_MS) {
+    logRenewSkip('прошлая попытка была недавно')
+    return
+  }
+  if (await isExplicitLogout()) {
+    logRenewSkip('пользователь вышел')
+    return
+  }
+  if (!(await hasYandexPermissions())) {
+    logRenewSkip('нет разрешений Яндекс')
+    return
+  }
 
   lastRenewAttemptAt = moment
-  const renewed = await renewStoredAuthSilently()
-  if (renewed) lastRenewAttemptAt = null
+  if (await renewStoredAuthSilently()) {
+    lastRenewAttemptAt = null
+    return
+  }
 }
 
 /**
