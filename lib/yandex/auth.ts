@@ -118,9 +118,14 @@ let authFlowInFlight = false
  *
  * `console.info`, а не `debug`: политика «Default» в DevTools не показывает
  * подробный уровень, и ручной прогон оставался бы без подсказки.
+ *
+ * В строку кладётся то, что функция **реально прочитала** из хранилища, а не
+ * то, что помнит человек: при ручном прогоне это единственный способ отличить
+ * «срок ещё не подошёл» от «в хранилище лежит не та дата».
  */
-const logRenewSkip = (reason: string): void => {
-  console.info(`[yamapper] token renewal skipped: ${reason}`)
+const logRenewSkip = (reason: string, expiry: { expiresAt: number }): void => {
+  const expires = new Date(expiry.expiresAt).toISOString()
+  console.info(`[yamapper] token renewal skipped: ${reason}, expiresAt ${expires}`)
 }
 
 const errorMessage = (error: unknown): string =>
@@ -164,19 +169,19 @@ export const renewStoredAuthIfDue = async ({
   const moment = now()
   if (!shouldRenewToken({ expiry: stored.expiry, now: moment })) {
     const daysLeft = Math.round((stored.expiry.expiresAt - moment) / (24 * 60 * 60 * 1000))
-    logRenewSkip(`до истечения ${daysLeft} дн.`)
+    logRenewSkip(`до истечения ${daysLeft} дн.`, stored.expiry)
     return
   }
   if (lastRenewAttemptAt !== null && moment - lastRenewAttemptAt < RENEW_RETRY_MS) {
-    logRenewSkip('прошлая попытка была недавно')
+    logRenewSkip('прошлая попытка была недавно', stored.expiry)
     return
   }
   if (await isExplicitLogout()) {
-    logRenewSkip('пользователь вышел')
+    logRenewSkip('пользователь вышел', stored.expiry)
     return
   }
   if (!(await hasYandexPermissions())) {
-    logRenewSkip('нет разрешений Яндекс')
+    logRenewSkip('нет разрешений Яндекс', stored.expiry)
     return
   }
 
