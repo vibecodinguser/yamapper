@@ -4,6 +4,7 @@ import { FIREFOX_EXTENSION_ID } from '@/lib/firefox_extension_id'
 import { assertDiskWriteScope, fetchYandexUser, verifyDiskAccess } from './auth_client'
 import { YANDEX_CLIENT_ID, YANDEX_DISK_SCOPES, type YandexUser } from './constants'
 import { FIREFOX_OAUTH_REDIRECT_URI, getOAuthRedirectUri } from './oauth_redirect'
+import { computeTokenExpiry, type TokenExpiry } from './token_expiry'
 
 const buildAuthUrl = ({
   forceConfirm = false,
@@ -31,9 +32,17 @@ const buildAuthUrl = ({
   return { authUrl, redirectUri, launchUrl }
 }
 
+const parseExpiresIn = (raw: string | null): number | null => {
+  if (!raw) return null
+  const seconds = Number.parseInt(raw, 10)
+  if (!Number.isFinite(seconds) || seconds <= 0) return null
+  return seconds
+}
+
 const parseAuthResponseUrl = async (
   responseUrl: string,
-): Promise<{ token: string; user: YandexUser }> => {
+  { now = Date.now }: { now?: () => number } = {},
+): Promise<{ token: string; user: YandexUser; expiry: TokenExpiry | null }> => {
   const urlObj = new URL(responseUrl)
   const hash = urlObj.hash.slice(1)
   const params = new URLSearchParams(hash)
@@ -53,7 +62,9 @@ const parseAuthResponseUrl = async (
   await verifyDiskAccess({ token })
 
   const user = await fetchYandexUser({ token })
-  return { token, user }
+  const expiresIn = parseExpiresIn(params.get('expires_in'))
+  const expiry = expiresIn === null ? null : computeTokenExpiry({ expiresIn, now: now() })
+  return { token, user, expiry }
 }
 
 export const launchYandexAuth = async ({
@@ -62,7 +73,7 @@ export const launchYandexAuth = async ({
 }: {
   interactive?: boolean
   forceConfirm?: boolean
-} = {}): Promise<{ token: string; user: YandexUser }> => {
+} = {}): Promise<{ token: string; user: YandexUser; expiry: TokenExpiry | null }> => {
   const { redirectUri, launchUrl } = buildAuthUrl({ forceConfirm })
 
   let responseUrl: string | undefined

@@ -129,6 +129,41 @@ async function silentUnavailable(): Promise<void> {
   assert.equal(auth, null)
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+async function renewsBeforeExpiry(): Promise<void> {
+  await saveAuth({
+    token: 'stored-token',
+    user: { id: '1', login: 'cached' },
+    expiry: { expiresAt: Date.now() + 2 * DAY_MS, ttlMs: 365 * DAY_MS },
+  })
+  mockOAuthRedirectUrl()
+
+  const auth = await ensureYandexAuth({ interactive: false })
+
+  assert.ok(auth !== null)
+  assert.equal(auth.token, 'test-token')
+  assertCalledOnce(launchWebAuthFlow)
+
+  const storedAuth = await getStoredAuth()
+  assert.ok(storedAuth?.expiry !== null && storedAuth?.expiry !== undefined)
+  assert.ok(storedAuth.expiry.expiresAt > Date.now() + 300 * DAY_MS)
+}
+
+async function doesNotRenewFarFromExpiry(): Promise<void> {
+  await saveAuth({
+    token: 'stored-token',
+    user: { id: '1', login: 'cached' },
+    expiry: { expiresAt: Date.now() + 300 * DAY_MS, ttlMs: 365 * DAY_MS },
+  })
+
+  const auth = await ensureYandexAuth({ interactive: false })
+
+  assert.ok(auth !== null)
+  assert.equal(auth.token, 'stored-token')
+  assertNotCalled(launchWebAuthFlow)
+}
+
 async function interactivePassport(): Promise<void> {
   mockOAuthRedirectUrl()
 
@@ -194,6 +229,8 @@ function oauthTests(): void {
   it('ensureYandexAuth: после явного выхода не выполняет silent OAuth', noSilentAfterLogout)
   it('ensureYandexAuth: возвращает сохранённую сессию без launchWebAuthFlow', cachedSession)
   it('ensureYandexAuth: при просроченном токене запускает silent OAuth', refreshExpiredToken)
+  it('ensureYandexAuth: продлевает токен заранее, без окна входа', renewsBeforeExpiry)
+  it('ensureYandexAuth: не продлевает токен, если срок ещё далёк', doesNotRenewFarFromExpiry)
   it(
     'ensureYandexAuth: без interactive возвращает null, если silent OAuth недоступен',
     silentUnavailable,

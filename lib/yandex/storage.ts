@@ -1,18 +1,42 @@
 import { browser } from 'wxt/browser'
 import {
   STORAGE_EXPLICIT_LOGOUT_KEY,
+  STORAGE_TOKEN_EXPIRY_KEY,
   STORAGE_TOKEN_KEY,
   STORAGE_USER_KEY,
   type YandexUser,
 } from './constants'
+import type { TokenExpiry } from './token_expiry'
 
-export const getStoredAuth = async (): Promise<{ token: string; user: YandexUser } | null> => {
-  let result: { token: string; user: YandexUser } | null = null
-  const stored = await browser.storage.local.get([STORAGE_TOKEN_KEY, STORAGE_USER_KEY])
+export type StoredAuth = {
+  token: string
+  user: YandexUser
+  /** `null` — срок неизвестен: токены, сохранённые до появления `expires_at`. */
+  expiry: TokenExpiry | null
+}
+
+/** Разбирает метку срока из хранилища: чужие и битые значения — «срок неизвестен». */
+const readStoredExpiry = (raw: unknown): TokenExpiry | null => {
+  if (!raw || typeof raw !== 'object') return null
+  const candidate = raw as Record<string, unknown>
+  const expiresAt = candidate.expiresAt
+  const ttlMs = candidate.ttlMs
+  if (typeof expiresAt !== 'number' || typeof ttlMs !== 'number') return null
+  if (!Number.isFinite(expiresAt) || !Number.isFinite(ttlMs)) return null
+  return { expiresAt, ttlMs }
+}
+
+export const getStoredAuth = async (): Promise<StoredAuth | null> => {
+  let result: StoredAuth | null = null
+  const stored = await browser.storage.local.get([
+    STORAGE_TOKEN_KEY,
+    STORAGE_USER_KEY,
+    STORAGE_TOKEN_EXPIRY_KEY,
+  ])
   const token = stored[STORAGE_TOKEN_KEY] as string | undefined
   const user = stored[STORAGE_USER_KEY] as YandexUser | undefined
   if (token && user) {
-    result = { token, user }
+    result = { token, user, expiry: readStoredExpiry(stored[STORAGE_TOKEN_EXPIRY_KEY]) }
   }
   return result
 }
@@ -20,14 +44,21 @@ export const getStoredAuth = async (): Promise<{ token: string; user: YandexUser
 export const saveAuth = async ({
   token,
   user,
+  expiry = null,
 }: {
   token: string
   user: YandexUser
+  expiry?: TokenExpiry | null
 }): Promise<void> => {
   await browser.storage.local.set({
     [STORAGE_TOKEN_KEY]: token,
     [STORAGE_USER_KEY]: user,
   })
+  if (expiry) {
+    await browser.storage.local.set({ [STORAGE_TOKEN_EXPIRY_KEY]: expiry })
+  } else {
+    await browser.storage.local.remove(STORAGE_TOKEN_EXPIRY_KEY)
+  }
   await browser.storage.local.remove(STORAGE_EXPLICIT_LOGOUT_KEY)
 }
 
@@ -36,7 +67,11 @@ export const clearAuth = async ({
 }: {
   explicit?: boolean
 } = {}): Promise<void> => {
-  await browser.storage.local.remove([STORAGE_TOKEN_KEY, STORAGE_USER_KEY])
+  await browser.storage.local.remove([
+    STORAGE_TOKEN_KEY,
+    STORAGE_USER_KEY,
+    STORAGE_TOKEN_EXPIRY_KEY,
+  ])
   if (explicit) {
     await browser.storage.local.set({ [STORAGE_EXPLICIT_LOGOUT_KEY]: true })
   }

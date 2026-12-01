@@ -21,11 +21,16 @@ const DEFAULT_OAUTH_SCOPE = [
   oauthScope('cloud_api', 'disk.write'),
 ].join(' ')
 
+/** Год в секундах: mock по умолчанию ведёт себя как продлеваемый токен Яндекса. */
+const DEFAULT_OAUTH_EXPIRES_IN = 365 * 24 * 60 * 60
+
 export type OAuthRedirectUrlOptions = {
   accessToken?: string
   scope?: string
   error?: string
   errorDescription?: string
+  /** `expires_in` в секундах; `null` — Яндекс не прислал срок. */
+  expiresIn?: number | null
 }
 
 function valueOrDefault(value: string | undefined, defaultValue: string): string {
@@ -41,6 +46,7 @@ function buildOAuthHash(options: OAuthRedirectUrlOptions): string {
   const scope = valueOrDefault(options.scope, DEFAULT_OAUTH_SCOPE)
   const error = options.error
   const errorDescription = options.errorDescription
+  const expiresIn = options.expiresIn === undefined ? DEFAULT_OAUTH_EXPIRES_IN : options.expiresIn
 
   const params = new URLSearchParams()
   if (error) {
@@ -54,6 +60,7 @@ function buildOAuthHash(options: OAuthRedirectUrlOptions): string {
     params.set('access_token', accessToken)
     params.set('scope', scope)
     params.set('token_type', 'bearer')
+    if (expiresIn !== null) params.set('expires_in', String(expiresIn))
   }
 
   return params.toString()

@@ -22,7 +22,7 @@ import { readHiddenNoteIds, writeHiddenNoteIds } from '@/lib/notes/storage/hidde
 import { migrateLegacyNotesFolder } from '@/lib/notes/storage/migration'
 import { createDiskNotesRemote } from '@/lib/notes/storage/remote'
 import type { NotesPorts } from '@/lib/notes/storage/repository'
-import { getStoredAuth } from '@/lib/yandex/client'
+import { getStoredAuth, renewStoredAuthIfDue } from '@/lib/yandex/client'
 import { hasYandexPermissions } from '@/lib/yandex/permissions'
 
 /**
@@ -75,6 +75,11 @@ export const createPorts = async (): Promise<NotesPortsAccess> => {
   if (!(await hasYandexPermissions())) {
     return { ok: false, error: PERMISSION_REQUIRED }
   }
+
+  // Токен истекает через месяцы, а панель открывают как раз перед работой:
+  // здесь же молча продлеваем его, если срок подошёл. Пока он далёк, вызов
+  // ограничен чтением хранилища.
+  await renewStoredAuthIfDue()
 
   const auth = await getStoredAuth()
   if (!auth) {

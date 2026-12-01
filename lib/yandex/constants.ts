@@ -10,6 +10,7 @@ export const API_BASE_URL = 'https://cloud-api.yandex.net/v1/disk/resources'
 
 export const STORAGE_TOKEN_KEY = 'yandex_token'
 export const STORAGE_USER_KEY = 'yandex_user'
+export const STORAGE_TOKEN_EXPIRY_KEY = 'yandex_token_expiry'
 export const STORAGE_EXPLICIT_LOGOUT_KEY = 'yandex_explicit_logout'
 
 export type YandexUser = {

@@ -5,10 +5,12 @@ import { launchYandexAuth } from './auth_flow'
 import { loadUserAvatarDataUrl } from './avatar'
 import type { AuthPayload, YandexUser } from './constants'
 import { hasYandexPermissions } from './permissions'
-import { clearAuth, getStoredAuth, isExplicitLogout, saveAuth } from './storage'
+import { clearAuth, getStoredAuth, isExplicitLogout, type StoredAuth, saveAuth } from './storage'
+import { shouldRenewToken, type TokenExpiry } from './token_expiry'
 
 export * from './auth_client'
 export * from './auth_flow'
+export * from './token_expiry'
 
 const isStoredAuthValid = async ({ token }: { token: string }): Promise<boolean> => {
   try {
@@ -22,13 +24,15 @@ const isStoredAuthValid = async ({ token }: { token: string }): Promise<boolean>
 const refreshStoredUserProfile = async ({
   token,
   user,
+  expiry,
 }: {
   token: string
   user: YandexUser
+  expiry?: TokenExpiry | null
 }): Promise<YandexUser> => {
   try {
     const fresh = await fetchYandexUser({ token })
-    await saveAuth({ token, user: fresh })
+    await saveAuth({ token, user: fresh, expiry })
     return fresh
   } catch {
     return user
@@ -36,14 +40,53 @@ const refreshStoredUserProfile = async ({
 }
 
 export const buildAuthPayload = async (
-  auth: { token: string; user: YandexUser } | null,
+  auth: { token: string; user: YandexUser; expiry?: TokenExpiry | null } | null,
 ): Promise<AuthPayload> => {
   if (auth) {
-    const user = await refreshStoredUserProfile({ token: auth.token, user: auth.user })
+    const user = await refreshStoredUserProfile({
+      token: auth.token,
+      user: auth.user,
+      expiry: auth.expiry,
+    })
     const avatarDataUrl = await loadUserAvatarDataUrl(user)
     return { user, avatarDataUrl }
   }
   return { user: null, avatarDataUrl: null }
+}
+
+/**
+ * Молчаливое продление сохранённого токена.
+ *
+ * Продлеваемый токен Яндекса обновляется при каждой авторизации с ним, поэтому
+ * повторный `launchWebAuthFlow` без `interactive` даёт новый срок без окна.
+ * Неудача не ошибка: старый токен мог ещё работать, а мог и нет — тогда
+ * сработает реактивный путь по `401`.
+ */
+const renewStoredAuthSilently = async (): Promise<void> => {
+  try {
+    const auth = await launchYandexAuth({ interactive: false })
+    await saveAuth(auth)
+  } catch {
+    // Продление было упреждающим: показывать пользователю нечего.
+  }
+}
+
+/**
+ * Продлевает токен, если до истечения осталось меньше порога.
+ *
+ * Вызывается там, где токен вот-вот понадобится (восстановление сессии,
+ * открытие заметок), и ничего не делает, пока срок не подошёл: ни сети, ни
+ * окна, ни записи в хранилище. Токены без сохранённого срока (выданные до
+ * появления `expires_at`) остаются на реактивном пути — дата появится при
+ * следующем обычном входе.
+ */
+export const renewStoredAuthIfDue = async (): Promise<void> => {
+  const stored = await getStoredAuth()
+  if (!stored?.expiry) return
+  if (!shouldRenewToken({ expiry: stored.expiry, now: Date.now() })) return
+  if (await isExplicitLogout()) return
+  if (!(await hasYandexPermissions())) return
+  await renewStoredAuthSilently()
 }
 
 /**
@@ -63,9 +106,14 @@ export const ensureYandexAuth = async ({
   interactive = false,
 }: {
   interactive?: boolean
-} = {}): Promise<{ token: string; user: YandexUser } | null> => {
-  if (!interactive && (await isExplicitLogout())) {
-    return null
+} = {}): Promise<StoredAuth | null> => {
+  if (!interactive) {
+    if (await isExplicitLogout()) {
+      return null
+    }
+    // Сначала упреждающее продление: к моменту проверки токен может быть уже
+    // новым, и тогда `verifyDiskAccess` ниже не понадобится вовсе.
+    await renewStoredAuthIfDue()
   }
 
   const stored = await getStoredAuth()
@@ -82,8 +130,12 @@ export const ensureYandexAuth = async ({
   }
 
   if (stored && (await isStoredAuthValid({ token: stored.token }))) {
-    const user = await refreshStoredUserProfile({ token: stored.token, user: stored.user })
-    return { token: stored.token, user }
+    const user = await refreshStoredUserProfile({
+      token: stored.token,
+      user: stored.user,
+      expiry: stored.expiry,
+    })
+    return { token: stored.token, user, expiry: stored.expiry }
   }
 
   if (stored) {
