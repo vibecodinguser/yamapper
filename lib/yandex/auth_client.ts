@@ -1,4 +1,5 @@
 import { ERR_NETWORK, ProcessingError } from '@/lib/errors'
+import { AUTH_REQUIRED } from '@/lib/notes/storage/errors'
 import type { YandexUser } from './constants'
 
 export const getHeaders = (token: string): Record<string, string> => ({
@@ -26,7 +27,7 @@ export const verifyDiskAccess = async ({ token }: { token: string }): Promise<vo
 
   if (response.status === 401) {
     throw new ProcessingError(
-      ERR_NETWORK,
+      AUTH_REQUIRED,
       'Токен не принят Яндекс.Диском. ' +
         'Выйдите и войдите заново — нужен новый токен с правом cloud_api:disk.write',
     )
@@ -63,7 +64,7 @@ export const throwIfUnauthorized = (status: number, context: string): void => {
   }
 
   throw new ProcessingError(
-    ERR_NETWORK,
+    AUTH_REQUIRED,
     `${context}: сессия недействительна. Выйдите и войдите через Яндекс ID заново`,
   )
 }

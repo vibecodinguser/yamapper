@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { beforeEach, describe, it } from 'vitest'
 import { createNmapOutputTemplate, type ProcessResult } from '@/lib/nmap_index'
+import { AUTH_REQUIRED } from '@/lib/notes/storage/errors'
 import { type UploadLogEntry, uploadProcessedFilesToYandexDisk } from '@/lib/upload_service'
 import { clearAuth, saveAuth } from '@/lib/yandex/client'
 
@@ -85,6 +86,10 @@ async function expiredTokenError(): Promise<void> {
 
   const authErrorLog = result.logs.find(isAuthRefreshLog)
   assert.notEqual(authErrorLog, undefined)
+
+  // Отказ распознан по коду, а не по тексту сообщения: так он переживает перевод.
+  const authCodeLog = result.logs.find((log) => log.code === AUTH_REQUIRED)
+  assert.notEqual(authCodeLog, undefined)
 
   const diskAccessErrorLog = result.logs.find(isDiskAccessErrorLog)
   assert.equal(diskAccessErrorLog, undefined)

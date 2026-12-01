@@ -2,10 +2,15 @@ import { createTranslator, getNativeLocaleSnapshot, type Locale } from '@/lib/i1
 import { isUploadCompleteMessage } from '@/lib/i18n/upload_complete'
 import type { UploadLogEntry, UploadLogLevel, UploadStatus } from './types'
 
-export const createUploadLog = (level: UploadLogLevel, message: string): UploadLogEntry => ({
+export const createUploadLog = (
+  level: UploadLogLevel,
+  message: string,
+  code?: string,
+): UploadLogEntry => ({
   id: crypto.randomUUID(),
   level,
   message,
+  code,
 })
 
 export const deriveUploadStatus = (

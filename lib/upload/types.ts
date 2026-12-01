@@ -6,6 +6,13 @@ export type UploadLogEntry = {
   id: string
   level: UploadLogLevel
   message: string
+  /**
+   * Код отказа, если он есть у ошибки (`AUTH_REQUIRED`, `PERMISSION_REQUIRED`).
+   *
+   * По коду, а не по тексту: сообщение переводится и меняется, а «сессия
+   * истекла» нужно отличать от сетевого сбоя одинаково в любом языке.
+   */
+  code?: string
 }
 
 export type ProcessedFileInput = {

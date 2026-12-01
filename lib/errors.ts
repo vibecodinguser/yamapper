@@ -28,6 +28,10 @@ export const isProcessingError = (error: unknown): error is ProcessingError => {
   return result
 }
 
+/** Код типизированной ошибки; `undefined` — ошибка пришла извне и кода у неё нет. */
+export const getErrorCode = (error: unknown): string | undefined =>
+  isProcessingError(error) ? error.code : undefined
+
 /** Извлекает текст ошибки для отображения пользователю. */
 export const getErrorMessage = (error: unknown, fallback: string): string => {
   let errorMessage = fallback

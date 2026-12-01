@@ -1,5 +1,5 @@
 import { resolveDiskAccess } from '@/lib/background/disk_access'
-import { getErrorMessage } from '@/lib/errors'
+import { getErrorCode, getErrorMessage } from '@/lib/errors'
 import { createTranslator, type Locale } from '@/lib/i18n'
 import { createNmapOutputTemplate, mergeNmapOutputTemplate } from '@/lib/nmap_index'
 import { PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
@@ -28,6 +28,10 @@ export const uploadProcessedFilesToYandexDisk = async ({
   const pushLog = (level: UploadLogEntry['level'], message: string) => {
     logs.push(createUploadLog(level, message))
   }
+  /** Ошибка запроса к Диску: код сохраняем, чтобы отличить протухший токен от сети. */
+  const pushError = (error: unknown, fallback: string) => {
+    logs.push(createUploadLog('error', getErrorMessage(error, fallback), getErrorCode(error)))
+  }
 
   if (files.length === 0) {
     pushLog('error', t('upload.noDataToUpload'))
@@ -51,8 +55,7 @@ export const uploadProcessedFilesToYandexDisk = async ({
     await ensureUploadFolder({ token, targetDate })
     pushLog('success', t('upload.foldersReady'))
   } catch (error: unknown) {
-    const message = getErrorMessage(error, t('upload.diskAccessError'))
-    pushLog('error', message)
+    pushError(error, t('upload.diskAccessError'))
     return { ok: false, logs, processedCount: 0, skippedCount: 0 }
   }
 
@@ -63,8 +66,7 @@ export const uploadProcessedFilesToYandexDisk = async ({
     currentIndex = existing ?? createNmapOutputTemplate()
     pushLog('success', existing ? t('upload.indexLoaded') : t('upload.indexCreated'))
   } catch (error: unknown) {
-    const message = getErrorMessage(error, t('upload.indexLoadError'))
-    pushLog('error', message)
+    pushError(error, t('upload.indexLoadError'))
     return { ok: false, logs, processedCount: 0, skippedCount: 0 }
   }
 
@@ -79,8 +81,7 @@ export const uploadProcessedFilesToYandexDisk = async ({
     await uploadIndexJson({ data: finalIndex, token, targetDate })
     pushLog('success', t('upload.indexUploaded'))
   } catch (error: unknown) {
-    const message = getErrorMessage(error, t('upload.saveError'))
-    pushLog('error', message)
+    pushError(error, t('upload.saveError'))
     return { ok: false, logs, processedCount: files.length, skippedCount: 0 }
   }
 

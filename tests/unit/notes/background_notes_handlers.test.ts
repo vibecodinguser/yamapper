@@ -13,6 +13,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 import type { MessageHandler } from '@/lib/background/message_router'
+import { ProcessingError } from '@/lib/errors'
 import type { RuntimeMessageSender } from '@/lib/message_auth'
 import { NOTES_MANIFEST_VERSION, type NotesManifest } from '@/lib/notes/model/manifest'
 import type { GeometryShard } from '@/lib/notes/model/shards'
@@ -34,6 +35,7 @@ import {
   NOTES_UPLOAD_ICON_ACTION,
   NOTES_VISIBILITY_ACTION,
 } from '@/lib/notes/protocol'
+import { AUTH_REQUIRED } from '@/lib/notes/storage/errors'
 import { HIDDEN_NOTE_IDS_STORAGE_KEY } from '@/lib/notes/storage/hidden_ids'
 import { STORAGE_TOKEN_KEY, STORAGE_USER_KEY } from '@/lib/yandex/constants'
 import { EXTENSION_ID, getURL } from '@/tests/setup/browser_mock'
@@ -57,10 +59,14 @@ const store = vi.hoisted(() => ({
   cacheIcons: new Map<string, MemoryFile>(),
   relayed: [] as Array<{ sender: unknown; message: Record<string, unknown> }>,
   hub: [] as Array<Record<string, unknown>>,
+  readError: null as unknown,
 }))
 
 const createMemoryRemote = () => ({
-  readManifest: async (): Promise<NotesManifest | null> => store.manifest,
+  readManifest: async (): Promise<NotesManifest | null> => {
+    if (store.readError) throw store.readError
+    return store.manifest
+  },
   writeManifest: async (manifest: NotesManifest): Promise<void> => {
     store.manifest = manifest
     store.writes.push('manifest')
@@ -190,6 +196,7 @@ beforeEach(() => {
   store.cacheIcons.clear()
   store.relayed = []
   store.hub = []
+  store.readError = null
 
   vi.spyOn(browser.runtime, 'sendMessage').mockImplementation((async (message: unknown) => {
     store.hub.push(message as Record<string, unknown>)
@@ -210,6 +217,16 @@ describe('NOTES_LOAD', () => {
     await vi.waitFor(() => expect(sendResponse).toHaveBeenCalledTimes(1))
     expect(responsesOf(sendResponse)[0]).toEqual({ ok: false, error: 'AUTH_REQUIRED' })
     expect(store.writes).toEqual([])
+  })
+
+  it('истёкший токен отвечает AUTH_REQUIRED, а не общей ошибкой', async () => {
+    await signIn()
+    store.readError = new ProcessingError(AUTH_REQUIRED, 'Токен не принят Яндекс.Диском')
+    const { handleNotesLoad } = await loadHandlers()
+    const { sendResponse } = invoke(handleNotesLoad, { action: NOTES_LOAD_ACTION }, panelSender())
+
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalledTimes(1))
+    expect(responsesOf(sendResponse)[0]).toEqual({ ok: false, error: 'AUTH_REQUIRED' })
   })
 
   it('отклоняет отправителя не из панели и не с карты', async () => {

@@ -5,7 +5,7 @@
  * общий адаптер для манифеста, шардов геометрии и файлов иконок.
  */
 import { ERR_NETWORK, ProcessingError } from '@/lib/errors'
-import { getHeaders, safeFetch } from './auth'
+import { getHeaders, safeFetch, throwIfUnauthorized } from './auth'
 import { API_BASE_URL } from './constants'
 import { ensureFolderExists } from './disk_folder_ops'
 import { getParentLogicalPath, toDiskApiPath } from './disk_path_utils'
@@ -38,6 +38,7 @@ const requestDownloadHref = async ({
   })
 
   if (meta.status === 404) return null
+  throwIfUnauthorized(meta.status, 'Скачивание с Диска')
   if (!meta.ok) {
     throw new ProcessingError(
       ERR_NETWORK,
@@ -170,6 +171,8 @@ export const uploadDiskFile = async ({
       continue
     }
 
+    throwIfUnauthorized(meta.status, 'Загрузка файла на Диск')
+
     if (!meta.ok) {
       throw new ProcessingError(
         ERR_NETWORK,
@@ -199,6 +202,8 @@ export const uploadDiskFile = async ({
       await delay(UPLOAD_RETRY_DELAYS_MS[attempt])
       continue
     }
+
+    throwIfUnauthorized(response.status, 'Загрузка файла на Диск')
 
     throw new ProcessingError(ERR_NETWORK, `Ошибка загрузки ${logicalPath}: ${response.statusText}`)
   }

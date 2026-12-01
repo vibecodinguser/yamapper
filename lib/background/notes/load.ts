@@ -3,6 +3,7 @@ import { runBackgroundTask } from '@/lib/background/tasks'
 import { getErrorMessage } from '@/lib/errors'
 import { planNotesLoad, rememberSnapshot, withHiddenIds } from '@/lib/notes/application/load'
 import { NOTES_LOAD_ACTION } from '@/lib/notes/protocol'
+import { toDiskAccessError } from '@/lib/notes/storage/errors'
 import { readHiddenNoteIds } from '@/lib/notes/storage/hidden_ids'
 import { broadcastSnapshot, createPorts, forgetNotesReads, guard } from './guard'
 
@@ -44,6 +45,13 @@ export const handleNotesLoad: MessageHandler = guard(
         }
       } catch (error: unknown) {
         if (!plan.cached) {
+          // Истёкший или отозванный токен — это не сетевая ошибка: панель
+          // должна показать вход, а не «Не удалось загрузить заметки».
+          const accessError = toDiskAccessError(error)
+          if (accessError) {
+            sendResponse({ ok: false, error: accessError })
+            return
+          }
           sendResponse({ ok: false, error: getErrorMessage(error, 'STORAGE_ERROR') })
         }
       }

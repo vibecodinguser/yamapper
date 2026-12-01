@@ -1,12 +1,18 @@
 import { browser } from 'wxt/browser'
 import { createTranslator, getNativeLocaleSnapshot } from '@/lib/i18n'
-import { hasUploadAuthErrorInLogs } from '@/lib/i18n/upload_auth_logs'
+import { AUTH_REQUIRED } from '@/lib/notes/storage/errors'
 import { requestEnsureAuth } from '@/lib/yandex/auth_message'
 import { createUploadLog } from './logs'
 import type { UploadAuthResult, UploadLogEntry } from './types'
 
+/**
+ * Есть ли среди логов отказ «нужен вход».
+ *
+ * Смотрим на код, а не на текст: сообщение переводится, а код один и тот же
+ * в любом языке и не ломается от правки формулировки.
+ */
 export const hasUploadAuthError = (logs: UploadLogEntry[]): boolean =>
-  hasUploadAuthErrorInLogs(logs.filter((log) => log.level === 'error').map((log) => log.message))
+  logs.some((log) => log.level === 'error' && log.code === AUTH_REQUIRED)
 
 export const ensureUploadAuth = async ({
   onAuthenticated,

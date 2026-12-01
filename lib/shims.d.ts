@@ -25,11 +25,6 @@ declare module '@/lib/i18n/upload_complete' {
   export function isUploadCompleteMessage(message: string, locale: Locale): boolean
 }
 
-declare module '@/lib/i18n/upload_auth_logs' {
-  export const sessionInvalidMarkers: readonly string[]
-  export function hasUploadAuthErrorInLogs(messages: string[]): boolean
-}
-
 declare module 'shpjs' {
   import type { FeatureCollection } from 'geojson'
 
