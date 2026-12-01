@@ -63,13 +63,23 @@ export const buildAuthPayload = async (
  * сработает реактивный путь по `401`.
  */
 const renewStoredAuthSilently = async (): Promise<boolean> => {
+  // Чужое окно входа уже открыто: второй `launchWebAuthFlow` Chromium всё
+  // равно не пустит, поэтому сначала ждём. Если окно закроется и продление
+  // станет возможным — пробуем; не дождались — тихо выходим, вход ниже
+  // отработает сам.
+  if (!(await waitForAuthFlowToFinish())) return false
+
+  authFlowInFlight = true
   try {
     const auth = await launchYandexAuth({ interactive: false })
     await saveAuth(auth)
     return true
-  } catch {
+  } catch (error: unknown) {
     // Продление было упреждающим: показывать пользователю нечего.
+    console.info('[yamapper] silent token renewal skipped:', errorMessage(error))
     return false
+  } finally {
+    authFlowInFlight = false
   }
 }
 
@@ -84,6 +94,36 @@ const RENEW_RETRY_MS = 60 * 60 * 1000
 
 /** Время последней неудачной попытки; `null` — попыток ещё не было. */
 let lastRenewAttemptAt: number | null = null
+
+/**
+ * Сколько ждать освобождения окна OAuth, прежде чем сдаться.
+ *
+ * Chromium пускает только один `launchWebAuthFlow` одновременно, а продление
+ * вызывается из тех же точек, что и явный вход. Пока окно входа открыто,
+ * попытка продления — это чужая, уже занятая сессия.
+ */
+const AUTH_FLOW_WAIT_MS = 15_000
+const AUTH_FLOW_POLL_MS = 250
+
+/**
+ * Идёт ли уже окно OAuth.
+ *
+ * Флаг в памяти, а не в хранилище: окно живёт в service worker, и после его
+ * перезапуска никаких сессий не остаётся.
+ */
+let authFlowInFlight = false
+
+const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error)
+
+/** Ждёт, пока чужое окно OAuth закроется. `false` — оно так и не освободилось. */
+const waitForAuthFlowToFinish = async (): Promise<boolean> => {
+  const deadline = Date.now() + AUTH_FLOW_WAIT_MS
+  while (authFlowInFlight && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, AUTH_FLOW_POLL_MS))
+  }
+  return !authFlowInFlight
+}
 
 /**
  * Разрешает немедленную попытку продления.
@@ -177,10 +217,18 @@ export const ensureYandexAuth = async ({
   }
 
   if (interactive) {
-    const auth = await launchYandexAuth({ interactive: true, forceConfirm: true })
-    await saveAuth(auth)
-    resetRenewBackoff()
-    return auth
+    // Окно входа не должно столкнуться с идущим продлением: Chromium
+    // разрешает только один `launchWebAuthFlow`.
+    await waitForAuthFlowToFinish()
+    authFlowInFlight = true
+    try {
+      const auth = await launchYandexAuth({ interactive: true, forceConfirm: true })
+      await saveAuth(auth)
+      resetRenewBackoff()
+      return auth
+    } finally {
+      authFlowInFlight = false
+    }
   }
 
   try {
