@@ -29,6 +29,8 @@ function assertStringContains(value: string, substring: string): void {
   assert.ok(contains)
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
 function getLaunchWebAuthFlowCallUrl(): string {
   const call = launchWebAuthFlow.mock.calls[0] as unknown as [{ url?: string }]
   assert.ok(call !== undefined)
@@ -72,8 +74,12 @@ async function authHappyPath(): Promise<void> {
 
   const scope = authUrl.searchParams.get('scope') ?? ''
   assertStringContains(scope, 'cloud_api:disk.write')
-}
 
+  // `expires_in` из ответа превращается в дату: по ней планируется продление.
+  assert.ok(auth.expiry !== null)
+  assert.equal(auth.expiry.ttlMs, 365 * DAY_MS)
+  assert.ok(auth.expiry.expiresAt > Date.now())
+}
 async function avatarPortrait(): Promise<void> {
   const dataUrl = await fetchYandexAvatarDataUrl({ avatarId: '131652443' })
   assert.ok(dataUrl !== null)
@@ -134,7 +140,17 @@ async function silentUnavailable(): Promise<void> {
   assert.equal(auth, null)
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000
+async function noExpiryWithoutExpiresIn(): Promise<void> {
+  mockOAuthRedirectUrl({ expiresIn: null })
+
+  const auth = await ensureYandexAuth({ interactive: true })
+
+  // Срок неизвестен — выдумывать TTL нельзя, остаётся реактивный путь по 401.
+  assert.ok(auth !== null)
+  assert.equal(auth.expiry, null)
+  const storedAuth = await getStoredAuth()
+  assert.equal(storedAuth?.expiry, null)
+}
 
 async function renewsBeforeExpiry(): Promise<void> {
   await saveAuth({
@@ -253,6 +269,7 @@ function oauthTests(): void {
   it('ensureYandexAuth: после явного выхода не выполняет silent OAuth', noSilentAfterLogout)
   it('ensureYandexAuth: возвращает сохранённую сессию без launchWebAuthFlow', cachedSession)
   it('ensureYandexAuth: при просроченном токене запускает silent OAuth', refreshExpiredToken)
+  it('launchYandexAuth: без expires_in срок остаётся неизвестным', noExpiryWithoutExpiresIn)
   it('ensureYandexAuth: продлевает токен заранее, без окна входа', renewsBeforeExpiry)
   it('ensureYandexAuth: не продлевает токен, если срок ещё далёк', doesNotRenewFarFromExpiry)
   it('renewStoredAuthIfDue: после неудачи не повторяет попытку каждый раз', failedRenewalBacksOff)
