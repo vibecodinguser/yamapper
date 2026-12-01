@@ -101,7 +101,7 @@ export const resetRenewBackoff = (): void => {
  * Вызывается там, где токен вот-вот понадобится (восстановление сессии,
  * открытие заметок), и ничего не делает, пока срок не подошёл: ни сети, ни
  * окна, ни записи в хранилище. Токены без сохранённого срока (выданные до
- * появления `expires_at`) остаются на реактивном пути — дата появится при
+ * появления даты истечения) остаются на реактивном пути — дата появится при
  * следующем обычном входе.
  */
 export const renewStoredAuthIfDue = async ({
@@ -140,14 +140,15 @@ export const ensureYandexAuth = async ({
 }: {
   interactive?: boolean
 } = {}): Promise<StoredAuth | null> => {
-  if (!interactive) {
-    if (await isExplicitLogout()) {
-      return null
-    }
-    // Сначала упреждающее продление: к моменту проверки токен может быть уже
-    // новым, и тогда `verifyDiskAccess` ниже не понадобится вовсе.
-    await renewStoredAuthIfDue()
+  if (!interactive && (await isExplicitLogout())) {
+    return null
   }
+
+  // Сначала упреждающее продление: к моменту проверки токен может быть уже
+  // новым, и тогда окно входа не понадобится даже в интерактивном сценарии.
+  // Молчаливая попытка не открывает окно сама — если она не удалась,
+  // интерактивный путь ниже отработает как обычно.
+  await renewStoredAuthIfDue()
 
   const stored = await getStoredAuth()
   if (!(await hasYandexPermissions())) {

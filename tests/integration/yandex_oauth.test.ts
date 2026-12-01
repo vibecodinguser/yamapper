@@ -44,6 +44,15 @@ function parseLaunchWebAuthFlowUrl(): URL {
   return new URL(callUrl)
 }
 
+function parseLastLaunchWebAuthFlowUrl(): URL {
+  const calls = launchWebAuthFlow.mock.calls
+  const call = calls[calls.length - 1] as unknown as [{ url?: string }]
+  assert.ok(call !== undefined)
+  const url = call[0]?.url
+  assert.ok(url !== undefined)
+  return new URL(url)
+}
+
 function mockOAuthRedirectUrl(options: OAuthRedirectUrlOptions = {}): void {
   const redirectUrl = buildOAuthRedirectUrl(options)
   launchWebAuthFlow.mockResolvedValueOnce(redirectUrl)
@@ -204,6 +213,42 @@ async function failedRenewalBacksOff(): Promise<void> {
   assert.equal(launchWebAuthFlow.mock.calls.length, 2)
 }
 
+async function interactiveRenewsWithoutPassport(): Promise<void> {
+  await saveAuth({
+    token: 'stored-token',
+    user: { id: '1', login: 'cached' },
+    expiry: { expiresAt: Date.now() + 2 * DAY_MS, ttlMs: 365 * DAY_MS },
+  })
+  mockOAuthRedirectUrl()
+
+  const auth = await ensureYandexAuth({ interactive: true })
+
+  // Токен продлён молча: окно выбора аккаунта не понадобилось.
+  assert.ok(auth !== null)
+  assert.equal(auth.token, 'test-token')
+  assertCalledOnce(launchWebAuthFlow)
+  assert.equal(parseLaunchWebAuthFlowUrl().origin, 'https://oauth.yandex.ru')
+}
+
+async function interactiveFallsBackToPassport(): Promise<void> {
+  await saveAuth({
+    token: 'expired-token',
+    user: { id: '1', login: 'cached' },
+    expiry: { expiresAt: Date.now() + 2 * DAY_MS, ttlMs: 365 * DAY_MS },
+  })
+  launchWebAuthFlow.mockRejectedValueOnce(new Error('no silent session'))
+  mockOAuthRedirectUrl()
+
+  const auth = await ensureYandexAuth({ interactive: true })
+
+  // Молчаливое продление не удалось и старый токен мёртв — показываем
+  // обычный выбор аккаунта.
+  assert.ok(auth !== null)
+  assert.equal(auth.token, 'test-token')
+  assert.equal(launchWebAuthFlow.mock.calls.length, 2)
+  assert.equal(parseLastLaunchWebAuthFlowUrl().origin, 'https://passport.yandex.ru')
+}
+
 async function interactivePassport(): Promise<void> {
   mockOAuthRedirectUrl()
 
@@ -273,6 +318,11 @@ function oauthTests(): void {
   it('ensureYandexAuth: продлевает токен заранее, без окна входа', renewsBeforeExpiry)
   it('ensureYandexAuth: не продлевает токен, если срок ещё далёк', doesNotRenewFarFromExpiry)
   it('renewStoredAuthIfDue: после неудачи не повторяет попытку каждый раз', failedRenewalBacksOff)
+  it(
+    'ensureYandexAuth: interactive сначала продлевает токен молча',
+    interactiveRenewsWithoutPassport,
+  )
+  it('ensureYandexAuth: interactive откатывается к выбору аккаунта', interactiveFallsBackToPassport)
   it(
     'ensureYandexAuth: без interactive возвращает null, если silent OAuth недоступен',
     silentUnavailable,

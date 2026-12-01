@@ -11,7 +11,7 @@ import type { TokenExpiry } from './token_expiry'
 export type StoredAuth = {
   token: string
   user: YandexUser
-  /** `null` — срок неизвестен: токены, сохранённые до появления `expires_at`. */
+  /** `null` — срок неизвестен: токены, сохранённые до появления даты истечения. */
   expiry: TokenExpiry | null
 }
 
