@@ -5,7 +5,14 @@ import { launchYandexAuth } from './auth_flow'
 import { loadUserAvatarDataUrl } from './avatar'
 import type { AuthPayload, YandexUser } from './constants'
 import { hasYandexPermissions } from './permissions'
-import { clearAuth, getStoredAuth, isExplicitLogout, type StoredAuth, saveAuth } from './storage'
+import {
+  clearAuth,
+  getStoredAuth,
+  isExplicitLogout,
+  type StoredAuth,
+  saveAuth,
+  updateStoredUser,
+} from './storage'
 import { shouldRenewToken, type TokenExpiry } from './token_expiry'
 
 export * from './auth_client'
@@ -32,7 +39,11 @@ const refreshStoredUserProfile = async ({
 }): Promise<YandexUser> => {
   try {
     const fresh = await fetchYandexUser({ token })
-    await saveAuth({ token, user: fresh, expiry })
+    // Срок пишем, только если он не менялся, пока шёл запрос. Иначе запись
+    // профиля возвращала бы дату, прочитанную до свежего `saveAuth` или
+    // ручной подмены в `storage.local`, и следующая проверка продления
+    // видела бы устаревший срок.
+    await updateStoredUser({ token, user: fresh, expectedExpiry: expiry ?? null })
     return fresh
   } catch {
     return user
@@ -239,6 +250,9 @@ export const ensureYandexAuth = async ({
       user: stored.user,
       expiry: stored.expiry,
     })
+    // Срок остаётся тем, что лежит в хранилище сейчас: `renewStoredAuthIfDue`
+    // мог продлить токен, пока ожидался ответ. Возвращаем прочитанный срок,
+    // но не перезаписываем им хранилище.
     return { token: stored.token, user, expiry: stored.expiry }
   }
 

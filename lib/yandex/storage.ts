@@ -62,6 +62,41 @@ export const saveAuth = async ({
   await browser.storage.local.remove(STORAGE_EXPLICIT_LOGOUT_KEY)
 }
 
+/**
+ * Записывает профиль, не трогая срок, если тот изменился с момента чтения.
+ *
+ * `saveAuth` пишет все три ключа разом и потому воскрешает дату, прочитанную
+ * до свежего `saveAuth` или ручной подмены. Обновлению профиля срок не
+ * принадлежит: чуждый ему ключ остаётся как есть.
+ */
+export const updateStoredUser = async ({
+  token,
+  user,
+  expectedExpiry,
+}: {
+  /** Токен, для которого обновляли профиль: смена токена делает запись чужой. */
+  token: string
+  user: YandexUser
+  /** Срок, прочитанный вместе с профилем; `null` — срока не было. */
+  expectedExpiry: TokenExpiry | null
+}): Promise<void> => {
+  const stored = await browser.storage.local.get([STORAGE_TOKEN_KEY, STORAGE_TOKEN_EXPIRY_KEY])
+
+  const currentToken = stored[STORAGE_TOKEN_KEY] as string | undefined
+  if (currentToken !== token) return
+  const currentExpiry = readStoredExpiry(stored[STORAGE_TOKEN_EXPIRY_KEY])
+  if (sameExpiry(currentExpiry, expectedExpiry)) {
+    await browser.storage.local.set({ [STORAGE_USER_KEY]: user })
+    return
+  }
+  // Срок подменили или продлили: оставляем хранилище таким, каким его нашли.
+}
+
+const sameExpiry = (a: TokenExpiry | null, b: TokenExpiry | null): boolean => {
+  if (a === null || b === null) return a === b
+  return a.expiresAt === b.expiresAt && a.ttlMs === b.ttlMs
+}
+
 export const clearAuth = async ({
   explicit = false,
 }: {
