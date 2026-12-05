@@ -17,9 +17,14 @@ describe('feeds_filter storage and hook', () => {
     document.body.innerHTML = ''
   })
 
-  it('по умолчанию возвращает false при отсутствии значения в хранилище', async () => {
+  it('по умолчанию включает фильтр при отсутствии значения в хранилище', async () => {
     const enabled = await getStoredFeedsFilterEnabled()
-    expect(enabled).toBe(false)
+    expect(enabled).toBe(true)
+  })
+
+  it('уважает явно сохранённое выключение', async () => {
+    await setStoredFeedsFilterEnabled(false)
+    expect(await getStoredFeedsFilterEnabled()).toBe(false)
   })
 
   it('сохраняет и читает значение настройки', async () => {
@@ -35,21 +40,21 @@ describe('feeds_filter storage and hook', () => {
     expect(await getStoredFeedsFilterEnabled()).toBe(true)
   })
 
-  it('хук useFeedsFilter инициализируется и сохраняет новое состояние', async () => {
+  it('хук useFeedsFilter стартует включённым и сохраняет выключение', async () => {
     const { result } = renderHook(() => useFeedsFilter())
 
     await act(async () => {
       // ждём чтения из хранилища
     })
 
-    expect(result.current.isEnabled).toBe(false)
+    expect(result.current.isEnabled).toBe(true)
     expect(result.current.isLoaded).toBe(true)
 
     await act(async () => {
-      result.current.setIsEnabled(true)
+      result.current.setIsEnabled(false)
     })
 
-    expect(result.current.isEnabled).toBe(true)
-    expect(await getStoredFeedsFilterEnabled()).toBe(true)
+    expect(result.current.isEnabled).toBe(false)
+    expect(await getStoredFeedsFilterEnabled()).toBe(false)
   })
 })

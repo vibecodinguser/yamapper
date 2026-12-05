@@ -222,7 +222,7 @@ describe('map-go-to.content', () => {
     })
   })
 
-  it('при первом запуске ставит кнопку заметок, но не split-view', async () => {
+  it('при первом запуске ставит кнопку заметок и split-view', async () => {
     await browser.storage.local.clear()
     mountNmapsToolbarAnchor()
     mapGoToScript.main?.(ctx)
@@ -230,9 +230,10 @@ describe('map-go-to.content', () => {
     await vi.waitFor(() => {
       expect(document.getElementById(GO_TO_SERVICE_BUTTON_ID)).not.toBeNull()
       expect(document.getElementById(POLYGON_UPLOAD_BUTTON_ID)).not.toBeNull()
-      // Заметки включены по умолчанию: это единственный вход в панель.
+      // Заметки и раздельный вид включены по умолчанию: это основные
+      // возможности расширения, их не нужно включать вручную после установки.
       expect(document.getElementById(NOTES_BUTTON_ID)).not.toBeNull()
-      expect(document.getElementById(GO_TO_SPLIT_BUTTON_ID)).toBeNull()
+      expect(document.getElementById(GO_TO_SPLIT_BUTTON_ID)).not.toBeNull()
     })
   })
 

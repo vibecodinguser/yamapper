@@ -116,7 +116,9 @@ describe('object_tracker: контроллер', () => {
     controller.stop()
   })
 
-  it('не монтирует вкладку, пока функция выключена', async () => {
+  it('не монтирует вкладку, пока функция выключена явно', async () => {
+    await setTrackerEnabled(false)
+
     const transport = vi.fn(async () => [])
     const controller = createController(transport)
 

@@ -50,11 +50,17 @@ describe('object_tracker: storage', () => {
     await resetBrowserMocks()
   })
 
-  it('по умолчанию выключен и без объектов', async () => {
+  it('по умолчанию включён и без объектов', async () => {
     const settings = await getTrackerSettings()
 
-    expect(settings.enabled).toBe(false)
+    expect(settings.enabled).toBe(true)
     expect(settings.objects).toEqual([])
+  })
+
+  it('уважает явно сохранённое выключение', async () => {
+    await setTrackerEnabled(false)
+
+    await expect(getTrackerSettings()).resolves.toMatchObject({ enabled: false })
   })
 
   it('сохраняет и читает включённость', async () => {

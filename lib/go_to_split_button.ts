@@ -33,10 +33,16 @@ export const createSplitViewButton = (ariaLabel = ''): HTMLButtonElement => {
   return markNmapOwned(button)
 }
 
+/**
+ * Состояние кнопки раздельного вида.
+ *
+ * Пока настройки нет в хранилище, кнопка считается включённой: это одна из
+ * основных возможностей расширения. Явно сохранённое `false` уважается.
+ */
 export const getStoredSplitButtonEnabled = async (): Promise<boolean> => {
   const stored = await browser.storage.local.get(GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY)
   const value = stored[GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY]
-  return value === undefined ? false : Boolean(value)
+  return value === undefined ? true : Boolean(value)
 }
 
 export const setStoredSplitButtonEnabled = async (enabled: boolean): Promise<void> => {

@@ -161,7 +161,12 @@ describe('go_to storage', () => {
     expect(stored[GO_TO_MENU_ENABLED_STORAGE_KEY]).toBe(false)
   })
 
-  it('выключает раздельный вид по умолчанию', async () => {
+  it('включает раздельный вид по умолчанию', async () => {
+    expect(await getStoredSplitButtonEnabled()).toBe(true)
+  })
+
+  it('уважает явно сохранённое выключение раздельного вида', async () => {
+    await setStoredSplitButtonEnabled(false)
     expect(await getStoredSplitButtonEnabled()).toBe(false)
   })
 

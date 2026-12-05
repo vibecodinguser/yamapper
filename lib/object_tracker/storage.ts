@@ -57,12 +57,17 @@ const parseObjects = (value: unknown): TrackedObject[] => {
   )
 }
 
-/** Читает синхронизируемые настройки наблюдения. */
+/**
+ * Читает синхронизируемые настройки наблюдения.
+ *
+ * Пока настройки нет в хранилище, наблюдение считается включённым: функция
+ * должна работать из коробки. Явно сохранённое `false` уважается.
+ */
 export const getTrackerSettings = async (): Promise<TrackerSettings> => {
   const stored = await browser.storage.sync.get([TRACKER_ENABLED_KEY, TRACKER_OBJECTS_KEY])
 
   return {
-    enabled: readBoolean(stored[TRACKER_ENABLED_KEY], false),
+    enabled: readBoolean(stored[TRACKER_ENABLED_KEY], true),
     objects: parseObjects(stored[TRACKER_OBJECTS_KEY]),
   }
 }
