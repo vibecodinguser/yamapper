@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "Nmap Uploader"
+    "message": "YaMapper"
   },
   "extDescription": {
-    "message": "Uploader for the Yandex People’s Map Cartographer’s Notebook"
+    "message": "Additional tools for the Yandex People’s Map"
   }
 }

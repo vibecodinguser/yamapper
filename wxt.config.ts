@@ -205,8 +205,8 @@ export default defineConfig({
     },
   },
   zip: {
-    artifactTemplate: 'NmapUploader-{{browser}}_{{version}}.zip',
-    sourcesTemplate: 'NmapUploader-{{browser}}_{{version}}-sources.zip',
+    artifactTemplate: 'yamapper-{{browser}}_{{version}}.zip',
+    sourcesTemplate: 'yamapper-{{browser}}_{{version}}-sources.zip',
   },
   manifest: buildManifest,
 })
