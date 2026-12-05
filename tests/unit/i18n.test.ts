@@ -54,7 +54,7 @@ describe('i18n', () => {
   it('returns English messages', () => {
     const t = createTranslator('en')
     expect(t('upload.chooseFile')).toBe('Choose file')
-    expect(t('settings.title')).toBe('Settings')
+    expect(t('settings.title')).toBe('YaMapper settings')
   })
 
   it('interpolates parameters', () => {

@@ -50,7 +50,7 @@ export const enMessages = {
     sessionExpired: 'Session expired. Retry the upload to sign in again',
   },
   settings: {
-    title: 'Settings',
+    title: 'YaMapper settings',
     openAria: 'YaMapper settings',
     splitViewButton: 'Split view',
     splitViewAria: 'Split view',

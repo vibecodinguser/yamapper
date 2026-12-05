@@ -50,11 +50,11 @@ describe('шапка панели', () => {
     expect(header?.classList.contains('nk-section_level_1')).toBe(true)
   })
 
-  it('показывает заголовок «Настройки» по центру', () => {
+  it('показывает заголовок «Настройки YaMapper» по центру', () => {
     const { container } = renderHeader()
 
     const title = container.querySelector('.header-title')
-    expect(title?.textContent).toBe('Настройки')
+    expect(title?.textContent).toBe('Настройки YaMapper')
     expect(title?.classList.contains('nk-sidebar-header-view__title_centered')).toBe(true)
   })
 

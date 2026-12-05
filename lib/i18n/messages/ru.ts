@@ -49,7 +49,7 @@ export const ruMessages = {
     sessionExpired: 'Сессия истекла. Повторите загрузку для повторного входа',
   },
   settings: {
-    title: 'Настройки',
+    title: 'Настройки YaMapper',
     openAria: 'Настройки YaMapper',
     splitViewButton: 'Раздельный вид',
     splitViewAria: 'Раздельный вид',
