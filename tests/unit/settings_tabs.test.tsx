@@ -50,7 +50,7 @@ const buildProps = () => ({
 const renderTab = (props = buildProps()) =>
   render(<SettingsTab {...props} />, { wrapper: LocaleProvider })
 
-const tabNames = ['Редактор', 'Модерация', 'Стиль'] as const
+const tabNames = ['Редактор', 'Модерация'] as const
 
 const getTab = (name: string) => screen.getByRole('tab', { name })
 
@@ -67,7 +67,7 @@ const selectionTransform = (): string | undefined =>
 describe('SettingsTab: полоса вкладок', () => {
   afterEach(cleanup)
 
-  it('показывает три раздела нативным таббаром', () => {
+  it('показывает два раздела нативным таббаром', () => {
     renderTab()
 
     const tablist = screen.getByRole('tablist', { name: 'Разделы настроек' })
@@ -77,11 +77,17 @@ describe('SettingsTab: полоса вкладок', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([...tabNames])
   })
 
-  it('ставит вкладки друг за другом: «Редактор», «Модерация», «Стиль»', () => {
+  it('не показывает временно скрытую вкладку «Стиль»', () => {
+    renderTab()
+
+    expect(screen.queryByRole('tab', { name: 'Стиль' })).toBeNull()
+  })
+
+  it('ставит вкладки друг за другом: «Редактор», «Модерация»', () => {
     renderTab()
 
     const tabs = screen.getAllByRole('tab')
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Редактор', 'Модерация', 'Стиль'])
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Редактор', 'Модерация'])
   })
 
   it('по умолчанию открыта вкладка «Редактор»', () => {
@@ -89,7 +95,6 @@ describe('SettingsTab: полоса вкладок', () => {
 
     expect(getTab('Редактор').getAttribute('aria-selected')).toBe('true')
     expect(getTab('Модерация').getAttribute('aria-selected')).toBe('false')
-    expect(getTab('Стиль').getAttribute('aria-selected')).toBe('false')
     expect(getPanel().id).toBe('settings-panel-editing')
   })
 
@@ -117,12 +122,11 @@ describe('SettingsTab: полоса вкладок', () => {
 
     expect(getTab('Редактор').getAttribute('tabindex')).toBe('0')
     expect(getTab('Модерация').getAttribute('tabindex')).toBe('-1')
-    expect(getTab('Стиль').getAttribute('tabindex')).toBe('-1')
 
-    fireEvent.click(getTab('Стиль'))
+    fireEvent.click(getTab('Модерация'))
 
     expect(getTab('Редактор').getAttribute('tabindex')).toBe('-1')
-    expect(getTab('Стиль').getAttribute('tabindex')).toBe('0')
+    expect(getTab('Модерация').getAttribute('tabindex')).toBe('0')
   })
 
   it('переключает вкладки стрелками и Home/End', () => {
@@ -132,21 +136,18 @@ describe('SettingsTab: полоса вкладок', () => {
     expect(getTab('Модерация').getAttribute('aria-selected')).toBe('true')
     expect(document.activeElement).toBe(getTab('Модерация'))
 
-    fireEvent.keyDown(getTab('Модерация'), { key: 'ArrowRight' })
-    expect(getTab('Стиль').getAttribute('aria-selected')).toBe('true')
-
     // Стрелка вправо с последней вкладки возвращается к первой.
-    fireEvent.keyDown(getTab('Стиль'), { key: 'ArrowRight' })
+    fireEvent.keyDown(getTab('Модерация'), { key: 'ArrowRight' })
     expect(getTab('Редактор').getAttribute('aria-selected')).toBe('true')
 
     fireEvent.keyDown(getTab('Редактор'), { key: 'ArrowLeft' })
-    expect(getTab('Стиль').getAttribute('aria-selected')).toBe('true')
+    expect(getTab('Модерация').getAttribute('aria-selected')).toBe('true')
 
-    fireEvent.keyDown(getTab('Стиль'), { key: 'Home' })
+    fireEvent.keyDown(getTab('Модерация'), { key: 'Home' })
     expect(getTab('Редактор').getAttribute('aria-selected')).toBe('true')
 
     fireEvent.keyDown(getTab('Редактор'), { key: 'End' })
-    expect(getTab('Стиль').getAttribute('aria-selected')).toBe('true')
+    expect(getTab('Модерация').getAttribute('aria-selected')).toBe('true')
   })
 
   it('ставит полосу под выбранную вкладку', () => {
@@ -165,7 +166,7 @@ describe('SettingsTab: полоса вкладок', () => {
   it('не двигает полосу, пока ширина вкладок неизвестна', () => {
     renderTab()
 
-    fireEvent.click(getTab('Стиль'))
+    fireEvent.click(getTab('Модерация'))
 
     expect(selectionTransform()).toBe('')
   })
@@ -254,22 +255,6 @@ describe('SettingsTab: содержимое раздела «Модерация�
     within(getPanel()).getByRole('switch', { name: 'Фильтр истории правок' }).click()
 
     expect(setIsEnabled).toHaveBeenCalledWith(false)
-  })
-})
-
-describe('SettingsTab: содержимое раздела «Стиль»', () => {
-  afterEach(cleanup)
-
-  it('содержит настройку обводки контура загруженного объекта', () => {
-    renderTab()
-    fireEvent.click(getTab('Стиль'))
-
-    const panel = getPanel()
-
-    expect(
-      within(panel).getByRole('textbox', { name: 'Обводка контура загруженного объекта' }),
-    ).toBeTruthy()
-    expect(within(panel).getByRole('button', { name: 'Применить' })).toBeTruthy()
   })
 })
 

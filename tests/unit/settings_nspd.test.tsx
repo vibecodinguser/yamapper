@@ -152,8 +152,8 @@ it('переключает на «Редактор» по сообщению х�
   props.nspdButton.isEnabled = true
 
   const { container } = render(<SettingsTab {...props} />, { wrapper: LocaleProvider })
-  fireEvent.click(screen.getByRole('tab', { name: 'Стиль' }))
-  expect(screen.getByRole('tabpanel').id).toBe('settings-panel-style')
+  fireEvent.click(screen.getByRole('tab', { name: 'Модерация' }))
+  expect(screen.getByRole('tabpanel').id).toBe('settings-panel-moderation')
 
   act(() => {
     window.dispatchEvent(

@@ -116,7 +116,10 @@ export const SettingsTab = ({
   const tabs: readonly SettingsTabDescriptor[] = [
     { id: 'editing', label: t('settings.editing') },
     { id: 'moderation', label: t('settings.moderation') },
-    { id: 'style', label: t('settings.style') },
+    // Вкладка «Стиль» временно скрыта: вернёмся к её развитию позже.
+    // Панель (`stylePanel`) и сам раздел оставлены на месте, чтобы вернуть
+    // вкладку одной строкой.
+    // { id: 'style', label: t('settings.style') },
   ]
 
   // Активная вкладка не запоминается: попап собирается заново при каждом
