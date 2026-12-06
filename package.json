@@ -2,7 +2,7 @@
   "name": "YaMapper",
   "description": "Дополнительные инструменты редактора НЯК",
   "private": true,
-  "version": "3.0.1",
+  "version": "3.0",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "scripts": {

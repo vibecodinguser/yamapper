@@ -53,7 +53,7 @@ TASK.md
 # Глоссарий живёт в хранилище документации; в корне — симлинк на docs/GLOSSARY.md.
 /GLOSSARY.md
 # Документация (ADR, чеклисты, планы) живёт в Obsidian-хранилище
-# ~/Documents/AlladinCave/Projects/YaMapper и подключена симлинком docs/.
+# ~/Documents/AlladinCave/Projects/YaMapper/dev и подключена симлинком docs/.
 # В репозиторий не попадает: он публичный, документация — приватная.
 # Общая справка для пользователей — в docs-site/.
 /docs
