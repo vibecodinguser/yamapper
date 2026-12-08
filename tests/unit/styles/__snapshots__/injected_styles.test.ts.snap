@@ -140,7 +140,7 @@ exports[`инжектируемые стили > notes-panel: текст не м
 `;
 
 exports[`инжектируемые стили > object-tracker: текст не менялся 1`] = `
-"#yamapper-object-tracker-panel,.nmap-ot-panel{display:flex;flex-direction:column;gap:12px;padding:12px;font-family:"Yandex Sans Text","YS Text",-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:13px;line-height:1.35;color:inherit;text-align:left;background:transparent;box-sizing:border-box;width:100%;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;}
+"#yamapper-object-tracker-panel,.nmap-ot-panel{display:flex;flex-direction:column;gap:12px;padding:12px;font-family:"Yandex Sans Text","YS Text",-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-size:13px;line-height:1.35;color:inherit;text-align:left;background:transparent;box-sizing:border-box;width:100%;min-height:0;max-height:calc(100vh - 226px);overflow:hidden;overscroll-behavior:contain;}
 #yamapper-object-tracker-panel *,.nmap-ot-panel *{box-sizing:border-box;}
 #yamapper-object-tracker-panel:focus-visible,.nmap-ot-panel:focus-visible{outline:var(--nmap-focus-outline);outline-offset:1px;}
 #yamapper-object-tracker-tab{cursor:pointer;user-select:none;white-space:nowrap;}
@@ -171,7 +171,13 @@ exports[`инжектируемые стили > object-tracker: текст не
 .nmap-ot-modes .nmap-ot-mode:hover,.nmap-ot-modes .nmap-ot-mode.nmap-ot-mode_active{color:var(--tabs-bar__bar_selected--font-color,#000000);}
 .nmap-ot-modes .nmap-ot-mode.nmap-ot-mode_active{cursor:default;font-weight:inherit;}
 .nmap-ot-modes .nmap-ot-modes__selection{background:var(--tabs-bar__selection--color,var(--nmap-accent));height:2px;left:0;margin-top:-2px;position:absolute;bottom:0;width:1px;display:block;transition:all 0.3s ease-out;}
-.nmap-ot-body{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;}
+.nmap-ot-body{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.nmap-ot-body::-webkit-scrollbar{width:4px;}
+.nmap-ot-body::-webkit-scrollbar-track{background:transparent;}
+.nmap-ot-body::-webkit-scrollbar-thumb{border-radius:2px;background:rgb(0 0 0 / 40%);}
+.nmap-ot-body::-webkit-scrollbar-thumb:hover{background:rgb(0 0 0 / 60%);}
+@supports not selector(::-webkit-scrollbar){.nmap-ot-body{scrollbar-width:thin;scrollbar-color:rgb(0 0 0 / 40%) transparent;}
+}
 .nmap-ot-body_cards{margin:0 -12px;gap:0;}
 .nmap-ot-body_cards .nk-event-view__event{padding-left:16px;padding-right:16px;}
 .nmap-ot-empty{padding:8px 0 12px;color:var(--nmap-text-muted);text-align:left;}

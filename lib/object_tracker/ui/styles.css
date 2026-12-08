@@ -17,9 +17,20 @@
       background: transparent;
       box-sizing: border-box;
       width: 100%;
+
+      /*
+       * Высоту панель берёт по содержимому: родитель в острове редактора не
+       * flex-колонка с ограниченной высотой, и `height: 0` с `flex: 1 1 auto`
+       * просто сворачивал панель в ноль. Ограничение даёт `max-height` — замер
+       * острова: 70px сверху, шапка с полосой вкладок 86px, 70px снизу, а
+       * когда содержимое меньше, панель остаётся компактной.
+       */
       min-height: 0;
-      flex: 1 1 auto;
-      overflow: auto;
+      max-height: calc(100vh - 226px);
+
+      /* Прокрутка принадлежит списку: шапка с полем добавления и переключатель
+         режимов остаются на месте, как шапка нативных лент. */
+      overflow: hidden;
       overscroll-behavior: contain;
     }
     #yamapper-object-tracker-panel *,
@@ -234,6 +245,45 @@
       gap: 8px;
       flex: 1 1 auto;
       min-height: 0;
+
+      /* Список — единственная прокручиваемая часть панели, поэтому тянуть его
+         должен он сам, а не обрезающая панель. Стандартные scrollbar-свойства
+         живут в @supports ниже: в Chromium они отключили бы стилизацию через
+         ::-webkit-scrollbar и вернули системную полосу ~11px. */
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /*
+     * Скроллбар списка — как у нативного nk-scrollable в «Моих правках»
+     * (замер живой страницы 08.12.2026): ползунок 4px, радиус 2px, вплотную
+     * к правому краю списка, заливка #000 с прозрачностью .4, трек
+     * прозрачный. Сайдбар не получает класс nk-scrollable_view_dark, поэтому
+     * в тёмной теме ползунок тоже тёмный.
+     *
+     * Рамки и отступы здесь не задаём: любая рамка добавляется к 4px и
+     * полоса становится заметно толще нативной.
+     */
+    .nmap-ot-body::-webkit-scrollbar {
+      width: 4px;
+    }
+    .nmap-ot-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .nmap-ot-body::-webkit-scrollbar-thumb {
+      border-radius: 2px;
+      background: rgb(0 0 0 / 40%);
+    }
+    .nmap-ot-body::-webkit-scrollbar-thumb:hover {
+      background: rgb(0 0 0 / 60%);
+    }
+
+    /* Firefox не знает ::-webkit-scrollbar — ему нужен стандартный тонкий. */
+    @supports not selector(::-webkit-scrollbar) {
+      .nmap-ot-body {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(0 0 0 / 40%) transparent;
+      }
     }
 
     /*
