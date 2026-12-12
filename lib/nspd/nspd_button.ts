@@ -47,7 +47,7 @@ export const buildNspdMapUrl = (href: string): string | null => {
     theme_id: '1',
     baseLayerId: '36347',
     is_copy_url: 'true',
-    active_layers: '875831',
+    active_layers: '36048',
   })
 
   return `https://nspd.gov.ru/map?${params.toString()}`

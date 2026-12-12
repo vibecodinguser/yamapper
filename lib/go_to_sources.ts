@@ -17,7 +17,7 @@ export type GoToSource = {
 export const GO_TO_SOURCES: Record<string, GoToSource> = {
   Rosreestr: {
     linkTemplate:
-      'https://nspd.gov.ru/map?thematic=PKK&coordinate_x={lon}&coordinate_y={lat}&zoom={zoom}&theme_id=1&baseLayerId=36347&is_copy_url=true&active_layers=875831',
+      'https://nspd.gov.ru/map?thematic=PKK&coordinate_x={lon}&coordinate_y={lat}&zoom={zoom}&theme_id=1&baseLayerId=36347&is_copy_url=true&active_layers=36048',
     maxZoom: 20,
     convert: true,
     displayName: 'Портал НСПД',
