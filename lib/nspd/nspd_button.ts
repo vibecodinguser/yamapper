@@ -45,7 +45,7 @@ export const buildNspdMapUrl = (href: string): string | null => {
     coordinate_y: coordinateY.toFixed(7),
     zoom: String(zoom),
     theme_id: '1',
-    baseLayerId: '235',
+    baseLayerId: '36347',
     is_copy_url: 'true',
     active_layers: '875831',
   })

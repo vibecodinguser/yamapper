@@ -198,7 +198,7 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
 
       const nspdUrl =
         buildNspdMapUrl(window.location.href) ??
-        'https://nspd.gov.ru/map?thematic=PKK&theme_id=1&baseLayerId=235&is_copy_url=true&active_layers=875831'
+        'https://nspd.gov.ru/map?thematic=PKK&theme_id=1&baseLayerId=36347&is_copy_url=true&active_layers=875831'
       // Решение принимает background: сайт НСПД при выданном доступе или
       // настройки с кнопкой «Разрешить доступ», если доступа ещё нет.
       void openNspdTarget(nspdUrl)

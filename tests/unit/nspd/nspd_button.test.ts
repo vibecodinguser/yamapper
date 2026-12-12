@@ -20,7 +20,7 @@ describe('NSPD button', () => {
     expect(url.pathname).toBe('/map')
     expect(url.searchParams.get('thematic')).toBe('PKK')
     expect(url.searchParams.get('theme_id')).toBe('1')
-    expect(url.searchParams.get('baseLayerId')).toBe('235')
+    expect(url.searchParams.get('baseLayerId')).toBe('36347')
     expect(url.searchParams.get('active_layers')).toBe('875831')
     expect(url.searchParams.get('zoom')).toBe('15')
     expect(Number(url.searchParams.get('coordinate_x'))).toBeGreaterThan(4_000_000)
