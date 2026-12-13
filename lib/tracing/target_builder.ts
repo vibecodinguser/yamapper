@@ -51,7 +51,24 @@ export const buildTracingTargets = (
         getId: () => id,
         getGeometry: () => geometry,
       })
-      targets.push({ payload, geometry, candidate })
+
+      let minLongitude = payload.coordinates[0][0]
+      let maxLongitude = minLongitude
+      let minLatitude = payload.coordinates[0][1]
+      let maxLatitude = minLatitude
+      for (const [longitude, latitude] of payload.coordinates) {
+        if (longitude < minLongitude) minLongitude = longitude
+        if (longitude > maxLongitude) maxLongitude = longitude
+        if (latitude < minLatitude) minLatitude = latitude
+        if (latitude > maxLatitude) maxLatitude = latitude
+      }
+
+      targets.push({
+        payload,
+        geometry,
+        candidate,
+        bounds: { minLongitude, maxLongitude, minLatitude, maxLatitude },
+      })
     } catch {}
   }
 
@@ -67,7 +84,34 @@ export const findNearestTracingTarget = (
   let nearest: { target: TracingTarget; distance: number } | null = null
 
   try {
+    /*
+     * Сначала отсеиваем цели по прямоугольнику: у записи Блокнота бывают сотни
+     * полигонов с тысячами вершин, и полный перебор всех рёбер на каждое
+     * движение курсора стоил бы сотни миллисекунд. Проекция четырёх углов
+     * несравнимо дешевле обхода колец.
+     */
+    const zoom = map.getZoom()
+    const projection = map.options.get('projection')
+    const cursorPixels = projection.toGlobalPixels(coordinates, zoom)
+    const margin = Number.isFinite(hotspotWidth) ? hotspotWidth : 0
+
     for (const tracingTarget of targets) {
+      const { minLongitude, maxLongitude, minLatitude, maxLatitude } = tracingTarget.bounds
+      const cornerA = projection.toGlobalPixels([minLongitude, minLatitude], zoom)
+      const cornerB = projection.toGlobalPixels([maxLongitude, maxLatitude], zoom)
+      const minX = Math.min(cornerA[0], cornerB[0]) - margin
+      const maxX = Math.max(cornerA[0], cornerB[0]) + margin
+      const minY = Math.min(cornerA[1], cornerB[1]) - margin
+      const maxY = Math.max(cornerA[1], cornerB[1]) + margin
+      if (
+        cursorPixels[0] < minX ||
+        cursorPixels[0] > maxX ||
+        cursorPixels[1] < minY ||
+        cursorPixels[1] > maxY
+      ) {
+        continue
+      }
+
       const snap = findTargetSnap(coordinates, tracingTarget.payload.coordinates, map, hotspotWidth)
       if (snap && (!nearest || snap.distance < nearest.distance)) {
         nearest = { target: tracingTarget, distance: snap.distance }

@@ -19,6 +19,7 @@ import {
   NMAPS_START_PICK_POINT_EVENT,
 } from '@/lib/nmaps_pick_point_notify'
 import { notifyNmapsUrlChange } from '@/lib/nmaps_url_notify'
+import { startNotebookTraceSync } from '@/lib/notebook_trace_sync'
 import {
   collectPolygonTargets,
   NMAPS_RENDER_NOTES_EVENT,
@@ -27,6 +28,7 @@ import {
   parseLayerInput,
   parseNoteSelection,
 } from '@/lib/notes_layer'
+import type { PolygonSnapTarget } from '@/lib/tracing/types'
 
 let globalActiveMapInstance: YmapsMapLike | null = null
 
@@ -196,6 +198,18 @@ export default defineContentScript({
 
     document.addEventListener(NMAPS_MAP_RESIZE_EVENT, (e) => requestMapRepaint(e, getActiveMap))
 
+    /*
+     * Цели трассировки приходят из двух независимых источников: заметки
+     * расширения и полигоны нативного Блокнота. Адаптер принимает один список,
+     * поэтому оба набора держим рядом и объединяем при любом изменении.
+     */
+    let noteTargets: PolygonSnapTarget[] = []
+    let notebookTargets: PolygonSnapTarget[] = []
+
+    const applyTracingTargets = (): void => {
+      tracingAdapter.setTargets([...noteTargets, ...notebookTargets])
+    }
+
     document.addEventListener(NMAPS_RENDER_NOTES_EVENT, (event: Event) => {
       const input = parseLayerInput((event as CustomEvent).detail)
       if (!input) return
@@ -203,8 +217,19 @@ export default defineContentScript({
 
       // Нативная трассировка умеет притягиваться только к полигонам: отдаём ей
       // контуры заметок, чтобы инструмент редактора работал по ним.
-      tracingAdapter.setTargets(collectPolygonTargets(input))
+      noteTargets = collectPolygonTargets(input)
+      applyTracingTargets()
     })
+
+    // Контуры, загруженные в Блокнот картографа: геометрию отдаёт трекер.
+    const notebookTraceSync = startNotebookTraceSync({
+      globalObject: globalThis as unknown as Record<string, unknown>,
+      onTargets: (targets: PolygonSnapTarget[]) => {
+        notebookTargets = targets
+        applyTracingTargets()
+      },
+    })
+    globalThis.addEventListener('pagehide', () => notebookTraceSync.stop(), { once: true })
 
     document.addEventListener(NMAPS_SELECT_NOTE_EVENT, (event: Event) => {
       const noteId = parseNoteSelection((event as CustomEvent).detail)

@@ -63,6 +63,14 @@ type WebpackFactory = (
   require: unknown,
 ) => void
 
+/** Полигон, который «Блокнот» отдаёт сервису трекера в тестах. */
+const FAKE_NOTEBOOK_RING: Coordinate[] = [
+  [200, 0],
+  [300, 0],
+  [300, 100],
+  [200, 0],
+]
+
 const installFakeNmapsModules = (): void => {
   const globalObject = globalThis as typeof globalThis & {
     webpackChunknmaps?: [number[], Record<string, WebpackFactory>][]
@@ -85,9 +93,25 @@ const installFakeNmapsModules = (): void => {
       61653: (_module, exports) => {
         exports.A = FakeHotspot
       },
+      7006: (_module, exports) => {
+        const trackerService = {
+          getTrack: () => Promise.resolve({ paths: { notebook: FAKE_NOTEBOOK_RING }, points: {} }),
+        }
+        let container: Record<string, unknown>
+        container = {
+          get: (name: string) => {
+            if (name === 'di-container') return container
+            if (name === 'tracker-service') return trackerService
+            return null
+          },
+          registerType: () => {},
+          instantiate: () => {},
+        }
+        exports.A = container
+      },
     },
   ])
-  for (const moduleId of ['48590', '61653']) {
+  for (const moduleId of ['48590', '61653', '7006']) {
     const module = { exports: {} as Record<string, unknown> }
     factories[moduleId](module, module.exports, vi.fn())
   }
@@ -173,7 +197,7 @@ describe('nmaps-location-main.content', () => {
     document.body.appendChild(mapElement)
 
     runMain()
-    vi.runAllTimers()
+    vi.advanceTimersByTime(500)
 
     boundsHandlers.boundschange?.()
 
@@ -200,7 +224,7 @@ describe('nmaps-location-main.content', () => {
     document.body.appendChild(mapElement)
 
     runMain()
-    vi.runAllTimers()
+    vi.advanceTimersByTime(500)
 
     resizeSpy.mockClear()
     document.dispatchEvent(new CustomEvent(NMAPS_MAP_RESIZE_EVENT))
@@ -226,7 +250,7 @@ describe('nmaps-location-main.content', () => {
     document.body.appendChild(mapElement)
 
     runMain()
-    vi.runAllTimers()
+    vi.advanceTimersByTime(500)
     installFakeNmapsModules()
 
     const leftRing = [
@@ -258,6 +282,74 @@ describe('nmaps-location-main.content', () => {
     )
     expect(withoutTarget).toEqual([])
     expect(document.querySelector('[data-nmap-snap-marker]')).toBeNull()
+  })
+
+  it('объединяет контуры заметок и Блокнота, не теряя ни один источник', async () => {
+    const mapInstance = {
+      getCenter: () => [37.6, 55.7] as [number, number],
+      getZoom: () => 18,
+      events: { add: vi.fn(), remove: vi.fn() },
+      options: {
+        get: () => ({
+          toGlobalPixels: (coordinates: Coordinate) => coordinates,
+        }),
+      },
+    }
+    const mapElement = document.createElement('div')
+    mapElement.className = 'nk-map ymaps-map'
+    ;(mapElement as unknown as Record<string, unknown>).__ymaps_map = mapInstance
+    document.body.appendChild(mapElement)
+
+    runMain()
+    vi.advanceTimersByTime(500)
+    installFakeNmapsModules()
+
+    const leftRing = [
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 0],
+    ]
+
+    // Полигон «Блокнота» приходит из сервиса трекера (модуль 7006).
+    const tracker = document.createElement('div')
+    tracker.className = 'nk-map-layers-control-view__layer_id_tracker nk-menu-item_checked'
+    tracker.innerHTML = `
+      <div class="nk-tracker-settings-view__track-selector">
+        <span class="nk-button__text">Заметки от 13.12.2026</span>
+      </div>
+    `
+    document.body.appendChild(tracker)
+    await vi.advanceTimersByTimeAsync(2000)
+
+    // Заметка расширения — слева, полигон Блокнота — справа.
+    document.dispatchEvent(
+      renderNotesEvent([polygonNote('left')], {
+        left: { kind: 'Polygon', coords: leftRing },
+      }),
+    )
+
+    const nearNote = await new FakeHotspot().getGeoObjectsByCoords([40, 6])
+    const nearNotebook = await new FakeHotspot().getGeoObjectsByCoords([240, 6])
+
+    expect(nearNote.map((item) => (item as { getId: () => string }).getId())).toContain(
+      'yamapper:note:left',
+    )
+    expect(nearNotebook.map((item) => (item as { getId: () => string }).getId())).toContain(
+      'yamapper:note:notebook',
+    )
+
+    // Перерисовка заметок без полигонов не должна снимать цели Блокнота.
+    document.dispatchEvent(renderNotesEvent([], {}))
+    const notebookAfterNotesReset = await new FakeHotspot().getGeoObjectsByCoords([240, 6])
+    expect(
+      notebookAfterNotesReset.map((item) => (item as { getId: () => string }).getId()),
+    ).toContain('yamapper:note:notebook')
+
+    // Выключение слоя снимает только цели Блокнота.
+    tracker.classList.remove('nk-menu-item_checked')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(await new FakeHotspot().getGeoObjectsByCoords([240, 6])).toEqual([])
   })
 
   it('перехватывает карту через ymaps.modules и активирует трассировку без DOM-свойств', async () => {
@@ -295,7 +387,7 @@ describe('nmaps-location-main.content', () => {
     ;(globalThis as unknown as Record<string, unknown>).ymaps = fakeYmaps
 
     runMain()
-    vi.runAllTimers()
+    vi.advanceTimersByTime(500)
     installFakeNmapsModules()
 
     // Экземпляр создается модульной системой Яндекса без привязки к DOM

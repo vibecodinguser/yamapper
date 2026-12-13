@@ -73,6 +73,13 @@ export type TracingTarget = {
   payload: PolygonSnapTarget
   geometry: NativeGeometry
   candidate: NativeCandidate
+  /** Прямоугольник кольца в градусах: по нему отсеиваются заведомо далёкие цели. */
+  bounds: {
+    minLongitude: number
+    maxLongitude: number
+    minLatitude: number
+    maxLatitude: number
+  }
 }
 
 export type NativeTracingAdapterOptions = {
