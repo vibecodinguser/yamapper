@@ -125,14 +125,20 @@ const AUTH_FLOW_POLL_MS = 250
 let authFlowInFlight = false
 
 /**
- * Сообщение для диагностики: по нему видно, почему продление не случилось.
+ * Сообщение для диагностики: почему продление, которое уже требовалось,
+ * не случилось.
+ *
+ * Штатный случай «срок ещё не подошёл» намеренно не логируется: функция
+ * вызывается на каждое открытие заметок, и строка была бы шумом. Сюда
+ * попадают только реальные отказы — вышел пользователь, нет разрешений,
+ * недавняя неудачная попытка.
  *
  * `console.info`, а не `debug`: политика «Default» в DevTools не показывает
  * подробный уровень, и ручной прогон оставался бы без подсказки.
  *
  * В строку кладётся то, что функция **реально прочитала** из хранилища, а не
  * то, что помнит человек: при ручном прогоне это единственный способ отличить
- * «срок ещё не подошёл» от «в хранилище лежит не та дата».
+ * «продления не было» от «в хранилище лежит не та дата».
  */
 const logRenewSkip = (reason: string, expiry: { expiresAt: number }): void => {
   const expires = new Date(expiry.expiresAt).toISOString()
@@ -178,11 +184,9 @@ export const renewStoredAuthIfDue = async ({
   const stored = await getStoredAuth()
   if (!stored?.expiry) return
   const moment = now()
-  if (!shouldRenewToken({ expiry: stored.expiry, now: moment })) {
-    const daysLeft = Math.round((stored.expiry.expiresAt - moment) / (24 * 60 * 60 * 1000))
-    logRenewSkip(`до истечения ${daysLeft} дн.`, stored.expiry)
-    return
-  }
+  // Срок ещё далёк — это штатное состояние, а не отказ: продление вызывается
+  // на каждое открытие заметок, и строка в консоли была бы шумом.
+  if (!shouldRenewToken({ expiry: stored.expiry, now: moment })) return
   if (lastRenewAttemptAt !== null && moment - lastRenewAttemptAt < RENEW_RETRY_MS) {
     logRenewSkip('прошлая попытка была недавно', stored.expiry)
     return

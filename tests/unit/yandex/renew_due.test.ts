@@ -89,7 +89,7 @@ describe('renewStoredAuthIfDue', () => {
     expect(mocks.launchYandexAuth).not.toHaveBeenCalled()
   })
 
-  it('в лог попадает дата, которую функция прочитала из хранилища', async () => {
+  it('молчит, пока до истечения далеко: штатное состояние не логируется', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {})
     await saveAuth({
       token: 'stored-token',
@@ -99,11 +99,9 @@ describe('renewStoredAuthIfDue', () => {
 
     await renewStoredAuthIfDue({ now: () => NOW })
 
-    // Ручной прогон сверяет эту строку с тем, что видит в `storage.local`:
-    // без даты «до истечения 338 дн.» не отличить от чужой записи.
-    expect(info).toHaveBeenCalledWith(
-      expect.stringContaining(new Date(NOW + 300 * DAY_MS).toISOString()),
-    )
+    // Продление вызывается на каждое открытие заметок: строка «до истечения
+    // N дн.» забивала бы консоль и ничего не сообщала.
+    expect(info).not.toHaveBeenCalled()
     info.mockRestore()
   })
 })
