@@ -21,8 +21,7 @@ describe('кнопка настроек слоя в строке меню', () =
     expect(plain.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).toBeNull()
     expect(google.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
     expect(earth.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
-    // У HERE слой задаётся настройкой самого сайта, а не ссылкой.
-    expect(here.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).toBeNull()
+    expect(here.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
   })
 
   it('подставляет название службы в подпись кнопки', () => {
@@ -33,6 +32,10 @@ describe('кнопка настроек слоя в строке меню', () =
 
     expect(gearGoogle?.getAttribute('aria-label')).toBe('Слой Google Maps')
     expect(gearEarth?.getAttribute('aria-label')).toBe('Слой Google Earth')
+    const here = createMenuItemElement({ name: 'Here', active: true }, '', 'ru', ARIA_LABEL)
+    expect(
+      here.querySelector<HTMLElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)?.getAttribute('aria-label'),
+    ).toBe('Слой Here Maps')
   })
 
   it('повторяет нативную ручку настроек слоя: класс кнопки и стрелка', () => {
@@ -63,9 +66,10 @@ describe('кнопка настроек слоя в строке меню', () =
     const withGear = rows.filter((row) => row.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`))
     expect(withGear.map((row) => row.id)).toEqual([
       'nmapUploaderGoToLinkGoogle',
+      'nmapUploaderGoToLinkHere',
       'nmapUploaderGoToLinkGoogleEarth',
     ])
-    expect(withGear).toHaveLength(2)
+    expect(withGear).toHaveLength(3)
     expect(withGear.length).toBeLessThan(GO_TO_SOURCE_NAMES.length)
   })
 })

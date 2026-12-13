@@ -12,7 +12,7 @@ const MOSCOW = { longitude: 37.6, latitude: 55.7, zoom: 12 }
 
 describe('варианты слоя источника', () => {
   it('включает только HTTPS во всех вариантах служб', () => {
-    for (const name of ['Google', 'GoogleEarth']) {
+    for (const name of ['Google', 'Here', 'GoogleEarth']) {
       for (const template of Object.values(GO_TO_SOURCES[name].variants ?? {})) {
         expect(template).toMatch(/^https:\/\//u)
       }
@@ -20,7 +20,7 @@ describe('варианты слоя источника', () => {
   })
 
   it('считает спутник слоем по умолчанию у служб с выбором', () => {
-    for (const name of ['Google', 'GoogleEarth']) {
+    for (const name of ['Google', 'Here', 'GoogleEarth']) {
       expect(GO_TO_SOURCES[name].defaultVariant).toBe(LAYER_SATELLITE_VARIANT)
     }
   })
@@ -61,12 +61,12 @@ describe('варианты слоя источника', () => {
   })
 
   describe('Here', () => {
-    it('не задаёт слой ссылкой: его хранит сам сайт', () => {
-      // HERE WeGo берёт слой из localStorage и игнорирует параметры URL,
-      // поэтому у службы нет вариантов и ссылка одна.
-      expect(GO_TO_SOURCES.Here.variants).toBeUndefined()
+    it('задаёт слой параметром t из документированного формата share-ссылок', () => {
+      expect(buildGoToLink(GO_TO_SOURCES.Here, MOSCOW, new Date(), LAYER_SATELLITE_VARIANT)).toBe(
+        'https://wego.here.com/?map=55.7,37.6,12&t=satellite&x=ep',
+      )
       expect(buildGoToLink(GO_TO_SOURCES.Here, MOSCOW, new Date(), LAYER_MAP_VARIANT)).toBe(
-        'https://wego.here.com/?map=55.7,37.6,12&x=ep',
+        'https://wego.here.com/?map=55.7,37.6,12&t=normal&x=ep',
       )
     })
   })
@@ -106,13 +106,14 @@ describe('варианты слоя источника', () => {
 
   it('определяет службы с выбором слоя', () => {
     expect(hasGoToSourceVariants('Google')).toBe(true)
-    expect(hasGoToSourceVariants('Here')).toBe(false)
+    expect(hasGoToSourceVariants('Here')).toBe(true)
     expect(hasGoToSourceVariants('GoogleEarth')).toBe(true)
     expect(hasGoToSourceVariants('2GIS')).toBe(false)
     expect(getGoToSourceVariantKeys('GoogleEarth')).toEqual([
       LAYER_SATELLITE_VARIANT,
       LAYER_MAP_VARIANT,
     ])
+    expect(getGoToSourceVariantKeys('Here')).toEqual([LAYER_SATELLITE_VARIANT, LAYER_MAP_VARIANT])
     expect(getGoToSourceVariantKeys('2GIS')).toEqual([])
   })
 })

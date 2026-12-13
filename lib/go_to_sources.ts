@@ -108,11 +108,16 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     displayName: 'Copernicus',
   },
   Here: {
-    // Слой HERE WeGo задаётся не ссылкой, а настройкой в localStorage самого
-    // сайта (`here_web:map-options`): параметры `,satellite` и `,normal` в URL
-    // игнорируются, поэтому выбора слоя у службы нет — открывается тот слой,
-    // который пользователь выбрал в HERE.
-    linkTemplate: 'https://wego.here.com/?map={lat},{lon},{zoom}&x=ep',
+    // Слой HERE WeGo задаётся параметром `t` из документированного формата
+    // share-ссылок: `t=satellite` включает снимок, `t=normal` — схему.
+    // Параметр `,satellite` в конце `map=` HERE игнорирует, поэтому раньше
+    // выбор слоя не работал.
+    linkTemplate: 'https://wego.here.com/?map={lat},{lon},{zoom}&t=satellite&x=ep',
+    variants: {
+      [LAYER_SATELLITE_VARIANT]: 'https://wego.here.com/?map={lat},{lon},{zoom}&t=satellite&x=ep',
+      [LAYER_MAP_VARIANT]: 'https://wego.here.com/?map={lat},{lon},{zoom}&t=normal&x=ep',
+    },
+    defaultVariant: LAYER_SATELLITE_VARIANT,
     displayName: 'Here Maps',
   },
   Etomesto: {

@@ -35,13 +35,15 @@ describe('выбранные слои служб в хранилище', () => {
       [LAYER_VARIANTS_STORAGE_KEY]: {
         Google: 'satellite-plus',
         Unknown: LAYER_SATELLITE_VARIANT,
-        // У HERE слоя в ссылке нет — запись для него не должна сохраняться.
         Here: LAYER_SATELLITE_VARIANT,
         GoogleEarth: LAYER_SATELLITE_VARIANT,
       },
     })
 
-    expect(await readLayerVariants()).toEqual({ GoogleEarth: LAYER_SATELLITE_VARIANT })
+    expect(await readLayerVariants()).toEqual({
+      Here: LAYER_SATELLITE_VARIANT,
+      GoogleEarth: LAYER_SATELLITE_VARIANT,
+    })
   })
 
   it('приводит мусор в хранилище к пустому состоянию', () => {
