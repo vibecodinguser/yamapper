@@ -1,13 +1,15 @@
 import { GoToToolbarController, loadGoToToolbarSettings, repairToolbarIcons } from '@/lib/go_to'
 import {
-  applyLayerVariants,
   hideGoToMenu,
-  loadLayerVariants,
   openGoToLink,
   renderMenuItems,
   showGoToMenu,
 } from '@/lib/go_to/menu_controller'
-import { LAYER_VARIANTS_STORAGE_KEY } from '@/lib/go_to_layer_variants'
+import {
+  applyLayerVariants,
+  LAYER_VARIANTS_STORAGE_KEY,
+  loadLayerVariants,
+} from '@/lib/go_to_layer_variants'
 import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
 import { GO_TO_MENU_ENABLED_STORAGE_KEY } from '@/lib/go_to_settings'
 import { GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/go_to_split_button'

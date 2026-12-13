@@ -1,5 +1,5 @@
 /**
- * Попап выбора слоя службы (Google Maps, Google Earth).
+ * Попап выбора слоя службы: общий для всех служб с вариантами подложки.
  *
  * Кнопка настроек слоя живёт в строке службы, а сам список — отдельный
  * `nk-popup`, прижатый к её правому краю. Список вложен в меню геосервисов
@@ -17,7 +17,7 @@ import {
 } from '@/lib/go_to/menu_dom'
 import { getOwnedElementById } from '@/lib/go_to/ownership'
 
-export const GO_TO_LAYER_POPUP_VISIBLE_CLASS = 'yamapper-goto-layer--visible'
+const GO_TO_LAYER_POPUP_VISIBLE_CLASS = 'yamapper-goto-layer--visible'
 
 const VIEWPORT_MARGIN = 8
 /** Нативный список подслоёв отделён от панели слоёв зазором в 1 px. */

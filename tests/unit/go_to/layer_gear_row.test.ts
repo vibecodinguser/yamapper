@@ -7,24 +7,22 @@ import {
   GO_TO_LAYER_GEAR_CLASS,
   GO_TO_LAYER_PREVIEW_CLASS,
 } from '@/lib/go_to/menu_dom'
-import { GO_TO_SOURCE_NAMES } from '@/lib/go_to_sources'
+import { GO_TO_SOURCE_NAMES, getGoToSourceDisplayName } from '@/lib/go_to_sources'
 
-const ARIA_LABEL = 'Слой {name}'
+/** Подпись кнопки так, как её собирает контроллер меню: «Слой Google Maps». */
+const gearLabelFor = (name: string): string => `Слой ${getGoToSourceDisplayName(name)}`
 
 describe('кнопка настроек слоя в строке меню', () => {
   it('появляется у служб с вариантами слоя и только у них', () => {
-    const plain = createMenuItemElement({ name: 'Rosreestr', active: true }, '', 'ru', ARIA_LABEL)
-    const google = createMenuItemElement({ name: 'Google', active: true }, '', 'ru', ARIA_LABEL)
-    const here = createMenuItemElement({ name: 'Here', active: true }, '', 'ru', ARIA_LABEL)
-    const earth = createMenuItemElement({ name: 'GoogleEarth', active: true }, '', 'ru', ARIA_LABEL)
-    const bing = createMenuItemElement({ name: 'Bing', active: true }, '', 'ru', ARIA_LABEL)
-    const mapillary = createMenuItemElement(
-      { name: 'Mapillary', active: true },
-      '',
-      'ru',
-      ARIA_LABEL,
-    )
-    const strava = createMenuItemElement({ name: 'Strava', active: true }, '', 'ru', ARIA_LABEL)
+    const row = (name: string) =>
+      createMenuItemElement({ name, active: true }, '', 'ru', gearLabelFor(name))
+    const plain = row('Rosreestr')
+    const google = row('Google')
+    const here = row('Here')
+    const earth = row('GoogleEarth')
+    const bing = row('Bing')
+    const mapillary = row('Mapillary')
+    const strava = row('Strava')
 
     expect(plain.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).toBeNull()
     expect(google.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
@@ -35,22 +33,25 @@ describe('кнопка настроек слоя в строке меню', () =
     expect(strava.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
   })
 
-  it('подставляет название службы в подпись кнопки', () => {
-    const google = createMenuItemElement({ name: 'Google', active: true }, '', 'ru', ARIA_LABEL)
-    const earth = createMenuItemElement({ name: 'GoogleEarth', active: true }, '', 'ru', ARIA_LABEL)
-    const gearGoogle = google.querySelector<HTMLElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)
-    const gearEarth = earth.querySelector<HTMLElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)
+  it('берёт подпись кнопки из готовой строки, не подставляя имя само', () => {
+    const google = createMenuItemElement(
+      { name: 'Google', active: true },
+      '',
+      'ru',
+      'Слой Google Maps',
+    )
+    const gear = google.querySelector<HTMLElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)
 
-    expect(gearGoogle?.getAttribute('aria-label')).toBe('Слой Google Maps')
-    expect(gearEarth?.getAttribute('aria-label')).toBe('Слой Google Earth')
-    const here = createMenuItemElement({ name: 'Here', active: true }, '', 'ru', ARIA_LABEL)
-    expect(
-      here.querySelector<HTMLElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)?.getAttribute('aria-label'),
-    ).toBe('Слой Here Maps')
+    expect(gear?.getAttribute('aria-label')).toBe('Слой Google Maps')
   })
 
   it('повторяет нативную ручку настроек слоя: класс кнопки и стрелка', () => {
-    const google = createMenuItemElement({ name: 'Google', active: true }, '', 'ru', ARIA_LABEL)
+    const google = createMenuItemElement(
+      { name: 'Google', active: true },
+      '',
+      'ru',
+      gearLabelFor('Google'),
+    )
     const gear = google.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)
 
     expect(gear?.classList.contains('nk-map-layers-control-view__layer-settings-switcher')).toBe(
@@ -80,7 +81,7 @@ describe('кнопка настроек слоя в строке меню', () =
       'Bing',
       'Mapillary',
       'Strava',
-    ].map((name) => createMenuItemElement({ name, active: true }, '', 'ru', ARIA_LABEL))
+    ].map((name) => createMenuItemElement({ name, active: true }, '', 'ru', gearLabelFor(name)))
 
     const withGear = rows.filter((row) => row.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`))
     // Порядок строк в меню свой: кнопка следует за службой, а не за позицией.

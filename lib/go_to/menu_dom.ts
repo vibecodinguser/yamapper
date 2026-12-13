@@ -166,6 +166,8 @@ export const createMenuItemElement = (
   locale: Locale,
   gearAriaLabel?: string,
 ): HTMLDivElement => {
+  // `gearAriaLabel` — уже готовый текст подсказки («Слой Google Maps»):
+  // шаблон и подстановку имени службы разворачивает вызывающая сторона.
   const menuItem = document.createElement('div')
   menuItem.id = `${GO_TO_MENU_ITEM_ID_PREFIX}${item.name}`
   menuItem.className = GO_TO_MENU_ITEM_CLASS
@@ -180,10 +182,7 @@ export const createMenuItemElement = (
   // Кнопка настроек слоя — только у служб с вариантами слоя.
   if (hasGoToSourceVariants(item.name) && gearAriaLabel) {
     menuItem.classList.add('yamapper-menu__item--with-gear')
-    // Для подписи кнопки берём полное имя службы из источников (`Google Maps`,
-    // `Here Maps`, `Google Earth`), а не короткое имя строки.
-    const displayName = getGoToSourceDisplayName(item.name)
-    menuItem.appendChild(createLayerGearElement(gearAriaLabel.replace('{name}', displayName)))
+    menuItem.appendChild(createLayerGearElement(gearAriaLabel))
   }
 
   return markNmapOwned(menuItem)

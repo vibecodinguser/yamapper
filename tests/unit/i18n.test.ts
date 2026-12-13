@@ -14,7 +14,7 @@ assertMessagesShape(enMessages)
 /*
  * Ключи, которые код читает динамически, а не литералом:
  * имена геосервисов приходят из `go_to` и читаются `getGoToSourceDisplayName`,
- * а подписи слоёв Google собираются по ключу варианта.
+ * а подписи слоёв собираются по ключу варианта.
  */
 const DYNAMIC_KEYS = new Set([
   'goToSources.Rosreestr',

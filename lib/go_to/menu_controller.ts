@@ -11,12 +11,7 @@ import {
   restoreRowOrder,
   startDragSort,
 } from '@/lib/go_to/drag_sort'
-import {
-  closeLayerPopup,
-  GO_TO_LAYER_POPUP_VISIBLE_CLASS,
-  renderLayerPopup,
-  toggleLayerPopup,
-} from '@/lib/go_to/layer_popup'
+import { closeLayerPopup, renderLayerPopup, toggleLayerPopup } from '@/lib/go_to/layer_popup'
 import {
   createMenuItemElement,
   GO_TO_LAYER_GEAR_CLASS,
@@ -31,12 +26,7 @@ import {
 import { getOwnedElementById } from '@/lib/go_to/ownership'
 import { getServiceButton } from '@/lib/go_to/toolbar_mount'
 import { hideGoToTooltip, showGoToTooltip } from '@/lib/go_to_dom'
-import {
-  type LayerVariantsState,
-  normalizeLayerVariants,
-  readLayerVariants,
-  setLayerVariant,
-} from '@/lib/go_to_layer_variants'
+import { getActiveLayerVariant, selectLayerVariant } from '@/lib/go_to_layer_variants'
 import { buildGoToLink, getMapLocationFromUrl } from '@/lib/go_to_link'
 import {
   applyGoToVisibleOrder,
@@ -47,10 +37,9 @@ import {
 } from '@/lib/go_to_settings'
 import {
   GO_TO_SOURCES,
+  getGoToSourceDisplayName,
   getGoToSourceIconUrl,
   getGoToSourceVariantKeys,
-  hasGoToSourceVariants,
-  LAYER_SATELLITE_VARIANT,
 } from '@/lib/go_to_sources'
 import { GO_TO_MENU_ITEM_HOVERED_CLASS, GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
 import { syncGoToTheme } from '@/lib/go_to_theme'
@@ -60,51 +49,6 @@ import type { TranslateFn } from '@/lib/i18n/types'
 
 const getMenu = (): HTMLElement | null => getOwnedElementById(MENU_ID)
 const getMenuItems = (): HTMLElement | null => getOwnedElementById(MENU_ITEMS_ID)
-
-/**
- * Выбранные слои служб. Держим в памяти, чтобы клик по пункту меню оставался
- * синхронным: читать хранилище в обработчике клика пришлось бы асинхронно.
- */
-let currentLayerVariants: LayerVariantsState = {}
-
-const layerVariantsEqual = (a: LayerVariantsState, b: LayerVariantsState): boolean => {
-  const aKeys = Object.keys(a)
-  const bKeys = Object.keys(b)
-  if (aKeys.length !== bKeys.length) return false
-  return aKeys.every((key) => a[key] === b[key])
-}
-
-/** Принимает состояние из хранилища. `true` — если выбор изменился. */
-export const applyLayerVariants = (value: unknown): boolean => {
-  const next = normalizeLayerVariants(value)
-  if (layerVariantsEqual(next, currentLayerVariants)) return false
-  currentLayerVariants = next
-  return true
-}
-
-/** Загружает сохранённые слои на старте жизненного цикла. */
-export const loadLayerVariants = async (): Promise<LayerVariantsState> => {
-  currentLayerVariants = await readLayerVariants()
-  return currentLayerVariants
-}
-
-/** Активный слой службы: сохранённый или вариант по умолчанию. */
-const activeLayerVariantFor = (sourceName: string): string | undefined => {
-  const source = GO_TO_SOURCES[sourceName]
-  if (!source?.variants) return undefined
-  const stored = currentLayerVariants[sourceName]
-  if (stored && stored in source.variants) return stored
-  // Слой по умолчанию у всех служб — спутник. Явный `defaultVariant` главнее,
-  // но если его забыли, всё равно откатываемся к спутнику, а не к первому
-  // ключу вариантов: порядок ключей может начаться со схемы.
-  if (source.defaultVariant) return source.defaultVariant
-  if (LAYER_SATELLITE_VARIANT in source.variants) return LAYER_SATELLITE_VARIANT
-  return getGoToSourceVariantKeys(sourceName)[0]
-}
-
-/** Слой, применяемый к ссылке: у служб без вариантов его нет. */
-const resolvedLayerVariantFor = (sourceName: string): string | undefined =>
-  hasGoToSourceVariants(sourceName) ? activeLayerVariantFor(sourceName) : undefined
 
 const getMenuRows = (): DragSortRow[] => {
   const menuItems = getMenuItems()
@@ -192,7 +136,7 @@ export const openGoToLink = (
   if (source && mapLocation) {
     // Выбранный слой берём и для обычного клика, и для открытия в фоне
     // средней кнопкой: это одна и та же ссылка на карту.
-    const link = buildGoToLink(source, mapLocation, new Date(), resolvedLayerVariantFor(sourceName))
+    const link = buildGoToLink(source, mapLocation, new Date(), getActiveLayerVariant(sourceName))
     if (link) {
       window.open(link, '_blank')
       if (keepFocus) {
@@ -226,12 +170,12 @@ export const renderMenuItems = (
 
   for (const item of getActiveGoToItems(items)) {
     const iconUrl = getGoToSourceIconUrl(item.name)
-    const menuItem = createMenuItemElement(
-      item,
-      iconUrl,
-      locale,
-      t('goTo.layer.ariaLabel' as MessageKey),
-    )
+    // Подпись кнопки-стрелки собираем здесь: имя службы локализуется отдельно
+    // от названия строки, а шаблон с `{name}` разворачивает сам переводчик.
+    const gearAriaLabel = t('goTo.layer.ariaLabel' as MessageKey, {
+      name: getGoToSourceDisplayName(item.name),
+    })
+    const menuItem = createMenuItemElement(item, iconUrl, locale, gearAriaLabel)
 
     menuItem.addEventListener('mouseover', (e: MouseEvent) => {
       const target = e.currentTarget
@@ -331,16 +275,15 @@ const handleLayerGearClick = (event: MouseEvent, getTranslator?: () => Translate
     value,
     label: t(`goTo.layer.${value}` as MessageKey),
   }))
-  renderLayerPopup(options, activeLayerVariantFor(sourceName) ?? '')
+  renderLayerPopup(options, getActiveLayerVariant(sourceName) ?? '')
 
   toggleLayerPopup(gear, {
     onPick: (variant: string) => {
       // Повторный выбор того же слоя ничего не пишет в хранилище: лишняя
       // запись будит storage.onChanged во всех вкладках.
-      if (variant === activeLayerVariantFor(sourceName)) return
-      applyLayerVariants({ ...currentLayerVariants, [sourceName]: variant })
-      void setLayerVariant(sourceName, variant)
-      renderLayerPopup(options, activeLayerVariantFor(sourceName) ?? '')
+      if (variant === getActiveLayerVariant(sourceName)) return
+      selectLayerVariant(sourceName, variant)
+      renderLayerPopup(options, getActiveLayerVariant(sourceName) ?? '')
     },
   })
 }
