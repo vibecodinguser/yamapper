@@ -122,9 +122,21 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     defaultVariant: LAYER_SATELLITE_VARIANT,
     displayName: 'Mapillary',
   },
-  Copernicus: {
-    linkTemplate: 'https://browser.dataspace.copernicus.eu/?lat={lat}&lng={lon}&zoom={zoom}',
-    displayName: 'Copernicus',
+  Strava: {
+    // Strava перевела heatmap на новый формат: стиль задаётся параметром
+    // `style` (`satellite` — снимок, `standard` — схема), а координаты и зум
+    // живут в hash `#zoom/lat/lon`. Старый `#zoom/lat/lon` без `style`
+    // редиректит сюда же, поэтому ссылка строится сразу в новом виде.
+    linkTemplate:
+      'https://www.strava.com/maps?sport=All&style=satellite&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
+    variants: {
+      [LAYER_SATELLITE_VARIANT]:
+        'https://www.strava.com/maps?sport=All&style=satellite&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
+      [LAYER_MAP_VARIANT]:
+        'https://www.strava.com/maps?sport=All&style=standard&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
+    },
+    defaultVariant: LAYER_SATELLITE_VARIANT,
+    displayName: 'Strava Heatmap',
   },
   Here: {
     // Слой HERE WeGo задаётся параметром `t` из документированного формата
@@ -143,21 +155,9 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     linkTemplate: 'https://etomesto.com/map-index/?x={lon}&y={lat}',
     displayName: 'ЭтоМесто',
   },
-  Strava: {
-    // Strava перевела heatmap на новый формат: стиль задаётся параметром
-    // `style` (`satellite` — снимок, `standard` — схема), а координаты и зум
-    // живут в hash `#zoom/lat/lon`. Старый `#zoom/lat/lon` без `style`
-    // редиректит сюда же, поэтому ссылка строится сразу в новом виде.
-    linkTemplate:
-      'https://www.strava.com/maps?sport=All&style=satellite&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
-    variants: {
-      [LAYER_SATELLITE_VARIANT]:
-        'https://www.strava.com/maps?sport=All&style=satellite&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
-      [LAYER_MAP_VARIANT]:
-        'https://www.strava.com/maps?sport=All&style=standard&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
-    },
-    defaultVariant: LAYER_SATELLITE_VARIANT,
-    displayName: 'Strava Heatmap',
+  Copernicus: {
+    linkTemplate: 'https://browser.dataspace.copernicus.eu/?lat={lat}&lng={lon}&zoom={zoom}',
+    displayName: 'Copernicus',
   },
 }
 

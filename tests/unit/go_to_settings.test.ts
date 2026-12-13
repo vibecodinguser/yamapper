@@ -64,10 +64,10 @@ describe('getDefaultGoToItems', () => {
       'GoogleEarth',
       'Bing',
       'Mapillary',
-      'Copernicus',
+      'Strava',
       'Here',
       'Etomesto',
-      'Strava',
+      'Copernicus',
     ])
   })
 })
