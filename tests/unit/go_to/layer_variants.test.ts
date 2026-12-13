@@ -12,7 +12,7 @@ const MOSCOW = { longitude: 37.6, latitude: 55.7, zoom: 12 }
 
 describe('варианты слоя источника', () => {
   it('включает только HTTPS во всех вариантах служб', () => {
-    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing']) {
+    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing', 'Mapillary']) {
       for (const template of Object.values(GO_TO_SOURCES[name].variants ?? {})) {
         expect(template).toMatch(/^https:\/\//u)
       }
@@ -20,7 +20,7 @@ describe('варианты слоя источника', () => {
   })
 
   it('считает спутник слоем по умолчанию у служб с выбором', () => {
-    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing']) {
+    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing', 'Mapillary']) {
       expect(GO_TO_SOURCES[name].defaultVariant).toBe(LAYER_SATELLITE_VARIANT)
     }
   })
@@ -82,6 +82,19 @@ describe('варианты слоя источника', () => {
     })
   })
 
+  describe('Mapillary', () => {
+    it('задаёт подложку параметром mapStyle', () => {
+      expect(
+        buildGoToLink(GO_TO_SOURCES.Mapillary, MOSCOW, new Date(), LAYER_SATELLITE_VARIANT),
+      ).toBe(
+        'https://www.mapillary.com/app/?focus=map&lat=55.7&lng=37.6&z=12&mapStyle=Esri+satellite',
+      )
+      expect(buildGoToLink(GO_TO_SOURCES.Mapillary, MOSCOW, new Date(), LAYER_MAP_VARIANT)).toBe(
+        'https://www.mapillary.com/app/?focus=map&lat=55.7&lng=37.6&z=12&mapStyle=Esri+navigation',
+      )
+    })
+  })
+
   describe('Google Earth', () => {
     it('открывает и снимок, и схему в самом Google Earth', () => {
       const satellite = buildGoToLink(
@@ -119,6 +132,7 @@ describe('варианты слоя источника', () => {
     expect(hasGoToSourceVariants('Google')).toBe(true)
     expect(hasGoToSourceVariants('Here')).toBe(true)
     expect(hasGoToSourceVariants('Bing')).toBe(true)
+    expect(hasGoToSourceVariants('Mapillary')).toBe(true)
     expect(hasGoToSourceVariants('GoogleEarth')).toBe(true)
     expect(hasGoToSourceVariants('2GIS')).toBe(false)
     expect(getGoToSourceVariantKeys('GoogleEarth')).toEqual([
@@ -127,6 +141,10 @@ describe('варианты слоя источника', () => {
     ])
     expect(getGoToSourceVariantKeys('Here')).toEqual([LAYER_SATELLITE_VARIANT, LAYER_MAP_VARIANT])
     expect(getGoToSourceVariantKeys('Bing')).toEqual([LAYER_SATELLITE_VARIANT, LAYER_MAP_VARIANT])
+    expect(getGoToSourceVariantKeys('Mapillary')).toEqual([
+      LAYER_SATELLITE_VARIANT,
+      LAYER_MAP_VARIANT,
+    ])
     expect(getGoToSourceVariantKeys('2GIS')).toEqual([])
   })
 })

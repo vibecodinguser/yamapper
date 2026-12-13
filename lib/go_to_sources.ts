@@ -109,7 +109,17 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     displayName: 'Bing Maps',
   },
   Mapillary: {
-    linkTemplate: 'https://www.mapillary.com/app/?focus=map&lat={lat}&lng={lon}&z={zoom}',
+    // Mapillary выбирает подложку параметром `mapStyle`: `Esri satellite` —
+    // спутник, `Esri navigation` — схема. В URL плюс кодирует пробел.
+    linkTemplate:
+      'https://www.mapillary.com/app/?focus=map&lat={lat}&lng={lon}&z={zoom}&mapStyle=Esri+satellite',
+    variants: {
+      [LAYER_SATELLITE_VARIANT]:
+        'https://www.mapillary.com/app/?focus=map&lat={lat}&lng={lon}&z={zoom}&mapStyle=Esri+satellite',
+      [LAYER_MAP_VARIANT]:
+        'https://www.mapillary.com/app/?focus=map&lat={lat}&lng={lon}&z={zoom}&mapStyle=Esri+navigation',
+    },
+    defaultVariant: LAYER_SATELLITE_VARIANT,
     displayName: 'Mapillary',
   },
   Copernicus: {

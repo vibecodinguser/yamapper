@@ -18,12 +18,19 @@ describe('кнопка настроек слоя в строке меню', () =
     const here = createMenuItemElement({ name: 'Here', active: true }, '', 'ru', ARIA_LABEL)
     const earth = createMenuItemElement({ name: 'GoogleEarth', active: true }, '', 'ru', ARIA_LABEL)
     const bing = createMenuItemElement({ name: 'Bing', active: true }, '', 'ru', ARIA_LABEL)
+    const mapillary = createMenuItemElement(
+      { name: 'Mapillary', active: true },
+      '',
+      'ru',
+      ARIA_LABEL,
+    )
 
     expect(plain.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).toBeNull()
     expect(google.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
     expect(earth.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
     expect(here.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
     expect(bing.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
+    expect(mapillary.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
   })
 
   it('подставляет название службы в подпись кнопки', () => {
@@ -69,6 +76,7 @@ describe('кнопка настроек слоя в строке меню', () =
       'Here',
       'GoogleEarth',
       'Bing',
+      'Mapillary',
     ].map((name) => createMenuItemElement({ name, active: true }, '', 'ru', ARIA_LABEL))
 
     const withGear = rows.filter((row) => row.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`))
@@ -78,8 +86,9 @@ describe('кнопка настроек слоя в строке меню', () =
       'nmapUploaderGoToLinkHere',
       'nmapUploaderGoToLinkGoogleEarth',
       'nmapUploaderGoToLinkBing',
+      'nmapUploaderGoToLinkMapillary',
     ])
-    expect(withGear).toHaveLength(4)
+    expect(withGear).toHaveLength(5)
     expect(withGear.length).toBeLessThan(GO_TO_SOURCE_NAMES.length)
   })
 })
