@@ -306,12 +306,12 @@ describe('map-go-to.content', () => {
     expect(menu?.classList.contains(GO_TO_POPUP_VISIBLE_CLASS)).toBe(false)
   })
 
-  it('показывает кнопку настроек слоя только у Google и переключает слой', async () => {
+  it('показывает кнопку настроек слоя только у служб с вариантами и переключает слой', async () => {
     await browser.storage.local.set({
       [GO_TO_MENU_ENABLED_STORAGE_KEY]: true,
       [GO_TO_ITEMS_STORAGE_KEY]: [
         { name: 'Google', active: true },
-        { name: 'Bing', active: true },
+        { name: '2GIS', active: true },
       ],
     })
 
@@ -327,14 +327,14 @@ describe('map-go-to.content', () => {
     })
 
     const googleRow = document.getElementById(`${GO_TO_MENU_ITEM_ID_PREFIX}Google`)
-    const bingRow = document.getElementById(`${GO_TO_MENU_ITEM_ID_PREFIX}Bing`)
+    const plainRow = document.getElementById(`${GO_TO_MENU_ITEM_ID_PREFIX}2GIS`)
     const gear = googleRow?.querySelector<HTMLButtonElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)
 
     expect(gear).not.toBeNull()
     expect(gear?.getAttribute('aria-label')).toBe('Google Maps layer')
     expect(gear?.getAttribute('aria-expanded')).toBe('false')
     // У служб без наборов слоёв кнопки настроек нет.
-    expect(bingRow?.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).toBeNull()
+    expect(plainRow?.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).toBeNull()
 
     gear?.click()
 

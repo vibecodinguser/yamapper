@@ -96,7 +96,16 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     maxZoom: 21,
   },
   Bing: {
-    linkTemplate: 'https://www.bing.com/maps?cp={lat}~{lon}&style=h&lvl={zoom}',
+    // Bing Maps принимает тип карты параметром `style` из документированного
+    // формата `default.aspx`: `h` — спутник с подписями, `r` — схема.
+    // Домен без `www`: с ним Bing отвечает редиректом на тот же адрес.
+    linkTemplate: 'https://bing.com/maps/default.aspx?cp={lat}~{lon}&lvl={zoom}&style=h',
+    variants: {
+      [LAYER_SATELLITE_VARIANT]:
+        'https://bing.com/maps/default.aspx?cp={lat}~{lon}&lvl={zoom}&style=h',
+      [LAYER_MAP_VARIANT]: 'https://bing.com/maps/default.aspx?cp={lat}~{lon}&lvl={zoom}&style=r',
+    },
+    defaultVariant: LAYER_SATELLITE_VARIANT,
     displayName: 'Bing Maps',
   },
   Mapillary: {

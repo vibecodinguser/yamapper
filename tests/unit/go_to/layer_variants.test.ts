@@ -12,7 +12,7 @@ const MOSCOW = { longitude: 37.6, latitude: 55.7, zoom: 12 }
 
 describe('варианты слоя источника', () => {
   it('включает только HTTPS во всех вариантах служб', () => {
-    for (const name of ['Google', 'Here', 'GoogleEarth']) {
+    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing']) {
       for (const template of Object.values(GO_TO_SOURCES[name].variants ?? {})) {
         expect(template).toMatch(/^https:\/\//u)
       }
@@ -20,7 +20,7 @@ describe('варианты слоя источника', () => {
   })
 
   it('считает спутник слоем по умолчанию у служб с выбором', () => {
-    for (const name of ['Google', 'Here', 'GoogleEarth']) {
+    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing']) {
       expect(GO_TO_SOURCES[name].defaultVariant).toBe(LAYER_SATELLITE_VARIANT)
     }
   })
@@ -71,6 +71,17 @@ describe('варианты слоя источника', () => {
     })
   })
 
+  describe('Bing', () => {
+    it('задаёт тип карты параметром style', () => {
+      expect(buildGoToLink(GO_TO_SOURCES.Bing, MOSCOW, new Date(), LAYER_SATELLITE_VARIANT)).toBe(
+        'https://bing.com/maps/default.aspx?cp=55.7~37.6&lvl=12&style=h',
+      )
+      expect(buildGoToLink(GO_TO_SOURCES.Bing, MOSCOW, new Date(), LAYER_MAP_VARIANT)).toBe(
+        'https://bing.com/maps/default.aspx?cp=55.7~37.6&lvl=12&style=r',
+      )
+    })
+  })
+
   describe('Google Earth', () => {
     it('открывает и снимок, и схему в самом Google Earth', () => {
       const satellite = buildGoToLink(
@@ -107,6 +118,7 @@ describe('варианты слоя источника', () => {
   it('определяет службы с выбором слоя', () => {
     expect(hasGoToSourceVariants('Google')).toBe(true)
     expect(hasGoToSourceVariants('Here')).toBe(true)
+    expect(hasGoToSourceVariants('Bing')).toBe(true)
     expect(hasGoToSourceVariants('GoogleEarth')).toBe(true)
     expect(hasGoToSourceVariants('2GIS')).toBe(false)
     expect(getGoToSourceVariantKeys('GoogleEarth')).toEqual([
@@ -114,6 +126,7 @@ describe('варианты слоя источника', () => {
       LAYER_MAP_VARIANT,
     ])
     expect(getGoToSourceVariantKeys('Here')).toEqual([LAYER_SATELLITE_VARIANT, LAYER_MAP_VARIANT])
+    expect(getGoToSourceVariantKeys('Bing')).toEqual([LAYER_SATELLITE_VARIANT, LAYER_MAP_VARIANT])
     expect(getGoToSourceVariantKeys('2GIS')).toEqual([])
   })
 })
