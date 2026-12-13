@@ -312,9 +312,9 @@ Bing Maps, Mapillary, Copernicus, Here Maps, ЭтоМесто, Strava Heatmap и
 
 Порядок и набор сервисов сохраняются между сессиями.
 
-У Google Maps, Google Earth, Here Maps, Bing Maps и Mapillary есть выбор слоя.
-Кнопка настроек (стрелка) справа в строке сервиса открывает список из двух
-пунктов:
+У Google Maps, Google Earth, Here Maps, Bing Maps, Mapillary и Strava есть
+выбор слоя. Кнопка настроек (стрелка) справа в строке сервиса открывает
+список из двух пунктов:
 
 - **Спутник** — снимок местности (у Google Earth — 3D-снимок, у Bing — снимок
   с подписями);

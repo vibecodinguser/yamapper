@@ -111,7 +111,9 @@ describe('buildGoToLink', () => {
       new Date('2026-06-08T12:00:00Z'),
     )
 
-    expect(link).toBe('https://www.strava.com/maps/global-heatmap#12/55.7/37.6')
+    expect(link).toBe(
+      'https://www.strava.com/maps?sport=All&style=satellite&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#12/55.7/37.6',
+    )
   })
 
   it('подставляет координаты в шаблон Google Earth', () => {

@@ -144,7 +144,19 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     displayName: 'ЭтоМесто',
   },
   Strava: {
-    linkTemplate: 'https://www.strava.com/maps/global-heatmap#{zoom}/{lat}/{lon}',
+    // Strava перевела heatmap на новый формат: стиль задаётся параметром
+    // `style` (`satellite` — снимок, `standard` — схема), а координаты и зум
+    // живут в hash `#zoom/lat/lon`. Старый `#zoom/lat/lon` без `style`
+    // редиректит сюда же, поэтому ссылка строится сразу в новом виде.
+    linkTemplate:
+      'https://www.strava.com/maps?sport=All&style=satellite&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
+    variants: {
+      [LAYER_SATELLITE_VARIANT]:
+        'https://www.strava.com/maps?sport=All&style=satellite&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
+      [LAYER_MAP_VARIANT]:
+        'https://www.strava.com/maps?sport=All&style=standard&terrain=false&labels=true&poi=true&cPhotos=true&3d=false#{zoom}/{lat}/{lon}',
+    },
+    defaultVariant: LAYER_SATELLITE_VARIANT,
     displayName: 'Strava Heatmap',
   },
 }

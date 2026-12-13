@@ -24,6 +24,7 @@ describe('кнопка настроек слоя в строке меню', () =
       'ru',
       ARIA_LABEL,
     )
+    const strava = createMenuItemElement({ name: 'Strava', active: true }, '', 'ru', ARIA_LABEL)
 
     expect(plain.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).toBeNull()
     expect(google.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
@@ -31,6 +32,7 @@ describe('кнопка настроек слоя в строке меню', () =
     expect(here.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
     expect(bing.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
     expect(mapillary.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
+    expect(strava.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).not.toBeNull()
   })
 
   it('подставляет название службы в подпись кнопки', () => {
@@ -77,6 +79,7 @@ describe('кнопка настроек слоя в строке меню', () =
       'GoogleEarth',
       'Bing',
       'Mapillary',
+      'Strava',
     ].map((name) => createMenuItemElement({ name, active: true }, '', 'ru', ARIA_LABEL))
 
     const withGear = rows.filter((row) => row.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`))
@@ -87,8 +90,9 @@ describe('кнопка настроек слоя в строке меню', () =
       'nmapUploaderGoToLinkGoogleEarth',
       'nmapUploaderGoToLinkBing',
       'nmapUploaderGoToLinkMapillary',
+      'nmapUploaderGoToLinkStrava',
     ])
-    expect(withGear).toHaveLength(5)
+    expect(withGear).toHaveLength(6)
     expect(withGear.length).toBeLessThan(GO_TO_SOURCE_NAMES.length)
   })
 })

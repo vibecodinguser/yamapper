@@ -12,7 +12,7 @@ const MOSCOW = { longitude: 37.6, latitude: 55.7, zoom: 12 }
 
 describe('варианты слоя источника', () => {
   it('включает только HTTPS во всех вариантах служб', () => {
-    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing', 'Mapillary']) {
+    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing', 'Mapillary', 'Strava']) {
       for (const template of Object.values(GO_TO_SOURCES[name].variants ?? {})) {
         expect(template).toMatch(/^https:\/\//u)
       }
@@ -20,7 +20,7 @@ describe('варианты слоя источника', () => {
   })
 
   it('считает спутник слоем по умолчанию у служб с выбором', () => {
-    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing', 'Mapillary']) {
+    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing', 'Mapillary', 'Strava']) {
       expect(GO_TO_SOURCES[name].defaultVariant).toBe(LAYER_SATELLITE_VARIANT)
     }
   })
@@ -95,6 +95,23 @@ describe('варианты слоя источника', () => {
     })
   })
 
+  describe('Strava', () => {
+    it('задаёт стиль параметром style, координаты оставляет в hash', () => {
+      const satellite = buildGoToLink(
+        GO_TO_SOURCES.Strava,
+        MOSCOW,
+        new Date(),
+        LAYER_SATELLITE_VARIANT,
+      )
+      const map = buildGoToLink(GO_TO_SOURCES.Strava, MOSCOW, new Date(), LAYER_MAP_VARIANT)
+
+      expect(satellite).toContain('style=satellite')
+      expect(map).toContain('style=standard')
+      expect(satellite).toContain('#12/55.7/37.6')
+      expect(map).toContain('#12/55.7/37.6')
+    })
+  })
+
   describe('Google Earth', () => {
     it('открывает и снимок, и схему в самом Google Earth', () => {
       const satellite = buildGoToLink(
@@ -133,6 +150,7 @@ describe('варианты слоя источника', () => {
     expect(hasGoToSourceVariants('Here')).toBe(true)
     expect(hasGoToSourceVariants('Bing')).toBe(true)
     expect(hasGoToSourceVariants('Mapillary')).toBe(true)
+    expect(hasGoToSourceVariants('Strava')).toBe(true)
     expect(hasGoToSourceVariants('GoogleEarth')).toBe(true)
     expect(hasGoToSourceVariants('2GIS')).toBe(false)
     expect(getGoToSourceVariantKeys('GoogleEarth')).toEqual([
