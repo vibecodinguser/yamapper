@@ -168,4 +168,97 @@ describe('useNotesPanel: авторизация', () => {
 
     expect(loginCalls()).toBe(1)
   })
+
+  it('не показывает приглашение, пока вход идёт: токен чистят перед окном OAuth', async () => {
+    let finishLogin: () => void = () => {}
+    const loginGate = new Promise<void>((resolve) => {
+      finishLogin = resolve
+    })
+    let tokenSaved = false
+    const sendMessage = vi
+      .spyOn(browser.runtime, 'sendMessage')
+      .mockImplementation(async (message: unknown) => {
+        const action = (message as { action?: string }).action
+        if (action === 'login') {
+          // Фон открывает окно OAuth: ответа нет, пока пользователь не войдёт.
+          await loginGate
+          tokenSaved = true
+          return { ok: true } as never
+        }
+        return (
+          tokenSaved ? { ok: true, snapshot: emptySnapshot } : { ok: false, error: 'AUTH_REQUIRED' }
+        ) as never
+      })
+
+    const { result } = renderPanel()
+    // Вход запускается сам при открытии панели без токена.
+    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith({ action: 'login' }))
+    expect(result.current.status).toBe('loading')
+
+    // `ensureYandexAuth` стирает просроченный токен перед окном входа: для
+    // подписки на хранилище это неотличимо от выхода, но выходом не является.
+    await act(async () => {
+      await browser.storage.local.remove([STORAGE_TOKEN_KEY, STORAGE_USER_KEY])
+    })
+    expect(result.current.status).toBe('loading')
+
+    await act(async () => {
+      finishLogin()
+    })
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+  })
+
+  it('не показывает приглашение, если загрузка вернула AUTH_REQUIRED во время входа', async () => {
+    // Окно OAuth закрылось, вкладка вернулась в фокус — панель перечитывает
+    // снимок по `visibilitychange` раньше, чем фон успел сохранить токен.
+    let finishLogin: () => void = () => {}
+    const loginGate = new Promise<void>((resolve) => {
+      finishLogin = resolve
+    })
+    let tokenSaved = false
+    vi.spyOn(browser.runtime, 'sendMessage').mockImplementation(async (message: unknown) => {
+      const action = (message as { action?: string }).action
+      if (action === 'login') {
+        await loginGate
+        tokenSaved = true
+        return { ok: true } as never
+      }
+      return (
+        tokenSaved ? { ok: true, snapshot: emptySnapshot } : { ok: false, error: 'AUTH_REQUIRED' }
+      ) as never
+    })
+
+    const { result } = renderPanel()
+    await waitFor(() => expect(result.current.status).toBe('loading'))
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(result.current.status).toBe('loading')
+
+    await act(async () => {
+      finishLogin()
+    })
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+  })
+
+  it('не выкидывает в приглашение, когда обновился только профиль', async () => {
+    // Фон освежает имя и аватар через `updateStoredUser`: пишется только
+    // `yandex_user`, токен остаётся. Это не выход, и приглашение не нужно.
+    vi.spyOn(browser.runtime, 'sendMessage').mockResolvedValue({
+      ok: true,
+      snapshot: emptySnapshot,
+    } as never)
+
+    const { result } = renderPanel()
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      await browser.storage.local.set({ [STORAGE_USER_KEY]: { id: '1', login: 'renamed' } })
+    })
+
+    expect(result.current.status).toBe('ready')
+  })
 })

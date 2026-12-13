@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { browser } from 'wxt/browser'
-import { STORAGE_TOKEN_KEY, STORAGE_USER_KEY } from '@/lib/yandex/constants'
+import { STORAGE_TOKEN_KEY } from '@/lib/yandex/constants'
 import type { NotesPanelStore } from './useNotesPanelState'
 
 /**
@@ -12,6 +12,15 @@ import type { NotesPanelStore } from './useNotesPanelState'
 export const useNotesAutoReload = (
   { dispatch }: NotesPanelStore,
   loadNotes: (options?: { silent?: boolean }) => void,
+  /**
+   * Идёт ли вход прямо сейчас.
+   *
+   * Перед окном OAuth фон стирает просроченный токен (`clearAuth`), и это
+   * изменение хранилища неотличимо от «пользователь вышел». Без проверки
+   * панель показывала бы «Войти» поверх уже открытого окна входа и держала бы
+   * кнопку до конца загрузки снимка.
+   */
+  isLoginInFlight: () => boolean = () => false,
 ) => {
   /** Вход в Яндекс меняет токен в `storage.local`. */
   useEffect(() => {
@@ -20,20 +29,27 @@ export const useNotesAutoReload = (
       area: string,
     ): void => {
       if (area !== 'local') return
-      if (!(STORAGE_TOKEN_KEY in changes) && !(STORAGE_USER_KEY in changes)) return
+      /*
+       * Смотрим только на токен. Профиль (`yandex_user`) обновляется отдельно,
+       * без токена, — например, когда фон освежает имя и аватар. Считать это
+       * выходом нельзя: панель показывала бы «Войти» при живом токене.
+       */
+      if (!(STORAGE_TOKEN_KEY in changes)) return
 
       const token = changes[STORAGE_TOKEN_KEY]?.newValue
       if (typeof token === 'string' && token) {
         loadNotes({ silent: true })
         return
       }
+      // Токен стёрли не по «Выйти», а сами перед окном входа.
+      if (isLoginInFlight()) return
       dispatch({ type: 'statusChanged', status: 'auth' })
       dispatch({ type: 'snapshotCleared' })
     }
 
     browser.storage.onChanged.addListener(handleStorageChange)
     return () => browser.storage.onChanged.removeListener(handleStorageChange)
-  }, [dispatch, loadNotes])
+  }, [dispatch, loadNotes, isLoginInFlight])
 
   /**
    * Страховка на случай пропущенного события storage.

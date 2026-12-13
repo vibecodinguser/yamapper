@@ -69,12 +69,22 @@ export const useNotesSync = (
    */
   const hasLoadedOnceRef = useRef(false)
 
+  /**
+   * Идёт ли вход прямо сейчас.
+   *
+   * Фон перед окном OAuth стирает просроченный токен, и подписка на хранилище
+   * видит это как «токен исчез». Ссылка отличает собственный вход от выхода
+   * пользователя: пока она `true`, приглашение войти не показывается.
+   */
+  const loginInFlightRef = useRef(false)
+  const isLoginInFlight = useCallback(() => loginInFlightRef.current, [])
+
   // Загрузка: при монтировании, после входа и по кнопке «Повторить».
   const loadNotes = useCallback(
-    (options: { silent?: boolean } = {}) => {
+    (options: { silent?: boolean } = {}): Promise<void> => {
       if (!options.silent) dispatch({ type: 'statusChanged', status: 'loading' })
 
-      browser.runtime
+      return browser.runtime
         .sendMessage({ action: NOTES_LOAD_ACTION })
         .then((response: unknown) => {
           hasLoadedOnceRef.current = true
@@ -97,6 +107,14 @@ export const useNotesSync = (
             loginRef.current()
             return
           }
+          /*
+           * Вход уже идёт. Такой ответ относится к моменту до входа: окно OAuth
+           * только закрылось, а токен ещё не лёг в хранилище — например, запрос
+           * успел уйти по `visibilitychange` в момент возврата вкладки в фокус.
+           * Показывать приглашение поверх собственного входа нельзя: кнопка
+           * «Войти» появлялась бы на время чтения снимка и пропадала.
+           */
+          if (status === 'auth' && loginInFlightRef.current) return
           dispatch({ type: 'statusChanged', status })
         })
         .catch(() => {
@@ -112,15 +130,27 @@ export const useNotesSync = (
     loadNotes()
   }, [loadNotes])
 
-  useNotesAutoReload(store, loadNotes)
+  useNotesAutoReload(store, loadNotes, isLoginInFlight)
 
   /** Вход прямо из панели: токена нет, а карта открыта. */
   const login = useCallback(() => {
     dispatch({ type: 'statusChanged', status: 'loading' })
-    browser.runtime
+    // Отметка нужна до отправки сообщения: фон стирает старый токен ещё до
+    // открытия окна OAuth, и это изменение придёт в панель раньше ответа.
+    loginInFlightRef.current = true
+    return browser.runtime
       .sendMessage({ action: 'login' })
-      .then(() => loadNotes({ silent: true }))
-      .catch(() => dispatch({ type: 'statusChanged', status: 'auth' }))
+      .then(() => {
+        // Окно входа закрылось: дальше ответ на загрузку — правда о сессии.
+        // Поэтому отметку снимаем до чтения снимка, иначе отменённый вход
+        // оставил бы панель в «Загрузке» вместо приглашения войти.
+        loginInFlightRef.current = false
+        return loadNotes({ silent: true })
+      })
+      .catch(() => {
+        loginInFlightRef.current = false
+        dispatch({ type: 'statusChanged', status: 'auth' })
+      })
   }, [dispatch, loadNotes])
 
   useEffect(() => {
