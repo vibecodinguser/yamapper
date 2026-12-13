@@ -12,7 +12,15 @@ import {
   startDragSort,
 } from '@/lib/go_to/drag_sort'
 import {
+  closeLayerPopup,
+  GO_TO_LAYER_POPUP_VISIBLE_CLASS,
+  renderLayerPopup,
+  toggleLayerPopup,
+} from '@/lib/go_to/layer_popup'
+import {
   createMenuItemElement,
+  GO_TO_LAYER_GEAR_CLASS,
+  GO_TO_LAYER_POPUP_ID,
   GO_TO_MENU_ITEM_ID_PREFIX,
   getGoToSourceNameFromMenuItemId,
   isGoToMenuGripTarget,
@@ -22,7 +30,13 @@ import {
 } from '@/lib/go_to/menu_dom'
 import { getOwnedElementById } from '@/lib/go_to/ownership'
 import { getServiceButton } from '@/lib/go_to/toolbar_mount'
-import { hideGoToTooltip } from '@/lib/go_to_dom'
+import { hideGoToTooltip, showGoToTooltip } from '@/lib/go_to_dom'
+import {
+  type LayerVariantsState,
+  normalizeLayerVariants,
+  readLayerVariants,
+  setLayerVariant,
+} from '@/lib/go_to_layer_variants'
 import { buildGoToLink, getMapLocationFromUrl } from '@/lib/go_to_link'
 import {
   applyGoToVisibleOrder,
@@ -31,13 +45,60 @@ import {
   getStoredGoToItems,
   setStoredGoToItems,
 } from '@/lib/go_to_settings'
-import { GO_TO_SOURCES, getGoToSourceIconUrl } from '@/lib/go_to_sources'
+import {
+  GO_TO_SOURCES,
+  getGoToSourceIconUrl,
+  getGoToSourceVariantKeys,
+  hasGoToSourceVariants,
+} from '@/lib/go_to_sources'
 import { GO_TO_MENU_ITEM_HOVERED_CLASS, GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
 import { syncGoToTheme } from '@/lib/go_to_theme'
 import type { Locale } from '@/lib/i18n/locale.types'
+import type { MessageKey } from '@/lib/i18n/messages/types'
+import type { TranslateFn } from '@/lib/i18n/types'
 
 const getMenu = (): HTMLElement | null => getOwnedElementById(MENU_ID)
 const getMenuItems = (): HTMLElement | null => getOwnedElementById(MENU_ITEMS_ID)
+
+/**
+ * Выбранные слои служб. Держим в памяти, чтобы клик по пункту меню оставался
+ * синхронным: читать хранилище в обработчике клика пришлось бы асинхронно.
+ */
+let currentLayerVariants: LayerVariantsState = {}
+
+const layerVariantsEqual = (a: LayerVariantsState, b: LayerVariantsState): boolean => {
+  const aKeys = Object.keys(a)
+  const bKeys = Object.keys(b)
+  if (aKeys.length !== bKeys.length) return false
+  return aKeys.every((key) => a[key] === b[key])
+}
+
+/** Принимает состояние из хранилища. `true` — если выбор изменился. */
+export const applyLayerVariants = (value: unknown): boolean => {
+  const next = normalizeLayerVariants(value)
+  if (layerVariantsEqual(next, currentLayerVariants)) return false
+  currentLayerVariants = next
+  return true
+}
+
+/** Загружает сохранённые слои на старте жизненного цикла. */
+export const loadLayerVariants = async (): Promise<LayerVariantsState> => {
+  currentLayerVariants = await readLayerVariants()
+  return currentLayerVariants
+}
+
+/** Активный слой службы: сохранённый или вариант по умолчанию. */
+const activeLayerVariantFor = (sourceName: string): string | undefined => {
+  const source = GO_TO_SOURCES[sourceName]
+  if (!source?.variants) return undefined
+  const stored = currentLayerVariants[sourceName]
+  if (stored && stored in source.variants) return stored
+  return source.defaultVariant ?? getGoToSourceVariantKeys(sourceName)[0]
+}
+
+/** Слой, применяемый к ссылке: у служб без вариантов его нет. */
+const resolvedLayerVariantFor = (sourceName: string): string | undefined =>
+  hasGoToSourceVariants(sourceName) ? activeLayerVariantFor(sourceName) : undefined
 
 const getMenuRows = (): DragSortRow[] => {
   const menuItems = getMenuItems()
@@ -123,7 +184,9 @@ export const openGoToLink = (
   const source = GO_TO_SOURCES[sourceName]
   const mapLocation = getMapLocationFromUrl(window.location.href)
   if (source && mapLocation) {
-    const link = buildGoToLink(source, mapLocation)
+    // Выбранный слой берём и для обычного клика, и для открытия в фоне
+    // средней кнопкой: это одна и та же ссылка на карту.
+    const link = buildGoToLink(source, mapLocation, new Date(), resolvedLayerVariantFor(sourceName))
     if (link) {
       window.open(link, '_blank')
       if (keepFocus) {
@@ -139,6 +202,7 @@ export const renderMenuItems = (
   items: GoToItem[],
   locale: Locale,
   onOpenLink: (sourceName: string, keepFocus: boolean) => void,
+  getTranslator?: () => TranslateFn,
 ): void => {
   const menuItems = getMenuItems()
   if (!menuItems) return
@@ -152,9 +216,16 @@ export const renderMenuItems = (
     menuItems.addEventListener('pointerdown', handleMenuItemPointerDown)
   }
 
+  const t = getTranslator?.() ?? ((key: string) => key)
+
   for (const item of getActiveGoToItems(items)) {
     const iconUrl = getGoToSourceIconUrl(item.name)
-    const menuItem = createMenuItemElement(item, iconUrl, locale)
+    const menuItem = createMenuItemElement(
+      item,
+      iconUrl,
+      locale,
+      t('goTo.layer.ariaLabel' as MessageKey),
+    )
 
     menuItem.addEventListener('mouseover', (e: MouseEvent) => {
       const target = e.currentTarget
@@ -172,10 +243,13 @@ export const renderMenuItems = (
 
     menuItem.addEventListener('click', (e: MouseEvent) => {
       const target = e.currentTarget
-      if (isGoToMenuItemTarget(target)) {
-        if (consumeDragMoved()) return
-        onOpenLink(getGoToSourceNameFromMenuItemId(target.id), false)
-      }
+      if (!isGoToMenuItemTarget(target)) return
+      // Кнопка настроек слоя внутри строки не должна открывать ссылку: всплытие
+      // гасим здесь, в строке, чтобы клик по любому будущему элементу
+      // управления вёл себя так же.
+      if (e.target instanceof Element && e.target.closest(`.${GO_TO_LAYER_GEAR_CLASS}`)) return
+      if (consumeDragMoved()) return
+      onOpenLink(getGoToSourceNameFromMenuItemId(target.id), false)
     })
 
     menuItem.addEventListener('auxclick', (e: MouseEvent) => {
@@ -190,6 +264,79 @@ export const renderMenuItems = (
 
     menuItems.appendChild(menuItem)
   }
+
+  // Клик по кнопке настроек слоя перехватываем на контейнере: пункты
+  // пересоздаются, а контейнер живёт до удаления меню.
+  if (menuItems.dataset.nmapLayerGearBound !== 'true') {
+    menuItems.dataset.nmapLayerGearBound = 'true'
+    menuItems.addEventListener('click', (event) => handleLayerGearClick(event, getTranslator))
+    menuItems.addEventListener('mouseover', (event) => handleLayerGearTooltipOver(event))
+    menuItems.addEventListener('mouseout', (event) => handleLayerGearTooltipOut(event))
+  }
+}
+
+/**
+ * Подсказка у кнопки настроек слоя. Делегирование на контейнер по той же
+ * причине, что и у клика: строки пересоздаются, а контейнер живёт до удаления
+ * меню.
+ */
+const handleLayerGearTooltipOver = (event: MouseEvent): void => {
+  const gear = getLayerGearFromEvent(event)
+  if (!gear) return
+  // Переход внутри кнопки (например, к иконке) не должен мигать подсказкой.
+  const related = event.relatedTarget
+  if (related instanceof Node && gear.contains(related)) return
+  showGoToTooltip(gear.getAttribute('aria-label') ?? '', gear, 'top')
+}
+
+const handleLayerGearTooltipOut = (event: MouseEvent): void => {
+  const gear = getLayerGearFromEvent(event)
+  if (!gear) return
+  const related = event.relatedTarget
+  if (related instanceof Node && gear.contains(related)) return
+  hideGoToTooltip()
+}
+
+const getLayerGearFromEvent = (event: Event): HTMLElement | null => {
+  const target = event.target
+  if (!(target instanceof Element)) return null
+  return target.closest<HTMLElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)
+}
+
+const getSourceNameFromGear = (gear: HTMLElement): string | null => {
+  const row = gear.closest<HTMLElement>(`[id^="${GO_TO_MENU_ITEM_ID_PREFIX}"]`)
+  return row ? getGoToSourceNameFromMenuItemId(row.id) : null
+}
+
+const handleLayerGearClick = (event: MouseEvent, getTranslator?: () => TranslateFn): void => {
+  const target = event.target
+  if (!(target instanceof Element)) return
+  const gear = target.closest<HTMLElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)
+  if (!gear) return
+  event.stopPropagation()
+  event.preventDefault()
+  hideGoToTooltip()
+
+  const sourceName = getSourceNameFromGear(gear)
+  if (!sourceName) return
+
+  const t = getTranslator?.() ?? ((key: string) => key)
+  const options = getGoToSourceVariantKeys(sourceName).map((value) => ({
+    value,
+    label: t(`goTo.layer.${value}` as MessageKey),
+  }))
+  renderLayerPopup(options, activeLayerVariantFor(sourceName) ?? '')
+
+  toggleLayerPopup(gear, {
+    onPick: (variant: string) => {
+      // Повторный выбор того же слоя ничего не пишет в хранилище: лишняя
+      // запись будит storage.onChanged во всех вкладках.
+      if (variant === activeLayerVariantFor(sourceName)) return
+      applyLayerVariants({ ...currentLayerVariants, [sourceName]: variant })
+      void setLayerVariant(sourceName, variant)
+      renderLayerPopup(options, activeLayerVariantFor(sourceName) ?? '')
+    },
+  })
 }
 
 const positionMenu = (): void => {
@@ -209,6 +356,9 @@ const handleDocumentPointerDown = (event: PointerEvent): void => {
   const menu = getMenu()
   const button = getServiceButton()
   if (menu?.contains(target) || button?.contains(target)) return
+  // Список слоёв живёт вне меню, но клик по нему — это работа с меню, а не
+  // уход из него: иначе выбор слоя закрывал бы весь список геосервисов.
+  if (getOwnedElementById(GO_TO_LAYER_POPUP_ID)?.contains(target)) return
   hideGoToMenu()
 }
 
@@ -222,6 +372,8 @@ export const hideGoToMenu = (): void => {
   document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
   document.removeEventListener('keydown', handleDocumentKeyDown)
   window.removeEventListener('resize', positionMenu)
+
+  closeLayerPopup()
 
   const menu = getMenu()
   if (menu) {

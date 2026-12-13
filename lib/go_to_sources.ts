@@ -3,6 +3,13 @@ import type { Locale } from '@/lib/i18n/locale.types'
 
 export type GoToSource = {
   linkTemplate: string
+  /**
+   * Альтернативные шаблоны той же службы (например, спутник и схема Google).
+   * Ключи задают порядок пунктов в выпадающем списке.
+   */
+  variants?: Readonly<Record<string, string>>
+  /** Вариант, который открывается, пока пользователь не выбрал другой. */
+  defaultVariant?: string
   maxZoom?: number
   convert?: boolean
   countZoom?: readonly [number, number]
@@ -10,6 +17,16 @@ export type GoToSource = {
   iconDomain?: string
   displayName?: string
 }
+
+/** Спутниковый снимок — слой по умолчанию у служб с выбором. */
+export const LAYER_SATELLITE_VARIANT = 'satellite'
+/** Схема без слоя снимков. */
+export const LAYER_MAP_VARIANT = 'map'
+
+/** Варианты слоя в порядке пунктов выпадающего списка. */
+export const LAYER_VARIANTS = [LAYER_SATELLITE_VARIANT, LAYER_MAP_VARIANT] as const
+
+export type LayerVariant = (typeof LAYER_VARIANTS)[number]
 
 /**
  * Порядок ключей задаёт порядок источников по умолчанию в меню и настройках.
@@ -27,8 +44,22 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     displayName: '2GIS',
   },
   Google: {
-    linkTemplate: 'https://www.google.ru/maps/@{lat},{lon},{zoom}z/data=!3m1!1e3?hl=ru',
-    iconUrl: '//favicon.yandex.net/favicon/maps.google.ru?size=32&stub=1',
+    // Ссылки строятся через официальный Maps URLs API:
+    //   /maps/@?api=1&map_action=map&center={lat},{lon}&zoom={zoom}&basemap=…
+    // `basemap` принимает `roadmap` (схема, по умолчанию), `satellite` и
+    // `terrain`. Без него Google не задаёт слой, а восстанавливает последний
+    // использованный в браузере — после спутника «Карта» открывала снимок.
+    // Спутник остаётся слоем по умолчанию: так ссылка вела себя до выбора слоя.
+    linkTemplate:
+      'https://www.google.com/maps/@?api=1&map_action=map&center={lat},{lon}&zoom={zoom}&basemap=satellite',
+    variants: {
+      [LAYER_SATELLITE_VARIANT]:
+        'https://www.google.com/maps/@?api=1&map_action=map&center={lat},{lon}&zoom={zoom}&basemap=satellite',
+      [LAYER_MAP_VARIANT]:
+        'https://www.google.com/maps/@?api=1&map_action=map&center={lat},{lon}&zoom={zoom}&basemap=roadmap',
+    },
+    defaultVariant: LAYER_SATELLITE_VARIANT,
+    iconUrl: '//favicon.yandex.net/favicon/maps.google.com?size=32&stub=1',
     displayName: 'Google Maps',
   },
   OpenStreetMap: {
@@ -48,7 +79,19 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     displayName: 'Retromap',
   },
   GoogleEarth: {
-    linkTemplate: 'https://earth.google.com/web/@{lat},{lon},0a,1500d,35y,0h,0t,0r',
+    // Оба режима открываются в самом Google Earth: спутник и схема задаются
+    // параметром `data` (protobuf режима базовой карты) — `…AggB…` включает
+    // снимок, `…AggC…` — схему. Раньше «Карта» уводила в Google Maps, но выбор
+    // слоя Google Earth должен оставаться внутри Google Earth.
+    linkTemplate:
+      'https://earth.google.com/web/@{lat},{lon},0a,1500d,35y,0h,0t,0r/data=CgRCAggBOgMKATBCAggA',
+    variants: {
+      [LAYER_SATELLITE_VARIANT]:
+        'https://earth.google.com/web/@{lat},{lon},0a,1500d,35y,0h,0t,0r/data=CgRCAggBOgMKATBCAggA',
+      [LAYER_MAP_VARIANT]:
+        'https://earth.google.com/web/@{lat},{lon},0a,1500d,35y,0h,0t,0r/data=CgRCAggCOgMKATBCAggA',
+    },
+    defaultVariant: LAYER_SATELLITE_VARIANT,
     displayName: 'Google Earth',
     maxZoom: 21,
   },
@@ -65,8 +108,12 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
     displayName: 'Copernicus',
   },
   Here: {
-    linkTemplate: 'https://wego.here.com/?map={lat},{lon},{zoom},satellite&x=ep',
-    displayName: 'Here Maps ',
+    // Слой HERE WeGo задаётся не ссылкой, а настройкой в localStorage самого
+    // сайта (`here_web:map-options`): параметры `,satellite` и `,normal` в URL
+    // игнорируются, поэтому выбора слоя у службы нет — открывается тот слой,
+    // который пользователь выбрал в HERE.
+    linkTemplate: 'https://wego.here.com/?map={lat},{lon},{zoom}&x=ep',
+    displayName: 'Here Maps',
   },
   Etomesto: {
     linkTemplate: 'https://etomesto.com/map-index/?x={lon}&y={lat}',
@@ -79,6 +126,14 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
 }
 
 export const GO_TO_SOURCE_NAMES = Object.keys(GO_TO_SOURCES)
+
+/** Ключи вариантов службы в порядке пунктов выпадающего списка. */
+export const getGoToSourceVariantKeys = (name: string): string[] =>
+  Object.keys(GO_TO_SOURCES[name]?.variants ?? {})
+
+/** Есть ли у службы выбор слоя (два и более варианта). */
+export const hasGoToSourceVariants = (name: string): boolean =>
+  getGoToSourceVariantKeys(name).length > 1
 
 export const getGoToSourceDisplayName = (name: string, locale?: Locale): string => {
   if (locale) return getLocalizedGoToSourceName(name, locale)

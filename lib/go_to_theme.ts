@@ -2,20 +2,31 @@ import { observeNativeTheme, readNativeTheme } from '@/lib/native_theme'
 import type { Theme } from '@/lib/theme'
 
 const GO_TO_MENU_ITEM_HOVER_VAR = '--yamapper-menu-item-hover-bg'
+const GO_TO_MENU_ITEM_ACTIVE_VAR = '--yamapper-menu-item-active-bg'
+const GO_TO_MENU_ITEM_MUTED_VAR = '--yamapper-menu-item-muted-color'
 
-const GO_TO_THEME_TARGETS = '.yamapper-popup:not(.yamapper-popup--tooltip), .yamapper-split'
+const GO_TO_THEME_TARGETS =
+  '.yamapper-popup:not(.yamapper-popup--tooltip), .yamapper-split, .yamapper-goto-layer'
 
 type GoToThemeColors = {
   background: string
   color: string
   hoverBackground: string
+  /** Фон выбранного пункта списка слоёв: в светлой теме нативный жёлтый. */
+  activeBackground: string
+  /** Цвет невыбранного пункта: в нативном попапе он приглушён. */
+  mutedColor: string
   boxShadow: string
 }
 
 const GO_TO_THEME_LIGHT: GoToThemeColors = {
   background: '#ffffff',
   color: '#000000',
-  hoverBackground: '#f2f2f2',
+  // Подсветка строки — нативный жёлтый пункта меню редактора
+  // (`--menu-item_theme_islands_hovered--bg-color`).
+  hoverBackground: '#ffeb99',
+  activeBackground: '#ffeb99',
+  mutedColor: 'rgba(0, 0, 0, 0.3)',
   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
 }
 
@@ -23,6 +34,8 @@ const GO_TO_THEME_DARK: GoToThemeColors = {
   background: '#333333',
   color: '#bfbfbf',
   hoverBackground: '#4d4d4d',
+  activeBackground: '#4d4d4d',
+  mutedColor: 'rgba(191, 191, 191, 0.55)',
   boxShadow: '0 4px 16px rgba(0, 0, 0, 0.45)',
 }
 
@@ -43,6 +56,8 @@ const applyThemeColors = (element: HTMLElement, colors: GoToThemeColors): void =
   element.style.setProperty('color', colors.color, 'important')
   element.style.setProperty('box-shadow', colors.boxShadow, 'important')
   element.style.setProperty(GO_TO_MENU_ITEM_HOVER_VAR, colors.hoverBackground)
+  element.style.setProperty(GO_TO_MENU_ITEM_ACTIVE_VAR, colors.activeBackground)
+  element.style.setProperty(GO_TO_MENU_ITEM_MUTED_VAR, colors.mutedColor)
 }
 
 export const applyGoToTheme = (element: HTMLElement): void => {

@@ -106,6 +106,13 @@ export const ruMessages = {
     Rosreestr: 'Портал НСПД',
     Etomesto: 'ЭтоМесто',
   },
+  goTo: {
+    layer: {
+      satellite: 'Спутник',
+      map: 'Карта',
+      ariaLabel: 'Слой {name}',
+    },
+  },
   background: {
     mapPageLoadTimeout: 'Страница n.maps.yandex.ru не успела загрузиться',
     openMapFailed: 'Не удалось открыть n.maps.yandex.ru',

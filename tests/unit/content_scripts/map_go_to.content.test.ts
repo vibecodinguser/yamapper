@@ -4,10 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 import mapGoToScript from '@/entrypoints/map-go-to.content'
 import { OPEN_NSPD_TARGET_ACTION } from '@/lib/background/nspd_handlers'
-import { GO_TO_MENU_ITEM_ID_PREFIX, MENU_ID, MENU_ITEMS_ID } from '@/lib/go_to/menu_dom'
+import {
+  GO_TO_LAYER_GEAR_CLASS,
+  GO_TO_LAYER_ITEM_ID_PREFIX,
+  GO_TO_LAYER_POPUP_ID,
+  GO_TO_MENU_ITEM_ID_PREFIX,
+  MENU_ID,
+  MENU_ITEMS_ID,
+} from '@/lib/go_to/menu_dom'
+import { LAYER_VARIANTS_STORAGE_KEY } from '@/lib/go_to_layer_variants'
 import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
 import { GO_TO_SERVICE_BUTTON_ID } from '@/lib/go_to_service_button'
 import { GO_TO_ITEMS_STORAGE_KEY, GO_TO_MENU_ENABLED_STORAGE_KEY } from '@/lib/go_to_settings'
+import { LAYER_MAP_VARIANT } from '@/lib/go_to_sources'
 import {
   GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY,
   GO_TO_SPLIT_BUTTON_ID,
@@ -295,6 +304,91 @@ describe('map-go-to.content', () => {
     document.body.appendChild(outsideElement)
     outsideElement.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
     expect(menu?.classList.contains(GO_TO_POPUP_VISIBLE_CLASS)).toBe(false)
+  })
+
+  it('показывает кнопку настроек слоя только у Google и переключает слой', async () => {
+    await browser.storage.local.set({
+      [GO_TO_MENU_ENABLED_STORAGE_KEY]: true,
+      [GO_TO_ITEMS_STORAGE_KEY]: [
+        { name: 'Google', active: true },
+        { name: 'Bing', active: true },
+      ],
+    })
+
+    mountNmapsToolbarAnchor()
+    mapGoToScript.main?.(ctx)
+
+    await vi.waitFor(() => expect(document.getElementById(GO_TO_SERVICE_BUTTON_ID)).not.toBeNull())
+    document.getElementById(GO_TO_SERVICE_BUTTON_ID)?.click()
+
+    const menu = document.getElementById(MENU_ID)
+    await vi.waitFor(() => {
+      expect(menu?.classList.contains(GO_TO_POPUP_VISIBLE_CLASS)).toBe(true)
+    })
+
+    const googleRow = document.getElementById(`${GO_TO_MENU_ITEM_ID_PREFIX}Google`)
+    const bingRow = document.getElementById(`${GO_TO_MENU_ITEM_ID_PREFIX}Bing`)
+    const gear = googleRow?.querySelector<HTMLButtonElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)
+
+    expect(gear).not.toBeNull()
+    expect(gear?.getAttribute('aria-label')).toBe('Google Maps layer')
+    expect(gear?.getAttribute('aria-expanded')).toBe('false')
+    // У служб без наборов слоёв кнопки настроек нет.
+    expect(bingRow?.querySelector(`.${GO_TO_LAYER_GEAR_CLASS}`)).toBeNull()
+
+    gear?.click()
+
+    const layerPopup = document.getElementById(GO_TO_LAYER_POPUP_ID)
+    await vi.waitFor(() => {
+      expect(layerPopup?.hidden).toBe(false)
+      expect(gear?.getAttribute('aria-expanded')).toBe('true')
+    })
+
+    const mapOption = document.getElementById(`${GO_TO_LAYER_ITEM_ID_PREFIX}map`)
+    expect(mapOption?.getAttribute('aria-checked')).toBe('false')
+    expect(
+      document
+        .getElementById(`${GO_TO_LAYER_ITEM_ID_PREFIX}satellite`)
+        ?.getAttribute('aria-checked'),
+    ).toBe('true')
+
+    // Работа со списком слоёв — это работа с меню: клик внутри него не должен
+    // закрывать список геосервисов.
+    mapOption?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    expect(menu?.classList.contains(GO_TO_POPUP_VISIBLE_CLASS)).toBe(true)
+
+    mapOption?.click()
+
+    await vi.waitFor(async () => {
+      const stored = await browser.storage.local.get(LAYER_VARIANTS_STORAGE_KEY)
+      expect(stored[LAYER_VARIANTS_STORAGE_KEY]).toEqual({ Google: LAYER_MAP_VARIANT })
+    })
+    // Выбор закрывает список слоёв, но не меню служб.
+    expect(layerPopup?.hidden).toBe(true)
+    expect(menu?.classList.contains(GO_TO_POPUP_VISIBLE_CLASS)).toBe(true)
+  })
+
+  it('клик по кнопке настроек слоя не открывает Google', async () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    await browser.storage.local.set({
+      [GO_TO_MENU_ENABLED_STORAGE_KEY]: true,
+      [GO_TO_ITEMS_STORAGE_KEY]: [{ name: 'Google', active: true }],
+    })
+
+    mountNmapsToolbarAnchor()
+    mapGoToScript.main?.(ctx)
+
+    await vi.waitFor(() => expect(document.getElementById(GO_TO_SERVICE_BUTTON_ID)).not.toBeNull())
+    document.getElementById(GO_TO_SERVICE_BUTTON_ID)?.click()
+
+    await vi.waitFor(() =>
+      expect(document.getElementById(`${GO_TO_MENU_ITEM_ID_PREFIX}Google`)).not.toBeNull(),
+    )
+
+    const gear = document.querySelector<HTMLButtonElement>(`.${GO_TO_LAYER_GEAR_CLASS}`)
+    gear?.click()
+
+    expect(openSpy).not.toHaveBeenCalled()
   })
 
   it('сохраняет порядок пунктов меню после перетаскивания', async () => {

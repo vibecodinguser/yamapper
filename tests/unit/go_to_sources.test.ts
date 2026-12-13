@@ -18,7 +18,7 @@ describe('getGoToSourceDisplayName', () => {
 describe('getGoToSourceIconUrl', () => {
   it('нормализует protocol-relative iconUrl', () => {
     expect(getGoToSourceIconUrl('Google')).toBe(
-      'https://favicon.yandex.net/favicon/maps.google.ru?size=32&stub=1',
+      'https://favicon.yandex.net/favicon/maps.google.com?size=32&stub=1',
     )
   })
 

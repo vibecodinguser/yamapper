@@ -37,7 +37,7 @@ const readNmapsSearchParams = (href: string): URLSearchParams | null => {
       return normalized.searchParams
     }
   } catch {
-    // fallback
+    // fallback: разбор query из hash
   }
 
   const hashIndex = href.indexOf('#')
@@ -58,7 +58,6 @@ const parseMapLocationFromSearchParams = (params: URLSearchParams): MapLocation 
   const longitude = Number(lonRaw)
   const latitude = Number(latRaw)
   const zoom = Number(zoomParam)
-
   if (!Number.isFinite(longitude) || !Number.isFinite(latitude) || !Number.isFinite(zoom)) {
     return null
   }
@@ -84,7 +83,10 @@ export const getMapLocationFromUrl = (href: string): MapLocation | null => {
   }
 }
 
-const resolveMapLocationForSource = (location: MapLocation, source: GoToSource): MapLocation => {
+export const resolveMapLocationForSource = (
+  location: MapLocation,
+  source: GoToSource,
+): MapLocation => {
   const zoom = applyZoomTransform(location.zoom, source.countZoom, source.maxZoom)
   if (!source.convert) {
     return { ...location, zoom }
@@ -98,25 +100,16 @@ const resolveMapLocationForSource = (location: MapLocation, source: GoToSource):
   }
 }
 
-type BuildGoToLinkInput = {
-  source: GoToSource
-  location: MapLocation
-  now?: Date
-}
-
-/**
- * Генерирует ссылку на сторонний картографический сервис (RORO pattern).
- */
-export const buildGoToLink = ({
-  source,
-  location,
-  now = new Date(),
-}: BuildGoToLinkInput): string | null => {
-  const resolved = resolveMapLocationForSource(location, source)
+/** Подставляет координаты и дату в шаблон ссылки. */
+export const fillGoToLinkTemplate = (
+  template: string,
+  resolved: MapLocation,
+  now: Date = new Date(),
+): string => {
   const prevMonth = new Date(now)
   prevMonth.setMonth(prevMonth.getMonth() - 1)
 
-  return source.linkTemplate
+  return template
     .replaceAll('{zoom}', String(resolved.zoom))
     .replaceAll('{lat}', String(resolved.latitude))
     .replaceAll('{lon}', String(resolved.longitude))
@@ -126,3 +119,44 @@ export const buildGoToLink = ({
     .replaceAll('{prevYear}', String(prevMonth.getFullYear()))
     .replaceAll('{prevMonth}', padTwoDigits(prevMonth.getMonth() + 1))
 }
+
+/** Шаблон варианта источника; если варианта нет — базовый `linkTemplate`. */
+export const resolveGoToLinkTemplate = (source: GoToSource, variant?: string): string => {
+  if (variant && source.variants?.[variant]) return source.variants[variant]
+  return source.linkTemplate
+}
+
+export const buildGoToLinkFromTemplate = (
+  template: string,
+  source: GoToSource,
+  location: MapLocation,
+  now: Date = new Date(),
+): string | null => {
+  const resolved = resolveMapLocationForSource(location, source)
+  return fillGoToLinkTemplate(template, resolved, now)
+}
+
+export const buildGoToLink = (
+  source: GoToSource,
+  location: MapLocation,
+  now: Date = new Date(),
+  variant?: string,
+): string | null =>
+  buildGoToLinkFromTemplate(resolveGoToLinkTemplate(source, variant), source, location, now)
+
+type BuildGoToLinkInput = {
+  source: GoToSource
+  location: MapLocation
+  now?: Date
+  variant?: string
+}
+
+/**
+ * RORO-обёртка над `buildGoToLink` для кода, который предпочитает именованные аргументы.
+ */
+export const buildGoToLinkRoro = ({
+  source,
+  location,
+  now = new Date(),
+  variant,
+}: BuildGoToLinkInput): string | null => buildGoToLink(source, location, now, variant)

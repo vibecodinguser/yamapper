@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildGoToLink, getMapLocationFromUrl, type MapLocation } from '@/lib/go_to/links'
+import { buildGoToLinkRoro, getMapLocationFromUrl, type MapLocation } from '@/lib/go_to/links'
 import type { GoToSource } from '@/lib/go_to_sources'
 
 describe('GoTo Links Core (TDD slice: pure URL parsing and templating)', () => {
@@ -32,7 +32,7 @@ describe('GoTo Links Core (TDD slice: pure URL parsing and templating)', () => {
       zoom: 16,
     }
 
-    const link = buildGoToLink({ source, location })
+    const link = buildGoToLinkRoro({ source, location })
     expect(link).toBe('https://www.openstreetmap.org/#map=16/55.7558/37.6176')
   })
 })

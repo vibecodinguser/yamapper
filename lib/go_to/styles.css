@@ -82,20 +82,27 @@
   white-space: nowrap;
 }
 
+/* Ширина меню — как у нативной панели слоёв редактора: 276 px. */
 .yamapper-menu {
+  width: 276px;
+  max-width: calc(100vw - 24px);
   margin: 0;
   padding: 0;
   list-style: none;
-  min-width: 180px;
 }
 
+/* Строка меню — ровно как пункт нативного меню `.nk-menu_size_m`: высота 32 px,
+   `line-height: 32px`, 13 px шрифт. Высота задана жёстко, поэтому любой
+   элемент внутри (иконка, ручка перетаскивания, кнопка настроек) на неё не
+   влияет. Горизонталь тоже нативная: иконка начинается с 20 px, подпись — с
+   48 px; ручка перетаскивания занимает первые 16 px. */
 .yamapper-menu__item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 6px;
+  height: 32px;
+  padding: 0 12px 0 0;
   font:
-    13px/16px "Yandex Sans Text",
+    13px/32px "Yandex Sans Text",
     "YS Text",
     Arial,
     Helvetica,
@@ -128,23 +135,28 @@
 
 .yamapper-menu__icon {
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 16px 16px;
+  background-size: 20px 20px;
   pointer-events: none;
 }
 
 .yamapper-menu__label {
   min-width: 0;
+
+  /* Подпись начинается с 47 px — столько же у нативного пункта панели слоёв:
+     ручка 16 px + отступ иконки 4 px + иконка 20 px + зазор 7 px. */
+  margin-left: 7px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .yamapper-menu__item--hovered {
-  background-color: var(--yamapper-menu-item-hover-bg, #f2f2f2);
+  background-color: var(--yamapper-menu-item-hover-bg, #ffeb99);
 }
 
 /* Перетаскивание: строка приподнята, чтобы было видно, что она следует за
@@ -153,9 +165,212 @@
 .yamapper-menu__item[data-dragging='true'] {
   position: relative;
   z-index: 1;
-  background-color: var(--yamapper-menu-item-hover-bg, #f2f2f2);
+  background-color: var(--yamapper-menu-item-hover-bg, #ffeb99);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   opacity: 0.85;
+}
+
+/* Строка с кнопкой настроек слоя: подпись забирает свободное место, кнопка
+   жмётся вправо. Правый padding строки снят: в нативном списке слоёв ручка
+   выходит к самому краю за счёт отрицательного поля, у нас — просто без
+   отступа. */
+.yamapper-menu__item--with-gear {
+  padding-right: 0;
+}
+
+.yamapper-menu__item--with-gear .yamapper-menu__label {
+  flex: 1 1 auto;
+}
+
+/* Кнопка настроек слоя Google. Классы `nk-button` и
+   `nk-map-layers-control-view__layer-settings-switcher` те же, что у нативной
+   ручки в редакторе, поэтому стрелка и отклик на наведение нативные. Габариты
+   тоже нативные: 40×32 с полями `0 4px`. Отступ от подписи 16 px складывается
+   из `gap` строки (8 px) и левого поля кнопки (8 px). */
+.yamapper-goto-gear.nk-map-layers-control-view__layer-settings-switcher {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 32px;
+  min-width: 40px;
+  margin: 0 0 0 8px;
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--nmap-radius-sm);
+  color: var(--icon--color, #666);
+  cursor: pointer;
+  visibility: visible;
+}
+
+/* Разделитель между подписью и кнопкой — как в нативном списке слоёв:
+   1 px во всю высоту строки без 5 px сверху и снизу. Появляется там, где
+   нативная ручка активна: при наведении на строку и при открытом списке. */
+.yamapper-goto-gear::after {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: -1px;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+}
+
+.yamapper-menu__item--with-gear:hover .yamapper-goto-gear::after,
+.yamapper-menu__item--with-gear.yamapper-menu__item--hovered .yamapper-goto-gear::after,
+.yamapper-goto-gear[aria-expanded='true']::after {
+  opacity: 1;
+}
+
+.yamapper-goto-gear:hover {
+  color: var(--icon_hovered--color, #333);
+}
+
+.yamapper-goto-gear:focus-visible {
+  outline: var(--nmap-focus-outline);
+  outline-offset: -2px;
+}
+
+/* Иконка — нативная стрелка в поле шириной 32 px, как у кнопки размера `m`.
+   Раскладку центрируем сами: правила `nk-icon` рассчитаны на кнопку тулбара и
+   сдвигают значок отрицательными полями, а
+   `.nk-button_theme_islands.nk-button_size_m .nk-icon` задаёт `margin: 7px 0 3px`.
+   Поэтому селектор набирает все четыре класса кнопки — иначе хостовые правила
+   перебивают наши. */
+.yamapper-goto-gear.nk-button.nk-button_size_m .yamapper-goto-gear__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 22px;
+  margin: 0;
+  color: inherit;
+}
+
+.yamapper-goto-gear.nk-button.nk-button_size_m .yamapper-goto-gear__icon > svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+/* Список слоёв Google: собственный попап, не часть меню служб.
+   Часть свойств нативного `.nk-popup` перекрываем явно: у него абсолютное
+   позиционирование и `visibility: hidden` до класса `nk-popup_visible`.
+   Ширина фиксированная — 276 px, как у нативной панели слоёв редактора
+   (`.nk-popup_visible.nk-popup_direction_right-bottom`: 275.867 px). Геометрия
+   строк повторяет её же: строка 32 px, миниатюра 28×28 на left: 20 px, подпись
+   начинается с 47 px. */
+.yamapper-goto-layer.nk-popup {
+  position: fixed;
+  z-index: 10002;
+  width: 276px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+
+  /* Нативный попап рисует поверхность через структуру редактора, которой у
+     нас нет. Фон и цвет ставит `applyGoToTheme`; здесь — запасной светлый. */
+  background-color: #fff;
+  color: #000;
+  font:
+    13px/16px "Yandex Sans Text",
+    "YS Text",
+    Arial,
+    Helvetica,
+    sans-serif;
+}
+
+.yamapper-goto-layer[hidden] {
+  display: none;
+}
+
+.yamapper-goto-layer > .nk-popup__content {
+  padding: 8px 0;
+}
+
+.yamapper-goto-layer .yamapper-goto-layer__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+
+  /* Как у нативного подслоя: отступ слева под миниатюру и без правого —
+     подпись может тянуться до края. Шрифт тоже нативный: 13 px / 32 px. */
+  padding: 0 0 0 47px;
+  font:
+    13px/32px "Yandex Sans Text",
+    "YS Text",
+    Arial,
+    Helvetica,
+    sans-serif;
+  color: var(--yamapper-menu-item-muted-color, rgba(0, 0, 0, 0.3));
+  cursor: pointer;
+  user-select: none;
+}
+
+.yamapper-goto-layer .yamapper-goto-layer__item:hover {
+  background-color: var(--yamapper-menu-item-hover-bg, #ffeb99);
+}
+
+/* Активный пункт остаётся жёлтым и под курсором: в редакторе выбранная строка
+   не гаснет при наведении. */
+.yamapper-goto-layer .yamapper-goto-layer__item[aria-checked='true'] {
+  background-color: var(--yamapper-menu-item-active-bg, #ffeb99);
+  color: inherit;
+}
+
+.yamapper-goto-layer .yamapper-goto-layer__item:focus-visible {
+  outline: var(--nmap-focus-outline);
+  outline-offset: -2px;
+}
+
+/* Миниатюра слоя: цветная у выбранного пункта, обесцвеченная у остальных —
+   так же отмечает выбор нативный попап настроек слоя. Клетка 28×28 на left: 20,
+   как у нативной иконки слоя в строке. */
+.yamapper-goto-layer__preview {
+  position: absolute;
+  top: 2px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
+.yamapper-goto-layer
+  .yamapper-goto-layer__item[aria-checked='true']
+  .yamapper-goto-layer__preview {
+  filter: none;
+  opacity: 1;
+}
+
+/* Иконка слоя — 20×20 по центру клетки 28×28: так же лежат глифы в спрайте
+   редактора, поэтому подпись с 47 px отстоит от рисунка как в нативном списке. */
+.yamapper-goto-layer__preview > svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.yamapper-goto-layer__label {
+  min-width: 0;
+  max-width: 250px;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .yamapper-polygon-popup.yamapper-popup {

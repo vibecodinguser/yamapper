@@ -107,6 +107,13 @@ export const enMessages = {
     Rosreestr: 'NSPD Portal',
     Etomesto: 'EtoMesto',
   },
+  goTo: {
+    layer: {
+      satellite: 'Satellite',
+      map: 'Map',
+      ariaLabel: '{name} layer',
+    },
+  },
   background: {
     mapPageLoadTimeout: 'n.maps.yandex.ru page did not finish loading in time',
     openMapFailed: 'Failed to open n.maps.yandex.ru',

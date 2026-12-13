@@ -3,7 +3,12 @@
  */
 
 import { warnIfForeignGoToExtensionDetected } from '@/lib/go_to/foreign_extension'
-import { createGoToMenuElement, MENU_ID } from '@/lib/go_to/menu_dom'
+import {
+  createGoToMenuElement,
+  createLayerPopupElement,
+  GO_TO_LAYER_POPUP_ID,
+  MENU_ID,
+} from '@/lib/go_to/menu_dom'
 import { getOwnedElementById } from '@/lib/go_to/ownership'
 import {
   getButtonInsertParent,
@@ -54,6 +59,11 @@ export class GoToToolbarController {
       const createdMenu = createGoToMenuElement()
       document.documentElement.appendChild(createdMenu)
     }
+    // Список слоёв — отдельный попап: он не должен жить внутри меню служб,
+    // иначе перетаскивание строк утаскивает и его.
+    if (!getOwnedElementById(GO_TO_LAYER_POPUP_ID)) {
+      document.documentElement.appendChild(createLayerPopupElement())
+    }
   }
 
   public async buildMenu(): Promise<void> {
@@ -64,6 +74,7 @@ export class GoToToolbarController {
 
   public removeMenu(): void {
     getOwnedElementById(MENU_ID)?.remove()
+    getOwnedElementById(GO_TO_LAYER_POPUP_ID)?.remove()
   }
 
   public removeSplitButton(): void {

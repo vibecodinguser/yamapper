@@ -13,9 +13,15 @@ assertMessagesShape(enMessages)
 
 /*
  * Ключи, которые код читает динамически, а не литералом:
- * имена геосервисов приходят из `go_to` и читаются `getGoToSourceDisplayName`.
+ * имена геосервисов приходят из `go_to` и читаются `getGoToSourceDisplayName`,
+ * а подписи слоёв Google собираются по ключу варианта.
  */
-const DYNAMIC_KEYS = new Set(['goToSources.Rosreestr', 'goToSources.Etomesto'])
+const DYNAMIC_KEYS = new Set([
+  'goToSources.Rosreestr',
+  'goToSources.Etomesto',
+  'goTo.layer.satellite',
+  'goTo.layer.map',
+])
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const SOURCE_DIRS = ['lib', 'components', 'hooks', 'entrypoints']

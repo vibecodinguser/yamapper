@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest'
+import { buildGoToLink, buildGoToLinkRoro, resolveGoToLinkTemplate } from '@/lib/go_to/links'
+import {
+  GO_TO_SOURCES,
+  getGoToSourceVariantKeys,
+  hasGoToSourceVariants,
+  LAYER_MAP_VARIANT,
+  LAYER_SATELLITE_VARIANT,
+} from '@/lib/go_to_sources'
+
+const MOSCOW = { longitude: 37.6, latitude: 55.7, zoom: 12 }
+
+describe('варианты слоя источника', () => {
+  it('включает только HTTPS во всех вариантах служб', () => {
+    for (const name of ['Google', 'GoogleEarth']) {
+      for (const template of Object.values(GO_TO_SOURCES[name].variants ?? {})) {
+        expect(template).toMatch(/^https:\/\//u)
+      }
+    }
+  })
+
+  it('считает спутник слоем по умолчанию у служб с выбором', () => {
+    for (const name of ['Google', 'GoogleEarth']) {
+      expect(GO_TO_SOURCES[name].defaultVariant).toBe(LAYER_SATELLITE_VARIANT)
+    }
+  })
+
+  describe('Google', () => {
+    const SATELLITE_LINK =
+      'https://www.google.com/maps/@?api=1&map_action=map&center=55.7,37.6&zoom=12&basemap=satellite'
+    const MAP_LINK =
+      'https://www.google.com/maps/@?api=1&map_action=map&center=55.7,37.6&zoom=12&basemap=roadmap'
+
+    it('без варианта строит ссылку по базовому шаблону', () => {
+      expect(buildGoToLink(GO_TO_SOURCES.Google, MOSCOW)).toBe(SATELLITE_LINK)
+    })
+
+    it('строит ссылку на спутник', () => {
+      expect(buildGoToLink(GO_TO_SOURCES.Google, MOSCOW, new Date(), LAYER_SATELLITE_VARIANT)).toBe(
+        SATELLITE_LINK,
+      )
+    })
+
+    it('строит ссылку на схему с явным слоем', () => {
+      // Слой задаётся `basemap`: без него Google Maps восстанавливает последний
+      // использованный в браузере слой, и схема открывалась спутником.
+      expect(buildGoToLink(GO_TO_SOURCES.Google, MOSCOW, new Date(), LAYER_MAP_VARIANT)).toBe(
+        MAP_LINK,
+      )
+    })
+
+    it('передаёт вариант через RORO-обёртку', () => {
+      expect(
+        buildGoToLinkRoro({
+          source: GO_TO_SOURCES.Google,
+          location: MOSCOW,
+          variant: LAYER_MAP_VARIANT,
+        }),
+      ).toBe(MAP_LINK)
+    })
+  })
+
+  describe('Here', () => {
+    it('не задаёт слой ссылкой: его хранит сам сайт', () => {
+      // HERE WeGo берёт слой из localStorage и игнорирует параметры URL,
+      // поэтому у службы нет вариантов и ссылка одна.
+      expect(GO_TO_SOURCES.Here.variants).toBeUndefined()
+      expect(buildGoToLink(GO_TO_SOURCES.Here, MOSCOW, new Date(), LAYER_MAP_VARIANT)).toBe(
+        'https://wego.here.com/?map=55.7,37.6,12&x=ep',
+      )
+    })
+  })
+
+  describe('Google Earth', () => {
+    it('открывает и снимок, и схему в самом Google Earth', () => {
+      const satellite = buildGoToLink(
+        GO_TO_SOURCES.GoogleEarth,
+        MOSCOW,
+        new Date(),
+        LAYER_SATELLITE_VARIANT,
+      )
+      const map = buildGoToLink(GO_TO_SOURCES.GoogleEarth, MOSCOW, new Date(), LAYER_MAP_VARIANT)
+
+      // Оба режима остаются на earth.google.com: режим задаёт параметр `data`.
+      expect(satellite).toBe(
+        'https://earth.google.com/web/@55.7,37.6,0a,1500d,35y,0h,0t,0r/data=CgRCAggBOgMKATBCAggA',
+      )
+      expect(map).toBe(
+        'https://earth.google.com/web/@55.7,37.6,0a,1500d,35y,0h,0t,0r/data=CgRCAggCOgMKATBCAggA',
+      )
+      expect(map).toContain('earth.google.com')
+      expect(map).not.toBe(satellite)
+    })
+  })
+
+  it('откатывается к базовому шаблону на незнакомом варианте', () => {
+    const template = resolveGoToLinkTemplate(GO_TO_SOURCES.Google, 'unknown')
+    expect(template).toBe(GO_TO_SOURCES.Google.linkTemplate)
+  })
+
+  it('не добавляет вариантов службам без них', () => {
+    expect(resolveGoToLinkTemplate(GO_TO_SOURCES['2GIS'], LAYER_MAP_VARIANT)).toBe(
+      GO_TO_SOURCES['2GIS'].linkTemplate,
+    )
+  })
+
+  it('определяет службы с выбором слоя', () => {
+    expect(hasGoToSourceVariants('Google')).toBe(true)
+    expect(hasGoToSourceVariants('Here')).toBe(false)
+    expect(hasGoToSourceVariants('GoogleEarth')).toBe(true)
+    expect(hasGoToSourceVariants('2GIS')).toBe(false)
+    expect(getGoToSourceVariantKeys('GoogleEarth')).toEqual([
+      LAYER_SATELLITE_VARIANT,
+      LAYER_MAP_VARIANT,
+    ])
+    expect(getGoToSourceVariantKeys('2GIS')).toEqual([])
+  })
+})

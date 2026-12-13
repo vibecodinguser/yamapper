@@ -6,7 +6,9 @@ describe('resolveGoToThemeColors', () => {
     expect(resolveGoToThemeColors('light')).toEqual({
       background: '#ffffff',
       color: '#000000',
-      hoverBackground: '#f2f2f2',
+      hoverBackground: '#ffeb99',
+      activeBackground: '#ffeb99',
+      mutedColor: 'rgba(0, 0, 0, 0.3)',
       boxShadow: '0 4px 16px rgba(0, 0, 0, 0.15)',
     })
   })
@@ -16,6 +18,8 @@ describe('resolveGoToThemeColors', () => {
       background: '#333333',
       color: '#bfbfbf',
       hoverBackground: '#4d4d4d',
+      activeBackground: '#4d4d4d',
+      mutedColor: 'rgba(191, 191, 191, 0.55)',
       boxShadow: '0 4px 16px rgba(0, 0, 0, 0.45)',
     })
   })

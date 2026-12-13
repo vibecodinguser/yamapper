@@ -121,6 +121,8 @@ describe('buildGoToLink', () => {
       new Date('2026-06-08T12:00:00Z'),
     )
 
-    expect(link).toBe('https://earth.google.com/web/@55.7,37.6,0a,1500d,35y,0h,0t,0r')
+    expect(link).toBe(
+      'https://earth.google.com/web/@55.7,37.6,0a,1500d,35y,0h,0t,0r/data=CgRCAggBOgMKATBCAggA',
+    )
   })
 })

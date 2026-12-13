@@ -1,6 +1,8 @@
 /**
  * Контракты и детекторы изменений настроек тулбара Go To.
  */
+
+import { LAYER_VARIANTS_STORAGE_KEY } from '@/lib/go_to_layer_variants'
 import { GO_TO_ITEMS_STORAGE_KEY, GO_TO_MENU_ENABLED_STORAGE_KEY } from '@/lib/go_to_settings'
 import { GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/go_to_split_button'
 import { NOTES_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/notes_button'
@@ -34,4 +36,7 @@ export const hasGoToRefreshStorageChange = (
   GO_TO_MENU_ENABLED_STORAGE_KEY in changes ||
   GO_TO_ITEMS_STORAGE_KEY in changes ||
   GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY in changes ||
-  NOTES_BUTTON_ENABLED_STORAGE_KEY in changes
+  NOTES_BUTTON_ENABLED_STORAGE_KEY in changes ||
+  // Выбранный слой меняет только ссылку, но меню должно узнать о нём сразу:
+  // следующий клик по службе обязан открыть уже выбранный вариант.
+  LAYER_VARIANTS_STORAGE_KEY in changes

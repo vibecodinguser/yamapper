@@ -1,10 +1,13 @@
 import { GoToToolbarController, loadGoToToolbarSettings, repairToolbarIcons } from '@/lib/go_to'
 import {
+  applyLayerVariants,
   hideGoToMenu,
+  loadLayerVariants,
   openGoToLink,
   renderMenuItems,
   showGoToMenu,
 } from '@/lib/go_to/menu_controller'
+import { LAYER_VARIANTS_STORAGE_KEY } from '@/lib/go_to_layer_variants'
 import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
 import { GO_TO_MENU_ENABLED_STORAGE_KEY } from '@/lib/go_to_settings'
 import { GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/go_to_split_button'
@@ -39,9 +42,14 @@ export class GoToToolbarLifecycleManager {
       () => showGoToMenu(),
       () => hideGoToMenu(),
       (items) => {
-        renderMenuItems(items, mountMgr?.getLocale() ?? 'ru', (sourceName, keepFocus) => {
-          openGoToLink(sourceName, keepFocus, hideGoToMenu)
-        })
+        renderMenuItems(
+          items,
+          mountMgr?.getLocale() ?? 'ru',
+          (sourceName, keepFocus) => {
+            openGoToLink(sourceName, keepFocus, hideGoToMenu)
+          },
+          () => mountMgr?.getTranslator() ?? ((key: string) => key),
+        )
       },
     )
 
@@ -70,6 +78,9 @@ export class GoToToolbarLifecycleManager {
       this.options.runtime.onMessage.addListener(this.handleRuntimeMessage)
     }
 
+    // Выбранные слои читаем один раз при старте: дальше клик по пункту меню
+    // должен открывать ссылку синхронно, без похода в хранилище.
+    await loadLayerVariants()
     await this.runRefresh()
   }
 
@@ -214,6 +225,14 @@ export class GoToToolbarLifecycleManager {
         void loadGoToToolbarSettings().then(([, splitEnabled, notesEnabled, nspdEnabled]) => {
           this.mountToolbarAtAnchor(next, splitEnabled, notesEnabled, nspdEnabled)
         })
+      }
+    }
+
+    if (LAYER_VARIANTS_STORAGE_KEY in changes) {
+      // Слой мог смениться в другой вкладке: отметка в списке и следующая
+      // ссылка должны следовать за хранилищем, а не за памятью этой вкладки.
+      if (applyLayerVariants(changes[LAYER_VARIANTS_STORAGE_KEY]?.newValue)) {
+        this.scheduleRefresh()
       }
     }
 

@@ -108,6 +108,13 @@ export type Messages = {
     Rosreestr: string
     Etomesto: string
   }
+  goTo: {
+    layer: {
+      satellite: string
+      map: string
+      ariaLabel: string
+    }
+  }
   background: {
     mapPageLoadTimeout: string
     openMapFailed: string
