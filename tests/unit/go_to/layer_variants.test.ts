@@ -19,9 +19,18 @@ describe('варианты слоя источника', () => {
     }
   })
 
-  it('считает спутник слоем по умолчанию у служб с выбором', () => {
-    for (const name of ['Google', 'Here', 'GoogleEarth', 'Bing', 'Mapillary', 'Strava']) {
-      expect(GO_TO_SOURCES[name].defaultVariant).toBe(LAYER_SATELLITE_VARIANT)
+  it('считает спутник слоем по умолчанию у всех служб с выбором', () => {
+    const withVariants = Object.entries(GO_TO_SOURCES).filter(
+      ([, source]) => Object.keys(source.variants ?? {}).length > 1,
+    )
+
+    expect(withVariants.length).toBeGreaterThan(0)
+    for (const [name, source] of withVariants) {
+      expect({ name, defaultVariant: source.defaultVariant }).toEqual({
+        name,
+        defaultVariant: LAYER_SATELLITE_VARIANT,
+      })
+      expect(source.variants?.[LAYER_SATELLITE_VARIANT]).toBeTruthy()
     }
   })
 

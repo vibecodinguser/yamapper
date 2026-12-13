@@ -50,6 +50,7 @@ import {
   getGoToSourceIconUrl,
   getGoToSourceVariantKeys,
   hasGoToSourceVariants,
+  LAYER_SATELLITE_VARIANT,
 } from '@/lib/go_to_sources'
 import { GO_TO_MENU_ITEM_HOVERED_CLASS, GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
 import { syncGoToTheme } from '@/lib/go_to_theme'
@@ -93,7 +94,12 @@ const activeLayerVariantFor = (sourceName: string): string | undefined => {
   if (!source?.variants) return undefined
   const stored = currentLayerVariants[sourceName]
   if (stored && stored in source.variants) return stored
-  return source.defaultVariant ?? getGoToSourceVariantKeys(sourceName)[0]
+  // Слой по умолчанию у всех служб — спутник. Явный `defaultVariant` главнее,
+  // но если его забыли, всё равно откатываемся к спутнику, а не к первому
+  // ключу вариантов: порядок ключей может начаться со схемы.
+  if (source.defaultVariant) return source.defaultVariant
+  if (LAYER_SATELLITE_VARIANT in source.variants) return LAYER_SATELLITE_VARIANT
+  return getGoToSourceVariantKeys(sourceName)[0]
 }
 
 /** Слой, применяемый к ссылке: у служб без вариантов его нет. */
