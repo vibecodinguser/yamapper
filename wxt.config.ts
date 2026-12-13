@@ -27,7 +27,13 @@ const extensionIcons = {
 } as const
 
 const CHROME_PERMISSIONS = ['storage', 'scripting', 'activeTab', 'tabs'] as const
-const FIREFOX_PERMISSIONS = ['storage', 'scripting', 'activeTab', 'tabs'] as const
+/*
+ * `identity` только у Firefox: Chromium разрешает запросить его по кнопке
+ * (`optional_permissions`), а Mozilla необязательным его не принимает —
+ * публикация падает с «Invalid optional_permissions "identity"». Поэтому здесь
+ * он обязательный: без него `launchWebAuthFlow` недоступен.
+ */
+const FIREFOX_PERMISSIONS = ['storage', 'scripting', 'activeTab', 'tabs', 'identity'] as const
 
 const URI_SCHEME = 'https'
 
@@ -80,13 +86,9 @@ const baseManifest = {
   icons: extensionIcons,
 } as const
 
-function getPermissions(browser: string) {
-  let permissions: readonly (typeof CHROME_PERMISSIONS)[number][]
-  if (browser === 'firefox') {
-    permissions = FIREFOX_PERMISSIONS
-  } else {
-    permissions = CHROME_PERMISSIONS
-  }
+function getPermissions(browser: string): string[] {
+  const permissions: readonly string[] =
+    browser === 'firefox' ? FIREFOX_PERMISSIONS : CHROME_PERMISSIONS
   return [...permissions]
 }
 
@@ -158,8 +160,8 @@ export default defineConfig({
     server: { port: 3000, strictPort: true },
   },
   hooks: {
-    'build:manifestGenerated': (_wxt, manifest) => {
-      moveYandexPermissionsToOptional(manifest as ManifestWithPermissions)
+    'build:manifestGenerated': (wxt, manifest) => {
+      moveYandexPermissionsToOptional(manifest as ManifestWithPermissions, wxt.config.browser)
       moveNspdHostPermissionsToOptional(manifest as ManifestWithPermissions)
     },
   },

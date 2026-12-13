@@ -65,32 +65,59 @@ const removeAll = (current: readonly string[] | undefined, removals: readonly st
   (current ?? []).filter((value) => !removals.includes(value))
 
 /**
- * Переносит хосты Яндекса и `identity` из обязательных разрешений
+ * Можно ли объявить `identity` необязательным разрешением.
+ *
+ * В Chromium — да. В Firefox — нет: Mozilla отклоняет публикацию с ошибкой
+ * «Invalid optional_permissions "identity" at 0», потому что этого разрешения
+ * нет в списке допустимых необязательных. Там оно остаётся обязательным.
+ */
+export const isIdentityOptional = (browser: string): boolean => browser !== 'firefox'
+
+/**
+ * Переносит хосты Яндекса и (где можно) `identity` из обязательных разрешений
  * в необязательные.
  *
- * `identity` тоже необязательное: без него `launchWebAuthFlow` недоступен,
- * а для пользователя это лишняя строка в списке разрешений при установке —
- * вход спрашивается вместе с доступом к Диску, то есть по кнопке.
+ * `identity` необязательное только в Chromium: без него `launchWebAuthFlow`
+ * недоступен, а для пользователя это лишняя строка в списке разрешений при
+ * установке — вход спрашивается вместе с доступом к Диску, то есть по кнопке.
+ *
+ * В Firefox `identity` нельзя объявить необязательным: Mozilla отклоняет
+ * публикацию с ошибкой «Invalid optional_permissions "identity"», потому что
+ * этого разрешения нет в списке допустимых необязательных. Там оно остаётся
+ * обязательным — это цена входа через `launchWebAuthFlow`.
  *
  * Хук вызывается после того, как WXT добавил в `host_permissions` хосты
  * content scripts, поэтому вычищать нужно уже сгенерированный манифест.
  */
-export const moveYandexPermissionsToOptional = (manifest: ManifestPermissions): void => {
+export const moveYandexPermissionsToOptional = (
+  manifest: ManifestPermissions,
+  browser: string,
+): void => {
   const manifestVersion = manifest.manifest_version ?? 3
+  const identityOptional = isIdentityOptional(browser)
 
   manifest.host_permissions = removeAll(manifest.host_permissions, YANDEX_HOST_PATTERNS)
-  manifest.permissions = removeAll(manifest.permissions, ['identity'])
+  if (identityOptional) {
+    manifest.permissions = removeAll(manifest.permissions, ['identity'])
+  }
+
+  const optionalApiPermissions = identityOptional ? ['identity'] : []
 
   if (manifestVersion === 2) {
     manifest.optional_permissions = appendUnique(manifest.optional_permissions, [
-      'identity',
+      ...optionalApiPermissions,
       ...YANDEX_HOST_PATTERNS,
     ])
     delete manifest.optional_host_permissions
     return
   }
 
-  manifest.optional_permissions = appendUnique(manifest.optional_permissions, ['identity'])
+  if (optionalApiPermissions.length > 0) {
+    manifest.optional_permissions = appendUnique(
+      manifest.optional_permissions,
+      optionalApiPermissions,
+    )
+  }
   manifest.optional_host_permissions = appendUnique(
     manifest.optional_host_permissions,
     YANDEX_HOST_PATTERNS,
@@ -103,11 +130,15 @@ export const moveYandexPermissionsToOptional = (manifest: ManifestPermissions): 
  *
  * `permissions.request` принимает их одним вызовом под жест пользователя:
  * экран согласия браузера появляется один раз, а не четыре.
+ *
+ * `identity` запрашивается только там, где объявлен необязательным: в Firefox
+ * оно обязательное, и попытка запросить его вернула бы ошибку вместо
+ * разрешений.
  */
 export const YANDEX_PERMISSION_REQUEST: {
   permissions: ManifestPermission[]
   origins: string[]
 } = {
-  permissions: ['identity'],
+  permissions: isIdentityOptional(import.meta.env.BROWSER ?? 'chrome') ? ['identity'] : [],
   origins: [...YANDEX_HOST_PATTERNS],
 }
