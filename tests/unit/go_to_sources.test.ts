@@ -16,26 +16,30 @@ describe('getGoToSourceDisplayName', () => {
 })
 
 describe('getGoToSourceIconUrl', () => {
-  it('нормализует protocol-relative iconUrl', () => {
-    expect(getGoToSourceIconUrl('Google')).toBe(
-      'https://favicon.yandex.net/favicon/maps.google.com?size=32&stub=1',
-    )
-  })
+  it.each([
+    '2GIS',
+    'Bing',
+    'Copernicus',
+    'Etomesto',
+    'Google',
+    'GoogleEarth',
+    'Here',
+    'Mapillary',
+    'Nakarte',
+    'OpenStreetMap',
+    'Retromap',
+    'Rosreestr',
+    'Strava',
+    'Wikimapia',
+  ])('отдаёт локальную SVG-иконку для %s', (name) => {
+    const iconUrl = getGoToSourceIconUrl(name)
+    expect(iconUrl.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true)
+    expect(iconUrl).not.toContain('favicon.yandex.net')
 
-  it('строит favicon URL по домену из linkTemplate', () => {
-    expect(getGoToSourceIconUrl('2GIS')).toBe('https://favicon.yandex.net/favicon/2gis.ru?stub=1')
-    expect(getGoToSourceIconUrl('OpenStreetMap')).toBe(
-      'https://favicon.yandex.net/favicon/www.openstreetmap.org?stub=1',
-    )
-    expect(getGoToSourceIconUrl('Etomesto')).toBe(
-      'https://favicon.yandex.net/favicon/etomesto.com?stub=1',
-    )
-    expect(getGoToSourceIconUrl('Strava')).toBe(
-      'https://favicon.yandex.net/favicon/www.strava.com?stub=1',
-    )
-    expect(getGoToSourceIconUrl('GoogleEarth')).toBe(
-      'https://favicon.yandex.net/favicon/earth.google.com?stub=1',
-    )
+    const svg = decodeURIComponent(iconUrl.slice(iconUrl.indexOf(',') + 1))
+    expect(svg).toContain('viewBox="')
+    expect(svg).toContain('<title>')
+    expect(svg.length).toBeLessThan(12_000)
   })
 
   it('возвращает пустую строку для неизвестного источника', () => {

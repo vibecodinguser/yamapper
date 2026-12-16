@@ -1,3 +1,4 @@
+import { getLocalGoToSourceIconUrl } from '@/lib/go_to/service_icons'
 import { getGoToSourceDisplayName as getLocalizedGoToSourceName } from '@/lib/i18n'
 import type { Locale } from '@/lib/i18n/locale.types'
 
@@ -59,7 +60,6 @@ export const GO_TO_SOURCES: Record<string, GoToSource> = {
         'https://www.google.com/maps/@?api=1&map_action=map&center={lat},{lon}&zoom={zoom}&basemap=roadmap',
     },
     defaultVariant: LAYER_SATELLITE_VARIANT,
-    iconUrl: '//favicon.yandex.net/favicon/maps.google.com?size=32&stub=1',
     displayName: 'Google Maps',
   },
   OpenStreetMap: {
@@ -180,6 +180,9 @@ export const getGoToSourceDisplayName = (name: string, locale?: Locale): string 
 export const getGoToSourceIconUrl = (name: string): string => {
   const source = GO_TO_SOURCES[name]
   if (!source) return ''
+
+  const localIconUrl = getLocalGoToSourceIconUrl(name)
+  if (localIconUrl) return localIconUrl
 
   if (source.iconUrl)
     return source.iconUrl.startsWith('//') ? `https:${source.iconUrl}` : source.iconUrl

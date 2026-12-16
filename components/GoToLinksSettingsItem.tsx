@@ -74,7 +74,7 @@ const GoToLinksSettingsItemBase = ({
       <div className="settings-go-to-item-label">
         <span
           className="settings-go-to-item-icon"
-          style={{ backgroundImage: `url(${iconUrl})` }}
+          style={{ backgroundImage: `url("${iconUrl}")` }}
           aria-hidden
         />
         <span className="settings-go-to-item-name">{displayName}</span>
