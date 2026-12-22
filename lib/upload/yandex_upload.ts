@@ -85,6 +85,10 @@ export const uploadProcessedFilesToYandexDisk = async ({
     return { ok: false, logs, processedCount: files.length, skippedCount: 0 }
   }
 
-  pushLog('success', t('upload.uploadCompleteSummary'))
+  if (files.length === 1) {
+    pushLog('success', t('upload.uploadCompleteSummary'))
+  } else {
+    pushLog('success', t('upload.uploadCompleteSummaryMultiple', { count: files.length }))
+  }
   return { ok: true, logs, processedCount: 1, skippedCount: 0 }
 }

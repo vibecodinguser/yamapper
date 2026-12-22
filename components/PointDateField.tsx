@@ -140,6 +140,7 @@ type PointDateFieldProps = {
   name?: string
   value: string
   disabled?: boolean
+  invalid?: boolean
   centerPlaceholderWithButton?: boolean
   onChange: (value: string) => void
 }
@@ -149,6 +150,7 @@ export const PointDateField = ({
   name = 'date',
   value,
   disabled = false,
+  invalid = false,
   centerPlaceholderWithButton = false,
   onChange,
 }: PointDateFieldProps) => {
@@ -264,6 +266,7 @@ export const PointDateField = ({
             inputMode="numeric"
             autoComplete="off"
             disabled={disabled}
+            aria-invalid={invalid ? 'true' : undefined}
             aria-controls={calendarAriaControls}
             onChange={handleInputChange}
             onFocus={openCalendar}

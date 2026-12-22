@@ -9,6 +9,7 @@ import { withNativeThemeParam } from '@/lib/theme_bridge'
 const VIEWPORT_MARGIN = 12
 const BUTTON_GAP = 10
 const MIN_USABLE_HEIGHT = 160
+const DEFAULT_POPUP_HEIGHT = 580
 
 type MapIframePopupOptions = {
   popupId: string
@@ -16,6 +17,8 @@ type MapIframePopupOptions = {
   popupClassName: string
   contentClassName: string
   iframeClassName: string
+  /** Сообщение из iframe с желаемой высотой содержимого. */
+  fitHeightMessage?: string
 }
 
 type MapIframePopup = {
@@ -44,6 +47,8 @@ const getExtensionPageUrl = (pagePath: string): string | null => {
 export const createMapIframePopup = (options: MapIframePopupOptions): MapIframePopup => {
   let popup: HTMLDivElement | null = null
   let activeButton: HTMLElement | null = null
+  let activeFrame: HTMLIFrameElement | null = null
+  let contentHeight: number | null = null
 
   const positionPopup = (): void => {
     if (!popup || !activeButton) return
@@ -62,8 +67,12 @@ export const createMapIframePopup = (options: MapIframePopupOptions): MapIframeP
     const popupWidth = measuredWidth || Math.min(425, document.documentElement.clientWidth - 24)
     const maxLeft = Math.max(document.documentElement.clientWidth - popupWidth - VIEWPORT_MARGIN, 0)
 
+    const baseHeight = Math.min(DEFAULT_POPUP_HEIGHT, availableHeight)
+    const height = Math.min(Math.max(baseHeight, contentHeight ?? 0), availableHeight)
+
     popup.style.left = `${Math.max(Math.min(buttonRect.left, maxLeft), VIEWPORT_MARGIN)}px`
     popup.style.maxHeight = `${availableHeight}px`
+    popup.style.height = `${Math.max(height, 0)}px`
 
     if (openBelow) {
       popup.style.top = `${buttonRect.bottom + BUTTON_GAP}px`
@@ -78,10 +87,33 @@ export const createMapIframePopup = (options: MapIframePopupOptions): MapIframeP
     document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
     document.removeEventListener('keydown', handleDocumentKeyDown)
     window.removeEventListener('resize', positionPopup)
+    window.removeEventListener('message', handleFrameMessage)
     popup?.remove()
     activeButton?.setAttribute('aria-expanded', 'false')
     popup = null
     activeButton = null
+    activeFrame = null
+    contentHeight = null
+  }
+
+  const handleFrameMessage = (event: MessageEvent): void => {
+    if (!activeFrame || !options.fitHeightMessage) {
+      return
+    }
+
+    // `event.source` намеренно не сверяем с `contentWindow`: в изолированном
+    // мире content script Firefox объекты окна не равны по идентичности.
+    // Достаточно уникального действия сообщения.
+    const data = event.data as { action?: string; height?: number } | null | undefined
+    if (data?.action !== options.fitHeightMessage) {
+      return
+    }
+
+    contentHeight =
+      typeof data.height === 'number' && Number.isFinite(data.height) && data.height > 0
+        ? data.height
+        : null
+    positionPopup()
   }
 
   const handleDocumentPointerDown = (event: PointerEvent): void => {
@@ -139,6 +171,7 @@ export const createMapIframePopup = (options: MapIframePopupOptions): MapIframeP
 
     activeButton = button
     popup = createdPopup
+    activeFrame = createdPopup.querySelector<HTMLIFrameElement>('iframe')
     button.setAttribute('aria-expanded', 'true')
     document.documentElement.appendChild(popup)
     applyGoToTheme(createdPopup)
@@ -147,6 +180,7 @@ export const createMapIframePopup = (options: MapIframePopupOptions): MapIframeP
     document.addEventListener('pointerdown', handleDocumentPointerDown, true)
     document.addEventListener('keydown', handleDocumentKeyDown)
     window.addEventListener('resize', positionPopup)
+    window.addEventListener('message', handleFrameMessage)
   }
 
   return {

@@ -29,6 +29,17 @@ export type Messages = {
     dropzoneSubtitleLine1: string
     dropzoneSubtitleLine2: string
     chooseFile: string
+    addFiles: string
+    removeFile: string
+    clearFiles: string
+    emptyFile: string
+    unsupportedFileType: string
+    duplicateFile: string
+    cancelUpload: string
+    retryUpload: string
+    savingToDisk: string
+    cancelled: string
+    partialComplete: string
     progressAria: string
     uploadError: string
     unsupportedFormat: string
@@ -36,6 +47,7 @@ export type Messages = {
     converted: string
     uploadComplete: string
     uploadCompleteSummary: string
+    uploadCompleteSummaryMultiple: string
     noDataToUpload: string
     authRequired: string
     checkingDiskAccess: string

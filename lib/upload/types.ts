@@ -27,9 +27,16 @@ export type UploadResult = {
   skippedCount: number
 }
 
+export type UploadFileResult = {
+  name: string
+  ok: boolean
+  message?: string
+}
+
 export type UploadStatus = {
   level: UploadLogLevel
   message: string
+  fileResults?: UploadFileResult[]
 }
 
 export type UploadAuthResult = { ok: true } | { ok: false; message: string }

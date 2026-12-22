@@ -9,6 +9,7 @@ import {
   teardownPolygonUploadPopup,
   togglePolygonUploadPopup,
 } from '@/lib/polygon_upload_popup'
+import { POLYGON_UPLOAD_FIT_HEIGHT_MESSAGE } from '@/lib/polygon_upload_protocol'
 
 const mountButton = (): HTMLButtonElement => {
   const button = document.createElement('button')
@@ -64,6 +65,62 @@ describe('polygon upload popup', () => {
     expect(popup?.querySelector('iframe')?.getAttribute('title')).toBe('Загрузить полигоны')
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(isPolygonUploadPopupOpen()).toBe(true)
+  })
+
+  it('растягивает popup под содержимое и ограничивает его краем экрана', () => {
+    const button = mountButton()
+    Object.defineProperty(document.documentElement, 'clientHeight', {
+      configurable: true,
+      value: 800,
+    })
+    Object.defineProperty(document.documentElement, 'clientWidth', {
+      configurable: true,
+      value: 1200,
+    })
+    Object.defineProperty(button, 'getBoundingClientRect', {
+      value: () => ({
+        top: 12,
+        bottom: 44,
+        left: 40,
+        right: 72,
+        width: 32,
+        height: 32,
+        x: 40,
+        y: 12,
+        toJSON: () => ({}),
+      }),
+    })
+    togglePolygonUploadPopup(button)
+    const popup = document.getElementById(POLYGON_UPLOAD_POPUP_ID)
+    const frame = popup?.querySelector('iframe')
+
+    expect(popup?.style.height).toBe('580px')
+
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: frame?.contentWindow,
+        data: { action: POLYGON_UPLOAD_FIT_HEIGHT_MESSAGE, height: 640 },
+      }),
+    )
+    expect(popup?.style.height).toBe('640px')
+
+    // В изолированном мире Firefox `event.source` может не совпадать с
+    // `iframe.contentWindow` по идентичности — высота всё равно применяется.
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: { action: POLYGON_UPLOAD_FIT_HEIGHT_MESSAGE, height: 500 },
+      }),
+    )
+    expect(popup?.style.height).toBe('580px')
+
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: frame?.contentWindow,
+        data: { action: POLYGON_UPLOAD_FIT_HEIGHT_MESSAGE, height: 2000 },
+      }),
+    )
+    expect(popup?.style.height).toBe('734px')
+    expect(Number.parseFloat(popup?.style.maxHeight || '0')).toBe(734)
   })
 
   it('закрывает popup повторным нажатием и удаляет iframe', () => {

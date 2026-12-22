@@ -1,5 +1,6 @@
 import { GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
 import { createMapIframePopup } from '@/lib/map_iframe_popup'
+import { POLYGON_UPLOAD_FIT_HEIGHT_MESSAGE } from '@/lib/polygon_upload_protocol'
 
 export const POLYGON_UPLOAD_POPUP_ID = 'nmapUploaderPolygonUploadPopup'
 const POLYGON_UPLOAD_IFRAME_CLASS = 'yamapper-polygon-popup__iframe'
@@ -10,6 +11,7 @@ const popup = createMapIframePopup({
   popupClassName: `yamapper-popup ${GO_TO_POPUP_VISIBLE_CLASS} yamapper-polygon-popup`,
   contentClassName: 'yamapper-polygon-popup__content',
   iframeClassName: POLYGON_UPLOAD_IFRAME_CLASS,
+  fitHeightMessage: POLYGON_UPLOAD_FIT_HEIGHT_MESSAGE,
 })
 
 export const isPolygonUploadPopupOpen = popup.isOpen

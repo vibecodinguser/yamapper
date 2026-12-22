@@ -2,12 +2,22 @@ import { PoligonTab } from '@/components/PoligonTab'
 import { useAuth } from '@/hooks/useAuth'
 import { useFileUpload } from '@/hooks/useFileUpload'
 import { OccupiedDatesProvider } from '@/hooks/useOccupiedDates'
+import { usePolygonUploadFitHeight } from '@/hooks/usePolygonUploadFitHeight'
 
 export const PolygonUploadApp = () => {
   const { isLoggingIn, isLoggedIn, refreshUser, handleLogin } = useAuth()
-  const { isUploading, progress, uploadStatus, performUpload } = useFileUpload({
+  const {
+    isUploading,
+    progress,
+    uploadStatus,
+    currentFileName,
+    performUpload,
+    cancelUpload,
+    resetUpload,
+  } = useFileUpload({
     onAuthenticated: refreshUser,
   })
+  usePolygonUploadFitHeight()
 
   const handleRequireAuth = async (): Promise<void> => {
     if (!isLoggingIn) {
@@ -21,10 +31,13 @@ export const PolygonUploadApp = () => {
         <PoligonTab
           isUploading={isUploading}
           progress={progress}
+          currentFileName={currentFileName}
           uploadStatus={uploadStatus}
           isLoggedIn={isLoggedIn}
           onRequireAuth={handleRequireAuth}
           onUpload={performUpload}
+          onCancelUpload={cancelUpload}
+          onResetUpload={resetUpload}
         />
       </OccupiedDatesProvider>
     </main>

@@ -45,7 +45,7 @@ describe('UploadPipelineService (TDD)', () => {
     }
 
     const result = await executeUploadPipeline({
-      file: dummyFile,
+      files: [dummyFile],
       rawDate: '20-10-2026',
       deps: mockDeps,
       onProgress: (p) => progressSteps.push(p),
@@ -59,6 +59,97 @@ describe('UploadPipelineService (TDD)', () => {
     expect(progressSteps).toContain(100)
   })
 
+  it('конвертирует все выбранные файлы и отправляет их одной загрузкой', async () => {
+    const secondFile = {
+      ...dummyFile,
+      name: 'second.geojson',
+    } as File
+    const uploadProcessedFiles = vi.fn().mockResolvedValue({ ok: true, logs: [] })
+    const mockDeps: UploadPipelineDependencies = {
+      ensureAuth: vi.fn().mockResolvedValue({ ok: true }),
+      uploadProcessedFiles,
+      invalidateCache: vi.fn(),
+      triggerReload: vi.fn().mockResolvedValue(undefined),
+      getReloadPreference: vi.fn().mockResolvedValue(false),
+      t: mockTranslate,
+    }
+    const currentFiles: Array<string | null> = []
+
+    const result = await executeUploadPipeline({
+      files: [dummyFile, secondFile],
+      rawDate: '20-10-2026',
+      deps: mockDeps,
+      onCurrentFileChange: (name) => currentFiles.push(name),
+    })
+
+    expect(result.ok).toBe(true)
+    expect(currentFiles).toEqual(['test.geojson', 'second.geojson', null])
+    expect(uploadProcessedFiles).toHaveBeenCalledOnce()
+    const uploadInput = uploadProcessedFiles.mock.calls[0]?.[0] as {
+      processed: Array<{ name: string }>
+    }
+    expect(uploadInput.processed.map((item) => item.name)).toEqual([
+      'test.geojson',
+      'second.geojson',
+    ])
+  })
+
+  it('при частичном успехе загружает валидные файлы и возвращает результат по каждому', async () => {
+    const unsupported = new File(['x'], 'notes.txt', { type: 'text/plain' })
+    const uploadProcessedFiles = vi.fn().mockResolvedValue({ ok: true, logs: [] })
+    const mockDeps: UploadPipelineDependencies = {
+      ensureAuth: vi.fn().mockResolvedValue({ ok: true }),
+      uploadProcessedFiles,
+      invalidateCache: vi.fn(),
+      triggerReload: vi.fn().mockResolvedValue(undefined),
+      getReloadPreference: vi.fn().mockResolvedValue(false),
+      t: mockTranslate,
+    }
+
+    const result = await executeUploadPipeline({
+      files: [dummyFile, unsupported],
+      rawDate: '20-10-2026',
+      deps: mockDeps,
+    })
+
+    expect(result.ok).toBe(true)
+    expect(result.status.level).toBe('success')
+    expect(result.status.message).toBe('upload.partialComplete')
+    expect(result.status.fileResults).toEqual([
+      expect.objectContaining({ name: 'test.geojson', ok: true }),
+      expect.objectContaining({ name: 'notes.txt', ok: false }),
+    ])
+    const uploadInput = uploadProcessedFiles.mock.calls[0]?.[0] as {
+      processed: Array<{ name: string }>
+    }
+    expect(uploadInput.processed.map((item) => item.name)).toEqual(['test.geojson'])
+  })
+
+  it('останавливается при отмене до начала конвертации', async () => {
+    const controller = new AbortController()
+    controller.abort()
+    const mockDeps: UploadPipelineDependencies = {
+      ensureAuth: vi.fn(),
+      uploadProcessedFiles: vi.fn(),
+      invalidateCache: vi.fn(),
+      triggerReload: vi.fn(),
+      getReloadPreference: vi.fn(),
+      t: mockTranslate,
+    }
+
+    const result = await executeUploadPipeline({
+      files: [dummyFile],
+      rawDate: '20-10-2026',
+      signal: controller.signal,
+      deps: mockDeps,
+    })
+
+    expect(result.ok).toBe(false)
+    expect(result.status).toEqual({ level: 'info', message: 'upload.cancelled' })
+    expect(mockDeps.ensureAuth).not.toHaveBeenCalled()
+    expect(mockDeps.uploadProcessedFiles).not.toHaveBeenCalled()
+  })
+
   it('возвращает ошибку, если дата имеет невалидный формат, не запуская конвертацию', async () => {
     const mockDeps: UploadPipelineDependencies = {
       ensureAuth: vi.fn(),
@@ -70,7 +161,7 @@ describe('UploadPipelineService (TDD)', () => {
     }
 
     const result = await executeUploadPipeline({
-      file: dummyFile,
+      files: [dummyFile],
       rawDate: 'invalid-date-format',
       deps: mockDeps,
     })
@@ -91,7 +182,7 @@ describe('UploadPipelineService (TDD)', () => {
     }
 
     const result = await executeUploadPipeline({
-      file: dummyFile,
+      files: [dummyFile],
       rawDate: '',
       deps: mockDeps,
     })

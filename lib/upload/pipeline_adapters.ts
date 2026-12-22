@@ -15,12 +15,12 @@ export const defaultUploadProcessedFiles = async ({
   processed,
   targetDate,
 }: {
-  processed: ProcessedFileInput
+  processed: ProcessedFileInput[]
   targetDate?: string
 }): Promise<{ logs?: UploadLogEntry[]; ok?: boolean }> => {
   return (await browser.runtime.sendMessage({
     action: 'uploadProcessedFiles',
-    files: [processed],
+    files: processed,
     targetDate,
     // Фон живёт вне страницы редактора и языка панели не знает (ADR 0021).
     locale: getNativeLocaleSnapshot(),

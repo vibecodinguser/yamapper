@@ -100,10 +100,13 @@ describe('a11y: PoligonTab', () => {
       <PoligonTab
         isUploading={false}
         progress={0}
+        currentFileName={null}
         uploadStatus={null}
         isLoggedIn={false}
         onRequireAuth={noop}
         onUpload={noop}
+        onCancelUpload={noop}
+        onResetUpload={noop}
       />,
     )
 

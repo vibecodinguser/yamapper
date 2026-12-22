@@ -8,6 +8,8 @@ import { PolygonUploadApp } from '@/entrypoints/polygon-upload/App'
 const mocks = vi.hoisted(() => ({
   handleLogin: vi.fn(async () => {}),
   performUpload: vi.fn(),
+  cancelUpload: vi.fn(),
+  resetUpload: vi.fn(),
   refreshUser: vi.fn(),
   poligonTabProps: null as Record<string, unknown> | null,
 }))
@@ -33,7 +35,10 @@ vi.mock('@/hooks/useFileUpload', () => ({
     isUploading: false,
     progress: 0,
     uploadStatus: null,
+    currentFileName: null,
     performUpload: mocks.performUpload,
+    cancelUpload: mocks.cancelUpload,
+    resetUpload: mocks.resetUpload,
   }),
 }))
 
@@ -59,7 +64,10 @@ describe('PolygonUploadApp', () => {
         isUploading: false,
         progress: 0,
         uploadStatus: null,
+        currentFileName: null,
         onUpload: mocks.performUpload,
+        onCancelUpload: mocks.cancelUpload,
+        onResetUpload: mocks.resetUpload,
       }),
     )
   })

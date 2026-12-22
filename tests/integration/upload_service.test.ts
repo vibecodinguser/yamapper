@@ -44,6 +44,21 @@ async function uploadsSingleFileSuccessfully(): Promise<void> {
   assert.notEqual(successLog, undefined)
 }
 
+async function uploadsMultipleFilesWithPluralSummary(): Promise<void> {
+  const result = await uploadProcessedFilesToYandexDisk({
+    files: [
+      { name: 'first.geojson', result: createProcessResult() },
+      { name: 'second.geojson', result: createProcessResult() },
+    ],
+    locale: 'ru',
+  })
+
+  assert.equal(result.ok, true)
+
+  const summaryLog = result.logs.find((log) => log.message.startsWith('Завершено:'))
+  assert.equal(summaryLog?.message, 'Завершено: загружено файлов: 2')
+}
+
 async function returnsErrorWhenNoFiles(): Promise<void> {
   const result = await uploadProcessedFilesToYandexDisk({ files: [], locale: 'ru' })
 
@@ -99,6 +114,7 @@ function diskUploadTests(): void {
   beforeEach(saveDefaultAuth)
 
   it('полный happy-path для одного файла', uploadsSingleFileSuccessfully)
+  it('для нескольких файлов пишет множественный итог', uploadsMultipleFilesWithPluralSummary)
   it('без файлов возвращает ошибку', returnsErrorWhenNoFiles)
   it('без авторизации возвращает ошибку', returnsErrorWhenNotAuthenticated)
   it('при недействительном токене возвращает конкретную ошибку доступа', expiredTokenError)

@@ -10,23 +10,31 @@ import {
 import { buildExpiredSessionLogs, hasUploadAuthError } from './auth_flow'
 import { createUploadLog, deriveUploadStatus } from './logs'
 import { defaultEnsureAuth, defaultUploadProcessedFiles } from './pipeline_adapters'
-import type { ProcessedFileInput, UploadAuthResult, UploadLogEntry, UploadStatus } from './types'
+import type {
+  ProcessedFileInput,
+  UploadAuthResult,
+  UploadFileResult,
+  UploadLogEntry,
+  UploadStatus,
+} from './types'
 
 export * from './pipeline_adapters'
 
 export const UPLOAD_PROGRESS = {
   reset: 0,
-  authStart: 5,
-  conversionStart: 15,
-  conversionEnd: 80,
-  uploadStart: 85,
+  authStart: 3,
+  conversionStart: 8,
+  conversionEnd: 55,
+  uploadStart: 60,
+  uploadTickCeiling: 95,
+  uploadTickIntervalMs: 350,
   complete: 100,
 } as const
 
 export type UploadPipelineDependencies = {
   ensureAuth: (input: { onAuthenticated?: () => void }) => Promise<UploadAuthResult>
   uploadProcessedFiles: (input: {
-    processed: ProcessedFileInput
+    processed: ProcessedFileInput[]
     targetDate?: string
   }) => Promise<{ logs?: UploadLogEntry[]; ok?: boolean }>
   invalidateCache: () => void
@@ -36,9 +44,11 @@ export type UploadPipelineDependencies = {
 }
 
 export type ExecuteUploadPipelineInput = {
-  file: File
+  files: File[]
   rawDate: string
   onProgress?: (percent: number) => void
+  onCurrentFileChange?: (fileName: string | null) => void
+  signal?: AbortSignal
   onAuthenticated?: () => void
   deps?: Partial<UploadPipelineDependencies>
 }
@@ -50,9 +60,11 @@ export type UploadPipelineResult = {
 }
 
 export const executeUploadPipeline = async ({
-  file,
+  files,
   rawDate,
   onProgress = () => {},
+  onCurrentFileChange = () => {},
+  signal,
   onAuthenticated,
   deps,
 }: ExecuteUploadPipelineInput): Promise<UploadPipelineResult> => {
@@ -64,6 +76,18 @@ export const executeUploadPipeline = async ({
   const getReloadPreference = deps?.getReloadPreference ?? resolveReloadAfterUploadPreference
 
   const logs: UploadLogEntry[] = []
+  const fileResults: UploadFileResult[] = files.map((file) => ({ name: file.name, ok: false }))
+
+  const cancelled = (): UploadPipelineResult => {
+    onCurrentFileChange(null)
+    return {
+      ok: false,
+      status: { level: 'info', message: t('upload.cancelled') },
+      logs,
+    }
+  }
+
+  const isCancelled = (): boolean => signal?.aborted === true
 
   let targetDate: string | undefined
   try {
@@ -76,50 +100,109 @@ export const executeUploadPipeline = async ({
     return { ok: false, status: errorStatus, logs }
   }
 
-  if (!isAllowedFile(file.name)) {
-    const unsupportedMsg = t('upload.unsupportedFormat', { file: file.name })
-    logs.push(createUploadLog('error', `✗ ${unsupportedMsg}`))
-    return { ok: false, status: deriveUploadStatus(logs), logs }
-  }
+  if (isCancelled()) return cancelled()
 
   onProgress(UPLOAD_PROGRESS.authStart)
   const auth = await ensureAuth({ onAuthenticated })
+  if (isCancelled()) return cancelled()
   if (!auth.ok) {
     onProgress(UPLOAD_PROGRESS.complete)
+    for (const result of fileResults) {
+      result.message = auth.message
+    }
     const authStatus: UploadStatus = {
       level: 'error',
       message: auth.message,
+      fileResults,
     }
     return { ok: false, status: authStatus, logs }
   }
 
-  onProgress(UPLOAD_PROGRESS.conversionStart)
-  logs.push(createUploadLog('info', t('upload.processing', { file: file.name })))
+  const conversionSpan = UPLOAD_PROGRESS.conversionEnd - UPLOAD_PROGRESS.conversionStart
+  const processedFiles: ProcessedFileInput[] = []
+  const processedIndexes: number[] = []
 
-  const buffer = await file.arrayBuffer()
-  const convertResult = await processGeoFile({
-    buffer,
-    fileName: file.name,
-  })
+  for (let index = 0; index < files.length; index += 1) {
+    if (isCancelled()) return cancelled()
+    const file = files[index]
+    if (!isAllowedFile(file.name)) {
+      const unsupportedMsg = t('upload.unsupportedFormat', { file: file.name })
+      logs.push(createUploadLog('error', `✗ ${unsupportedMsg}`))
+      fileResults[index].message = unsupportedMsg
+      continue
+    }
 
-  onProgress(UPLOAD_PROGRESS.conversionEnd)
+    onCurrentFileChange(file.name)
+    onProgress(
+      UPLOAD_PROGRESS.conversionStart + Math.round((conversionSpan * index) / files.length),
+    )
+    logs.push(createUploadLog('info', t('upload.processing', { file: file.name })))
 
-  if (!convertResult.ok) {
-    logs.push(createUploadLog('error', `✗ ${file.name}: ${convertResult.error.message}`))
-    return { ok: false, status: deriveUploadStatus(logs), logs }
+    const buffer = await file.arrayBuffer()
+    if (isCancelled()) return cancelled()
+    const convertResult = await processGeoFile({
+      buffer,
+      fileName: file.name,
+    })
+    if (isCancelled()) return cancelled()
+
+    if (!convertResult.ok) {
+      const message = `${file.name}: ${convertResult.error.message}`
+      logs.push(createUploadLog('error', `✗ ${message}`))
+      fileResults[index].message = message
+      continue
+    }
+
+    logs.push(createUploadLog('success', `✓ ${t('upload.converted', { file: file.name })}`))
+    processedFiles.push({
+      name: file.name,
+      result: convertResult.value,
+    })
+    processedIndexes.push(index)
   }
 
-  logs.push(createUploadLog('success', `✓ ${t('upload.converted', { file: file.name })}`))
+  onCurrentFileChange(null)
+  onProgress(UPLOAD_PROGRESS.conversionEnd)
+  if (isCancelled()) return cancelled()
+
+  if (processedFiles.length === 0) {
+    const failureStatus = deriveUploadStatus(logs)
+    return {
+      ok: false,
+      status: {
+        level: 'error',
+        message: failureStatus.message,
+        fileResults,
+      },
+      logs,
+    }
+  }
 
   onProgress(UPLOAD_PROGRESS.uploadStart)
   const reloadAfterUpload = await getReloadPreference()
+  if (isCancelled()) return cancelled()
 
-  const processed: ProcessedFileInput = {
-    name: file.name,
-    result: convertResult.value,
+  let uploadProgress: number = UPLOAD_PROGRESS.uploadStart
+  let uploadTicker: ReturnType<typeof setInterval> | null = setInterval(() => {
+    const ceiling = UPLOAD_PROGRESS.uploadTickCeiling
+    if (uploadProgress < ceiling) {
+      uploadProgress = Math.min(
+        ceiling,
+        uploadProgress + Math.max(0.5, (ceiling - uploadProgress) * 0.12),
+      )
+      onProgress(uploadProgress)
+    }
+  }, UPLOAD_PROGRESS.uploadTickIntervalMs)
+
+  let uploadResponse: { logs?: UploadLogEntry[]; ok?: boolean }
+  try {
+    uploadResponse = await uploadProcessedFiles({ processed: processedFiles, targetDate })
+  } finally {
+    if (uploadTicker !== null) {
+      clearInterval(uploadTicker)
+      uploadTicker = null
+    }
   }
-
-  const uploadResponse = await uploadProcessedFiles({ processed, targetDate })
   const uploadLogs = uploadResponse.logs ?? []
 
   let mergedLogs: UploadLogEntry[]
@@ -134,15 +217,41 @@ export const executeUploadPipeline = async ({
 
   onProgress(UPLOAD_PROGRESS.complete)
 
+  const uploadStatus = deriveUploadStatus(mergedLogs)
+  for (const resultIndex of processedIndexes) {
+    fileResults[resultIndex].ok = Boolean(uploadResponse.ok)
+    if (!uploadResponse.ok) {
+      fileResults[resultIndex].message = uploadStatus.message
+    }
+  }
+
   if (uploadResponse.ok) {
     invalidateCache()
   }
 
   await triggerReload({ reloadAfterUpload, uploadOk: uploadResponse.ok })
 
+  const failedCount = fileResults.filter((result) => !result.ok).length
+  let status: UploadStatus
+  if (uploadResponse.ok && failedCount > 0) {
+    status = {
+      level: 'success',
+      message: t('upload.partialComplete', {
+        uploaded: processedFiles.length,
+        failed: failedCount,
+      }),
+      fileResults,
+    }
+  } else {
+    status = {
+      ...uploadStatus,
+      fileResults,
+    }
+  }
+
   return {
     ok: Boolean(uploadResponse.ok),
-    status: deriveUploadStatus(mergedLogs),
+    status,
     logs: mergedLogs,
   }
 }
