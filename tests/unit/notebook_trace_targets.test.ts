@@ -228,6 +228,26 @@ describe('startNotebookTraceSync', () => {
     sync.stop()
   })
 
+  it('повторяет загрузку записи после временной ошибки', async () => {
+    buildTrackerDom('Заметки от 13.12.2026')
+    const getTrack = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('track not loaded'))
+      .mockResolvedValueOnce({ paths: { polygon: closedRing } })
+    const globalObject: Record<string, unknown> = {}
+    const onTargets = vi.fn()
+
+    const sync = startNotebookTraceSync({ globalObject, onTargets, pollMs: 10 })
+    installTrackerContainer(globalObject, getTrack)
+    await vi.advanceTimersByTimeAsync(10)
+    expect(onTargets).toHaveBeenLastCalledWith([])
+
+    await vi.advanceTimersByTimeAsync(10)
+    expect(getTrack).toHaveBeenCalledTimes(2)
+    expect(onTargets).toHaveBeenLastCalledWith([{ id: 'polygon', coordinates: closedRing }])
+    sync.stop()
+  })
+
   it('до появления DI-контейнера молчит и не падает', async () => {
     buildTrackerDom('Заметки от 13.12.2026')
     const globalObject: Record<string, unknown> = {}

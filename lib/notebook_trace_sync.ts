@@ -132,9 +132,11 @@ export const startNotebookTraceSync = ({
       appliedDate = date
       onTargets(createNotebookSnapTargets(track))
     } catch {
-      // Записи с такой датой нет или она ещё не загружена: целей не будет.
+      // Запись могла ещё не загрузиться (например, сразу после открытия
+      // страницы) или запрос временно упал. Не запоминаем дату как
+      // применённую: на следующем тике попробуем снова, иначе притяжка
+      // пропадала бы до смены записи или переключения слоя.
       if (stopped) return
-      appliedDate = date
       onTargets([])
     } finally {
       inFlight = false
