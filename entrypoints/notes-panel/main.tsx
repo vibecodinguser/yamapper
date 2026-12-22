@@ -2,12 +2,14 @@ import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import '@/assets/styles/notes_panel.css'
 import { LocaleProvider } from '@/hooks/useLocale'
+import { initColorVisionScheme } from '@/lib/color_vision_scheme'
 import { initNativeLocaleBridge } from '@/lib/locale_bootstrap'
 import { applyThemeTo, initNativeThemeBridge, observeTheme } from '@/lib/theme_bootstrap'
 import { NotesPanelApp } from './App'
 
 initNativeThemeBridge()
 initNativeLocaleBridge()
+initColorVisionScheme()
 
 // Панель живёт в постоянно смонтированном iframe: без подписки смена темы в
 // редакторе до неё не доходила, и она оставалась в прежней теме.

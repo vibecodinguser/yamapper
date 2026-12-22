@@ -23,22 +23,22 @@ export const COMMIT_STATE_ICONS = {
   published: {
     className: stateIconClass('nk-icon_id_commit-published'),
     svgMarkup:
-      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" fill="#8fcb69"/><path fill="#fff" d="m16.255 6.922-5.659 7.308 1.406 1.089 5.659-7.308zM5.578 10.413l-1.239 1.274L8.054 15.3l5.609-7.291-1.409-1.084-4.392 5.709z"/></g></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" style="fill:var(--nmap-status-success,#8fcb69)"/><path fill="#fff" d="m16.255 6.922-5.659 7.308 1.406 1.089 5.659-7.308zM5.578 10.413l-1.239 1.274L8.054 15.3l5.609-7.291-1.409-1.084-4.392 5.709z"/></g></svg>',
   },
   green: {
     className: stateIconClass('nk-icon_id_commit-approved'),
     svgMarkup:
-      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" fill="#8fcb69"/><path fill="#fff" d="m7.92 10.446-1.24 1.275 3.716 3.612 5.609-7.291-1.41-1.084-4.391 5.709z"/></g></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" style="fill:var(--nmap-status-success,#8fcb69)"/><path fill="#fff" d="m7.92 10.446-1.24 1.275 3.716 3.612 5.609-7.291-1.41-1.084-4.391 5.709z"/></g></svg>',
   },
   yellow: {
     className: stateIconClass('nk-icon_id_commit-pending'),
     svgMarkup:
-      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" fill="#fc5"/><path fill="#fff" d="M12 5h-2v6.535l4.277 2.852 1.11-1.664L12 10.465z"/></g></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" style="fill:var(--nmap-status-warning,#ffcc55)"/><path fill="#fff" d="M12 5h-2v6.535l4.277 2.852 1.11-1.664L12 10.465z"/></g></svg>',
   },
   red: {
     className: stateIconClass('nk-icon_id_commit-rejected'),
     svgMarkup:
-      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" fill="#ff6464"/><path fill="#fff" d="m8.172 6.757 7.07 7.071-1.414 1.415-7.07-7.071z"/><path fill="#fff" d="m15.243 8.172-7.071 7.07-1.415-1.414 7.071-7.07z"/></g></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><g fill="none" fill-rule="evenodd"><circle cx="11" cy="11" r="10" style="fill:var(--nmap-status-error,#ff6464)"/><path fill="#fff" d="m8.172 6.757 7.07 7.071-1.414 1.415-7.07-7.071z"/><path fill="#fff" d="m15.243 8.172-7.071 7.07-1.415-1.414 7.071-7.07z"/></g></svg>',
   },
 } as const satisfies Record<string, NmapsIcon>
 

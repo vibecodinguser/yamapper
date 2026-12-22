@@ -231,17 +231,21 @@
       padding: 2px 6px !important;
       font-size: 11px !important;
       border-radius: 3px !important;
-      border: 1px solid rgba(255, 100, 100, 0.5) !important;
-      background: rgba(255, 100, 100, 0.15) !important;
-      color: #ff9999 !important;
+      border: 1px solid color-mix(in srgb, var(--nmap-status-error, #ff6464) 50%, transparent) !important;
+      background: color-mix(in srgb, var(--nmap-status-error, #ff6464) 15%, transparent) !important;
+      color: color-mix(in srgb, var(--nmap-status-error, #ff6464) 55%, #ffffff) !important;
       cursor: pointer !important;
       white-space: nowrap !important;
       transition: all 0.15s ease !important;
     }
     .nmap-feeds-period-stop-btn:hover {
-      background: rgba(255, 100, 100, 0.3) !important;
-      border-color: #ff6464 !important;
+      background: color-mix(in srgb, var(--nmap-status-error, #ff6464) 30%, transparent) !important;
+      border-color: var(--nmap-status-error, #ff6464) !important;
       color: var(--nmap-popup-text-strong) !important;
+    }
+    #yamapper-feeds-filter-select .nk-icon_id_commit-pending svg circle,
+    .nmap-feeds-status-popup .nk-icon_id_commit-pending svg circle {
+      fill: var(--nmap-status-warning, #ffcc55);
     }
 
 

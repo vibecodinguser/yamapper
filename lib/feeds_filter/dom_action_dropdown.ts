@@ -104,10 +104,10 @@ const createActionDropdownMenu = ({
     item.setAttribute('role', 'option')
     item.setAttribute('aria-selected', opt.id === initialFilter ? 'true' : 'false')
 
-    if (opt.color) {
+    if (opt.id !== 'all') {
       const marker = document.createElement('span')
       marker.className = 'nmap-action-marker'
-      marker.style.backgroundColor = opt.color
+      marker.dataset.action = opt.id
       marker.setAttribute('aria-hidden', 'true')
       item.appendChild(marker)
     }
@@ -256,12 +256,13 @@ export const createActionFilterDropdownElement = (
 
     buttonLabel.textContent = option.label
 
-    if (option.color) {
-      buttonMarker.style.backgroundColor = option.color
+    if (action !== 'all') {
+      buttonMarker.dataset.action = action
       buttonMarker.classList.remove('nmap-hidden')
       buttonMarker.removeAttribute('hidden')
       buttonMarker.style.display = 'inline-block'
     } else {
+      delete buttonMarker.dataset.action
       buttonMarker.classList.add('nmap-hidden')
       buttonMarker.setAttribute('hidden', 'true')
       buttonMarker.style.display = 'none'

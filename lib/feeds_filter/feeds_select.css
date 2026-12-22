@@ -59,6 +59,13 @@
       flex-shrink: 0 !important;
       vertical-align: middle !important;
       box-sizing: border-box !important;
+      background-color: var(--nmap-text-muted, #999999);
+    }
+    .nmap-action-marker[data-action='create'] {
+      background-color: var(--nmap-status-success, #8fcb69);
+    }
+    .nmap-action-marker[data-action='delete'] {
+      background-color: var(--nmap-status-error, #ff6464);
     }
     .nmap-action-marker.nmap-hidden,
     .nmap-action-marker[hidden] {

@@ -1,4 +1,5 @@
 import { defineContentScript } from 'wxt/utils/define-content-script'
+import { installColorVisionSchemeCanvas } from '@/lib/color_vision_scheme_canvas'
 import {
   centerMapOnLocation,
   findActiveMap,
@@ -193,6 +194,11 @@ export default defineContentScript({
     wrapHistoryMethod('replaceState', notifyNmapsUrlChange)
 
     startMapDiscovery()
+
+    const stopCanvasScheme = installColorVisionSchemeCanvas({
+      onChange: () => requestMapRepaint(undefined, getActiveMap),
+    })
+    globalThis.addEventListener('pagehide', stopCanvasScheme, { once: true })
 
     const notesLayer = new NotesLayer(getActiveMap)
 

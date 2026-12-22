@@ -12,7 +12,6 @@ interface StatusFilterOption {
 interface ActionFilterOption {
   readonly id: FeedActionId
   readonly label: string
-  readonly color?: string
   readonly colorClass?: string
 }
 
@@ -26,9 +25,9 @@ export const FEED_HIDDEN_CLASS = 'yamapper-feed-event-hidden'
 export const HISTORY_PERIOD_OPTIONS = [1, 3, 7] as const
 export const ACTION_FILTER_OPTIONS: readonly ActionFilterOption[] = [
   { id: 'all', label: 'Все действия' },
-  { id: 'delete', label: 'Удаления', color: '#ff6464', colorClass: 'nk-badge_color_red' },
-  { id: 'edit', label: 'Редактирование', color: '#999999' },
-  { id: 'create', label: 'Создание', color: '#8fcb69', colorClass: 'nk-badge_color_green' },
+  { id: 'delete', label: 'Удаления', colorClass: 'nk-badge_color_red' },
+  { id: 'edit', label: 'Редактирование' },
+  { id: 'create', label: 'Создание', colorClass: 'nk-badge_color_green' },
 ]
 
 export const STATUS_FILTER_OPTIONS: readonly StatusFilterOption[] = [

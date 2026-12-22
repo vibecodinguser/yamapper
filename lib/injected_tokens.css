@@ -24,6 +24,11 @@
   --nmap-error: #e00000;
   --nmap-error-dark: #ff8080;
 
+  /* Статусы правок: зелёный/жёлтый/красный по умолчанию. */
+  --nmap-status-success: #8fcb69;
+  --nmap-status-warning: #ffcc55;
+  --nmap-status-error: #ff6464;
+
   /* Рамки. */
   --nmap-border-subtle: #e6e6e6;
 
@@ -79,4 +84,44 @@
     --nmap-popup-border: rgb(0 0 0 / 15%);
     --nmap-popup-separator: #e6e6e6;
   }
+}
+
+/*
+ * Цветовые схемы для дальтонизма на основе палитры Okabe–Ito.
+ * Перекрывают только акцентные, семантические цвета и статусы правок.
+ */
+:root[data-yamapper-color-scheme='protanopia'] {
+  --nmap-accent: #e69f00;
+  --nmap-accent-strong: #e69f00;
+  --nmap-link: #56b4e9;
+  --nmap-link-dark: #56b4e9;
+  --nmap-error: #d55e00;
+  --nmap-error-dark: #d55e00;
+  --nmap-status-success: #0072b2;
+  --nmap-status-warning: #f0e442;
+  --nmap-status-error: #d55e00;
+}
+
+:root[data-yamapper-color-scheme='deuteranopia'] {
+  --nmap-accent: #e69f00;
+  --nmap-accent-strong: #e69f00;
+  --nmap-link: #0072b2;
+  --nmap-link-dark: #0072b2;
+  --nmap-error: #d55e00;
+  --nmap-error-dark: #d55e00;
+  --nmap-status-success: #009e73;
+  --nmap-status-warning: #f0e442;
+  --nmap-status-error: #d55e00;
+}
+
+:root[data-yamapper-color-scheme='tritanopia'] {
+  --nmap-accent: #e69f00;
+  --nmap-accent-strong: #e69f00;
+  --nmap-link: #0072b2;
+  --nmap-link-dark: #0072b2;
+  --nmap-error: #d55e00;
+  --nmap-error-dark: #d55e00;
+  --nmap-status-success: #009e73;
+  --nmap-status-warning: #cc79a7;
+  --nmap-status-error: #d55e00;
 }

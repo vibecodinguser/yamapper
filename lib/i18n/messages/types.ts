@@ -81,6 +81,13 @@ export type Messages = {
     reorderAria: string
     reloadAfterUpload: string
     reloadAfterUploadAria: string
+    colorScheme: string
+    colorSchemeProtanopia: string
+    colorSchemeProtanopiaAria: string
+    colorSchemeDeuteranopia: string
+    colorSchemeDeuteranopiaAria: string
+    colorSchemeTritanopia: string
+    colorSchemeTritanopiaAria: string
     strokeColor: string
     pickStrokeColorAria: string
     strokeColorApplied: string

@@ -2,6 +2,7 @@ import '@/assets/styles/uploader.css'
 import { Header } from '@/components/Header'
 import { SettingsTab } from '@/components/SettingsTab'
 import { useAuth } from '@/hooks/useAuth'
+import { useColorVisionScheme } from '@/hooks/useColorVisionScheme'
 import { useFeedsFilter } from '@/hooks/useFeedsFilter'
 import { useGoToLinks } from '@/hooks/useGoToLinks'
 import { useNotesButton } from '@/hooks/useNotesButton'
@@ -17,6 +18,7 @@ import {
 } from '@/lib/settings_popup/protocol'
 
 export const App = () => {
+  const colorScheme = useColorVisionScheme()
   const strokeColor = useStrokeColor()
   // Вход из панели не нужен: он спрашивается по месту (Блокнот, загрузка НСПД).
   // Сессия при этом восстанавливается молча, поэтому `user` для per-user
@@ -42,6 +44,7 @@ export const App = () => {
 
       <main className="sidepanel-main">
         <SettingsTab
+          colorScheme={colorScheme}
           strokeColor={strokeColor}
           reloadAfterUpload={reloadAfterUpload}
           splitViewButton={splitViewButton}

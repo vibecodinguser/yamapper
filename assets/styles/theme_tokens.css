@@ -39,6 +39,7 @@
   --accent-strong: #ffcc00;
   --link: #4da6ff;
   --success: #16a34a;
+  --warning: #ffcc00;
   --error: #e00000;
 
   /* Вкладки: живой замер `.nk-tabs-bar` в редакторе. Фон полосы `#f2f2f2`
@@ -114,6 +115,7 @@
   --icon-hovered-color: #e6e6e6;
   --link: #7fb2ff;
   --success: #6abf69;
+  --warning: #f0e442;
   --error: #e57373;
   --surface-hover: #4d4d4d;
 
@@ -125,4 +127,46 @@
   --tabs-bar-font-color: #999999;
   --tabs-bar-selected-font-color: #bfbfbf;
   --tabs-bar-selection-color: #bfbfbf;
+}
+
+/*
+ * Цветовые схемы для дальтонизма на основе палитры Okabe–Ito.
+ * Меняют только акцентные и семантические цвета; фон, текст и границы
+ * остаются из темы редактора.
+ */
+:root[data-yamapper-color-scheme='protanopia'] {
+  --accent: #e69f00;
+  --accent-strong: #e69f00;
+  --link: #56b4e9;
+  --success: #0072b2;
+  --warning: #f0e442;
+  --error: #d55e00;
+  --tabs-bar-selection-color: #e69f00;
+}
+
+:root[data-yamapper-color-scheme='deuteranopia'] {
+  --accent: #e69f00;
+  --accent-strong: #e69f00;
+  --link: #0072b2;
+  --success: #009e73;
+  --warning: #f0e442;
+  --error: #d55e00;
+  --tabs-bar-selection-color: #e69f00;
+}
+
+:root[data-yamapper-color-scheme='tritanopia'] {
+  --accent: #e69f00;
+  --accent-strong: #e69f00;
+  --link: #0072b2;
+  --success: #009e73;
+  --warning: #cc79a7;
+  --error: #d55e00;
+  --tabs-bar-selection-color: #e69f00;
+}
+
+/* Активные тумблеры в интерфейсе расширения тоже показывают выбранную схему. */
+:root[data-yamapper-color-scheme] .settings-toggle:has(.settings-toggle-input:checked)
+  .settings-toggle-track {
+  background-color: var(--accent-strong);
+  border-color: var(--accent-strong);
 }

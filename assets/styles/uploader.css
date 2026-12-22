@@ -1104,6 +1104,39 @@ body {
   flex-direction: column;
 }
 
+.settings-color-scheme-preview {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.settings-color-scheme-swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background-color: var(--muted);
+}
+
+.settings-color-scheme-swatch--accent {
+  background-color: var(--accent);
+}
+
+.settings-color-scheme-swatch--success {
+  background-color: var(--success);
+}
+
+.settings-color-scheme-swatch--warning {
+  background-color: var(--warning);
+}
+
+.settings-color-scheme-swatch--error {
+  background-color: var(--error);
+}
+
+.settings-color-scheme-swatch--link {
+  background-color: var(--link);
+}
+
 .settings-toggle-item {
   display: flex;
   flex-direction: column;

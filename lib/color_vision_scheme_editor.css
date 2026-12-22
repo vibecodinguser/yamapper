@@ -1,0 +1,269 @@
+/*
+ * Перекраска нативных статусов редактора.
+ *
+ * У редактора часть цветов задана жёстко в `.nk-badge_color_*`, а иконки
+ * статусов приходят инлайновыми SVG. Поэтому схема подключается только при
+ * атрибуте на `<html>` и меняет исключительно семантические цвета статусов;
+ * фон, текст, границы и остальные стили редактора остаются прежними.
+ *
+ * Точки подключения к хосту закреплены ADR 0029.
+ */
+:root[data-yamapper-color-scheme] .nk-badge_color_green {
+  background-color: var(--nmap-status-success);
+}
+
+:root[data-yamapper-color-scheme] .nk-badge_color_yellow,
+:root[data-yamapper-color-scheme] .nk-badge_color_orange {
+  background-color: var(--nmap-status-warning);
+}
+
+:root[data-yamapper-color-scheme] .nk-badge_color_red {
+  background-color: var(--nmap-status-error);
+}
+
+/*
+ * Иконки статусов правок. Классы `nk-icon_id_commit-*` не содержат цветов в
+ * CSS редактора: цвет приходит атрибутом `fill` инлайновой SVG, поэтому
+ * переопределяем его CSS-свойством у круга.
+ */
+:root[data-yamapper-color-scheme] .nk-icon_id_commit-published svg circle,
+:root[data-yamapper-color-scheme] .nk-icon_id_commit-approved svg circle {
+  fill: var(--nmap-status-success);
+}
+
+:root[data-yamapper-color-scheme] .nk-icon_id_commit-pending svg circle,
+:root[data-yamapper-color-scheme] .nk-icon_id_commit-preapproving svg circle {
+  fill: var(--nmap-status-warning);
+}
+
+:root[data-yamapper-color-scheme] .nk-icon_id_commit-rejected svg circle,
+:root[data-yamapper-color-scheme] .nk-icon_id_commit-reverted svg circle {
+  fill: var(--nmap-status-error);
+}
+
+/*
+ * Акцентные переменные темы редактора: активные кнопки, выбранные вкладки,
+ * ссылки, фокус и подсветка пунктов меню. Переменные объявлены на `.nk-page`,
+ * поэтому переопределяем их именно на этом узле, а не на `:root`.
+ */
+:root[data-yamapper-color-scheme] .nk-page {
+  --control_theme_islands_invalid--border-color: var(--nmap-error);
+  --control_theme_islands_invalid--font-color: var(--nmap-error);
+  --file-input_theme_islands_invalid--font-color: var(--nmap-error);
+  --button_theme_islands_checked--bg-color: color-mix(
+    in srgb,
+    var(--nmap-accent) 25%,
+    var(--page--bg-color)
+  );
+  --button_theme_islands_checked_pressed--bg-color: color-mix(
+    in srgb,
+    var(--nmap-accent) 35%,
+    var(--page--bg-color)
+  );
+  --button_theme_air_checked--bg-color: color-mix(
+    in srgb,
+    var(--nmap-accent) 25%,
+    var(--page--bg-color)
+  );
+  --button_theme_islands_view_secondary--bg-color: color-mix(
+    in srgb,
+    var(--nmap-link) 15%,
+    var(--page--bg-color)
+  );
+  --button_theme_islands_view_secondary--font-color: var(--nmap-link);
+  --button_theme_islands_view_secondary_pressed--bg-color: color-mix(
+    in srgb,
+    var(--nmap-link) 25%,
+    var(--page--bg-color)
+  );
+  --button_theme_islands_view_secondary_pressed--font-color: var(--nmap-link);
+  --menu-item_theme_islands_hovered--bg-color: color-mix(
+    in srgb,
+    var(--nmap-accent) 28%,
+    var(--page--bg-color)
+  );
+  --suggest_theme_islands__item_hovered--bg-color: color-mix(
+    in srgb,
+    var(--nmap-accent) 28%,
+    var(--page--bg-color)
+  );
+  --link_theme_islands--font-color: var(--nmap-link);
+  --link_theme_islands_view_action--font-color: var(--nmap-link);
+  --link_theme_islands_hovered--font-color: var(--nmap-error);
+  --link_theme_islands_view_text_hovered--font-color: var(--nmap-error);
+  --tabs-bar__selection--color: var(--nmap-accent);
+  --tag--bg-color: color-mix(in srgb, var(--nmap-accent) 25%, var(--page--bg-color));
+  --tag--border-color: var(--nmap-accent);
+  --indoor-bar__level_current--bg-color: color-mix(
+    in srgb,
+    var(--nmap-accent) 25%,
+    var(--page--bg-color)
+  );
+  --list-item__marker--color: var(--nmap-accent);
+  --list-item_hovered--bg-color: color-mix(in srgb, var(--nmap-accent) 12%, var(--page--bg-color));
+  --list-item_expanded--bg-color: color-mix(in srgb, var(--nmap-accent) 22%, var(--page--bg-color));
+  --map-layers-control__layer_checked--font-color: var(--nmap-accent);
+  --badge_color_green--bg-color: var(--nmap-status-success);
+  --assessment-grade__grade-value_type_incorrect--font-color: var(--nmap-error);
+  --auto-manager-compact-comment__type_value_rework-request--font-color: var(--nmap-error);
+  --user-name_colored__first-letter--font-color: var(--nmap-link);
+  --user-link_colored_hovered--font-color: var(--nmap-link);
+  --icon_checked--color: var(--nmap-accent);
+  --icon_checked_hovered--color: var(--nmap-accent-strong);
+}
+
+/*
+ * Жёстко заданные жёлтые акценты в CSS редактора.
+ */
+:root[data-yamapper-color-scheme] .nk-button_theme_islands.nk-button_view_action::before,
+:root[data-yamapper-color-scheme] .nk-button_theme_air.nk-button_view_action::before {
+  background-color: var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-button_theme_air.nk-button_view_dark.nk-button_checked .nk-icon {
+  color: var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-spinner_theme_islands::after {
+  border-color: var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-checkbox_theme_islands.nk-checkbox_focused .nk-checkbox__box::before,
+:root[data-yamapper-color-scheme] .nk-radio_theme_islands.nk-radio_focused .nk-radio__box {
+  box-shadow:
+    0 0 0 1px var(--nmap-accent),
+    inset 0 0 0 1px var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-radio_theme_islands.nk-radio_hovered.nk-radio_checked .nk-radio__box {
+  background: var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-link_theme_islands.nk-link_focused_hard {
+  outline-color: var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-text-input_theme_islands.nk-text-input_focused::before,
+:root[data-yamapper-color-scheme] .nk-text-input_theme_air.nk-text-input_focused::before,
+:root[data-yamapper-color-scheme] .nk-text-area_theme_islands.nk-text-area_focused::before,
+:root[data-yamapper-color-scheme] .nk-button_theme_islands.nk-button_focused_hard::before,
+:root[data-yamapper-color-scheme] .nk-button_theme_air.nk-button_focused_hard::before {
+  border-color: var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-button_theme_islands.nk-button_view_plain.nk-button_focused_hard {
+  outline-color: var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-on-map-gallery-view__preview-image_selected .nk-image {
+  box-shadow: 0 0 0 4px var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-geoobject-commits-view__footer .nk-list-item-view_highlighted {
+  box-shadow: inset 5px 0 var(--nmap-accent);
+}
+
+/* Diff правок: удалённое/до — ошибка, добавленное/после — успех. */
+:root[data-yamapper-color-scheme] .nk-attr-diff-view__val_state_before,
+:root[data-yamapper-color-scheme] .nk-attr-diff-view__val_state_before .nk-link,
+:root[data-yamapper-color-scheme] .nk-attr-diff-view__val_state_before::before,
+:root[data-yamapper-color-scheme] .nk-attr-diff-view__val_state_removed,
+:root[data-yamapper-color-scheme] .nk-attr-diff-view__val_state_removed .nk-link,
+:root[data-yamapper-color-scheme] .nk-attr-diff-view__val_state_removed::before,
+:root[data-yamapper-color-scheme] .nk-commit-diff-view__category-id_state_before,
+:root[data-yamapper-color-scheme] .nk-commit-diff-view__thread-stop_state_removed .nk-commit-diff-view__thread-stop-title {
+  color: var(--nmap-status-error);
+}
+
+:root[data-yamapper-color-scheme] .nk-commit-diff-view__related-geoobject_state_removed,
+:root[data-yamapper-color-scheme] .nk-commit-diff-view__related-geoobject_state_removed .nk-link {
+  color: var(--nmap-status-error) !important;
+}
+
+:root[data-yamapper-color-scheme] .nk-attr-diff-view__val_state_added,
+:root[data-yamapper-color-scheme] .nk-attr-diff-view__val_state_after .nk-lanes-view,
+:root[data-yamapper-color-scheme] .nk-commit-diff-view__thread-stop_state_added {
+  color: var(--nmap-status-success);
+}
+
+/* Оценки и результаты модерации. */
+:root[data-yamapper-color-scheme] .nk-assessment-grade-view__grade-value_type_correct,
+:root[data-yamapper-color-scheme] .nk-assessment-grades-summary-view__item_resolution_correct,
+:root[data-yamapper-color-scheme] .nk-feedback-tasks-view__group-label_id_accepted,
+:root[data-yamapper-color-scheme] .nk-feedback-tasks-view__group-label_id_deployed,
+:root[data-yamapper-color-scheme] .nk-auto-manager-compact-comment-view__type_value_accept {
+  color: var(--nmap-status-success);
+}
+
+:root[data-yamapper-color-scheme] .nk-assessment-grade-view__grade-value_type_incorrect,
+:root[data-yamapper-color-scheme] .nk-assessment-grades-summary-view__item_resolution_incorrect,
+:root[data-yamapper-color-scheme] .nk-feedback-tasks-view__group-label_id_old,
+:root[data-yamapper-color-scheme] .nk-feedback-tasks-view__group-label_id_rejected {
+  color: var(--nmap-status-error);
+}
+
+:root[data-yamapper-color-scheme] .nk-feedback-tasks-view__group-label_id_new,
+:root[data-yamapper-color-scheme] .nk-feedback-tasks-view__group-label_id_none {
+  color: var(--nmap-status-warning);
+}
+
+/* Уведомления, баннеры и ошибки форм. */
+:root[data-yamapper-color-scheme] .nk-notification-view_type_error {
+  background: color-mix(in srgb, var(--nmap-status-error) 92%, transparent);
+  color: #ffffff;
+}
+
+:root[data-yamapper-color-scheme] .nk-notification-view_type_success {
+  background: color-mix(in srgb, var(--nmap-status-success) 92%, transparent);
+  color: #ffffff;
+}
+
+:root[data-yamapper-color-scheme] .nk-notification-view_type_warning {
+  background: var(--nmap-status-warning);
+  color: #000000;
+}
+
+:root[data-yamapper-color-scheme] .nk-notification-view_type_suggest {
+  background: color-mix(in srgb, var(--nmap-accent) 35%, var(--page--bg-color));
+  color: #000000;
+}
+
+:root[data-yamapper-color-scheme] .nk-notification-view_type_progress {
+  background: color-mix(in srgb, var(--nmap-accent) 25%, var(--page--bg-color));
+  color: var(--page--font-color);
+}
+
+:root[data-yamapper-color-scheme] .nk-app-error-view {
+  color: var(--nmap-error);
+}
+
+:root[data-yamapper-color-scheme] .nk-popup_view_error {
+  background: var(--nmap-status-error);
+}
+
+:root[data-yamapper-color-scheme] .nk-popup_view_error.nk-popup_with-tail.nk-popup_direction_top-left::after {
+  border-top-color: var(--nmap-status-error);
+}
+
+/* Отмеченные checkbox и radio. */
+:root[data-yamapper-color-scheme] .nk-checkbox_theme_islands.nk-checkbox_checked .nk-checkbox__box,
+:root[data-yamapper-color-scheme] .nk-checkbox_theme_islands.nk-checkbox_checked_indeterminate .nk-checkbox__box,
+:root[data-yamapper-color-scheme] .nk-radio_theme_islands.nk-radio_checked .nk-radio__box {
+  background: var(--nmap-accent);
+}
+
+:root[data-yamapper-color-scheme] .nk-checkbox_theme_islands.nk-checkbox_checked .nk-checkbox__box::before,
+:root[data-yamapper-color-scheme] .nk-checkbox_theme_islands.nk-checkbox_checked_indeterminate .nk-checkbox__box::before,
+:root[data-yamapper-color-scheme] .nk-radio_theme_islands.nk-radio_checked .nk-radio__box::before {
+  background: color-mix(in srgb, var(--nmap-accent) 35%, var(--page--bg-color));
+}
+
+/* Выбранные строки и элементы списков. */
+:root[data-yamapper-color-scheme] .nk-calendar__day_selected,
+:root[data-yamapper-color-scheme] .nk-transport-thread-stop-editor-view_selected .nk-transport-thread-stop-editor-view__title::before {
+  background: color-mix(in srgb, var(--nmap-accent) 25%, var(--page--bg-color));
+}
+
+:root[data-yamapper-color-scheme] .nk-feedback-pin-task-icon_selected {
+  box-shadow: 0 0 0 3px var(--nmap-accent);
+}

@@ -8,6 +8,7 @@
  * вида видно в diff. Отдельный бюджет ограничивает рост `!important`.
  */
 import { describe, expect, it } from 'vitest'
+import editorStatusCss from '@/lib/color_vision_scheme_editor.css?inline'
 import {
   FEED_CARD_HIDDEN_STYLES,
   FEED_POPUP_MENU_STYLES,
@@ -42,6 +43,7 @@ const SHEETS = {
   'notes-panel': NOTES_PANEL_STYLES,
   'banner-suppressor': HIDER_CSS,
   'stroke-recolor': buildRecolorStyleSheet('#00ff00'),
+  'color-vision-editor': editorStatusCss,
 } as const
 
 /**
@@ -62,6 +64,7 @@ const IMPORTANT_BUDGET: Record<keyof typeof SHEETS, number> = {
   'notes-panel': 0,
   'banner-suppressor': 1,
   'stroke-recolor': 1,
+  'color-vision-editor': 1,
 }
 
 const countImportant = (css: string): number => css.match(/!important/g)?.length ?? 0
@@ -185,6 +188,14 @@ describe('инжектируемые стили', () => {
 
   it('перекраска контура подставляет целевой цвет', () => {
     expect(buildRecolorStyleSheet('#123456')).toContain('stroke: #123456 !important')
+  })
+
+  it('схемы перекрашивают нативные статусы только при атрибуте на html', () => {
+    expect(editorStatusCss).toContain(':root[data-yamapper-color-scheme] .nk-badge_color_red')
+    expect(editorStatusCss).toContain('.nk-icon_id_commit-rejected svg circle')
+    expect(editorStatusCss).toContain('.nk-attr-diff-view__val_state_removed')
+    expect(editorStatusCss).toContain('.nk-notification-view_type_warning')
+    expect(editorStatusCss).toContain('.nk-checkbox_checked .nk-checkbox__box')
   })
 
   it('каждая использованная переменная объявлена или приходит из рантайма', () => {

@@ -8,6 +8,11 @@ import { LocaleProvider } from '@/hooks/useLocale'
 const noop = () => {}
 
 const buildProps = () => ({
+  colorScheme: {
+    scheme: null as 'protanopia' | 'deuteranopia' | 'tritanopia' | null,
+    isLoaded: true,
+    setScheme: noop,
+  },
   strokeColor: {
     inputValue: 'ff0000',
     effectiveColor: '#ff0000',
@@ -50,7 +55,7 @@ const buildProps = () => ({
 const renderTab = (props = buildProps()) =>
   render(<SettingsTab {...props} />, { wrapper: LocaleProvider })
 
-const tabNames = ['Редактор', 'Модерация'] as const
+const tabNames = ['Редактор', 'Модерация', 'Стиль'] as const
 
 const getTab = (name: string) => screen.getByRole('tab', { name })
 
@@ -67,7 +72,7 @@ const selectionTransform = (): string | undefined =>
 describe('SettingsTab: полоса вкладок', () => {
   afterEach(cleanup)
 
-  it('показывает два раздела нативным таббаром', () => {
+  it('показывает три раздела нативным таббаром', () => {
     renderTab()
 
     const tablist = screen.getByRole('tablist', { name: 'Разделы настроек' })
@@ -77,17 +82,11 @@ describe('SettingsTab: полоса вкладок', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([...tabNames])
   })
 
-  it('не показывает временно скрытую вкладку «Стиль»', () => {
-    renderTab()
-
-    expect(screen.queryByRole('tab', { name: 'Стиль' })).toBeNull()
-  })
-
-  it('ставит вкладки друг за другом: «Редактор», «Модерация»', () => {
+  it('ставит вкладки друг за другом: «Редактор», «Модерация», «Стиль»', () => {
     renderTab()
 
     const tabs = screen.getAllByRole('tab')
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['Редактор', 'Модерация'])
+    expect(tabs.map((tab) => tab.textContent)).toEqual(['Редактор', 'Модерация', 'Стиль'])
   })
 
   it('по умолчанию открыта вкладка «Редактор»', () => {
@@ -96,6 +95,19 @@ describe('SettingsTab: полоса вкладок', () => {
     expect(getTab('Редактор').getAttribute('aria-selected')).toBe('true')
     expect(getTab('Модерация').getAttribute('aria-selected')).toBe('false')
     expect(getPanel().id).toBe('settings-panel-editing')
+  })
+
+  it('открывает вкладку «Стиль» с цветовыми схемами и обводкой', () => {
+    renderTab()
+
+    fireEvent.click(getTab('Стиль'))
+
+    const panel = getPanel()
+    expect(panel.id).toBe('settings-panel-style')
+    expect(within(panel).getByRole('switch', { name: 'Включить схему Протанопия' })).toBeTruthy()
+    expect(within(panel).getByRole('switch', { name: 'Включить схему Дейтеранопия' })).toBeTruthy()
+    expect(within(panel).getByRole('switch', { name: 'Включить схему Тританопия' })).toBeTruthy()
+    expect(within(panel).getByText('Обводка контура загруженного объекта')).toBeTruthy()
   })
 
   it('держит в DOM ровно одну панель и связывает её с вкладкой', () => {
@@ -136,18 +148,17 @@ describe('SettingsTab: полоса вкладок', () => {
     expect(getTab('Модерация').getAttribute('aria-selected')).toBe('true')
     expect(document.activeElement).toBe(getTab('Модерация'))
 
-    // Стрелка вправо с последней вкладки возвращается к первой.
     fireEvent.keyDown(getTab('Модерация'), { key: 'ArrowRight' })
-    expect(getTab('Редактор').getAttribute('aria-selected')).toBe('true')
+    expect(getTab('Стиль').getAttribute('aria-selected')).toBe('true')
 
-    fireEvent.keyDown(getTab('Редактор'), { key: 'ArrowLeft' })
+    fireEvent.keyDown(getTab('Стиль'), { key: 'ArrowLeft' })
     expect(getTab('Модерация').getAttribute('aria-selected')).toBe('true')
 
     fireEvent.keyDown(getTab('Модерация'), { key: 'Home' })
     expect(getTab('Редактор').getAttribute('aria-selected')).toBe('true')
 
     fireEvent.keyDown(getTab('Редактор'), { key: 'End' })
-    expect(getTab('Модерация').getAttribute('aria-selected')).toBe('true')
+    expect(getTab('Стиль').getAttribute('aria-selected')).toBe('true')
   })
 
   it('ставит полосу под выбранную вкладку', () => {
@@ -255,6 +266,50 @@ describe('SettingsTab: содержимое раздела «Модерация�
     within(getPanel()).getByRole('switch', { name: 'Фильтр истории правок' }).click()
 
     expect(setIsEnabled).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('SettingsTab: цветовые схемы', () => {
+  afterEach(cleanup)
+
+  it('показывает три схемы и вызывает обработчик при включении', () => {
+    const setScheme = vi.fn()
+    const props = buildProps()
+    props.colorScheme.setScheme = setScheme
+
+    renderTab(props)
+    fireEvent.click(getTab('Стиль'))
+    within(getPanel()).getByRole('switch', { name: 'Включить схему Протанопия' }).click()
+    expect(setScheme).toHaveBeenCalledWith('protanopia')
+
+    within(getPanel()).getByRole('switch', { name: 'Включить схему Тританопия' }).click()
+    expect(setScheme).toHaveBeenLastCalledWith('tritanopia')
+  })
+
+  it('переключает схемы взаимоисключающе и снимает выбранную', () => {
+    const setScheme = vi.fn()
+    const props = buildProps()
+    props.colorScheme.scheme = 'protanopia'
+    props.colorScheme.setScheme = setScheme
+
+    renderTab(props)
+    fireEvent.click(getTab('Стиль'))
+    const panel = getPanel()
+
+    expect(
+      within(panel)
+        .getByRole('switch', { name: 'Включить схему Протанопия' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+
+    within(panel).getByRole('switch', { name: 'Включить схему Дейтеранопия' }).click()
+    expect(setScheme).toHaveBeenLastCalledWith('deuteranopia')
+
+    within(panel).getByRole('switch', { name: 'Включить схему Тританопия' }).click()
+    expect(setScheme).toHaveBeenLastCalledWith('tritanopia')
+
+    within(panel).getByRole('switch', { name: 'Включить схему Протанопия' }).click()
+    expect(setScheme).toHaveBeenLastCalledWith(null)
   })
 })
 

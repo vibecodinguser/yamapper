@@ -19,6 +19,11 @@ afterEach(() => {
 })
 
 const settingsTabProps = {
+  colorScheme: {
+    scheme: null,
+    isLoaded: true,
+    setScheme: noop,
+  },
   strokeColor: {
     inputValue: 'ff0000',
     effectiveColor: '#ff0000',

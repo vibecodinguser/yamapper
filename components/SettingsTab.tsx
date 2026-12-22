@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { ColorSchemeSection } from '@/components/ColorSchemeSection'
 import { GoToLinksSettings } from '@/components/GoToLinksSettings'
 import { SettingsAboutSection } from '@/components/SettingsAboutSection'
 import { SettingsTabBar, type SettingsTabDescriptor } from '@/components/SettingsTabBar'
 import { SettingsToggleRow } from '@/components/SettingsToggleRow'
 import { StrokeColorSection, type StrokeColorSettingsProps } from '@/components/StrokeColorSection'
+import type { useColorVisionScheme } from '@/hooks/useColorVisionScheme'
 import type { useFeedsFilter } from '@/hooks/useFeedsFilter'
 import type { useGoToLinks } from '@/hooks/useGoToLinks'
 import { useLocale } from '@/hooks/useLocale'
@@ -61,7 +63,13 @@ type ObjectTrackerSettings = Pick<
   'isEnabled' | 'isLoaded' | 'setIsEnabled'
 >
 
+type ColorSchemeSettings = Pick<
+  ReturnType<typeof useColorVisionScheme>,
+  'scheme' | 'isLoaded' | 'setScheme'
+>
+
 type SettingsTabProps = {
+  colorScheme: ColorSchemeSettings
   strokeColor: StrokeColorSettingsProps
   reloadAfterUpload: ReloadAfterUploadSettings
   splitViewButton: SplitViewButtonSettings
@@ -76,6 +84,7 @@ type SettingsTabProps = {
 }
 
 export const SettingsTab = ({
+  colorScheme,
   strokeColor,
   reloadAfterUpload,
   splitViewButton,
@@ -116,10 +125,7 @@ export const SettingsTab = ({
   const tabs: readonly SettingsTabDescriptor[] = [
     { id: 'editing', label: t('settings.editing') },
     { id: 'moderation', label: t('settings.moderation') },
-    // Вкладка «Стиль» временно скрыта: вернёмся к её развитию позже.
-    // Панель (`stylePanel`) и сам раздел оставлены на месте, чтобы вернуть
-    // вкладку одной строкой.
-    // { id: 'style', label: t('settings.style') },
+    { id: 'style', label: t('settings.style') },
   ]
 
   // Активная вкладка не запоминается: попап собирается заново при каждом
@@ -311,7 +317,12 @@ export const SettingsTab = ({
     </>
   )
 
-  const stylePanel = <StrokeColorSection {...strokeColor} variant="plain" />
+  const stylePanel = (
+    <>
+      <ColorSchemeSection {...colorScheme} />
+      <StrokeColorSection {...strokeColor} variant="plain" />
+    </>
+  )
 
   const panelContent =
     activeTab === 'moderation' ? moderationPanel : activeTab === 'style' ? stylePanel : editingPanel

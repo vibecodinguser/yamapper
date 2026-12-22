@@ -10,6 +10,11 @@ import { FOCUS_NSPD_ACCESS_MESSAGE } from '@/lib/settings_popup/protocol'
 const noop = () => {}
 
 const buildProps = (permissionDenied: NspdPermissionDeniedReason) => ({
+  colorScheme: {
+    scheme: null,
+    isLoaded: true,
+    setScheme: noop,
+  },
   strokeColor: {
     inputValue: 'ff0000',
     effectiveColor: '#ff0000',
