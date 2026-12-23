@@ -189,4 +189,52 @@ describe('FeedFilterDomAdapter', () => {
 
     adapter.removeFilterDropdown()
   })
+
+  it('сбрасывает фильтры после закрытия ленты переходом по ссылке и повторного открытия', () => {
+    const adapter = new FeedFilterDomAdapter()
+    const oldPanel = buildFeedDom()
+
+    adapter.attachFilterToContainer(oldPanel, true)
+    findStatusItem(adapter, 'published').click()
+    const actionItem = adapter
+      .getActionDropdownController()
+      ?.popupElement.querySelector<HTMLElement>('[data-action="delete"]')
+    actionItem?.click()
+
+    // Переход по ссылке закрывает ленту, повторное открытие создаёт новую панель.
+    oldPanel.style.display = 'none'
+    const newPanel = buildFeedDom()
+    adapter.checkAndAttach(true)
+
+    const cards = Array.from(newPanel.querySelectorAll<HTMLElement>('.nk-event-view'))
+    expect(cards.every((card) => card.classList.contains(FEED_HIDDEN_CLASS))).toBe(false)
+    expect(findStatusItem(adapter, 'all').classList.contains('nk-menu-item_checked')).toBe(true)
+    const actionAll = adapter
+      .getActionDropdownController()
+      ?.popupElement.querySelector<HTMLElement>('[data-action="all"]')
+    expect(actionAll?.classList.contains('nk-menu-item_checked')).toBe(true)
+
+    adapter.removeFilterDropdown()
+  })
+
+  it('сбрасывает фильтры при снятии и повторном монтировании дропдауна', () => {
+    const adapter = new FeedFilterDomAdapter()
+    const firstPanel = buildFeedDom()
+
+    adapter.attachFilterToContainer(firstPanel, true)
+    findStatusItem(adapter, 'published').click()
+    const pendingCard = firstPanel.querySelectorAll<HTMLElement>('.nk-event-view')[1]
+    expect(pendingCard?.classList.contains(FEED_HIDDEN_CLASS)).toBe(true)
+
+    adapter.removeFilterDropdown()
+    expect(pendingCard?.classList.contains(FEED_HIDDEN_CLASS)).toBe(false)
+
+    const secondPanel = buildFeedDom()
+    adapter.attachFilterToContainer(secondPanel, true)
+    const cards = Array.from(secondPanel.querySelectorAll<HTMLElement>('.nk-event-view'))
+    expect(cards.every((card) => card.classList.contains(FEED_HIDDEN_CLASS))).toBe(false)
+    expect(findStatusItem(adapter, 'all').classList.contains('nk-menu-item_checked')).toBe(true)
+
+    adapter.removeFilterDropdown()
+  })
 })

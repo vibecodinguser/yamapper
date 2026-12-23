@@ -94,6 +94,11 @@ export class FeedFilterDomAdapter {
     }
   }
 
+  private resetFilterState(): void {
+    this.currentFilter = 'all'
+    this.currentActionFilter = 'all'
+  }
+
   /**
    * Временно раскрывает карточки, скрытые фильтром, чтобы было что прокручивать.
    *
@@ -123,6 +128,7 @@ export class FeedFilterDomAdapter {
 
     // Снимаем фильтр целиком: подгрузка больше не продолжится.
     this.isFeedLoading = false
+    this.resetFilterState()
 
     if (this.currentDropdownController) {
       this.currentDropdownController.teardown()
@@ -179,11 +185,16 @@ export class FeedFilterDomAdapter {
 
     // Текущая лента закрылась или перерисовалась: старое состояние не пригодно.
     if (this.activeFeedContainer && !isElementVisible(this.activeFeedContainer)) {
+      const previousContainer = this.activeFeedContainer
       this.disconnectFeedObserver()
       this.currentDropdownController?.teardown()
       this.currentDropdownController = null
       this.currentActionDropdownController?.teardown()
       this.currentActionDropdownController = null
+      previousContainer.querySelectorAll<HTMLElement>(`.${FEED_HIDDEN_CLASS}`).forEach((card) => {
+        card.classList.remove(FEED_HIDDEN_CLASS)
+      })
+      this.resetFilterState()
     }
 
     const { ready, targetSelect } = isFeedContainerReadyForFilter(feedContainer)
