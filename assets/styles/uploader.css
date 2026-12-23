@@ -418,6 +418,7 @@ body {
 }
 
 .upload-dropzone-choose {
+  margin-top: 0.25rem;
   font-family: inherit;
   cursor: pointer;
 }
@@ -1164,7 +1165,7 @@ body {
 }
 
 .upload-dropzone-title {
-  margin: 0;
+  margin: 0.25rem 0;
   font-size: var(--text-title);
   font-weight: 400;
   line-height: 1.35;
