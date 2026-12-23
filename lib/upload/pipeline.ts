@@ -59,6 +59,65 @@ export type UploadPipelineResult = {
   logs: UploadLogEntry[]
 }
 
+function startUploadProgressTicker(onProgress: (percent: number) => void): () => void {
+  let uploadProgress: number = UPLOAD_PROGRESS.uploadStart
+  const ticker = setInterval(() => {
+    const ceiling = UPLOAD_PROGRESS.uploadTickCeiling
+    if (uploadProgress < ceiling) {
+      uploadProgress = Math.min(
+        ceiling,
+        uploadProgress + Math.max(0.5, (ceiling - uploadProgress) * 0.12),
+      )
+      onProgress(uploadProgress)
+    }
+  }, UPLOAD_PROGRESS.uploadTickIntervalMs)
+  return () => clearInterval(ticker)
+}
+
+function applyUploadOutcomeToFileResults(
+  fileResults: UploadFileResult[],
+  processedIndexes: number[],
+  uploadOk: boolean,
+  failureMessage: string,
+): void {
+  for (const resultIndex of processedIndexes) {
+    fileResults[resultIndex].ok = uploadOk
+    if (!uploadOk) {
+      fileResults[resultIndex].message = failureMessage
+    }
+  }
+}
+
+function buildFinalUploadStatus({
+  t,
+  uploadOk,
+  processedCount,
+  derivedStatus,
+  fileResults,
+}: {
+  t: TranslateFn
+  uploadOk: boolean
+  processedCount: number
+  derivedStatus: UploadStatus
+  fileResults: UploadFileResult[]
+}): UploadStatus {
+  const failedCount = fileResults.filter((result) => !result.ok).length
+  if (uploadOk && failedCount > 0) {
+    return {
+      level: 'success',
+      message: t('upload.partialComplete', {
+        uploaded: processedCount,
+        failed: failedCount,
+      }),
+      fileResults,
+    }
+  }
+  return {
+    ...derivedStatus,
+    fileResults,
+  }
+}
+
 export const executeUploadPipeline = async ({
   files,
   rawDate,
@@ -182,26 +241,13 @@ export const executeUploadPipeline = async ({
   const reloadAfterUpload = await getReloadPreference()
   if (isCancelled()) return cancelled()
 
-  let uploadProgress: number = UPLOAD_PROGRESS.uploadStart
-  let uploadTicker: ReturnType<typeof setInterval> | null = setInterval(() => {
-    const ceiling = UPLOAD_PROGRESS.uploadTickCeiling
-    if (uploadProgress < ceiling) {
-      uploadProgress = Math.min(
-        ceiling,
-        uploadProgress + Math.max(0.5, (ceiling - uploadProgress) * 0.12),
-      )
-      onProgress(uploadProgress)
-    }
-  }, UPLOAD_PROGRESS.uploadTickIntervalMs)
+  const stopUploadProgress = startUploadProgressTicker(onProgress)
 
   let uploadResponse: { logs?: UploadLogEntry[]; ok?: boolean }
   try {
     uploadResponse = await uploadProcessedFiles({ processed: processedFiles, targetDate })
   } finally {
-    if (uploadTicker !== null) {
-      clearInterval(uploadTicker)
-      uploadTicker = null
-    }
+    stopUploadProgress()
   }
   const uploadLogs = uploadResponse.logs ?? []
 
@@ -218,12 +264,8 @@ export const executeUploadPipeline = async ({
   onProgress(UPLOAD_PROGRESS.complete)
 
   const uploadStatus = deriveUploadStatus(mergedLogs)
-  for (const resultIndex of processedIndexes) {
-    fileResults[resultIndex].ok = Boolean(uploadResponse.ok)
-    if (!uploadResponse.ok) {
-      fileResults[resultIndex].message = uploadStatus.message
-    }
-  }
+  const uploadOk = Boolean(uploadResponse.ok)
+  applyUploadOutcomeToFileResults(fileResults, processedIndexes, uploadOk, uploadStatus.message)
 
   if (uploadResponse.ok) {
     invalidateCache()
@@ -231,26 +273,16 @@ export const executeUploadPipeline = async ({
 
   await triggerReload({ reloadAfterUpload, uploadOk: uploadResponse.ok })
 
-  const failedCount = fileResults.filter((result) => !result.ok).length
-  let status: UploadStatus
-  if (uploadResponse.ok && failedCount > 0) {
-    status = {
-      level: 'success',
-      message: t('upload.partialComplete', {
-        uploaded: processedFiles.length,
-        failed: failedCount,
-      }),
-      fileResults,
-    }
-  } else {
-    status = {
-      ...uploadStatus,
-      fileResults,
-    }
-  }
+  const status = buildFinalUploadStatus({
+    t,
+    uploadOk,
+    processedCount: processedFiles.length,
+    derivedStatus: uploadStatus,
+    fileResults,
+  })
 
   return {
-    ok: Boolean(uploadResponse.ok),
+    ok: uploadOk,
     status,
     logs: mergedLogs,
   }
