@@ -34,7 +34,7 @@ const storedEnabled = async () =>
 describe('секция «Граница объектов блокнота»', () => {
   beforeEach(async () => {
     await resetBrowserMocks()
-    vi.spyOn(browser.runtime, 'sendMessage').mockResolvedValue({ ok: true })
+    vi.spyOn(browser.runtime, 'sendMessage').mockResolvedValue({ ok: true } as never)
   })
 
   afterEach(() => {
