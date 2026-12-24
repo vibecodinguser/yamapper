@@ -69,6 +69,7 @@ const baseManifest = {
         'polygon-upload.html',
         'notes-panel.html',
         'notes-permission.html',
+        'nspd-permission.html',
         'chunks/*',
         'assets/*',
       ],

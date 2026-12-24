@@ -10,6 +10,7 @@ import {
   handleCloseCurrentTab,
   handleEnsureAuth,
   handleGetAuth,
+  handleGetNspdPermissions,
   handleGetYandexPermissions,
   handleGoToRefresh,
   handleListOccupiedDates,
@@ -35,6 +36,7 @@ import {
   handleStartPointPicking,
   handleUpload,
   handleUploadNspdGeoJson,
+  initNspdPermissionsBroadcast,
   initYandexPermissionsBroadcast,
   type MessageHandler,
   migrateLegacyNotesFolderOnStartup,
@@ -67,6 +69,7 @@ import {
   initNspdContentScriptSync,
   syncNspdContentScriptsFromStorage,
 } from '@/lib/nspd/content_scripts'
+import { GET_NSPD_PERMISSIONS_ACTION } from '@/lib/nspd/permission_protocol'
 import {
   CANCEL_POINT_PICKING_ACTION,
   POINT_PICKED_ACTION,
@@ -94,6 +97,7 @@ const messageHandlers: Record<string, MessageHandler> = {
   login: handleLogin,
   logout: handleLogout,
   [GET_YANDEX_PERMISSIONS_ACTION]: handleGetYandexPermissions,
+  [GET_NSPD_PERMISSIONS_ACTION]: handleGetNspdPermissions,
   listOccupiedDates: handleListOccupiedDates,
   uploadProcessedFiles: handleUpload,
   [NOTES_LOAD_ACTION]: handleNotesLoad,
@@ -145,6 +149,7 @@ const initBackground = (): void => {
   runBackgroundTask(migrateLegacyNotesFolderOnStartup(), 'notes migration')
 
   initNspdContentScriptSync()
+  initNspdPermissionsBroadcast()
   initYandexPermissionsBroadcast()
 
   const toolbarAction = getToolbarActionApi()

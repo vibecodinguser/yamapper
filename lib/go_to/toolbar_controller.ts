@@ -34,6 +34,10 @@ import {
   destroyNotesPermissionOverlay,
   syncNotesPermissionOverlay,
 } from '@/lib/notes_permission/overlay'
+import {
+  destroyNspdPermissionOverlay,
+  syncNspdPermissionOverlay,
+} from '@/lib/nspd/permission_overlay'
 import { closePolygonUploadPopup, teardownPolygonUploadPopup } from '@/lib/polygon_upload_popup'
 import {
   mountNotesButtonView,
@@ -88,6 +92,7 @@ export class GoToToolbarController {
   }
 
   public removeNspdButton(): void {
+    syncNspdPermissionOverlay(null)
     getNspdButton()?.remove()
   }
 
@@ -98,6 +103,7 @@ export class GoToToolbarController {
     teardownPolygonUploadPopup()
     removeAllGoToToolbarButtons()
     destroyNotesPermissionOverlay()
+    destroyNspdPermissionOverlay()
   }
 
   public hideGoToMenuOnly(): void {

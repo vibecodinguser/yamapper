@@ -21,6 +21,7 @@ import { notifyOpenNotesPanel, notifyToggleNotesPanel } from '@/lib/notes_panel/
 import { syncNotesPermissionOverlay } from '@/lib/notes_permission/overlay'
 import { buildNspdMapUrl, createNspdButton } from '@/lib/nspd/nspd_button'
 import { openNspdTarget } from '@/lib/nspd/open_target'
+import { syncNspdPermissionOverlay } from '@/lib/nspd/permission_overlay'
 import { createPolygonUploadButton } from '@/lib/polygon_upload_button'
 import { closePolygonUploadPopup, togglePolygonUploadPopup } from '@/lib/polygon_upload_popup'
 
@@ -184,6 +185,18 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
     existingButton.remove()
   }
 
+  const openNspdMap = (): void => {
+    onHideMenu()
+    closePolygonUploadPopup()
+
+    const nspdUrl =
+      buildNspdMapUrl(window.location.href) ??
+      'https://nspd.gov.ru/map?thematic=PKK&theme_id=1&baseLayerId=36347&is_copy_url=true&active_layers=36048'
+    // Решение принимает background: сайт НСПД при выданном доступе или
+    // настройки с кнопкой «Разрешить доступ», если доступа ещё нет.
+    void openNspdTarget(nspdUrl)
+  }
+
   if (!getNspdButton()) {
     const label = getTranslator()('map.openNspd')
     const button = createNspdButton(label)
@@ -193,15 +206,7 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
       e.preventDefault()
       e.stopPropagation()
       e.stopImmediatePropagation()
-      onHideMenu()
-      closePolygonUploadPopup()
-
-      const nspdUrl =
-        buildNspdMapUrl(window.location.href) ??
-        'https://nspd.gov.ru/map?thematic=PKK&theme_id=1&baseLayerId=36347&is_copy_url=true&active_layers=36048'
-      // Решение принимает background: сайт НСПД при выданном доступе или
-      // настройки с кнопкой «Разрешить доступ», если доступа ещё нет.
-      void openNspdTarget(nspdUrl)
+      openNspdMap()
     })
 
     button.addEventListener('mouseover', (e) => {
@@ -218,4 +223,15 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
       }
     })
   }
+
+  /*
+   * Пока доступа к nspd.gov.ru нет, поверх кнопки лежит прозрачная страница
+   * расширения: клик по ней сразу открывает диалог `permissions.request`.
+   * После ответа тот же клик открывает сайт НСПД (при выдаче) или попап
+   * настроек с подсветкой строки доступа (при отказе).
+   */
+  syncNspdPermissionOverlay(getNspdButton(), {
+    getLabel: () => getTranslator()('map.openNspd'),
+    onResolved: openNspdMap,
+  })
 }

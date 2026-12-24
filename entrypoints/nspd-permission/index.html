@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>НСПД</title>
+    <style>
+      /*
+       * Страница не должна ничего рисовать: снаружи это невидимый приёмник
+       * клика над кнопкой НСПД. Прозрачный фон и полное отсутствие оформления
+       * у кнопки — страховка, если iframe всё-таки отрисуется.
+       */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      #nspd-permission-target {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        outline: none;
+        box-shadow: none;
+        color: transparent;
+        font-size: 0;
+        line-height: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+      }
+
+      #nspd-permission-target:focus,
+      #nspd-permission-target:focus-visible {
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
