@@ -40,10 +40,7 @@ const settingsTabProps = {
     validationError: null,
     applyStatus: 'idle' as const,
     isLoaded: true,
-    isApplying: false,
-    canApply: true,
     handleInputChange: noop,
-    handleApply: async () => {},
   },
   reloadAfterUpload: {
     isEnabled: false,

@@ -35,27 +35,20 @@ describe('секция «Заливка выделенного объекта»'
     vi.restoreAllMocks()
   })
 
-  it('загружает цвет по умолчанию', async () => {
+  it('загружает выключенную заливку и цвет по умолчанию', async () => {
     renderSection()
     const toggle = await waitForSwitch()
 
-    expect(toggle).toHaveProperty('checked', true)
+    expect(toggle).toHaveProperty('checked', false)
     expect(screen.getByLabelText('Цвет заливки')).toHaveProperty('value', '2e9d4f')
+    expect(screen.getByLabelText('Цвет заливки')).toHaveProperty('disabled', true)
     expect(screen.getByLabelText('Выбрать цвет заливки')).toHaveProperty('value', '#2e9d4f')
+    expect(screen.getByLabelText('Выбрать цвет заливки')).toHaveProperty('disabled', true)
   })
 
-  it('выключает заливку, блокирует поле и сохраняет значение', async () => {
+  it('включает и выключает заливку, блокируя поле и сохраняя значение', async () => {
     renderSection()
     const toggle = await waitForSwitch()
-
-    fireEvent.click(toggle)
-
-    await waitFor(async () => {
-      expect(await storedSettings()).toMatchObject({ enabled: false })
-    })
-    expect(screen.getByLabelText('Цвет заливки')).toHaveProperty('disabled', true)
-    expect(screen.getByLabelText('Выбрать цвет заливки')).toHaveProperty('disabled', true)
-    expect(screen.getByLabelText('Цвет заливки')).toHaveProperty('value', '2e9d4f')
 
     fireEvent.click(toggle)
 
@@ -63,11 +56,28 @@ describe('секция «Заливка выделенного объекта»'
       expect(await storedSettings()).toMatchObject({ enabled: true })
     })
     expect(screen.getByLabelText('Цвет заливки')).toHaveProperty('disabled', false)
+    expect(screen.getByLabelText('Выбрать цвет заливки')).toHaveProperty('disabled', false)
+
+    const input = screen.getByLabelText('Цвет заливки')
+    fireEvent.change(input, { target: { value: '123456' } })
+    await waitFor(async () => {
+      expect(await storedSettings()).toMatchObject({ enabled: true, color: '#123456' })
+    })
+
+    fireEvent.click(toggle)
+
+    await waitFor(async () => {
+      expect(await storedSettings()).toMatchObject({ enabled: false, color: '#123456' })
+    })
+    expect(screen.getByLabelText('Цвет заливки')).toHaveProperty('disabled', true)
+    expect(screen.getByLabelText('Выбрать цвет заливки')).toHaveProperty('disabled', true)
+    expect(screen.getByLabelText('Цвет заливки')).toHaveProperty('value', '123456')
   })
 
   it('сохраняет корректный hex сразу, а некорректный не применяет', async () => {
     renderSection()
-    await waitForSwitch()
+    const toggle = await waitForSwitch()
+    fireEvent.click(toggle)
     const input = screen.getByLabelText('Цвет заливки')
 
     fireEvent.change(input, { target: { value: '123456' } })
@@ -90,7 +100,8 @@ describe('секция «Заливка выделенного объекта»'
 
   it('применяет цвет из color picker', async () => {
     renderSection()
-    await waitForSwitch()
+    const toggle = await waitForSwitch()
+    fireEvent.click(toggle)
     const picker = screen.getByLabelText('Выбрать цвет заливки')
 
     fireEvent.change(picker, { target: { value: '#abcdef' } })

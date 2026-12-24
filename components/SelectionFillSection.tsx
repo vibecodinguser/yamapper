@@ -54,9 +54,6 @@ export const SelectionFillSection = memo(
       >
         <div className="settings-selection-fill-colors">
           <div className="settings-selection-fill-row">
-            <label htmlFor={inputId} className="settings-selection-fill-label">
-              {t('settings.selectionFillColor')}
-            </label>
             <div className="settings-selection-fill-field">
               <input
                 type="color"
@@ -77,6 +74,7 @@ export const SelectionFillSection = memo(
                   value={draftInput}
                   placeholder={toSelectionFillColorInputValue(DEFAULT_SELECTION_FILL_COLOR)}
                   disabled={isColorDisabled}
+                  aria-label={t('settings.selectionFillColor')}
                   autoComplete="off"
                   spellCheck={false}
                   aria-invalid={hasError ? true : undefined}

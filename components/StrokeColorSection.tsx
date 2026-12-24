@@ -1,4 +1,4 @@
-import { type ChangeEvent, type KeyboardEvent, memo } from 'react'
+import { type ChangeEvent, memo } from 'react'
 import { useTranslate } from '@/hooks/useLocale'
 import type { useStrokeColor } from '@/hooks/useStrokeColor'
 import { DEFAULT_STROKE_COLOR_INPUT, toStrokeColorInputValue } from '@/lib/stroke_color'
@@ -10,10 +10,7 @@ export type StrokeColorSettingsProps = Pick<
   | 'validationError'
   | 'applyStatus'
   | 'isLoaded'
-  | 'isApplying'
-  | 'canApply'
   | 'handleInputChange'
-  | 'handleApply'
 > & {
   /** `card` — самостоятельная карточка настроек, `plain` — строка внутри общей секции. */
   variant?: 'card' | 'plain'
@@ -26,16 +23,12 @@ export const StrokeColorSection = memo(
     validationError,
     applyStatus,
     isLoaded,
-    isApplying,
-    canApply,
     handleInputChange,
-    handleApply,
     variant = 'card',
   }: StrokeColorSettingsProps) => {
     const t = useTranslate()
 
-    const isStrokeColorDisabled = !isLoaded || isApplying
-    const isApplyDisabled = !canApply
+    const isStrokeColorDisabled = !isLoaded
     const hasValidationError = Boolean(validationError)
     const colorInputGroupClassName = hasValidationError
       ? 'settings-color-input-group settings-color-input-group--invalid'
@@ -52,21 +45,6 @@ export const StrokeColorSection = memo(
 
     const onStrokeColorInputChange = (event: ChangeEvent<HTMLInputElement>) => {
       onColorPickerChange(event.target.value)
-    }
-
-    const onApplyClick = () => {
-      handleApply().catch((error) => {
-        console.warn('[yamapper] stroke color apply failed:', error)
-      })
-    }
-
-    const onStrokeColorInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
-        event.preventDefault()
-        if (canApply) {
-          onApplyClick()
-        }
-      }
     }
 
     const HeadingTag = variant === 'card' ? 'h3' : 'h4'
@@ -101,17 +79,8 @@ export const StrokeColorSection = memo(
                 aria-invalid={hasValidationError ? true : undefined}
                 aria-describedby="stroke-color-hint stroke-color-error"
                 onChange={onStrokeColorInputChange}
-                onKeyDown={onStrokeColorInputKeyDown}
               />
             </div>
-            <button
-              type="button"
-              className="submit-btn--outline settings-apply-btn"
-              disabled={isApplyDisabled}
-              onClick={onApplyClick}
-            >
-              {isApplying ? '…' : t('common.apply')}
-            </button>
           </div>
 
           {validationError && (

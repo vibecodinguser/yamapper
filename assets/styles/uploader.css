@@ -1208,7 +1208,7 @@ body {
 
 .settings-color-picker:disabled {
   opacity: 0.6;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
 .settings-color-picker::-webkit-color-swatch-wrapper {
@@ -1230,6 +1230,11 @@ body {
   align-items: center;
   min-width: 0;
   height: 40px;
+  cursor: text;
+}
+
+.settings-color-input-group:has(.settings-color-input:disabled) {
+  cursor: not-allowed;
 }
 
 .settings-color-input-group--invalid {
@@ -1261,6 +1266,7 @@ body {
   line-height: 1.25;
   color: var(--foreground);
   outline: none;
+  cursor: inherit;
 }
 
 .settings-color-input::placeholder {
@@ -1270,7 +1276,7 @@ body {
 
 .settings-color-input:disabled {
   opacity: 0.6;
-  cursor: wait;
+  cursor: inherit;
 }
 
 .settings-apply-btn {
@@ -1383,14 +1389,6 @@ body {
   gap: 0.25rem;
 }
 
-.settings-selection-fill-label {
-  font-family: var(--font-family), sans-serif;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: var(--line-height-tight);
-  color: var(--foreground);
-}
-
 .settings-selection-fill-field {
   display: flex;
   align-items: center;
@@ -1400,11 +1398,6 @@ body {
 .settings-selection-fill-field .settings-color-input-group {
   flex: 1;
   min-width: 0;
-}
-
-.settings-selection-fill .settings-color-picker:disabled,
-.settings-selection-fill .settings-color-input:disabled {
-  cursor: not-allowed;
 }
 
 .settings-toggle-item {

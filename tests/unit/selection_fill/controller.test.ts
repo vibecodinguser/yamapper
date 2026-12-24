@@ -33,6 +33,12 @@ const createYmapsMock = () => {
   return { created, ymaps: { Polygon } }
 }
 
+const createEnabledController = (ymaps: unknown) => {
+  const controller = createSelectionFillController({ getYmaps: () => ymaps })
+  controller.setSettings({ enabled: true, color: '#2e9d4f' })
+  return controller
+}
+
 const createMapMock = () => {
   const objects: unknown[] = []
   const map = {
@@ -146,7 +152,7 @@ describe('SelectionFillController', () => {
       geometry: createGeometry('LineString', () => ring),
     })
     const { instance } = makeActivity({ geoObject, map })
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
 
     expect(controller.attachActivity(instance)).toBe(true)
     expect(objects).toHaveLength(1)
@@ -163,7 +169,7 @@ describe('SelectionFillController', () => {
   it('игнорирует чужие категории и открытые линии', () => {
     const { ymaps, created } = createYmapsMock()
     const { map, objects } = createMapMock()
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
 
     const foreign = makeActivity({
       geoObject: makeGeoObject({
@@ -208,7 +214,7 @@ describe('SelectionFillController', () => {
         }),
       ]),
     })
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
 
     controller.attachActivity(makeActivity({ geoObject, map }).instance)
 
@@ -251,7 +257,7 @@ describe('SelectionFillController', () => {
     const service = {
       getGeoObject: vi.fn(({ id }: { id: number }) => Promise.resolve(loaded[id])),
     }
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
 
     controller.attachActivity(
       makeActivity({
@@ -278,7 +284,7 @@ describe('SelectionFillController', () => {
       category: 'ad_fc',
       geometry: createGeometry('LineString', () => square(0, 0, 1)),
     })
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
     controller.attachActivity(makeActivity({ geoObject, map }).instance)
 
     const nextSettings: SelectionFillSettings = {
@@ -306,7 +312,7 @@ describe('SelectionFillController', () => {
       map,
       updateView: () => 'redrawn',
     })
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
     controller.attachActivity(instance)
     expect(geometry.listenerCount('change')).toBe(1)
 
@@ -331,7 +337,7 @@ describe('SelectionFillController', () => {
     const geometry = createGeometry('LineString', () => square(0, 0, 1))
     const geoObject = makeGeoObject({ category: 'vegetation_el', geometry })
     const { instance } = makeActivity({ geoObject, map })
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
     controller.attachActivity(instance)
     expect(objects).toHaveLength(1)
 
@@ -370,7 +376,7 @@ describe('SelectionFillController', () => {
       elementCategoryId: 'vegetation_el',
       elements,
     })
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
 
     controller.attachActivity(activity.instance)
 
@@ -387,7 +393,7 @@ describe('SelectionFillController', () => {
       category: 'hydro_fc',
       geometry: createGeometry('LineString', () => square(0, 0, 1)),
     })
-    const controller = createSelectionFillController({ getYmaps: () => ymaps })
+    const controller = createEnabledController(ymaps)
 
     controller.attachActivity(makeActivity({ geoObject, map: wrapper }).instance)
 

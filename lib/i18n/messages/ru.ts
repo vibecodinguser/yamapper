@@ -1,6 +1,5 @@
 export const ruMessages = {
   common: {
-    apply: 'Применить',
     upload: 'Загрузить',
     uploading: 'Загрузка…',
     version: 'Версия',
@@ -104,9 +103,9 @@ export const ruMessages = {
     selectionFillColor: 'Цвет заливки',
     selectionFillPickColorAria: 'Выбрать цвет заливки',
     selectionFillValidation: 'Введите цвет в формате RGB или RRGGBB',
-    strokeColor: 'Обводка контура загруженного объекта',
-    pickStrokeColorAria: 'Выбрать цвет контура',
-    strokeColorApplied: 'Цвет контура применён',
+    strokeColor: 'Граница объектов блокнота',
+    pickStrokeColorAria: 'Выбрать цвет границы объектов блокнота',
+    strokeColorApplied: 'Цвет границы применён',
     strokeColorApplyError: 'Не удалось применить цвет. Обновите страницу карты и попробуйте снова.',
     strokeColorValidation: 'Введите цвет в формате RGB или RRGGBB',
   },

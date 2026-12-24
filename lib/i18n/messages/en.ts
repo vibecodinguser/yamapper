@@ -1,6 +1,5 @@
 export const enMessages = {
   common: {
-    apply: 'Apply',
     upload: 'Upload',
     uploading: 'Uploading…',
     version: 'Version',
@@ -105,9 +104,9 @@ export const enMessages = {
     selectionFillColor: 'Fill color',
     selectionFillPickColorAria: 'Choose fill color',
     selectionFillValidation: 'Enter a color in RGB or RRGGBB format',
-    strokeColor: 'Uploaded object stroke color',
-    pickStrokeColorAria: 'Pick stroke color',
-    strokeColorApplied: 'Stroke color applied',
+    strokeColor: 'Notebook object boundaries',
+    pickStrokeColorAria: 'Pick notebook object boundary color',
+    strokeColorApplied: 'Boundary color applied',
     strokeColorApplyError: 'Failed to apply color. Reload the map page and try again.',
     strokeColorValidation: 'Enter a color in RGB or RRGGBB format',
   },

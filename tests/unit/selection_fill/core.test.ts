@@ -11,10 +11,10 @@ import {
 } from '@/lib/selection_fill'
 
 describe('selection fill settings core', () => {
-  it('даёт включённую заливку с одним цветом по умолчанию', () => {
+  it('даёт выключенную заливку с одним цветом по умолчанию', () => {
     const settings = createDefaultSelectionFillSettings()
 
-    expect(settings.enabled).toBe(true)
+    expect(settings.enabled).toBe(false)
     expect(settings.color).toBe(DEFAULT_SELECTION_FILL_COLOR)
     expect(settings.color).toBe('#2e9d4f')
   })

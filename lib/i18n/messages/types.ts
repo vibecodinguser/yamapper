@@ -4,7 +4,6 @@ export interface InterpolationParams {
 
 export type Messages = {
   common: {
-    apply: string
     upload: string
     uploading: string
     version: string

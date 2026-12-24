@@ -28,10 +28,7 @@ const buildProps = () => ({
     validationError: null,
     applyStatus: 'idle' as const,
     isLoaded: true,
-    isApplying: false,
-    canApply: true,
     handleInputChange: noop,
-    handleApply: async () => {},
   },
   reloadAfterUpload: { isEnabled: false, isLoaded: true, setIsEnabled: noop, canChange: true },
   splitViewButton: { isEnabled: true, isLoaded: true, setIsEnabled: noop },
@@ -117,7 +114,7 @@ describe('SettingsTab: полоса вкладок', () => {
     expect(within(panel).getByRole('switch', { name: 'Включить схему Дейтеранопия' })).toBeTruthy()
     expect(within(panel).getByRole('switch', { name: 'Включить схему Тританопия' })).toBeTruthy()
     expect(within(panel).getByText('Заливка выделенного объекта')).toBeTruthy()
-    expect(within(panel).getByText('Обводка контура загруженного объекта')).toBeTruthy()
+    expect(within(panel).getByText('Граница объектов блокнота')).toBeTruthy()
   })
 
   it('держит в DOM ровно одну панель и связывает её с вкладкой', () => {

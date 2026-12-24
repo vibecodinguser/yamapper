@@ -46,7 +46,7 @@ export type SelectionFillSettings = {
 export const DEFAULT_SELECTION_FILL_COLOR = '#2e9d4f'
 
 export const createDefaultSelectionFillSettings = (): SelectionFillSettings => ({
-  enabled: true,
+  enabled: false,
   color: DEFAULT_SELECTION_FILL_COLOR,
 })
 
@@ -95,7 +95,7 @@ export const normalizeSelectionFillSettings = (raw: unknown): SelectionFillSetti
   }
 
   return {
-    enabled: typeof record.enabled === 'boolean' ? record.enabled : true,
+    enabled: typeof record.enabled === 'boolean' ? record.enabled : false,
     color: color ?? DEFAULT_SELECTION_FILL_COLOR,
   }
 }
