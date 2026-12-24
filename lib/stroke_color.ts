@@ -1,11 +1,20 @@
 import { NMAPS_ORIGIN } from '@/lib/extension_origins'
+import { getEffectiveStrokeColor, normalizeStrokeColor } from '@/lib/stroke_color/core'
 
-export const DEFAULT_STROKE_COLOR = '#ff00ff'
+export {
+  DEFAULT_STROKE_COLOR,
+  getEffectiveStrokeColor,
+  normalizeStrokeColor,
+  resolveEffectiveStrokeColor,
+  toStrokeColorInputValue,
+} from '@/lib/stroke_color/core'
 
 /** Значение по умолчанию для поля ввода (без префикса #). */
 export const DEFAULT_STROKE_COLOR_INPUT = 'ff00ff'
 
 export const STROKE_COLOR_STORAGE_KEY = 'editorStrokeColor'
+export const STROKE_COLOR_ENABLED_STORAGE_KEY = 'editorStrokeColorEnabled'
+export const DEFAULT_STROKE_COLOR_ENABLED = true
 
 export const STROKE_COLOR_WINDOW_KEY = '__NMAP_STROKE_COLOR__'
 
@@ -14,30 +23,6 @@ declare global {
     [STROKE_COLOR_WINDOW_KEY]?: string
   }
 }
-
-/** Нормализует hex-цвет (RGB / RRGGBB, с # или без) или возвращает null. */
-export const normalizeStrokeColor = (value: string): string | null => {
-  const trimmed = value.trim().replace(/^#/, '')
-  if (!trimmed) return null
-
-  const hexMatch = trimmed.match(/^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/)
-  if (!hexMatch) return null
-
-  const hex = hexMatch[1]
-  if (hex.length === 3) {
-    return `#${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}`.toLowerCase()
-  }
-
-  return `#${hex.toLowerCase()}`
-}
-
-/** Преобразует сохранённое значение в текст для поля ввода (без #). */
-export const toStrokeColorInputValue = (raw?: string | null): string =>
-  (raw ?? '').trim().replace(/^#/, '')
-
-/** Пустой ввод — цвет по умолчанию. */
-export const getEffectiveStrokeColor = (raw?: string | null): string =>
-  normalizeStrokeColor(raw ?? '') ?? DEFAULT_STROKE_COLOR
 
 export const STROKE_COLOR_CHANGED_EVENT = 'nmap-stroke-color-changed'
 

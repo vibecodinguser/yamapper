@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { centerMapOnLocation, requestMapRepaint } from '@/lib/nmaps'
+import { centerMapOnLocation, requestFullMapRepaint, requestMapRepaint } from '@/lib/nmaps'
 import type { Note } from '@/lib/notes/model/types'
 import { NotesLayer } from '@/lib/notes_layer'
 
@@ -72,6 +72,31 @@ describe('nmaps repaint', () => {
 
     expect(fitMock).toHaveBeenCalled()
     expect(setCenterMock).toHaveBeenCalledWith([37.61, 55.75], 16, { duration: 0 })
+  })
+
+  it('requestFullMapRepaint слегка сдвигает центр и возвращает его на следующем кадре', () => {
+    const fitMock = vi.fn()
+    const setCenterMock = vi.fn()
+    const mockMap = {
+      getCenter: vi.fn(() => [37.6, 55.7] as [number, number]),
+      getZoom: vi.fn(() => 16),
+      events: { add: vi.fn(), remove: vi.fn() },
+      container: { fitToViewport: fitMock },
+      setCenter: setCenterMock,
+    } as any
+
+    requestFullMapRepaint(() => mockMap)
+
+    expect(fitMock).toHaveBeenCalled()
+    expect(setCenterMock).toHaveBeenCalledTimes(1)
+    const [nudgedCenter, zoom] = setCenterMock.mock.calls[0] as [[number, number], number]
+    expect(nudgedCenter[0]).toBeGreaterThan(37.6)
+    expect(nudgedCenter[1]).toBe(55.7)
+    expect(zoom).toBe(16)
+
+    vi.advanceTimersByTime(100)
+
+    expect(setCenterMock).toHaveBeenLastCalledWith([37.6, 55.7], 16, { duration: 0 })
   })
 })
 

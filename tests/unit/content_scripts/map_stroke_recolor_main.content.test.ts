@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import mapStrokeRecolorMainScript from '@/entrypoints/map-stroke-recolor-main.content'
 import { NMAPS_ORIGIN } from '@/lib/extension_origins'
+import { NMAPS_MAP_RESIZE_EVENT } from '@/lib/nmaps_map_resize_notify'
 import {
   parseStrokeColorMessage,
   STROKE_COLOR_MESSAGE_TYPE,
@@ -23,7 +24,9 @@ describe('map-stroke-recolor-main.content', () => {
     delete window[STROKE_COLOR_WINDOW_KEY]
   })
 
-  it('применяет цвет контура из postMessage', () => {
+  it('применяет цвет контура из postMessage и просит перерисовать карту', () => {
+    const repaint = vi.fn()
+    document.addEventListener(NMAPS_MAP_RESIZE_EVENT, repaint)
     runMain()
 
     window.dispatchEvent(
@@ -35,9 +38,11 @@ describe('map-stroke-recolor-main.content', () => {
     )
 
     expect(window[STROKE_COLOR_WINDOW_KEY]).toBe('#aabbcc')
+    expect(repaint).toHaveBeenCalledTimes(1)
     expect(parseStrokeColorMessage({ type: STROKE_COLOR_MESSAGE_TYPE, color: '#aabbcc' })).toBe(
       '#aabbcc',
     )
+    document.removeEventListener(NMAPS_MAP_RESIZE_EVENT, repaint)
   })
 
   it('игнорирует postMessage с чужим origin', () => {

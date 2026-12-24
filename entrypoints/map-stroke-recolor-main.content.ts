@@ -1,5 +1,6 @@
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { isNmapsOrigin } from '@/lib/extension_origins'
+import { notifyNmapsMapResize } from '@/lib/nmaps_map_resize_notify'
 import { installCanvasMagentaRecolor } from '@/lib/recolor_editor_strokes'
 import {
   parseStrokeColorMessage,
@@ -7,10 +8,15 @@ import {
   STROKE_COLOR_WINDOW_KEY,
 } from '@/lib/stroke_color'
 
-/** Просит редактор перерисовать слой, чтобы canvas-контур взял новый цвет. */
+/**
+ * Просит редактор перерисовать карту, чтобы canvas-контур взял новый цвет.
+ *
+ * Одного `resize` недостаточно: если размер контейнера не изменился, карта
+ * не перерисовывает canvas. Событие подхватывает `nmaps-location-main`, который
+ * вызывает `fitToViewport()` и повторно применяет текущий центр и зум.
+ */
 const forceCanvasRepaint = (): void => {
-  const resizeEvent = new Event('resize')
-  window.dispatchEvent(resizeEvent)
+  notifyNmapsMapResize()
 }
 
 const handleStrokeColorMessage = (event: MessageEvent): void => {

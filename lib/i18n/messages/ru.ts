@@ -104,6 +104,7 @@ export const ruMessages = {
     selectionFillPickColorAria: 'Выбрать цвет заливки',
     selectionFillValidation: 'Введите цвет в формате RGB или RRGGBB',
     strokeColor: 'Граница объектов блокнота',
+    strokeColorAria: 'Включить границу объектов блокнота',
     pickStrokeColorAria: 'Выбрать цвет границы объектов блокнота',
     strokeColorApplied: 'Цвет границы применён',
     strokeColorApplyError: 'Не удалось применить цвет. Обновите страницу карты и попробуйте снова.',

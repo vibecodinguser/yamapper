@@ -1,4 +1,5 @@
 import { type ChangeEvent, memo } from 'react'
+import { SettingsToggleRow } from '@/components/SettingsToggleRow'
 import { useTranslate } from '@/hooks/useLocale'
 import type { useStrokeColor } from '@/hooks/useStrokeColor'
 import { DEFAULT_STROKE_COLOR_INPUT, toStrokeColorInputValue } from '@/lib/stroke_color'
@@ -10,6 +11,8 @@ export type StrokeColorSettingsProps = Pick<
   | 'validationError'
   | 'applyStatus'
   | 'isLoaded'
+  | 'isEnabled'
+  | 'setEnabled'
   | 'handleInputChange'
 > & {
   /** `card` — самостоятельная карточка настроек, `plain` — строка внутри общей секции. */
@@ -23,12 +26,14 @@ export const StrokeColorSection = memo(
     validationError,
     applyStatus,
     isLoaded,
+    isEnabled,
+    setEnabled,
     handleInputChange,
     variant = 'card',
   }: StrokeColorSettingsProps) => {
     const t = useTranslate()
 
-    const isStrokeColorDisabled = !isLoaded
+    const isStrokeColorDisabled = !isLoaded || !isEnabled
     const hasValidationError = Boolean(validationError)
     const colorInputGroupClassName = hasValidationError
       ? 'settings-color-input-group settings-color-input-group--invalid'
@@ -47,13 +52,16 @@ export const StrokeColorSection = memo(
       onColorPickerChange(event.target.value)
     }
 
-    const HeadingTag = variant === 'card' ? 'h3' : 'h4'
-
-    const content = (
-      <>
-        <HeadingTag id="settings-path-heading" className="settings-section-title">
-          {t('settings.strokeColor')}
-        </HeadingTag>
+    return (
+      <SettingsToggleRow
+        id="settings-stroke-color-enabled"
+        variant={variant}
+        title={t('settings.strokeColor')}
+        ariaLabel={t('settings.strokeColorAria')}
+        checked={isEnabled}
+        disabled={!isLoaded}
+        onChange={setEnabled}
+      >
         <div className="settings-field">
           <div className="settings-color-field">
             <input
@@ -99,17 +107,7 @@ export const StrokeColorSection = memo(
             </p>
           )}
         </div>
-      </>
-    )
-
-    if (variant === 'plain') {
-      return <div className="settings-toggle-item">{content}</div>
-    }
-
-    return (
-      <section className="settings-section" aria-labelledby="settings-path-heading">
-        {content}
-      </section>
+      </SettingsToggleRow>
     )
   },
 )

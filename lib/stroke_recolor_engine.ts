@@ -6,10 +6,12 @@ import {
   isStrokeColorRequest,
   postStrokeColorMessage,
   publishStrokeColorToPage,
+  resolveEffectiveStrokeColor,
   STROKE_COLOR_CHANGED_EVENT,
+  STROKE_COLOR_ENABLED_STORAGE_KEY,
   STROKE_COLOR_STORAGE_KEY,
 } from '@/lib/stroke_color'
-import { getStoredStrokeColorRaw } from '@/lib/stroke_color_settings'
+import { getStoredStrokeColorEnabled, getStoredStrokeColorRaw } from '@/lib/stroke_color_settings'
 
 const ENGINE_FLAG = '__NMAP_STROKE_RECOLOR_ENGINE__'
 
@@ -29,6 +31,22 @@ const applyStrokeColorOnPage = (color: string): void => {
   setTargetStroke(normalized)
 }
 
+const readEffectiveStoredStrokeColor = async (): Promise<string> => {
+  const [raw, enabled] = await Promise.all([
+    getStoredStrokeColorRaw(),
+    getStoredStrokeColorEnabled(),
+  ])
+  return resolveEffectiveStrokeColor(raw, enabled)
+}
+
+const applyStoredStrokeColorOnPage = (): void => {
+  readEffectiveStoredStrokeColor()
+    .then(applyStrokeColorOnPage)
+    .catch((error: unknown) => {
+      console.warn('[yamapper] stroke color read failed:', error)
+    })
+}
+
 const bindStrokeColorListeners = (): (() => void) => {
   const handleStrokeColorChanged = (event: Event): void => {
     const color = (event as CustomEvent<{ color?: string }>).detail?.color
@@ -39,11 +57,12 @@ const bindStrokeColorListeners = (): (() => void) => {
   window.addEventListener(STROKE_COLOR_CHANGED_EVENT, handleStrokeColorChanged)
 
   const handleStorageChange = (changes: Record<string, { newValue?: unknown }>, area: string) => {
-    if (area !== 'local' || !(STROKE_COLOR_STORAGE_KEY in changes)) return
+    if (area !== 'local') return
+    if (!(STROKE_COLOR_STORAGE_KEY in changes) && !(STROKE_COLOR_ENABLED_STORAGE_KEY in changes)) {
+      return
+    }
 
-    const nextValue = changes[STROKE_COLOR_STORAGE_KEY]?.newValue
-    const raw = typeof nextValue === 'string' ? nextValue : ''
-    applyStrokeColorOnPage(getEffectiveStrokeColor(raw))
+    applyStoredStrokeColorOnPage()
   }
 
   browser.storage.onChanged.addListener(handleStorageChange)
@@ -66,8 +85,8 @@ const bindStrokeColorListeners = (): (() => void) => {
     if (!isNmapsOrigin(event.origin)) return
     if (!isStrokeColorRequest(event.data)) return
 
-    getStoredStrokeColorRaw()
-      .then((raw) => postStrokeColorMessage(getEffectiveStrokeColor(raw)))
+    readEffectiveStoredStrokeColor()
+      .then((color) => postStrokeColorMessage(color))
       .catch((error: unknown) => {
         console.warn('[yamapper] stroke color reply failed:', error)
       })
@@ -93,8 +112,8 @@ export const ensureStrokeRecolorEngine = (): void => {
   stopRecolor = startEditorStrokeRecolor()
   cleanupListeners = bindStrokeColorListeners()
 
-  getStoredStrokeColorRaw()
-    .then((raw) => applyStrokeColorOnPage(getEffectiveStrokeColor(raw)))
+  readEffectiveStoredStrokeColor()
+    .then(applyStrokeColorOnPage)
     .catch((error: unknown) => {
       console.warn('[yamapper] stroke color init failed:', error)
     })

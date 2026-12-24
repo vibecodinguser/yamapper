@@ -6,7 +6,11 @@ import { browser } from 'wxt/browser'
 import { StrokeColorSection } from '@/components/StrokeColorSection'
 import { LocaleProvider } from '@/hooks/useLocale'
 import { useStrokeColor } from '@/hooks/useStrokeColor'
-import { STROKE_COLOR_STORAGE_KEY } from '@/lib/stroke_color'
+import {
+  DEFAULT_STROKE_COLOR,
+  STROKE_COLOR_ENABLED_STORAGE_KEY,
+  STROKE_COLOR_STORAGE_KEY,
+} from '@/lib/stroke_color'
 import { resetBrowserMocks } from '@/tests/setup/browser_mock'
 
 const Harness = () => {
@@ -22,6 +26,11 @@ const renderSection = () =>
 const storedRaw = async () =>
   (await browser.storage.local.get(STROKE_COLOR_STORAGE_KEY))[STROKE_COLOR_STORAGE_KEY]
 
+const storedEnabled = async () =>
+  (await browser.storage.local.get(STROKE_COLOR_ENABLED_STORAGE_KEY))[
+    STROKE_COLOR_ENABLED_STORAGE_KEY
+  ]
+
 describe('секция «Граница объектов блокнота»', () => {
   beforeEach(async () => {
     await resetBrowserMocks()
@@ -33,12 +42,14 @@ describe('секция «Граница объектов блокнота»', ()
     vi.restoreAllMocks()
   })
 
-  it('показывает новое название и применяет цвет сразу, без кнопки', async () => {
+  it('показывает название, тумблер и применяет цвет сразу, без кнопки', async () => {
     renderSection()
     await screen.findByRole('textbox')
     const input = screen.getByRole('textbox')
+    const toggle = screen.getByRole('switch', { name: 'Включить границу объектов блокнота' })
 
     expect(screen.getByRole('heading', { name: 'Граница объектов блокнота' })).toBeTruthy()
+    expect(toggle).toHaveProperty('checked', true)
     expect(screen.queryByRole('button', { name: 'Применить' })).toBeNull()
 
     fireEvent.change(input, { target: { value: '123456' } })
@@ -47,6 +58,43 @@ describe('секция «Граница объектов блокнота»', ()
       expect(await storedRaw()).toBe('123456')
     })
     expect(input).toHaveProperty('value', '123456')
+  })
+
+  it('выключает функцию, блокирует поле и возвращает объектам дефолтный цвет', async () => {
+    renderSection()
+    await screen.findByRole('textbox')
+    const input = screen.getByRole('textbox')
+    const toggle = screen.getByRole('switch', { name: 'Включить границу объектов блокнота' })
+
+    fireEvent.change(input, { target: { value: '123456' } })
+    await waitFor(async () => {
+      expect(await storedRaw()).toBe('123456')
+    })
+
+    fireEvent.click(toggle)
+
+    await waitFor(async () => {
+      expect(await storedEnabled()).toBe(false)
+    })
+    expect(input).toHaveProperty('disabled', true)
+    expect(input).toHaveProperty('value', '123456')
+    expect(browser.runtime.sendMessage).toHaveBeenCalledWith({
+      action: 'applyStrokeColor',
+      color: DEFAULT_STROKE_COLOR,
+    })
+
+    fireEvent.click(toggle)
+
+    await waitFor(async () => {
+      expect(await storedEnabled()).toBe(true)
+    })
+    expect(input).toHaveProperty('disabled', false)
+    await waitFor(() => {
+      expect(browser.runtime.sendMessage).toHaveBeenCalledWith({
+        action: 'applyStrokeColor',
+        color: '#123456',
+      })
+    })
   })
 
   it('не сохраняет некорректный hex и сбрасывает пустое поле', async () => {

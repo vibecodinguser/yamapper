@@ -4,6 +4,7 @@ import {
   injectRecolorStyles,
   isExtensionShadowNode,
   recolorInlineStyle,
+  recolorPreviouslyStyledElements,
   recolorSvgElement,
   removeRecolorStyles,
 } from '@/lib/stroke_color/dom_recolor'
@@ -49,6 +50,19 @@ describe('stroke_color/dom_recolor', () => {
     recolorSvgElement(path, '#00aa00')
     expect(path.getAttribute('stroke')).toBe('#00aa00')
     expect(path.getAttribute(RECOLOR_MARKER)).toBe('1')
+  })
+
+  it('возвращает ранее перекрашенный элемент к дефолтному magenta', () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('stroke', '#123456')
+    path.setAttribute(RECOLOR_MARKER, '1')
+    svg.appendChild(path)
+    document.body.appendChild(svg)
+
+    recolorPreviouslyStyledElements(document.documentElement as unknown as Document, '#ff00ff')
+
+    expect(path.getAttribute('stroke')).toBe('#ff00ff')
   })
 
   it('isExtensionShadowNode возвращает false для обычных DOM элементов', () => {

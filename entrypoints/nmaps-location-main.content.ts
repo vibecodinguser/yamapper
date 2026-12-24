@@ -5,6 +5,7 @@ import {
   findActiveMap,
   hookYmapsModuleMap,
   PointPickerOverlay,
+  requestFullMapRepaint,
   requestMapRepaint,
   subscribeToMapEvents,
   type YmapsMapLike,
@@ -202,7 +203,13 @@ export default defineContentScript({
 
     const notesLayer = new NotesLayer(getActiveMap)
 
-    document.addEventListener(NMAPS_MAP_RESIZE_EVENT, (e) => requestMapRepaint(e, getActiveMap))
+    document.addEventListener(NMAPS_MAP_RESIZE_EVENT, (e) => {
+      if ((e as CustomEvent).detail) {
+        requestMapRepaint(e, getActiveMap)
+      } else {
+        requestFullMapRepaint(getActiveMap)
+      }
+    })
 
     /*
      * Цели трассировки приходят из двух независимых источников: заметки

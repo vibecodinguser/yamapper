@@ -105,6 +105,7 @@ export const enMessages = {
     selectionFillPickColorAria: 'Choose fill color',
     selectionFillValidation: 'Enter a color in RGB or RRGGBB format',
     strokeColor: 'Notebook object boundaries',
+    strokeColorAria: 'Enable notebook object boundaries',
     pickStrokeColorAria: 'Pick notebook object boundary color',
     strokeColorApplied: 'Boundary color applied',
     strokeColorApplyError: 'Failed to apply color. Reload the map page and try again.',

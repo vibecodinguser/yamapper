@@ -105,6 +105,7 @@ export type Messages = {
     selectionFillPickColorAria: string
     selectionFillValidation: string
     strokeColor: string
+    strokeColorAria: string
     pickStrokeColorAria: string
     strokeColorApplied: string
     strokeColorApplyError: string

@@ -3,6 +3,7 @@ import {
   DEFAULT_STROKE_COLOR,
   getEffectiveStrokeColor,
   normalizeStrokeColor,
+  resolveEffectiveStrokeColor,
   toStrokeColorInputValue,
 } from '@/lib/stroke_color/core'
 
@@ -33,5 +34,11 @@ describe('StrokeColor Core (TDD slice: pure hex color normalization)', () => {
     expect(toStrokeColorInputValue('#ff00ff')).toBe('ff00ff')
     expect(toStrokeColorInputValue('123456')).toBe('123456')
     expect(toStrokeColorInputValue('')).toBe('')
+  })
+
+  it('при выключенной функции возвращает дефолтный цвет независимо от выбранного', () => {
+    expect(resolveEffectiveStrokeColor('123456', true)).toBe('#123456')
+    expect(resolveEffectiveStrokeColor('123456', false)).toBe(DEFAULT_STROKE_COLOR)
+    expect(resolveEffectiveStrokeColor('', true)).toBe(DEFAULT_STROKE_COLOR)
   })
 })

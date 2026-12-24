@@ -29,3 +29,9 @@ export const toStrokeColorInputValue = (raw?: string | null): string =>
  */
 export const getEffectiveStrokeColor = (raw?: string | null): string =>
   normalizeStrokeColor(raw ?? '') ?? DEFAULT_STROKE_COLOR
+
+/** Цвет, который реально применяется на карте: при выключенной функции — дефолтный. */
+export const resolveEffectiveStrokeColor = (
+  raw: string | null | undefined,
+  enabled: boolean,
+): string => (enabled ? getEffectiveStrokeColor(raw) : DEFAULT_STROKE_COLOR)

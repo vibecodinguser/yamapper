@@ -28,6 +28,8 @@ const buildProps = () => ({
     validationError: null,
     applyStatus: 'idle' as const,
     isLoaded: true,
+    isEnabled: true,
+    setEnabled: noop,
     handleInputChange: noop,
   },
   reloadAfterUpload: { isEnabled: false, isLoaded: true, setIsEnabled: noop, canChange: true },

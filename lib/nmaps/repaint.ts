@@ -1,4 +1,5 @@
 import { findActiveMap, type YmapsMapLike, type YmapsMapWithContainer } from './map_discovery'
+import { isValidMapView } from './projection'
 
 const dispatchWindowResize = (): void => {
   if (typeof globalThis === 'undefined') return
@@ -29,6 +30,64 @@ const applyMapCenter = (
     return true
   }
   return false
+}
+
+const REPAINT_CENTER_NUDGE = 1e-7
+
+/**
+ * Перерисовывает карту целиком, включая canvas-слои.
+ *
+ * `fitToViewport()` и `setCenter` с тем же центром дают лишь частичную
+ * перерисовку: Яндекс.Карты считают вид не изменившимся и обновляют не весь
+ * canvas. Поэтому центр сдвигается на незаметную величину и возвращается на
+ * следующем кадре — как при обычном скролле, который перерисовывает всё.
+ */
+export const requestFullMapRepaint = (
+  activeMapGetter: () => YmapsMapLike | null = findActiveMap,
+): void => {
+  dispatchWindowResize()
+
+  const map = activeMapGetter()
+  if (!map) return
+
+  try {
+    const center = map.getCenter()
+    const zoom = map.getZoom()
+    if (!isValidMapView(center, zoom)) return
+
+    const container = (map as unknown as YmapsMapWithContainer)?.container
+    container?.fitToViewport?.()
+
+    const nudgedCenter: [number, number] = [center[0] + REPAINT_CENTER_NUDGE, center[1]]
+    applyMapCenter(map, nudgedCenter, zoom, 0)
+
+    const restore = (): void => {
+      try {
+        const activeMap = activeMapGetter() ?? map
+        const currentCenter = activeMap.getCenter()
+        const currentZoom = activeMap.getZoom()
+        if (currentZoom !== zoom || !isValidMapView(currentCenter, currentZoom)) return
+        // Если пользователь успел сдвинуть карту сам — не возвращаем старый центр.
+        if (
+          Math.abs(currentCenter[0] - nudgedCenter[0]) > REPAINT_CENTER_NUDGE * 10 ||
+          Math.abs(currentCenter[1] - nudgedCenter[1]) > REPAINT_CENTER_NUDGE * 10
+        ) {
+          return
+        }
+        applyMapCenter(activeMap, center, zoom, 0)
+      } catch (error: unknown) {
+        console.debug(error)
+      }
+    }
+
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(restore)
+    } else {
+      setTimeout(restore, 0)
+    }
+  } catch (error: unknown) {
+    console.debug(error)
+  }
 }
 
 export const requestMapRepaint = (

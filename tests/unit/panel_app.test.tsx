@@ -28,7 +28,18 @@ vi.mock('@/hooks/useFeedsFilter', () => ({
 vi.mock('@/hooks/usePointCounter', () => ({
   usePointCounter: () => ({ isEnabled: true, isLoaded: true, setIsEnabled: vi.fn() }),
 }))
-vi.mock('@/hooks/useStrokeColor', () => ({ useStrokeColor: () => '#000000' }))
+vi.mock('@/hooks/useStrokeColor', () => ({
+  useStrokeColor: () => ({
+    inputValue: '',
+    effectiveColor: '#000000',
+    validationError: null,
+    applyStatus: 'idle',
+    isLoaded: true,
+    isEnabled: true,
+    setEnabled: vi.fn(),
+    handleInputChange: vi.fn(),
+  }),
+}))
 vi.mock('@/hooks/useSelectionFill', () => ({
   useSelectionFill: () => ({
     settings: { enabled: true, color: '#2e9d4f' },
