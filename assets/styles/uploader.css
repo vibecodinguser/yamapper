@@ -1371,6 +1371,42 @@ body {
   background-color: var(--link);
 }
 
+.settings-selection-fill-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.settings-selection-fill-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.settings-selection-fill-label {
+  font-family: var(--font-family), sans-serif;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--line-height-tight);
+  color: var(--foreground);
+}
+
+.settings-selection-fill-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.settings-selection-fill-field .settings-color-input-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-selection-fill .settings-color-picker:disabled,
+.settings-selection-fill .settings-color-input:disabled {
+  cursor: not-allowed;
+}
+
 .settings-toggle-item {
   display: flex;
   flex-direction: column;

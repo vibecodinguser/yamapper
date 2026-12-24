@@ -29,6 +29,17 @@ vi.mock('@/hooks/usePointCounter', () => ({
   usePointCounter: () => ({ isEnabled: true, isLoaded: true, setIsEnabled: vi.fn() }),
 }))
 vi.mock('@/hooks/useStrokeColor', () => ({ useStrokeColor: () => '#000000' }))
+vi.mock('@/hooks/useSelectionFill', () => ({
+  useSelectionFill: () => ({
+    settings: { enabled: true, color: '#2e9d4f' },
+    isLoaded: true,
+    draftInput: '2e9d4f',
+    validationError: null,
+    setEnabled: vi.fn(),
+    handleColorInputChange: vi.fn(),
+    handleColorPickerChange: vi.fn(),
+  }),
+}))
 
 describe('panel App', () => {
   afterEach(cleanup)

@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { ColorSchemeSection } from '@/components/ColorSchemeSection'
 import { GoToLinksSettings } from '@/components/GoToLinksSettings'
+import {
+  SelectionFillSection,
+  type SelectionFillSettingsProps,
+} from '@/components/SelectionFillSection'
 import { SettingsAboutSection } from '@/components/SettingsAboutSection'
 import { SettingsTabBar, type SettingsTabDescriptor } from '@/components/SettingsTabBar'
 import { SettingsToggleRow } from '@/components/SettingsToggleRow'
@@ -70,6 +74,7 @@ type ColorSchemeSettings = Pick<
 
 type SettingsTabProps = {
   colorScheme: ColorSchemeSettings
+  selectionFill: SelectionFillSettingsProps
   strokeColor: StrokeColorSettingsProps
   reloadAfterUpload: ReloadAfterUploadSettings
   splitViewButton: SplitViewButtonSettings
@@ -85,6 +90,7 @@ type SettingsTabProps = {
 
 export const SettingsTab = ({
   colorScheme,
+  selectionFill,
   strokeColor,
   reloadAfterUpload,
   splitViewButton,
@@ -320,6 +326,7 @@ export const SettingsTab = ({
   const stylePanel = (
     <>
       <ColorSchemeSection {...colorScheme} />
+      <SelectionFillSection {...selectionFill} />
       <StrokeColorSection {...strokeColor} variant="plain" />
     </>
   )

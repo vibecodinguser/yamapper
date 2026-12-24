@@ -13,6 +13,15 @@ const buildProps = () => ({
     isLoaded: true,
     setScheme: noop,
   },
+  selectionFill: {
+    settings: { enabled: true, color: '#2e9d4f' },
+    isLoaded: true,
+    draftInput: '2e9d4f',
+    validationError: null,
+    setEnabled: noop,
+    handleColorInputChange: noop,
+    handleColorPickerChange: noop,
+  },
   strokeColor: {
     inputValue: 'ff0000',
     effectiveColor: '#ff0000',
@@ -107,6 +116,7 @@ describe('SettingsTab: полоса вкладок', () => {
     expect(within(panel).getByRole('switch', { name: 'Включить схему Протанопия' })).toBeTruthy()
     expect(within(panel).getByRole('switch', { name: 'Включить схему Дейтеранопия' })).toBeTruthy()
     expect(within(panel).getByRole('switch', { name: 'Включить схему Тританопия' })).toBeTruthy()
+    expect(within(panel).getByText('Заливка выделенного объекта')).toBeTruthy()
     expect(within(panel).getByText('Обводка контура загруженного объекта')).toBeTruthy()
   })
 

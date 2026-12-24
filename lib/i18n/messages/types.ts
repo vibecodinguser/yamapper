@@ -100,6 +100,11 @@ export type Messages = {
     colorSchemeDeuteranopiaAria: string
     colorSchemeTritanopia: string
     colorSchemeTritanopiaAria: string
+    selectionFill: string
+    selectionFillAria: string
+    selectionFillColor: string
+    selectionFillPickColorAria: string
+    selectionFillValidation: string
     strokeColor: string
     pickStrokeColorAria: string
     strokeColorApplied: string

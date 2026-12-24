@@ -10,6 +10,7 @@ import { useNspdButton } from '@/hooks/useNspdButton'
 import { useObjectTracker } from '@/hooks/useObjectTracker'
 import { usePointCounter } from '@/hooks/usePointCounter'
 import { useReloadAfterUpload } from '@/hooks/useReloadAfterUpload'
+import { useSelectionFill } from '@/hooks/useSelectionFill'
 import { useSplitViewButton } from '@/hooks/useSplitViewButton'
 import { useStrokeColor } from '@/hooks/useStrokeColor'
 import {
@@ -19,6 +20,7 @@ import {
 
 export const App = () => {
   const colorScheme = useColorVisionScheme()
+  const selectionFill = useSelectionFill()
   const strokeColor = useStrokeColor()
   // Вход из панели не нужен: он спрашивается по месту (Блокнот, загрузка НСПД).
   // Сессия при этом восстанавливается молча, поэтому `user` для per-user
@@ -45,6 +47,7 @@ export const App = () => {
       <main className="sidepanel-main">
         <SettingsTab
           colorScheme={colorScheme}
+          selectionFill={selectionFill}
           strokeColor={strokeColor}
           reloadAfterUpload={reloadAfterUpload}
           splitViewButton={splitViewButton}

@@ -15,6 +15,15 @@ const buildProps = (permissionDenied: NspdPermissionDeniedReason) => ({
     isLoaded: true,
     setScheme: noop,
   },
+  selectionFill: {
+    settings: { enabled: true, color: '#2e9d4f' },
+    isLoaded: true,
+    draftInput: '2e9d4f',
+    validationError: null,
+    setEnabled: noop,
+    handleColorInputChange: noop,
+    handleColorPickerChange: noop,
+  },
   strokeColor: {
     inputValue: 'ff0000',
     effectiveColor: '#ff0000',

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, it, vi } from 'vitest'
 import { Header } from '@/components/Header'
 import { NoteList as NoteListBase } from '@/components/notes_panel/NoteList'
@@ -23,6 +24,15 @@ const settingsTabProps = {
     scheme: null,
     isLoaded: true,
     setScheme: noop,
+  },
+  selectionFill: {
+    settings: { enabled: true, color: '#2e9d4f' },
+    isLoaded: true,
+    draftInput: '2e9d4f',
+    validationError: null,
+    setEnabled: noop,
+    handleColorInputChange: noop,
+    handleColorPickerChange: noop,
   },
   strokeColor: {
     inputValue: 'ff0000',
@@ -128,6 +138,14 @@ describe('a11y: SettingsTab', () => {
         nspdButton={{ ...settingsTabProps.nspdButton, permissionDenied: 'nspd' }}
       />,
     )
+
+    await expectNoA11yViolations(container)
+  })
+
+  it('без нарушений во вкладке «Стиль» с заливкой выделения', async () => {
+    const { container } = renderA11y(<SettingsTab {...settingsTabProps} />)
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Стиль' }))
 
     await expectNoA11yViolations(container)
   })
