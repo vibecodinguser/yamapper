@@ -122,6 +122,12 @@ export class NudgeController {
   private cleanupHook: (() => void) | null = null
   /** Подсказка показывается один раз за открытие редактора. */
   private hintShown = false
+  /**
+   * Режим включается по умолчанию один раз за открытие объекта. Дальше выбор
+   * пользователя (Esc или повторное нажатие кнопки) не перебивается
+   * перерисовками тулбара.
+   */
+  private defaultActivationDone = false
 
   constructor(options: NudgeControllerOptions) {
     this.options = options
@@ -197,6 +203,7 @@ export class NudgeController {
     this.candidates.clear()
     this.editor = null
     this.hintShown = false
+    this.defaultActivationDone = false
     removeNudgeButton()
     setNudgeState('idle')
   }
@@ -247,11 +254,15 @@ export class NudgeController {
     }
 
     if (!best) {
+      if (this.tracked !== null) this.defaultActivationDone = false
       this.tracked = null
       this.editor = null
       return
     }
 
+    if (this.tracked !== best.activity) {
+      this.defaultActivationDone = false
+    }
     this.tracked = best.activity
     this.editor = best.bridge
   }
@@ -341,7 +352,7 @@ export class NudgeController {
   private updateButtonState(): void {
     const button = getNudgeButton()
     if (!button) return
-    const reason = this.editor?.getUnavailableReason() ?? 'nothing'
+    const reason = this.editor ? this.editor.getUnavailableReason() : 'nothing'
     setNudgeButtonActive(button, this.mode.isActive())
     setNudgeButtonDisabled(button, reason !== null)
   }
@@ -386,6 +397,11 @@ export class NudgeController {
     button.title = reason === null ? label : `${label} — ${translate('nudge.unavailable')}`
     setNudgeButtonDisabled(button, reason !== null)
     setNudgeButtonActive(button, this.mode.isActive())
+
+    if (reason === null && !this.defaultActivationDone) {
+      this.defaultActivationDone = true
+      this.setActive(true)
+    }
   }
 
   private handleOutcome(outcome: NudgeOutcome): void {

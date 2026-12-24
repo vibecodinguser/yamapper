@@ -106,7 +106,8 @@ describe('кнопка сдвига', () => {
     expect(button?.classList.contains('nk-button_size_xl')).toBe(true)
     expect(button?.classList.contains('nk-on-map-toolbar__item')).toBe(true)
     expect(button?.getAttribute('aria-label')).toBe('Перемещение стрелками')
-    expect(button?.getAttribute('aria-pressed')).toBe('false')
+    expect(button?.getAttribute('aria-pressed')).toBe('true')
+    expect(button?.classList.contains('nk-button_checked')).toBe(true)
     expect(button?.innerHTML).toContain('svg')
   })
 
@@ -179,18 +180,27 @@ describe('кнопка сдвига', () => {
     stop()
   })
 
-  it('показывает нажатое состояние через нативный класс и aria-pressed', () => {
+  it('включена по умолчанию, но выключается кнопкой и остаётся выключенной', async () => {
     mountToolbar()
     const { controller, activity } = createController()
+    const stop = controller.start()
     controller.attachActivity(activity)
 
-    controller.toggle()
     expect(getButton()?.classList.contains('nk-button_checked')).toBe(true)
     expect(getButton()?.getAttribute('aria-pressed')).toBe('true')
 
     controller.toggle()
     expect(getButton()?.classList.contains('nk-button_checked')).toBe(false)
     expect(getButton()?.getAttribute('aria-pressed')).toBe('false')
+
+    // Перерисовка тулбара не должна снова включать режим за пользователя.
+    document.body.appendChild(document.createElement('div'))
+    expect(getButton()?.getAttribute('aria-pressed')).toBe('false')
+
+    controller.toggle()
+    expect(getButton()?.classList.contains('nk-button_checked')).toBe(true)
+    expect(getButton()?.getAttribute('aria-pressed')).toBe('true')
+    stop()
   })
 
   it('без менеджера команд кнопка есть, но неактивна', () => {
@@ -305,7 +315,6 @@ describe('стрелки', () => {
     mountToolbar()
     const fake = createController(options)
     fake.controller.attachActivity(fake.activity)
-    fake.controller.toggle()
     return fake
   }
 
@@ -355,6 +364,7 @@ describe('стрелки', () => {
     mountToolbar()
     const { controller, activity, parts, commands } = createController()
     controller.attachActivity(activity)
+    controller.toggle()
 
     press('ArrowRight')
     release('ArrowRight')
