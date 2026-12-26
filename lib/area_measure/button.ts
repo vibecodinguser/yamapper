@@ -16,7 +16,7 @@ export const AREA_MEASURE_BUTTON_ID = 'yamapper-area-measure-button'
  * Текст в системном шрифте без засечек, чтобы оставаться чётким в 22×22.
  */
 export const AREA_MEASURE_BUTTON_ICON_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><text x="11" y="15.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="currentColor">m²</text></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><text x="11" y="16.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="500" fill="currentColor">m²</text></svg>'
 
 const BUTTON_CLASSES = [
   'yamapper-area-measure-btn',
