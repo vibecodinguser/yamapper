@@ -71,13 +71,6 @@ const createActivity = () => {
   return { activity, surface }
 }
 
-const clickMap = (surface: Element, x: number, y: number, detail = 1): void => {
-  surface.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: x, clientY: y }))
-  surface.dispatchEvent(
-    new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, detail }),
-  )
-}
-
 beforeEach(() => {
   document.body.innerHTML = ''
 })
@@ -127,13 +120,12 @@ describe('AreaMeasureController', () => {
     controller.detachActivity(activity)
     expect(result?.textContent).toContain('Выберите объект')
 
-    // Карта остаётся доступной для рисования после снятия выделения.
     controller.toggle()
     expect(controller.isActive()).toBe(false)
     expect(surface.isConnected).toBe(true)
   })
 
-  it('измеряет область, отмеченную кликами по карте', () => {
+  it('не перехватывает клики по карте, чтобы можно было выбрать полигон', () => {
     mountRuler()
     const { activity, surface } = createActivity()
     const controller = createController()
@@ -141,21 +133,9 @@ describe('AreaMeasureController', () => {
     controller.attachActivity(activity)
     controller.toggle()
 
-    clickMap(surface, 0, 0)
-    clickMap(surface, 1000, 0)
-    expect(document.getElementById(AREA_MEASURE_RESULT_ID)?.textContent).toContain(
-      'Выберите объект',
-    )
-
-    clickMap(surface, 1000, 1000)
-    clickMap(surface, 0, 1000)
-    const result = document.getElementById(AREA_MEASURE_RESULT_ID)
-    expect(result?.textContent).toMatch(/^Площадь: /)
-    expect(result?.textContent).toContain('м²')
-
-    // Второй клик двойного клика не добавляет точку, а завершает контур.
-    clickMap(surface, 500, 500, 2)
-    expect(result?.textContent).toMatch(/^Площадь: /)
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })
+    surface.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(controller.isActive()).toBe(false)

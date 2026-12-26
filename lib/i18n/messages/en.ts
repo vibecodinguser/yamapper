@@ -314,7 +314,7 @@ export const enMessages = {
   },
   areaMeasure: {
     button: 'Measure area',
-    hint: 'Select an object or click points on the map, double-click to finish',
+    hint: 'Select an object or area on the map',
     result: 'Area: {area}',
     unitSqm: 'm²',
     unitHa: 'ha',

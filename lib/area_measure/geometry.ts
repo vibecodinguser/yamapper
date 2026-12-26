@@ -317,21 +317,8 @@ export const readAreaRoots = (activity: {
 }
 
 export type AreaMapLike = {
-  getZoom?: () => number
-  converter?: {
-    pageToGlobal?: (coords: number[]) => number[]
-    pageToGeo?: (coords: number[]) => number[]
-  }
-  options?: { get?: (name: string) => unknown }
-  container?: { getElement?: () => Element | null }
   geoObjects?: unknown
   getYMap?: () => unknown
-}
-
-type ProjectionLike = {
-  fromGlobalPixels?: (point: number[], zoom: number) => number[]
-  toGlobalPixels?: (point: number[], zoom: number) => number[]
-  fromPagePixels?: (point: number[]) => number[]
 }
 
 export const unwrapAreaMap = (map: unknown): AreaMapLike | null => {
@@ -342,39 +329,4 @@ export const unwrapAreaMap = (map: unknown): AreaMapLike | null => {
     if (isRecord(inner)) return inner as AreaMapLike
   }
   return wrapper
-}
-
-const readProjection = (map: AreaMapLike): ProjectionLike | null => {
-  const projection = safeCall(() => map.options?.get?.('projection'))
-  if (isRecord(projection)) return projection as ProjectionLike
-  return null
-}
-
-/** Переводит клик страницы в географические координаты `[долгота, широта]`. */
-export const readGeoPointFromPage = (
-  map: AreaMapLike,
-  pagePoint: [number, number],
-): [number, number] | null => {
-  const direct = safeCall(() => map.converter?.pageToGeo?.(pagePoint))
-  if (Array.isArray(direct) && direct.length >= 2) {
-    const lon = Number(direct[0])
-    const lat = Number(direct[1])
-    if (Number.isFinite(lon) && Number.isFinite(lat)) return [lon, lat]
-  }
-
-  const globalPoint = safeCall(() => map.converter?.pageToGlobal?.(pagePoint))
-  if (!Array.isArray(globalPoint) || globalPoint.length < 2) return null
-  const global: number[] = [Number(globalPoint[0]), Number(globalPoint[1])]
-  if (!Number.isFinite(global[0]) || !Number.isFinite(global[1])) return null
-
-  const projection = readProjection(map)
-  if (!projection) return null
-  const zoom = safeCall(() => map.getZoom?.()) ?? 0
-  const geo =
-    projection.fromGlobalPixels?.(global, typeof zoom === 'number' ? zoom : 0) ??
-    projection.fromPagePixels?.(pagePoint)
-  if (!Array.isArray(geo) || geo.length < 2) return null
-  const lon = Number(geo[0])
-  const lat = Number(geo[1])
-  return Number.isFinite(lon) && Number.isFinite(lat) ? [lon, lat] : null
 }

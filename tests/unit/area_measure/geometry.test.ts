@@ -4,7 +4,6 @@ import {
   collectAreaPolygons,
   drawnAreaM2,
   polygonAreaM2,
-  readGeoPointFromPage,
   ringAreaM2,
   totalAreaM2,
 } from '@/lib/area_measure/geometry'
@@ -85,21 +84,5 @@ describe('area_measure: разбор геометрии редактора', () 
     const polygons = collectAreaPolygons([root])
     expect(polygons).toHaveLength(1)
     ratioClose(totalAreaM2(polygons), ringAreaM2(square(37, 55, 0.01)))
-  })
-})
-
-describe('area_measure: клик по карте', () => {
-  it('переводит страничные координаты в широту и долготу через проекцию', () => {
-    const map = {
-      getZoom: () => 10,
-      converter: { pageToGlobal: (point: number[]) => [point[0] * 2, point[1] * 2] },
-      options: {
-        get: (name: string) =>
-          name === 'projection'
-            ? { fromGlobalPixels: (point: number[]) => [point[0] / 10, point[1] / 10] }
-            : undefined,
-      },
-    }
-    expect(readGeoPointFromPage(map, [10, 20])).toEqual([2, 4])
   })
 })

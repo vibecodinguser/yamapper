@@ -1,7 +1,7 @@
 /**
- * Слой подсветки измерения площади поверх карты: контуры измеряемых объектов
- * и отмеченная пользователем область. Использует штатные геообъекты Яндекс.Карт,
- * не перехватывает клики и снимается при выключении инструмента.
+ * Слой подсветки измеряемых полигонов поверх карты. Использует штатные
+ * геообъекты Яндекс.Карт, не перехватывает клики и снимается при выключении
+ * инструмента.
  */
 import type { AreaMapLike, AreaPolygon } from './geometry'
 
@@ -16,27 +16,12 @@ type YmapsPolygon = new (
   options: Record<string, unknown>,
 ) => unknown
 
-type YmapsPolyline = new (
-  coordinates: number[][],
-  properties: Record<string, unknown>,
-  options: Record<string, unknown>,
-) => unknown
-
-type YmapsPlacemark = new (
-  coordinates: number[],
-  properties: Record<string, unknown>,
-  options: Record<string, unknown>,
-) => unknown
-
 type YmapsLike = {
   Polygon?: YmapsPolygon
-  Polyline?: YmapsPolyline
-  Placemark?: YmapsPlacemark
 }
 
 export type AreaMeasureOverlayState = {
   polygons: readonly AreaPolygon[]
-  points: readonly number[][]
 }
 
 export type AreaMeasureOverlay = {
@@ -93,84 +78,33 @@ export const createAreaMeasureOverlay = (getYmaps?: () => unknown): AreaMeasureO
     objects = []
   }
 
-  const add = (collection: GeoObjectsLike, object: unknown): void => {
-    try {
-      collection.add?.(object)
-      objects.push(object)
-    } catch {
-      // Один объект не должен срывать остальные
-    }
-  }
-
   const show = (map: AreaMapLike | null, state: AreaMeasureOverlayState): void => {
     clear()
     const collection = readGeoObjects(map)
     if (!collection) return
     const ymaps = readYmaps(getYmaps)
-    if (!ymaps) return
+    if (!ymaps?.Polygon) return
     host = collection
 
-    if (ymaps.Polygon) {
-      for (const polygon of state.polygons) {
-        add(
-          collection,
-          new ymaps.Polygon(
-            [polygon.outer, ...polygon.holes],
-            {},
-            {
-              fill: true,
-              fillColor: FILL_COLOR,
-              fillOpacity: 1,
-              stroke: true,
-              strokeColor: STROKE_COLOR,
-              strokeWidth: 2,
-              interactive: false,
-            },
-          ),
-        )
-      }
-    }
-
-    if (state.points.length >= 3) {
-      if (ymaps.Polygon) {
-        add(
-          collection,
-          new ymaps.Polygon(
-            [state.points.map((point) => point.slice())],
-            {},
-            {
-              fill: true,
-              fillColor: FILL_COLOR,
-              fillOpacity: 1,
-              stroke: true,
-              strokeColor: STROKE_COLOR,
-              strokeWidth: 2,
-              interactive: false,
-            },
-          ),
-        )
-      }
-    } else if (state.points.length >= 2 && ymaps.Polyline) {
-      add(
-        collection,
-        new ymaps.Polyline(
-          state.points.map((point) => point.slice()),
+    for (const polygon of state.polygons) {
+      try {
+        const object = new ymaps.Polygon(
+          [polygon.outer, ...polygon.holes],
           {},
-          { strokeColor: STROKE_COLOR, strokeWidth: 2, interactive: false },
-        ),
-      )
-    }
-
-    if (ymaps.Placemark) {
-      for (const point of state.points) {
-        add(
-          collection,
-          new ymaps.Placemark(
-            point.slice(),
-            {},
-            { preset: 'islands#yellowIcon', interactive: false },
-          ),
+          {
+            fill: true,
+            fillColor: FILL_COLOR,
+            fillOpacity: 1,
+            stroke: true,
+            strokeColor: STROKE_COLOR,
+            strokeWidth: 2,
+            interactive: false,
+          },
         )
+        collection.add?.(object)
+        objects.push(object)
+      } catch {
+        // Один полигон не должен срывать остальные
       }
     }
   }

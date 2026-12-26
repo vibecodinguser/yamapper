@@ -2,11 +2,10 @@
  * Связка измерителя площади с редактором Народной карты.
  *
  * Кнопка живёт над нативной кнопкой линейки. В активном режиме инструмент
- * показывает площадь выбранного/открытого объекта и позволяет отметить область
- * кликами по карте: двойной клик завершает контур. Результат выводится
- * плашкой поверх карты, а кнопку можно скрыть в настройках расширения.
+ * показывает площадь выбранного/открытого объекта: полигона или замкнутого
+ * линейного контура. Клики по карте не перехватываются, чтобы редактор мог
+ * спокойно выделять объекты. Кнопку можно скрыть в настройках расширения.
  */
-
 import { installActivityHook } from '@/lib/cut/editor_access'
 import type { Locale, TranslateFn } from '@/lib/i18n'
 import { observeWebpackModules } from '@/lib/nmaps_webpack_module_observer'
@@ -21,10 +20,7 @@ import {
   type AreaMapLike,
   type AreaPolygon,
   collectAreaPolygons,
-  drawnAreaM2,
-  type LineCoordinates,
   readAreaRoots,
-  readGeoPointFromPage,
   totalAreaM2,
   unwrapAreaMap,
 } from './geometry'
@@ -50,9 +46,6 @@ type AreaMeasureControllerOptions = {
   getYmaps?: () => unknown
 }
 
-const MAP_SURFACE_SELECTOR = '[class*="events-pane"]'
-const DRAG_THRESHOLD_PX = 5
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
@@ -68,21 +61,6 @@ const readAttrs = (activity: unknown): Record<string, unknown> | null => {
   }
 }
 
-const readMapContainer = (map: AreaMapLike): Element | null => {
-  try {
-    return map.container?.getElement?.() ?? null
-  } catch {
-    return null
-  }
-}
-
-const isMapSurfaceTarget = (target: EventTarget | null, map: AreaMapLike): boolean => {
-  const container = readMapContainer(map)
-  if (!container || !(target instanceof Element)) return false
-  const surface = target.closest(MAP_SURFACE_SELECTOR)
-  return surface !== null && container.contains(surface)
-}
-
 export class AreaMeasureController {
   private readonly options: AreaMeasureControllerOptions
   private readonly overlay: ReturnType<typeof createAreaMeasureOverlay>
@@ -91,13 +69,9 @@ export class AreaMeasureController {
   private readonly tracked = new Set<unknown>()
   private lastMap: AreaMapLike | null = null
   private polygons: AreaPolygon[] = []
-  private drawnPoints: LineCoordinates = []
   private observer: MutationObserver | null = null
   private cleanupHook: (() => void) | null = null
   private keyHandler: ((event: KeyboardEvent) => void) | null = null
-  private pressHandler: ((event: MouseEvent) => void) | null = null
-  private clickHandler: ((event: MouseEvent) => void) | null = null
-  private pressPoint: [number, number] | null = null
 
   constructor(options: AreaMeasureControllerOptions) {
     this.options = options
@@ -113,7 +87,9 @@ export class AreaMeasureController {
         onStart: (activity) => {
           this.attachActivity(activity)
         },
-        onStop: (activity) => this.detachActivity(activity),
+        onStop: (activity) => {
+          this.detachActivity(activity)
+        },
       },
       { observe: this.options.observe ?? observeWebpackModules },
     )
@@ -131,7 +107,6 @@ export class AreaMeasureController {
     this.cleanupHook = null
     this.tracked.clear()
     this.polygons = []
-    this.drawnPoints = []
     this.lastMap = null
     removeAreaMeasureButton()
     removeAreaMeasureMessage()
@@ -142,7 +117,6 @@ export class AreaMeasureController {
   public setEnabled(enabled: boolean): void {
     this.enabled = enabled
     if (!enabled) {
-      this.drawnPoints = []
       this.polygons = []
       this.setActive(false)
       hideAreaMeasureMessage()
@@ -188,11 +162,10 @@ export class AreaMeasureController {
     }
     this.active = active
     if (active) {
-      this.installHandlers()
+      this.installKeyHandler()
       this.updatePresentation()
     } else {
-      this.removeHandlers()
-      this.drawnPoints = []
+      this.removeKeyHandler()
       this.overlay.clear()
       hideAreaMeasureMessage()
     }
@@ -236,29 +209,13 @@ export class AreaMeasureController {
   private updatePresentation(): void {
     if (!this.active) return
 
-    const translate = this.options.getTranslator()
-    if (this.drawnPoints.length >= 3) {
-      const area = drawnAreaM2(this.drawnPoints)
-      showAreaMeasureMessage(this.formatResult(area))
-      this.overlay.show(this.lastMap, { polygons: [], points: this.drawnPoints })
-      return
-    }
-
-    this.overlay.show(this.lastMap, {
-      polygons: this.polygons,
-      points: this.drawnPoints,
-    })
-
-    if (this.drawnPoints.length > 0) {
-      showAreaMeasureMessage(translate('areaMeasure.hint'))
-      return
-    }
+    this.overlay.show(this.lastMap, { polygons: this.polygons })
 
     const area = totalAreaM2(this.polygons)
     if (area > 0) {
       showAreaMeasureMessage(this.formatResult(area))
     } else {
-      showAreaMeasureMessage(translate('areaMeasure.hint'))
+      showAreaMeasureMessage(this.options.getTranslator()('areaMeasure.hint'))
     }
   }
 
@@ -272,7 +229,7 @@ export class AreaMeasureController {
     })
   }
 
-  private installHandlers(): void {
+  private installKeyHandler(): void {
     if (this.keyHandler) return
     this.keyHandler = (event) => {
       if (!this.active) return
@@ -282,61 +239,11 @@ export class AreaMeasureController {
         this.setActive(false)
       }
     }
-    this.pressHandler = (event) => {
-      this.pressPoint = [event.clientX, event.clientY]
-    }
-    this.clickHandler = (event) => this.handleMapClick(event)
-
     document.addEventListener('keydown', this.keyHandler, true)
-    document.addEventListener('pointerdown', this.pressHandler, true)
-    document.addEventListener('mousedown', this.pressHandler, true)
-    document.addEventListener('click', this.clickHandler, true)
   }
 
-  private removeHandlers(): void {
+  private removeKeyHandler(): void {
     if (this.keyHandler) document.removeEventListener('keydown', this.keyHandler, true)
-    if (this.pressHandler) {
-      document.removeEventListener('pointerdown', this.pressHandler, true)
-      document.removeEventListener('mousedown', this.pressHandler, true)
-    }
-    if (this.clickHandler) document.removeEventListener('click', this.clickHandler, true)
     this.keyHandler = null
-    this.pressHandler = null
-    this.clickHandler = null
-    this.pressPoint = null
-  }
-
-  private handleMapClick(event: MouseEvent): void {
-    const press = this.pressPoint
-    this.pressPoint = null
-    if (!this.active || event.button !== 0) return
-
-    const map = this.lastMap
-    if (!map) return
-    if (!isMapSurfaceTarget(event.target, map)) return
-
-    const moved = press ? Math.hypot(event.clientX - press[0], event.clientY - press[1]) : 0
-    if (moved > DRAG_THRESHOLD_PX) return
-
-    // Клик по карте в режиме измерения принадлежит инструменту: редактор не
-    // должен снимать выделение или открывать меню вершины.
-    event.preventDefault()
-    event.stopPropagation()
-
-    // Второй клик двойного клика завершает контур: последняя точка уже была
-    // добавлена первым кликом.
-    if (event.detail >= 2) {
-      this.updatePresentation()
-      return
-    }
-
-    const geoPoint = readGeoPointFromPage(map, [
-      event.clientX + window.scrollX,
-      event.clientY + window.scrollY,
-    ])
-    if (!geoPoint) return
-
-    this.drawnPoints.push(geoPoint)
-    this.updatePresentation()
   }
 }
