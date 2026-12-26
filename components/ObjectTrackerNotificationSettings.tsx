@@ -81,7 +81,7 @@ export const ObjectTrackerNotificationSettings = ({
 
       <fieldset className="settings-field settings-tracker-actions" disabled={!isLoaded}>
         <legend>{t('settings.objectTrackerActions')}</legend>
-        <div className="settings-tracker-actions-list">
+        <div className="settings-tracker-actions-list nk-feedback-filters-view__filter-row nk-feedback-filters-view__task-types-filter">
           {NOTIFICATION_ACTIONS.map((action) => {
             const active = settings.actions[action]
             const label = actionLabel(action)

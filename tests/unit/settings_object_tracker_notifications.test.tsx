@@ -57,6 +57,11 @@ describe('ObjectTrackerNotificationSettings', () => {
     })
 
     expect(screen.getByText('Какие правки уведомлять')).toBeDefined()
+    const actionsRow = screen
+      .getByRole('button', { name: 'Удаление: Вкл.' })
+      .closest('.settings-tracker-actions-list')
+    expect(actionsRow?.classList.contains('nk-feedback-filters-view__filter-row')).toBe(true)
+    expect(actionsRow?.classList.contains('nk-feedback-filters-view__task-types-filter')).toBe(true)
     const deletedButton = screen.getByRole('button', { name: 'Удаление: Вкл.' })
     expect(deletedButton.classList.contains('nk-button')).toBe(true)
     expect(deletedButton.classList.contains('nk-button_theme_islands')).toBe(true)
