@@ -8,6 +8,7 @@
  * вида видно в diff. Отдельный бюджет ограничивает рост `!important`.
  */
 import { describe, expect, it } from 'vitest'
+import { AREA_MEASURE_CSS } from '@/lib/area_measure/ui'
 import editorStatusCss from '@/lib/color_vision_scheme_editor.css?inline'
 import {
   FEED_CARD_HIDDEN_STYLES,
@@ -44,6 +45,7 @@ const SHEETS = {
   'banner-suppressor': HIDER_CSS,
   'stroke-recolor': buildRecolorStyleSheet('#00ff00'),
   'color-vision-editor': editorStatusCss,
+  'area-measure': AREA_MEASURE_CSS,
 } as const
 
 /**
@@ -65,6 +67,7 @@ const IMPORTANT_BUDGET: Record<keyof typeof SHEETS, number> = {
   'banner-suppressor': 1,
   'stroke-recolor': 1,
   'color-vision-editor': 1,
+  'area-measure': 0,
 }
 
 const countImportant = (css: string): number => css.match(/!important/g)?.length ?? 0

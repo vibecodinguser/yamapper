@@ -101,6 +101,8 @@ export const enMessages = {
     objectTrackerAria: 'Object monitoring',
     pointCounter: 'Vertex counter',
     pointCounterAria: 'Vertex counter',
+    areaMeasureButton: 'Area measurement',
+    areaMeasureButtonAria: 'Show area measurement button',
     objectTrackerNotifications: 'Notifications about new edits',
     objectTrackerNotificationsAria: 'Notifications about new edits',
     objectTrackerNotificationsDenied: 'The browser did not grant notification permission',
@@ -309,6 +311,14 @@ export const enMessages = {
     hint: 'Arrow keys to move, Shift for larger steps, Esc to exit',
     rejected: 'The editor rejected the move',
     unavailable: 'Nothing to move: the editor did not provide geometry',
+  },
+  areaMeasure: {
+    button: 'Measure area',
+    hint: 'Select an object or click points on the map, double-click to finish',
+    result: 'Area: {area}',
+    unitSqm: 'm²',
+    unitHa: 'ha',
+    unitSqkm: 'km²',
   },
   objectTracker: {
     menuTrack: 'Watch',

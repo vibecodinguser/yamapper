@@ -1,0 +1,107 @@
+/**
+ * Кнопка измерения площади в нативном управлении картой.
+ *
+ * Встаёт над нативной кнопкой линейки (`.nk-map-ruler-control-view`): сначала
+ * ищем именно её, а без неё кнопку не показываем, чтобы не занимать чужое
+ * место в тулбаре. Оформление — нативные классы `nk-button` с темой `air` и
+ * размером `xl`.
+ */
+import { isNmapOwned, markNmapOwned, removeOwnedElementsById } from '@/lib/go_to/ownership'
+import { parseStaticSvg } from '@/lib/parse_static_svg'
+
+export const AREA_MEASURE_BUTTON_ID = 'yamapper-area-measure-button'
+
+export const AREA_MEASURE_BUTTON_ICON_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><path fill-rule="evenodd" d="M4 6.7 9 3l8 2.5 1.5 9.3L10 19l-7-4.5zm1.4 1L4.5 13.7l5.3 3.7 7.1-3.3-1.6-7.4L9 4.6z"/></svg>'
+
+const BUTTON_CLASSES = [
+  'yamapper-area-measure-btn',
+  'nk-button',
+  'nk-button_theme_air',
+  'nk-button_size_xl',
+]
+
+const NATIVE_RULER_SELECTOR = '.nk-map-ruler-control-view'
+
+/** Предикат владения сужает тип до HTMLElement; обёртка возвращает boolean. */
+const isOwnedElement = (element: Element): boolean => isNmapOwned(element)
+
+/** Нативное управление линейки: перед ним/над ним ставится наша кнопка. */
+export const findNativeRulerControl = (): HTMLElement | null => {
+  for (const element of document.querySelectorAll<HTMLElement>(NATIVE_RULER_SELECTOR)) {
+    if (isOwnedElement(element) || !element.isConnected) continue
+    return element
+  }
+  return null
+}
+
+export const createAreaMeasureButton = (label: string): HTMLButtonElement => {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.id = AREA_MEASURE_BUTTON_ID
+  button.className = BUTTON_CLASSES.join(' ')
+  button.setAttribute('aria-label', label)
+  button.setAttribute('aria-pressed', 'false')
+  button.title = label
+
+  const iconHost = document.createElement('span')
+  iconHost.className = 'nk-icon nk-icon_align_auto yamapper-area-measure-icon'
+  iconHost.appendChild(parseStaticSvg(AREA_MEASURE_BUTTON_ICON_SVG))
+  button.appendChild(iconHost)
+
+  return markNmapOwned(button)
+}
+
+export const getAreaMeasureButton = (): HTMLButtonElement | null => {
+  const element = document.getElementById(AREA_MEASURE_BUTTON_ID)
+  return element instanceof HTMLButtonElement ? element : null
+}
+
+export const setAreaMeasureButtonActive = (button: HTMLElement, active: boolean): void => {
+  button.classList.toggle('nk-button_checked', active)
+  button.setAttribute('aria-pressed', active ? 'true' : 'false')
+}
+
+export const removeAreaMeasureButton = (): void => {
+  removeOwnedElementsById(AREA_MEASURE_BUTTON_ID)
+}
+
+type EnsureAreaMeasureButtonOptions = {
+  label: string
+  onClick: (button: HTMLButtonElement) => void
+}
+
+export const ensureAreaMeasureButton = ({
+  label,
+  onClick,
+}: EnsureAreaMeasureButtonOptions): HTMLButtonElement | null => {
+  const anchor = findNativeRulerControl()
+  if (!anchor) {
+    removeAreaMeasureButton()
+    return null
+  }
+  const parent = anchor.parentElement
+  if (!parent) return null
+
+  let button = getAreaMeasureButton()
+  if (!button) {
+    button = createAreaMeasureButton(label)
+  } else {
+    button.setAttribute('aria-label', label)
+    button.title = label
+  }
+
+  if (button.dataset.yamapperAreaMeasureBound !== 'true') {
+    button.dataset.yamapperAreaMeasureBound = 'true'
+    button.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      onClick(button as HTMLButtonElement)
+    })
+  }
+
+  if (button.parentElement !== parent || button.nextElementSibling !== anchor) {
+    parent.insertBefore(button, anchor)
+  }
+  return button
+}

@@ -10,6 +10,7 @@ import { SettingsAboutSection } from '@/components/SettingsAboutSection'
 import { SettingsTabBar, type SettingsTabDescriptor } from '@/components/SettingsTabBar'
 import { SettingsToggleRow } from '@/components/SettingsToggleRow'
 import { StrokeColorSection, type StrokeColorSettingsProps } from '@/components/StrokeColorSection'
+import type { useAreaMeasureButton } from '@/hooks/useAreaMeasureButton'
 import type { useColorVisionScheme } from '@/hooks/useColorVisionScheme'
 import type { useFeedsFilter } from '@/hooks/useFeedsFilter'
 import type { useGoToLinks } from '@/hooks/useGoToLinks'
@@ -70,6 +71,11 @@ type PointCounterSettings = Pick<
   'isEnabled' | 'isLoaded' | 'setIsEnabled'
 >
 
+type AreaMeasureButtonSettings = Pick<
+  ReturnType<typeof useAreaMeasureButton>,
+  'isEnabled' | 'isLoaded' | 'setIsEnabled'
+>
+
 type ObjectTrackerSettings = Pick<
   ReturnType<typeof useObjectTracker>,
   'isEnabled' | 'isLoaded' | 'setIsEnabled'
@@ -93,6 +99,7 @@ type SettingsTabProps = {
   focusNspdAccess?: boolean
   feedsFilter?: FeedsFilterSettings
   pointCounter?: PointCounterSettings
+  areaMeasureButton?: AreaMeasureButtonSettings
   objectTracker?: ObjectTrackerSettings
   objectTrackerNotifications?: ObjectTrackerNotificationsController
   goToLinks: GoToLinksSettingsState
@@ -109,6 +116,7 @@ export const SettingsTab = ({
   notebookExportButton,
   feedsFilter,
   pointCounter,
+  areaMeasureButton,
   objectTracker,
   objectTrackerNotifications,
   goToLinks,
@@ -219,6 +227,10 @@ export const SettingsTab = ({
   const isPointCounterLoaded = pointCounter?.isLoaded ?? true
   const isPointCounterDisabled = !isPointCounterLoaded
 
+  const isAreaMeasureButtonEnabled = areaMeasureButton?.isEnabled ?? true
+  const isAreaMeasureButtonLoaded = areaMeasureButton?.isLoaded ?? true
+  const isAreaMeasureButtonDisabled = !isAreaMeasureButtonLoaded
+
   const isNotebookExportButtonEnabled = notebookExportButton?.isEnabled ?? false
   const isNotebookExportButtonLoaded = notebookExportButton?.isLoaded ?? true
   const setNotebookExportButtonEnabled = notebookExportButton?.setIsEnabled ?? (() => {})
@@ -312,6 +324,16 @@ export const SettingsTab = ({
         checked={isPointCounterEnabled}
         disabled={isPointCounterDisabled}
         onChange={(checked) => pointCounter?.setIsEnabled(checked)}
+      />
+
+      <SettingsToggleRow
+        id="settings-area-measure-button"
+        variant="plain"
+        title={t('settings.areaMeasureButton')}
+        ariaLabel={t('settings.areaMeasureButtonAria')}
+        checked={isAreaMeasureButtonEnabled}
+        disabled={isAreaMeasureButtonDisabled}
+        onChange={(checked) => areaMeasureButton?.setIsEnabled(checked)}
       />
 
       <SettingsToggleRow

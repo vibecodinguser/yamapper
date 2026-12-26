@@ -37,6 +37,9 @@ vi.mock('@/hooks/useObjectTrackerNotifications', () => ({
 vi.mock('@/hooks/usePointCounter', () => ({
   usePointCounter: () => ({ isEnabled: true, isLoaded: true, setIsEnabled: vi.fn() }),
 }))
+vi.mock('@/hooks/useAreaMeasureButton', () => ({
+  useAreaMeasureButton: () => ({ isEnabled: true, isLoaded: true, setIsEnabled: vi.fn() }),
+}))
 vi.mock('@/hooks/useStrokeColor', () => ({
   useStrokeColor: () => ({
     inputValue: '',

@@ -1,6 +1,7 @@
 import '@/assets/styles/uploader.css'
 import { Header } from '@/components/Header'
 import { SettingsTab } from '@/components/SettingsTab'
+import { useAreaMeasureButton } from '@/hooks/useAreaMeasureButton'
 import { useAuth } from '@/hooks/useAuth'
 import { useColorVisionScheme } from '@/hooks/useColorVisionScheme'
 import { useFeedsFilter } from '@/hooks/useFeedsFilter'
@@ -35,6 +36,7 @@ export const App = () => {
   const notebookExportButton = useNotebookExportButton()
   const feedsFilter = useFeedsFilter()
   const pointCounter = usePointCounter()
+  const areaMeasureButton = useAreaMeasureButton()
   const objectTracker = useObjectTracker()
   const objectTrackerNotifications = useObjectTrackerNotifications()
   const goToLinks = useGoToLinks()
@@ -61,6 +63,7 @@ export const App = () => {
           focusNspdAccess={focusNspdAccess}
           feedsFilter={feedsFilter}
           pointCounter={pointCounter}
+          areaMeasureButton={areaMeasureButton}
           objectTracker={objectTracker}
           objectTrackerNotifications={objectTrackerNotifications}
           goToLinks={goToLinks}

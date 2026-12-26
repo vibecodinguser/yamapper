@@ -101,6 +101,8 @@ export const ruMessages = {
     objectTrackerAria: 'Наблюдение за объектами',
     pointCounter: 'Счётчик вершин',
     pointCounterAria: 'Счётчик вершин',
+    areaMeasureButton: 'Измерение площади',
+    areaMeasureButtonAria: 'Показывать кнопку измерения площади',
     objectTrackerNotifications: 'Уведомления о новых правках',
     objectTrackerNotificationsAria: 'Уведомления о новых правках',
     objectTrackerNotificationsDenied: 'Браузер не выдал разрешение на уведомления',
@@ -309,6 +311,14 @@ export const ruMessages = {
     hint: 'Стрелки — сдвиг, Shift — крупнее, Esc — выйти',
     rejected: 'Редактор не принял сдвиг',
     unavailable: 'Двигать нечего: редактор не отдал геометрию',
+  },
+  areaMeasure: {
+    button: 'Измерение площади',
+    hint: 'Выберите объект или отметьте точки на карте, двойной клик — завершить',
+    result: 'Площадь: {area}',
+    unitSqm: 'м²',
+    unitHa: 'га',
+    unitSqkm: 'км²',
   },
   objectTracker: {
     menuTrack: 'Наблюдать',

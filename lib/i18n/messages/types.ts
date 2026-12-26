@@ -129,6 +129,8 @@ export type Messages = {
     strokeColorValidation: string
     pointCounter: string
     pointCounterAria: string
+    areaMeasureButton: string
+    areaMeasureButtonAria: string
     objectTrackerNotifications: string
     objectTrackerNotificationsAria: string
     objectTrackerNotificationsDenied: string
@@ -309,6 +311,14 @@ export type Messages = {
     hint: string
     rejected: string
     unavailable: string
+  }
+  areaMeasure: {
+    button: string
+    hint: string
+    result: string
+    unitSqm: string
+    unitHa: string
+    unitSqkm: string
   }
   objectTracker: {
     menuTrack: string
