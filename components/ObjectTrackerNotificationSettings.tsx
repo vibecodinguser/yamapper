@@ -1,5 +1,5 @@
-import { ChevronDown, Clock3, Pencil, Plus, Trash2 } from 'lucide-react'
 import { SettingsToggleRow } from '@/components/SettingsToggleRow'
+import { TrackerPollIntervalSelect } from '@/components/TrackerPollIntervalSelect'
 import { useTranslate } from '@/hooks/useLocale'
 import type { ObjectTrackerNotificationsController } from '@/hooks/useObjectTrackerNotifications'
 import {
@@ -13,33 +13,69 @@ const NOTIFICATION_ACTIONS: readonly TrackerNotificationAction[] = [
   'deleted',
 ]
 
-const ACTION_SELECT_CLASS =
-  'nk-select nk-select_theme_islands nk-select_size_m nk-feedback-filters-task-types-selector nk-feedback-filters-view__task-types-selector settings-tracker-action-toggle-wrap'
+type IconShape = Readonly<{ d: string; evenodd?: boolean }>
+
+/**
+ * Дословные контуры нативных `nk-icon_id_add-bold`, `nk-icon_id_edit`,
+ * `nk-icon_id_delete`. Одноцветные, как пиктограммы доступа в
+ * `nk-bitmask-edit-control` карточки объекта.
+ */
+const ACTION_ICONS: Record<
+  TrackerNotificationAction,
+  Readonly<{ shapes: readonly IconShape[] }>
+> = {
+  created: {
+    shapes: [{ d: 'M12 5h-2v5H5v2h5v5h2v-5h5v-2h-5z' }],
+  },
+  modified: {
+    shapes: [
+      {
+        d: 'M18.054 2.654a.5.5 0 0 1 0-.708l.992-.992a.5.5 0 0 1 .708 0l1.292 1.292a.5.5 0 0 1 0 .708l-.992.992a.5.5 0 0 1-.708 0zM17 9.207a.5.5 0 0 1 .146-.353l1.427-1.427a.25.25 0 0 1 .427.177V17.5c0 .55-.95 1.5-1.5 1.5h-13c-.55 0-1.5-.95-1.5-1.5v-13C3 3.95 3.95 3 4.5 3h9.896a.25.25 0 0 1 .177.427l-1.427 1.427a.5.5 0 0 1-.353.146H5.5a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5z',
+      },
+      {
+        d: 'M17.354 3.354a.5.5 0 0 0-.708 0l-6.563 6.563a.5.5 0 0 0-.12.195l-.647 1.94a.5.5 0 0 0 .633.632l1.939-.647a.5.5 0 0 0 .196-.12l6.562-6.563a.5.5 0 0 0 0-.708z',
+      },
+    ],
+  },
+  deleted: {
+    shapes: [
+      {
+        d: 'M18 4a1 1 0 0 0-1-1h-4V2a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v1H5a1 1 0 0 0 0 2h12a1 1 0 0 0 1-1',
+      },
+      {
+        d: 'M5 17V7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2m2.5 0a.5.5 0 0 1-.5-.5v-8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5z',
+        evenodd: true,
+      },
+    ],
+  },
+}
+
+const ACTION_CHECKBOX_CLASS =
+  'nk-checkbox nk-checkbox_theme_islands nk-checkbox_size_m nk-checkbox_type_button settings-tracker-action-toggle-wrap'
 
 const ACTION_BUTTON_CLASS =
-  'nk-button nk-button_theme_islands nk-button_size_m nk-select__button settings-tracker-action-toggle'
+  'nk-button nk-button_theme_islands nk-button_size_m settings-tracker-action-toggle'
+
+const ICON_CLASS = 'nk-icon nk-icon_align_auto nk-bitmask-edit-control__icon settings-tracker-icon'
 
 type ObjectTrackerNotificationSettingsProps = {
   controller: ObjectTrackerNotificationsController
 }
 
+/**
+ * Секция уведомлений трекера — как нативная `nk-section nk-section_level_2`
+ * панели «Сообщения о неточностях»: разделитель с отступом 12px от краёв,
+ * действия — `nk-checkbox-group_type_button` из кнопок 32×32, слитых в
+ * `nk-control-group`, с одноцветными глифами, как «Доступен для» в карточке
+ * объекта.
+ * CSS редактора в iframe панели не подключён, вид задан в `uploader.css`.
+ */
 export const ObjectTrackerNotificationSettings = ({
   controller,
 }: ObjectTrackerNotificationSettingsProps) => {
   const t = useTranslate()
   const { settings, isLoaded, permissionDenied, setEnabled, setAction, setPollInterval } =
     controller
-
-  const actionIcon = (action: TrackerNotificationAction) => {
-    switch (action) {
-      case 'created':
-        return <Plus size={16} aria-hidden />
-      case 'modified':
-        return <Pencil size={16} aria-hidden />
-      default:
-        return <Trash2 size={16} aria-hidden />
-    }
-  }
 
   const actionLabel = (action: TrackerNotificationAction): string => {
     switch (action) {
@@ -53,7 +89,7 @@ export const ObjectTrackerNotificationSettings = ({
   }
 
   return (
-    <div className="settings-tracker-notifications">
+    <div className="nk-section nk-section_level_2 settings-tracker-notifications">
       <SettingsToggleRow
         id="settings-object-tracker-notifications"
         variant="plain"
@@ -73,61 +109,60 @@ export const ObjectTrackerNotificationSettings = ({
       </SettingsToggleRow>
 
       <div className="settings-tracker-actions-list nk-feedback-filters-view__filter-row nk-feedback-filters-view__task-types-filter">
-        {NOTIFICATION_ACTIONS.map((action) => {
-          const active = settings.actions[action]
-          const label = actionLabel(action)
-          const stateLabel = active
-            ? t('settings.objectTrackerActionOn')
-            : t('settings.objectTrackerActionOff')
-          return (
-            <span key={action} className={ACTION_SELECT_CLASS}>
-              <button
-                type="button"
-                data-action={action}
-                className={
-                  active ? `${ACTION_BUTTON_CLASS} nk-button_checked` : ACTION_BUTTON_CLASS
-                }
-                aria-pressed={active}
-                aria-label={`${label}: ${stateLabel}`}
-                title={`${label}: ${stateLabel}`}
-                disabled={!isLoaded}
-                onClick={() => {
-                  void setAction(action, !active)
-                }}
-              >
-                <span className="nk-button__text nk-select__text settings-tracker-action-toggle-icon">
-                  {actionIcon(action)}
-                </span>
-              </button>
-            </span>
-          )
-        })}
+        <fieldset
+          className="nk-checkbox-group nk-checkbox-group_type_button nk-checkbox-group_theme_islands nk-checkbox-group_size_m nk-control-group settings-tracker-actions-group"
+          aria-label={t('settings.objectTrackerActionsAria')}
+        >
+          {NOTIFICATION_ACTIONS.map((action) => {
+            const active = settings.actions[action]
+            const label = actionLabel(action)
+            const icon = ACTION_ICONS[action]
+            const stateLabel = active
+              ? t('settings.objectTrackerActionOn')
+              : t('settings.objectTrackerActionOff')
+            return (
+              <span key={action} className={ACTION_CHECKBOX_CLASS}>
+                <button
+                  type="button"
+                  data-action={action}
+                  className={
+                    active ? `${ACTION_BUTTON_CLASS} nk-button_checked` : ACTION_BUTTON_CLASS
+                  }
+                  aria-pressed={active}
+                  aria-label={`${label}: ${stateLabel}`}
+                  title={`${label}: ${stateLabel}`}
+                  disabled={!isLoaded}
+                  onClick={() => {
+                    void setAction(action, !active)
+                  }}
+                >
+                  <svg
+                    className={ICON_CLASS}
+                    viewBox="0 0 22 22"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    {icon.shapes.map(({ d, evenodd }) => (
+                      <path key={d} d={d} fillRule={evenodd ? 'evenodd' : undefined} />
+                    ))}
+                  </svg>
+                </button>
+              </span>
+            )
+          })}
+        </fieldset>
 
-        <span className="nk-select nk-select_theme_islands nk-select_size_m nk-feedback-filters-task-types-selector nk-feedback-filters-view__task-types-selector settings-tracker-poll-select">
-          <Clock3 className="settings-tracker-poll-icon" size={16} aria-hidden />
-          <select
-            id="settings-object-tracker-poll-interval"
-            className="settings-tracker-poll-native"
-            value={settings.pollIntervalMinutes}
-            disabled={!isLoaded}
-            aria-label={t('settings.objectTrackerPollInterval')}
-            title={t('settings.objectTrackerPollIntervalOption', {
-              minutes: settings.pollIntervalMinutes,
-            })}
-            onChange={(event) => {
-              void setPollInterval(Number(event.target.value))
-            }}
-          >
-            {TRACKER_POLL_INTERVAL_OPTIONS.map((minutes) => (
-              <option key={minutes} value={minutes}>
-                {t('settings.objectTrackerPollIntervalOption', { minutes })}
-              </option>
-            ))}
-          </select>
-          <span className="nk-select__tick settings-tracker-poll-tick" aria-hidden>
-            <ChevronDown size={12} />
-          </span>
-        </span>
+        <TrackerPollIntervalSelect
+          id="settings-object-tracker-poll-interval"
+          label={t('settings.objectTrackerPollInterval')}
+          value={settings.pollIntervalMinutes}
+          options={TRACKER_POLL_INTERVAL_OPTIONS}
+          disabled={!isLoaded}
+          formatOption={(minutes) => t('settings.objectTrackerPollIntervalOption', { minutes })}
+          onChange={(minutes) => {
+            void setPollInterval(minutes)
+          }}
+        />
       </div>
     </div>
   )

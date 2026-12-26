@@ -65,24 +65,60 @@ describe('ObjectTrackerNotificationSettings', () => {
     expect(deletedButton.classList.contains('nk-button_theme_islands')).toBe(true)
     expect(deletedButton.classList.contains('nk-button_size_m')).toBe(true)
     expect(deletedButton.classList.contains('nk-button_checked')).toBe(true)
-    expect(deletedButton.parentElement?.classList.contains('nk-select')).toBe(true)
-    expect(
-      deletedButton.parentElement?.classList.contains('nk-feedback-filters-task-types-selector'),
-    ).toBe(true)
+    expect(deletedButton.parentElement?.classList.contains('nk-checkbox_type_button')).toBe(true)
+    const actionsGroup = screen.getByRole('group', { name: 'Какие правки уведомлять' })
+    expect(actionsGroup.classList.contains('nk-checkbox-group_type_button')).toBe(true)
+    expect(actionsGroup.classList.contains('nk-control-group')).toBe(true)
+    expect(actionsGroup.contains(deletedButton)).toBe(true)
+    expect(actionsGroup.querySelectorAll('button')).toHaveLength(3)
     expect(deletedButton.getAttribute('aria-pressed')).toBe('true')
     expect(deletedButton.querySelector('svg')).not.toBeNull()
     expect(screen.getAllByRole('button', { name: /: Вкл\.|: Выкл\./ })).toHaveLength(3)
     fireEvent.click(deletedButton)
     expect(mocks.setAction).toHaveBeenCalledWith('deleted', false)
 
-    fireEvent.change(screen.getByLabelText('Интервал опроса'), { target: { value: '30' } })
-    expect(mocks.setPollInterval).toHaveBeenCalledWith(30)
+    const pollSelect = screen.getByRole('combobox', { name: 'Интервал опроса' })
     expect(
-      screen
-        .getByLabelText('Интервал опроса')
-        .closest('.settings-tracker-poll-select')
-        ?.classList.contains('nk-select'),
+      pollSelect.closest('.settings-tracker-poll-select')?.classList.contains('nk-select'),
     ).toBe(true)
+    fireEvent.click(pollSelect)
+    fireEvent.click(screen.getByRole('option', { name: 'Каждые 30 мин' }))
+    expect(mocks.setPollInterval).toHaveBeenCalledWith(30)
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
+  it('раскрывает список интервалов вниз и отмечает текущий', () => {
+    const { controller } = makeController({ pollIntervalMinutes: 60 })
+    render(<ObjectTrackerNotificationSettings controller={controller} />, {
+      wrapper: LocaleProvider,
+    })
+
+    const pollSelect = screen.getByRole('combobox', { name: 'Интервал опроса' })
+    expect(pollSelect.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(pollSelect)
+
+    expect(pollSelect.getAttribute('aria-expanded')).toBe('true')
+    const popup = screen.getByRole('listbox').closest('.settings-tracker-poll-popup')
+    expect(popup?.classList.contains('nk-popup_direction_bottom-left')).toBe(true)
+    expect(
+      screen.getByRole('option', { name: 'Каждые 60 мин' }).getAttribute('aria-selected'),
+    ).toBe('true')
+
+    fireEvent.keyDown(pollSelect, { key: 'Escape' })
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
+  it('выбирает интервал с клавиатуры', () => {
+    const { controller, mocks } = makeController({ pollIntervalMinutes: 15 })
+    render(<ObjectTrackerNotificationSettings controller={controller} />, {
+      wrapper: LocaleProvider,
+    })
+
+    const pollSelect = screen.getByRole('combobox', { name: 'Интервал опроса' })
+    fireEvent.keyDown(pollSelect, { key: 'ArrowDown' })
+    fireEvent.keyDown(pollSelect, { key: 'ArrowDown' })
+    fireEvent.keyDown(pollSelect, { key: 'Enter' })
+    expect(mocks.setPollInterval).toHaveBeenCalledWith(30)
   })
 
   it('показывает ошибку, если разрешение на уведомления не выдано', () => {

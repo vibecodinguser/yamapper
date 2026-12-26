@@ -699,25 +699,56 @@ body {
   font-size: var(--text-xs);
 }
 
+/*
+ * Уведомления трекера — нативная секция `nk-section nk-section_level_2`
+ * (панель «Сообщения о неточностях»). Секция во всю ширину попапа,
+ * разделитель — `::before` с отступом 12px от краёв поверх прозрачной рамки,
+ * ряд — `nk-feedback-filters-view__filter-row`: поля `12px 16px`, шаг кнопок 12px.
+ * Отрицательные поля выводят секцию за `padding` панели (16px).
+ */
 .settings-tracker-notifications {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 12px;
   min-width: 0;
+  margin: 12px -16px 0;
+  padding: 12px 16px 0;
+  border-top: 1px solid transparent;
 }
 
-.settings-toggle-item + .settings-tracker-notifications {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
+.settings-tracker-notifications::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: var(--section-border-color);
 }
 
 .settings-tracker-actions-list {
   display: flex;
-  flex-flow: row nowrap;
+  flex-flow: row wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 12px;
   min-width: 0;
+}
+
+/*
+ * Действия — `nk-checkbox-group_type_button` в `nk-control-group`: кнопки
+ * стоят вплотную, соседние рамки совпадают (`margin-left: -1px`), скругление
+ * только у крайних. Наведённая и сфокусированная кнопка поднимается над
+ * соседями, чтобы её рамка не пряталась под чужой.
+ */
+.settings-tracker-actions-group {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
 }
 
 .settings-tracker-action-toggle-wrap {
@@ -727,125 +758,261 @@ body {
   height: 32px;
 }
 
-.settings-tracker-action-toggle {
+.settings-tracker-action-toggle-wrap + .settings-tracker-action-toggle-wrap {
+  margin-left: -1px;
+}
+
+.settings-tracker-actions-group .settings-tracker-action-toggle::before {
+  border-radius: 0;
+}
+
+.settings-tracker-action-toggle-wrap:first-child .settings-tracker-action-toggle::before {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.settings-tracker-action-toggle-wrap:last-child .settings-tracker-action-toggle::before {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.settings-tracker-action-toggle:hover:not(:disabled) {
+  z-index: 1;
+}
+
+/*
+ * Кнопка `nk-button_theme_islands nk-button_size_m`: рамка и фон — на
+ * `::before`, как в редакторе, поэтому `transition` только у подложки.
+ */
+.settings-tracker-action-toggle,
+.settings-tracker-poll-part {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 32px;
-  min-width: 32px;
   height: 32px;
-  min-height: 32px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--input);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--icon-color);
+  border: 0;
+  background: none;
+  color: var(--foreground);
   font: inherit;
   line-height: 1;
+}
+
+.settings-tracker-action-toggle {
   cursor: pointer;
-  transition:
-    background var(--transition-ui),
-    border-color var(--transition-ui),
-    color var(--transition-ui);
 }
 
-.settings-tracker-action-toggle:hover:not(:disabled) {
-  background: var(--muted);
-  color: var(--foreground);
+.settings-tracker-action-toggle::before,
+.settings-tracker-poll-part::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+  background: var(--control-bg-color);
+  pointer-events: none;
+  transition: 0.1s ease-out;
+  transition-property: border-color, border-width, background-color;
 }
 
-/* stylelint-disable-next-line selector-class-pattern -- нативный класс редактора */
-.settings-tracker-action-toggle.nk-button_checked,
-.settings-tracker-action-toggle[aria-pressed='true'] {
-  border-color: var(--input);
-  background: color-mix(in srgb, var(--accent) 55%, var(--background));
-  color: var(--icon-hovered-color);
+.settings-tracker-action-toggle:hover:not(:disabled)::before,
+.settings-tracker-poll-select:hover .settings-tracker-poll-part::before {
+  border-color: var(--control-hovered-border-color);
+}
+
+.settings-tracker-action-toggle[aria-pressed='true']::before {
+  border-color: var(--button-checked-border-color);
+  background: var(--button-checked-bg-color);
 }
 
 .settings-tracker-action-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  z-index: 1;
+  outline: none;
+}
+
+.settings-tracker-action-toggle:focus-visible::before,
+.settings-tracker-poll-group:focus-visible .settings-tracker-poll-part::before {
+  border-width: 2px;
+  border-color: var(--accent);
 }
 
 .settings-tracker-action-toggle:disabled {
-  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.settings-tracker-action-toggle-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.settings-tracker-action-toggle:disabled::before {
+  border-color: transparent;
+  background: var(--muted);
 }
 
-.settings-tracker-action-toggle[data-action='created'] .settings-tracker-action-toggle-icon {
-  color: var(--success);
-}
-
-.settings-tracker-action-toggle[data-action='modified'] .settings-tracker-action-toggle-icon {
-  color: var(--link);
-}
-
-.settings-tracker-action-toggle[data-action='deleted'] .settings-tracker-action-toggle-icon {
-  color: var(--error);
-}
-
-.settings-tracker-action-toggle-icon svg {
+/*
+ * Глиф `nk-icon` 22px цветом иконок темы. В группе действий — как
+ * `nk-bitmask-edit-control__icon` («Доступен для» в карточке объекта):
+ * выключенная кнопка приглушает иконку до 0.35, отмеченная показывает её
+ * целиком цветом `--icon_checked--color` (`#666` на жёлтом в обеих темах).
+ */
+.settings-tracker-icon {
+  position: relative;
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
+  color: var(--icon-color);
+  fill: currentcolor;
 }
 
+.settings-tracker-action-toggle .settings-tracker-icon {
+  opacity: 0.35;
+  transition: opacity 0.1s;
+}
+
+.settings-tracker-action-toggle[aria-pressed='true'] .settings-tracker-icon {
+  color: var(--icon-checked-color);
+  opacity: 1;
+}
+
+.settings-tracker-poll-select:hover .settings-tracker-icon {
+  color: var(--icon-hovered-color);
+}
+
+.settings-tracker-action-toggle:disabled .settings-tracker-icon,
+.settings-tracker-poll-select:has(:disabled) .settings-tracker-icon {
+  opacity: 0.3;
+}
+
+/*
+ * Интервал опроса — `nk-control-group` из двух кнопок, как селектор типов в
+ * фильтре ленты: иконка и стрелка, общая рамка в месте стыка (`-1px`).
+ * Обе части — одна кнопка-combobox, список — `TrackerPollIntervalSelect`.
+ */
 .settings-tracker-poll-select {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
-  align-items: center;
-  width: 3.5rem;
   height: 32px;
-  border: 1px solid var(--input);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--icon-color);
 }
 
-.settings-tracker-poll-select:hover {
-  background: var(--muted);
-}
-
-.settings-tracker-poll-select:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.settings-tracker-poll-icon {
-  position: absolute;
-  left: 0.5rem;
-  pointer-events: none;
-}
-
-.settings-tracker-poll-tick {
-  position: absolute;
-  right: 0.5rem;
+.settings-tracker-poll-group {
   display: flex;
-  align-items: center;
-  pointer-events: none;
-}
-
-.settings-tracker-poll-native {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  margin: 0;
+  padding: 0;
   border: 0;
-  background: transparent;
-  opacity: 0;
+  background: none;
+  font: inherit;
   cursor: pointer;
 }
 
-.settings-tracker-poll-native:disabled {
+.settings-tracker-poll-group:focus-visible {
+  outline: none;
+}
+
+.settings-tracker-poll-group:disabled {
   cursor: not-allowed;
+}
+
+.settings-tracker-poll-part + .settings-tracker-poll-part {
+  margin-left: -1px;
+}
+
+.settings-tracker-poll-part:first-child::before {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.settings-tracker-poll-part:last-child::before {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* Стрелка `nk-select__tick`: 11×6, цвет рамки контрола. */
+.settings-tracker-poll-tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--control-border-color);
+  transition: transform 0.1s ease-out;
+}
+
+.settings-tracker-poll-tick svg {
+  display: block;
+  width: 11px;
+  height: 6px;
+  fill: currentcolor;
+}
+
+.settings-tracker-poll-select:has(:disabled) .settings-tracker-poll-tick {
+  opacity: 0.3;
+}
+
+/* Открытый список поворачивает стрелку: `.nk-select_opened .nk-select__tick`. */
+.settings-tracker-poll-select[data-open='true'] .settings-tracker-poll-tick {
+  transform: rotate(180deg);
+}
+
+/*
+ * Список — `nk-popup_theme_islands` с `nk-menu_size_m` в режиме выбора:
+ * строка 13px/24px, поля меню 4px, пункт с отступом 30px, галочка-маска
+ * 15×16 в жёлобе 13px. Всегда раскрывается вниз и выезжает снизу на 10px
+ * за 0.1s (`nk-popup_theme_islands_bottom_visible`).
+ */
+.settings-tracker-poll-popup {
+  position: fixed;
+  z-index: 40;
+  width: max-content;
+  border-radius: var(--radius);
+  background: var(--control-bg-color);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 10%),
+    0 10px 20px -5px rgb(0 0 0 / 40%);
+  overflow: hidden;
+  animation: settingsTrackerPollPopupIn 0.1s ease-out;
+}
+
+@keyframes settingsTrackerPollPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-tracker-poll-menu {
+  padding: 4px 0;
+  color: var(--foreground);
+  font-size: var(--font-size-sm);
+  line-height: 24px;
+  user-select: none;
+}
+
+.settings-tracker-poll-option {
+  position: relative;
+  padding: 0 30px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.settings-tracker-poll-option[data-active='true'] {
+  background: var(--menu-item-hovered-bg-color);
+}
+
+.settings-tracker-poll-option[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--menu-item-tick-color);
+  pointer-events: none;
+  mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='16'%3E%3Cpath d='m13.5.5-8 12L1.7 8l-1 1.6L5.6 15l9.1-13.4z'/%3E%3C/svg%3E");
+  mask-position: 13px 50%;
+  mask-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-tracker-poll-popup {
+    animation: none;
+  }
 }
 
 .upload-progress-current {

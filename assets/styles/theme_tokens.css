@@ -52,6 +52,21 @@
   --tabs-bar-selected-font-color: #000000;
   --tabs-bar-selection-color: #000000;
 
+  /* Секции и кнопки `nk-button_theme_islands`: токены редактора
+     `--section--border-color`, `--control_theme_islands*`,
+     `--button_theme_islands_checked*`, `--icon_checked--color`,
+     `--menu-item_theme_islands_hovered--bg-color`,
+     `--checkbox_theme_islands__tick--color` у `.nk-page`. */
+  --section-border-color: #e6e6e6;
+  --control-bg-color: #ffffff;
+  --control-border-color: rgb(0 0 0 / 20%);
+  --control-hovered-border-color: rgb(0 0 0 / 30%);
+  --button-checked-bg-color: #ffeb99;
+  --button-checked-border-color: rgb(0 0 0 / 20%);
+  --icon-checked-color: #666666;
+  --menu-item-hovered-bg-color: #ffeb99;
+  --menu-item-tick-color: #000000;
+
   /* Геометрия и шрифт */
   --radius: 4px;
   --font-family:
@@ -127,6 +142,16 @@
   --tabs-bar-font-color: #999999;
   --tabs-bar-selected-font-color: #bfbfbf;
   --tabs-bar-selection-color: #bfbfbf;
+
+  /* Секции и кнопки в тёмной теме — те же токены редактора. */
+  --section-border-color: #999999;
+  --control-bg-color: #333333;
+  --control-border-color: rgb(255 255 255 / 50%);
+  --control-hovered-border-color: rgb(255 255 255 / 70%);
+  --button-checked-bg-color: #ffe680;
+  --button-checked-border-color: rgb(0 0 0 / 40%);
+  --menu-item-hovered-bg-color: #4d4d4d;
+  --menu-item-tick-color: #999999;
 }
 
 /*

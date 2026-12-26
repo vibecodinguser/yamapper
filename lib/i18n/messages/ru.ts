@@ -104,6 +104,7 @@ export const ruMessages = {
     objectTrackerNotifications: 'Уведомления о новых правках',
     objectTrackerNotificationsAria: 'Уведомления о новых правках',
     objectTrackerNotificationsDenied: 'Браузер не выдал разрешение на уведомления',
+    objectTrackerActionsAria: 'Какие правки уведомлять',
     objectTrackerActionCreated: 'Создание',
     objectTrackerActionModified: 'Редактирование',
     objectTrackerActionDeleted: 'Удаление',

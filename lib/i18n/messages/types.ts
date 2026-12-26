@@ -132,6 +132,7 @@ export type Messages = {
     objectTrackerNotifications: string
     objectTrackerNotificationsAria: string
     objectTrackerNotificationsDenied: string
+    objectTrackerActionsAria: string
     objectTrackerActionCreated: string
     objectTrackerActionModified: string
     objectTrackerActionDeleted: string
