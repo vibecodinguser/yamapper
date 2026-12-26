@@ -94,13 +94,11 @@ describe('object_tracker: уведомления и бейдж в фоне', () 
   const createController = (
     transport: ReturnType<typeof vi.fn>,
     sendMessage: ReturnType<typeof vi.fn>,
-    now = () => new Date(2026, 11, 26, 12, 0),
   ) =>
     new ObjectTrackerController({
       transport,
       getToken: () => 'token',
       sendMessage,
-      now,
     })
 
   it('шлёт уведомление и бейдж о новом коммите и не дублирует его при повторе', async () => {
@@ -130,7 +128,7 @@ describe('object_tracker: уведомления и бейдж в фоне', () 
     controller.stop()
   })
 
-  it('учитывает фильтр действий и тихие часы, но всё равно обновляет бейдж', async () => {
+  it('учитывает фильтр действий, но всё равно обновляет бейдж', async () => {
     await setTrackerEnabled(true)
     await setTrackedObjects([{ id: '1', title: 'Хутор', categoryId: 'ad', addedAt: 0 }])
     await setReadMarks({ '1': '10' })
@@ -143,31 +141,6 @@ describe('object_tracker: уведомления и бейдж в фоне', () 
     const transport = vi.fn(async () => response([commit('12')]))
     const sendMessage = vi.fn(async () => undefined)
     const controller = createController(transport, sendMessage)
-    await controller.start()
-
-    expect(notificationsFrom(sendMessage)).toHaveLength(0)
-    expect(sendMessage).toHaveBeenCalledWith({
-      action: TRACKER_SET_BADGE_ACTION,
-      count: 1,
-    })
-    controller.stop()
-  })
-
-  it('молчит в тихие часы', async () => {
-    await setTrackerEnabled(true)
-    await setTrackedObjects([{ id: '1', title: 'Хутор', categoryId: 'ad', addedAt: 0 }])
-    await setReadMarks({ '1': '10' })
-    await setTrackerNotificationSettings(
-      notificationSettings({
-        quietHours: { enabled: true, start: '11:00', end: '13:00' },
-      }),
-    )
-    const sendMessage = vi.fn(async () => undefined)
-    const controller = createController(
-      vi.fn(async () => response([commit('12')])),
-      sendMessage,
-      () => new Date(2026, 11, 26, 12, 0),
-    )
     await controller.start()
 
     expect(notificationsFrom(sendMessage)).toHaveLength(0)

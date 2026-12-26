@@ -139,10 +139,6 @@ export type Messages = {
     objectTrackerActionOff: string
     objectTrackerPollInterval: string
     objectTrackerPollIntervalOption: string
-    objectTrackerQuietHours: string
-    objectTrackerQuietHoursAria: string
-    objectTrackerQuietHoursStart: string
-    objectTrackerQuietHoursEnd: string
   }
   auth: {
     authError: string

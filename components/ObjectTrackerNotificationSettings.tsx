@@ -27,15 +27,8 @@ export const ObjectTrackerNotificationSettings = ({
   controller,
 }: ObjectTrackerNotificationSettingsProps) => {
   const t = useTranslate()
-  const {
-    settings,
-    isLoaded,
-    permissionDenied,
-    setEnabled,
-    setAction,
-    setPollInterval,
-    setQuietHours,
-  } = controller
+  const { settings, isLoaded, permissionDenied, setEnabled, setAction, setPollInterval } =
+    controller
 
   const actionIcon = (action: TrackerNotificationAction) => {
     switch (action) {
@@ -136,47 +129,6 @@ export const ObjectTrackerNotificationSettings = ({
           </span>
         </span>
       </div>
-
-      <SettingsToggleRow
-        id="settings-object-tracker-quiet-hours"
-        variant="plain"
-        title={t('settings.objectTrackerQuietHours')}
-        ariaLabel={t('settings.objectTrackerQuietHoursAria')}
-        checked={settings.quietHours.enabled}
-        disabled={!isLoaded}
-        onChange={(checked) => {
-          void setQuietHours({ enabled: checked })
-        }}
-      />
-
-      {settings.quietHours.enabled ? (
-        <div className="settings-field settings-tracker-quiet-times">
-          <label htmlFor="settings-object-tracker-quiet-start">
-            {t('settings.objectTrackerQuietHoursStart')}
-            <input
-              id="settings-object-tracker-quiet-start"
-              type="time"
-              value={settings.quietHours.start}
-              disabled={!isLoaded}
-              onChange={(event) => {
-                void setQuietHours({ start: event.target.value })
-              }}
-            />
-          </label>
-          <label htmlFor="settings-object-tracker-quiet-end">
-            {t('settings.objectTrackerQuietHoursEnd')}
-            <input
-              id="settings-object-tracker-quiet-end"
-              type="time"
-              value={settings.quietHours.end}
-              disabled={!isLoaded}
-              onChange={(event) => {
-                void setQuietHours({ end: event.target.value })
-              }}
-            />
-          </label>
-        </div>
-      ) : null}
     </div>
   )
 }

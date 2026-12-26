@@ -18,7 +18,6 @@ const makeController = (
     setEnabled: vi.fn(async () => {}),
     setAction: vi.fn(async () => {}),
     setPollInterval: vi.fn(async () => {}),
-    setQuietHours: vi.fn(async () => {}),
   }
   return {
     controller: {
@@ -47,11 +46,8 @@ describe('ObjectTrackerNotificationSettings', () => {
     expect(mocks.setEnabled).toHaveBeenCalledWith(true)
   })
 
-  it('передаёт фильтр действий, интервал и тихие часы', () => {
-    const { controller, mocks } = makeController({
-      enabled: true,
-      quietHours: { enabled: true, start: '23:00', end: '08:00' },
-    })
+  it('передаёт фильтр действий и интервал опроса', () => {
+    const { controller, mocks } = makeController({ enabled: true })
     render(<ObjectTrackerNotificationSettings controller={controller} />, {
       wrapper: LocaleProvider,
     })
@@ -87,12 +83,6 @@ describe('ObjectTrackerNotificationSettings', () => {
         .closest('.settings-tracker-poll-select')
         ?.classList.contains('nk-select'),
     ).toBe(true)
-
-    fireEvent.click(screen.getByRole('switch', { name: 'Тихие часы' }))
-    expect(mocks.setQuietHours).toHaveBeenCalledWith({ enabled: false })
-
-    fireEvent.change(screen.getByLabelText('С'), { target: { value: '22:00' } })
-    expect(mocks.setQuietHours).toHaveBeenCalledWith({ start: '22:00' })
   })
 
   it('показывает ошибку, если разрешение на уведомления не выдано', () => {

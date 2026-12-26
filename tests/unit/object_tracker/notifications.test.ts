@@ -3,7 +3,6 @@ import {
   buildTrackerNotificationPayloads,
   DEFAULT_TRACKER_NOTIFICATION_SETTINGS,
   isNotificationActionAllowed,
-  isQuietHoursActive,
   normalizeTrackerNotificationSettings,
   selectNotificationsToSend,
   type TrackerNotificationSettings,
@@ -38,11 +37,10 @@ describe('object_tracker: настройки уведомлений', () => {
       enabled: false,
       actions: { created: true, modified: true, deleted: true },
       pollIntervalMinutes: 180,
-      quietHours: { enabled: false, start: '23:00', end: '08:00' },
     })
   })
 
-  it('переживает мусор и нормализует интервал и время тихих часов', () => {
+  it('переживает мусор и нормализует интервал', () => {
     const normalized = normalizeTrackerNotificationSettings({
       enabled: 'yes',
       actions: { created: false, modified: 'x' },
@@ -52,14 +50,13 @@ describe('object_tracker: настройки уведомлений', () => {
     expect(normalized.enabled).toBe(false)
     expect(normalized.actions).toEqual({ created: false, modified: true, deleted: true })
     expect(normalized.pollIntervalMinutes).toBe(500)
-    expect(normalized.quietHours).toEqual({ enabled: true, start: '23:00', end: '07:30' })
     expect(
       normalizeTrackerNotificationSettings({ pollIntervalMinutes: 0 }).pollIntervalMinutes,
     ).toBe(1)
   })
 })
 
-describe('object_tracker: фильтры и тихие часы', () => {
+describe('object_tracker: фильтры действий', () => {
   it('сопоставляет только создание, изменение и удаление с фильтрами', () => {
     const current = settings({ actions: { created: true, modified: false, deleted: true } })
     expect(isNotificationActionAllowed('object-created', current)).toBe(true)
@@ -67,26 +64,6 @@ describe('object_tracker: фильтры и тихие часы', () => {
     expect(isNotificationActionAllowed('object-deleted', current)).toBe(true)
     expect(isNotificationActionAllowed('service', current)).toBe(false)
     expect(isNotificationActionAllowed('import', current)).toBe(false)
-  })
-
-  it('поддерживает тихие часы через полночь', () => {
-    const quiet = { enabled: true, start: '23:00', end: '08:00' }
-    expect(isQuietHoursActive(quiet, new Date(2026, 11, 26, 22, 59))).toBe(false)
-    expect(isQuietHoursActive(quiet, new Date(2026, 11, 26, 23, 0))).toBe(true)
-    expect(isQuietHoursActive(quiet, new Date(2026, 11, 27, 7, 59))).toBe(true)
-    expect(isQuietHoursActive(quiet, new Date(2026, 11, 27, 8, 0))).toBe(false)
-  })
-
-  it('поддерживает дневной диапазон тихих часов и выключенный флаг', () => {
-    const quiet = { enabled: true, start: '13:00', end: '14:00' }
-    expect(isQuietHoursActive(quiet, new Date(2026, 11, 26, 13, 30))).toBe(true)
-    expect(isQuietHoursActive(quiet, new Date(2026, 11, 26, 14, 0))).toBe(false)
-    expect(isQuietHoursActive({ ...quiet, enabled: false }, new Date(2026, 11, 26, 13, 30))).toBe(
-      false,
-    )
-    expect(isQuietHoursActive({ enabled: true, start: '10:00', end: '10:00' }, new Date())).toBe(
-      false,
-    )
   })
 })
 
@@ -119,23 +96,13 @@ describe('object_tracker: payload и отправка уведомлений', (
     ])
   })
 
-  it('не отправляет выключенные, тихие и уже отправленные уведомления', () => {
+  it('не отправляет выключенные и уже отправленные уведомления', () => {
     const payloads = buildTrackerNotificationPayloads([commit()], objects)
     expect(
       selectNotificationsToSend({
         payloads,
         settings: settings({ enabled: false }),
         notifiedKeys: new Set(),
-      }),
-    ).toEqual([])
-    expect(
-      selectNotificationsToSend({
-        payloads,
-        settings: settings({
-          quietHours: { enabled: true, start: '11:00', end: '13:00' },
-        }),
-        notifiedKeys: new Set(),
-        now: new Date(2026, 11, 26, 12, 0),
       }),
     ).toEqual([])
     expect(

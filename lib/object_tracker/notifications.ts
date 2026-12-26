@@ -2,18 +2,10 @@ import type { CommitAction, ObjectCommit, TrackedObject } from './types'
 
 export type TrackerNotificationAction = 'created' | 'modified' | 'deleted'
 
-export type TrackerQuietHours = {
-  enabled: boolean
-  /** `HH:MM` по местному времени. */
-  start: string
-  end: string
-}
-
 export type TrackerNotificationSettings = {
   enabled: boolean
   actions: Record<TrackerNotificationAction, boolean>
   pollIntervalMinutes: number
-  quietHours: TrackerQuietHours
 }
 
 export type TrackerNotificationPayload = {
@@ -34,13 +26,7 @@ export const DEFAULT_TRACKER_NOTIFICATION_SETTINGS: TrackerNotificationSettings 
   enabled: false,
   actions: { created: true, modified: true, deleted: true },
   pollIntervalMinutes: DEFAULT_TRACKER_POLL_INTERVAL_MINUTES,
-  quietHours: { enabled: false, start: '23:00', end: '08:00' },
 }
-
-const QUIET_TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
-
-const normalizeTime = (value: unknown, fallback: string): string =>
-  typeof value === 'string' && QUIET_TIME_PATTERN.test(value) ? value : fallback
 
 const normalizePollInterval = (value: unknown): number => {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -62,10 +48,6 @@ export const normalizeTrackerNotificationSettings = (
     record.actions && typeof record.actions === 'object'
       ? (record.actions as Record<string, unknown>)
       : {}
-  const rawQuiet =
-    record.quietHours && typeof record.quietHours === 'object'
-      ? (record.quietHours as Record<string, unknown>)
-      : {}
 
   return {
     enabled: typeof record.enabled === 'boolean' ? record.enabled : defaults.enabled,
@@ -78,12 +60,6 @@ export const normalizeTrackerNotificationSettings = (
         typeof rawActions.deleted === 'boolean' ? rawActions.deleted : defaults.actions.deleted,
     },
     pollIntervalMinutes: normalizePollInterval(record.pollIntervalMinutes),
-    quietHours: {
-      enabled:
-        typeof rawQuiet.enabled === 'boolean' ? rawQuiet.enabled : defaults.quietHours.enabled,
-      start: normalizeTime(rawQuiet.start, defaults.quietHours.start),
-      end: normalizeTime(rawQuiet.end, defaults.quietHours.end),
-    },
   }
 }
 
@@ -109,31 +85,6 @@ export const isNotificationActionAllowed = (
   const kind = getNotificationActionKind(action)
   return kind !== null && settings.actions[kind]
 }
-
-const parseQuietTime = (value: string): number | null => {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value)
-  if (!match) return null
-  return Number(match[1]) * 60 + Number(match[2])
-}
-
-/** Находится ли момент внутри тихих часов (`start`—`end`, в том числе через полночь). */
-export const isQuietHoursActive = (
-  quietHours: TrackerQuietHours,
-  now: Date = new Date(),
-): boolean => {
-  if (!quietHours.enabled) return false
-  const start = parseQuietTime(quietHours.start)
-  const end = parseQuietTime(quietHours.end)
-  if (start === null || end === null || start === end) return false
-  const current = now.getHours() * 60 + now.getMinutes()
-  if (start < end) return current >= start && current < end
-  return current >= start || current < end
-}
-
-export const canNotifyAt = (
-  settings: TrackerNotificationSettings,
-  now: Date = new Date(),
-): boolean => settings.enabled && !isQuietHoursActive(settings.quietHours, now)
 
 export const notificationDedupeKey = (objectId: string, commitId: string): string =>
   `${objectId}:${commitId}`
@@ -165,19 +116,17 @@ export const buildTrackerNotificationPayloads = (
   return payloads
 }
 
-/** Отбирает уведомления по фильтру действий, тихим часам и уже отправленным. */
+/** Отбирает уведомления по фильтру действий и уже отправленным. */
 export const selectNotificationsToSend = ({
   payloads,
   settings,
   notifiedKeys,
-  now = new Date(),
 }: {
   payloads: readonly TrackerNotificationPayload[]
   settings: TrackerNotificationSettings
   notifiedKeys: ReadonlySet<string>
-  now?: Date
 }): TrackerNotificationPayload[] => {
-  if (!canNotifyAt(settings, now)) return []
+  if (!settings.enabled) return []
   return payloads.filter(
     (payload) =>
       !notifiedKeys.has(payload.key) && isNotificationActionAllowed(payload.action, settings),

@@ -42,19 +42,17 @@ describe('useObjectTrackerNotifications', () => {
     expect((await getTrackerNotificationSettings()).enabled).toBe(false)
   })
 
-  it('сохраняет фильтр действий, интервал опроса и тихие часы', async () => {
+  it('сохраняет фильтр действий и интервал опроса', async () => {
     const { result } = renderHook(() => useObjectTrackerNotifications())
     await waitFor(() => expect(result.current.isLoaded).toBe(true))
 
     await act(async () => {
       await result.current.setAction('deleted', false)
       await result.current.setPollInterval(30)
-      await result.current.setQuietHours({ enabled: true, start: '22:30', end: '07:15' })
     })
 
     const saved = await getTrackerNotificationSettings()
     expect(saved.actions.deleted).toBe(false)
     expect(saved.pollIntervalMinutes).toBe(30)
-    expect(saved.quietHours).toEqual({ enabled: true, start: '22:30', end: '07:15' })
   })
 })

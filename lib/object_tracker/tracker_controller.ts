@@ -49,8 +49,6 @@ interface TrackerControllerOptions {
   getToken?: () => string
   /** Отправка фоновых сообщений (бейдж, уведомления); подменяется в тестах. */
   sendMessage?: (message: Record<string, unknown>) => Promise<unknown>
-  /** Текущее время для тихих часов; подменяется в тестах. */
-  now?: () => Date
 }
 /**
  * Пауза после 429, если сервер не прислал `Retry-After`.
@@ -71,7 +69,6 @@ export class ObjectTrackerController {
   private readonly transport: BatchTransport
   private readonly getToken: () => string
   private readonly sendMessage: (message: Record<string, unknown>) => Promise<unknown>
-  private readonly now: () => Date
   private readonly sidebar: ObjectTrackerSidebar
   private readonly nativeMenu: ObjectTrackerNativeMenu
 
@@ -105,7 +102,6 @@ export class ObjectTrackerController {
     this.sendMessage =
       options?.sendMessage ??
       ((message) => browser.runtime.sendMessage(message) as Promise<unknown>)
-    this.now = options?.now ?? (() => new Date())
     this.sidebar = new ObjectTrackerSidebar({
       onActivate: () => {
         void this.handleTabOpened()
@@ -511,7 +507,6 @@ export class ObjectTrackerController {
       payloads: newPayloads,
       settings: this.notificationSettings,
       notifiedKeys: this.notifiedCommitIds,
-      now: this.now(),
     })
     if (toSend.length > 0) {
       try {
