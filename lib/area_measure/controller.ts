@@ -9,6 +9,7 @@
 import { installActivityHook } from '@/lib/cut/editor_access'
 import type { Locale, TranslateFn } from '@/lib/i18n'
 import { observeWebpackModules } from '@/lib/nmaps_webpack_module_observer'
+import { readSlaveObjectsByRole } from '@/lib/selection_fill/geometry'
 import {
   ensureAreaMeasureButton,
   getAreaMeasureButton,
@@ -61,6 +62,66 @@ const readAttrs = (activity: unknown): Record<string, unknown> | null => {
   }
 }
 
+type GeoObjectServiceLike = {
+  getGeoObject?: (params: { id: string | number }) => unknown
+}
+
+type GeoObjectId = string | number
+
+const readGeoObject = (
+  activity: Record<string, unknown>,
+  attrs: Record<string, unknown> | null,
+): unknown => {
+  const fromAttrs = attrs?.geoObject
+  if (isRecord(fromAttrs)) return fromAttrs
+  const params = isRecord(activity.params) ? activity.params : null
+  return isRecord(params?.geoObject) ? params.geoObject : null
+}
+
+const readContourRoleId = (
+  activity: Record<string, unknown>,
+  attrs: Record<string, unknown> | null,
+): string | null => {
+  const fromAttrs = attrs?.contourRoleId
+  if (typeof fromAttrs === 'string' && fromAttrs) return fromAttrs
+  const params = isRecord(activity.params) ? activity.params : null
+  const fromParams = params?.contourRoleId
+  return typeof fromParams === 'string' && fromParams ? fromParams : null
+}
+
+const readGeoObjectId = (geoObject: unknown): GeoObjectId | null => {
+  if (!isRecord(geoObject)) return null
+  try {
+    const getter = geoObject.getId
+    if (typeof getter !== 'function') return null
+    const id = getter.call(geoObject)
+    if (typeof id === 'string' && id) return id
+    if (typeof id === 'number' && Number.isFinite(id)) return id
+  } catch {
+    // Модель могла быть уничтожена
+  }
+  return null
+}
+
+const findGeoObjectService = (activity: unknown): GeoObjectServiceLike | null => {
+  const visited = new Set<object>()
+  const search = (value: unknown, depth: number): GeoObjectServiceLike | null => {
+    if (!isRecord(value) || visited.has(value) || depth > 2) return null
+    visited.add(value)
+    if (typeof value.getGeoObject === 'function') return value as GeoObjectServiceLike
+    for (const key of Object.keys(value)) {
+      try {
+        const found = search(value[key], depth + 1)
+        if (found) return found
+      } catch {
+        // Свойство могло быть недоступно
+      }
+    }
+    return null
+  }
+  return search(activity, 0)
+}
+
 export class AreaMeasureController {
   private readonly options: AreaMeasureControllerOptions
   private readonly overlay: ReturnType<typeof createAreaMeasureOverlay>
@@ -72,6 +133,16 @@ export class AreaMeasureController {
   private observer: MutationObserver | null = null
   private cleanupHook: (() => void) | null = null
   private keyHandler: ((event: KeyboardEvent) => void) | null = null
+  private stopped = false
+  private geoObjectService: GeoObjectServiceLike | null = null
+  private readonly loadedContours = new Map<string, unknown>()
+  private readonly requestedContours = new Set<string>()
+  private readonly patchedUpdateViews = new Map<
+    object,
+    { original: (...args: unknown[]) => unknown; wrapped: (...args: unknown[]) => unknown }
+  >()
+  private scheduledFrame: number | null = null
+  private scheduledByAnimationFrame = false
 
   constructor(options: AreaMeasureControllerOptions) {
     this.options = options
@@ -81,6 +152,7 @@ export class AreaMeasureController {
   /** Подписывается на активности редактора и следит за кнопкой в DOM. */
   public start(): () => void {
     this.stop()
+    this.stopped = false
     ensureAreaMeasureStyles()
     this.cleanupHook = installActivityHook(
       {
@@ -100,14 +172,23 @@ export class AreaMeasureController {
   }
 
   public stop(): void {
+    this.stopped = true
     this.setActive(false)
+    this.cancelScheduledRefresh()
+    for (const activity of [...this.tracked]) {
+      if (isRecord(activity)) this.restoreUpdateView(activity)
+    }
+    this.tracked.clear()
+    this.patchedUpdateViews.clear()
     this.observer?.disconnect()
     this.observer = null
     this.cleanupHook?.()
     this.cleanupHook = null
-    this.tracked.clear()
     this.polygons = []
     this.lastMap = null
+    this.geoObjectService = null
+    this.loadedContours.clear()
+    this.requestedContours.clear()
     removeAreaMeasureButton()
     removeAreaMeasureMessage()
     this.overlay.clear()
@@ -139,6 +220,12 @@ export class AreaMeasureController {
     if (!attrs) return false
 
     this.tracked.add(activity)
+    if (isRecord(activity)) {
+      this.patchUpdateView(activity)
+      if (!this.geoObjectService) {
+        this.geoObjectService = findGeoObjectService(activity)
+      }
+    }
     const map = unwrapAreaMap(attrs.map)
     if (map) this.lastMap = map
     this.refreshObjectArea()
@@ -147,6 +234,7 @@ export class AreaMeasureController {
 
   public detachActivity(activity: unknown): void {
     if (!this.tracked.delete(activity)) return
+    if (isRecord(activity)) this.restoreUpdateView(activity)
     this.refreshObjectArea()
   }
 
@@ -200,10 +288,123 @@ export class AreaMeasureController {
     const roots: unknown[] = []
     for (const activity of this.tracked) {
       if (!isRecord(activity)) continue
-      roots.push(...readAreaRoots(activity as Parameters<typeof readAreaRoots>[0]))
+      const attrs = readAttrs(activity)
+      const activityRoots = readAreaRoots(activity as Parameters<typeof readAreaRoots>[0])
+      roots.push(...activityRoots)
+
+      const roleId = readContourRoleId(activity, attrs)
+      if (roleId) {
+        const root = readGeoObject(activity, attrs)
+        for (const contour of readSlaveObjectsByRole(root, roleId)) {
+          const id = readGeoObjectId(contour)
+          if (id !== null) {
+            const loaded = this.loadedContours.get(String(id))
+            if (loaded) {
+              roots.push(loaded)
+              continue
+            }
+            if (collectAreaPolygons([contour]).length === 0) {
+              this.requestContour(id)
+            }
+          }
+          roots.push(contour)
+        }
+      }
     }
     this.polygons = collectAreaPolygons(roots)
     this.updatePresentation()
+  }
+
+  /**
+   * Догружает контур части, если редактор отдал её без геометрии.
+   * У составного контура (несколько прилегающих участков) части приходят
+   * лениво: без этого площадь считалась бы только по первой части или не
+   * считалась вовсе.
+   */
+  private requestContour(contourId: GeoObjectId): void {
+    const key = String(contourId)
+    if (this.stopped || this.requestedContours.has(key)) return
+    const service = this.geoObjectService
+    if (!service || typeof service.getGeoObject !== 'function') return
+
+    this.requestedContours.add(key)
+    let request: unknown
+    try {
+      request = service.getGeoObject.call(service, { id: contourId })
+    } catch {
+      this.requestedContours.delete(key)
+      return
+    }
+
+    Promise.resolve(request).then(
+      (loaded) => {
+        if (this.stopped) return
+        if (isRecord(loaded)) {
+          this.loadedContours.set(key, loaded)
+          this.scheduleRefresh()
+        } else {
+          this.requestedContours.delete(key)
+        }
+      },
+      () => {
+        this.requestedContours.delete(key)
+      },
+    )
+  }
+
+  private patchUpdateView(activity: Record<string, unknown>): void {
+    if (this.patchedUpdateViews.has(activity)) return
+    const updateView = activity.updateView
+    if (typeof updateView !== 'function') return
+
+    const wrapped = (...args: unknown[]): unknown => {
+      const result = Reflect.apply(updateView, activity, args)
+      this.scheduleRefresh()
+      return result
+    }
+    try {
+      activity.updateView = wrapped
+      this.patchedUpdateViews.set(activity, {
+        original: updateView as (...args: unknown[]) => unknown,
+        wrapped,
+      })
+    } catch {
+      // Метод мог быть readonly: остаётся обновление по активностям
+    }
+  }
+
+  private restoreUpdateView(activity: Record<string, unknown>): void {
+    const patch = this.patchedUpdateViews.get(activity)
+    if (!patch) return
+    if (activity.updateView === patch.wrapped) {
+      activity.updateView = patch.original
+    }
+    this.patchedUpdateViews.delete(activity)
+  }
+
+  private scheduleRefresh(): void {
+    if (this.stopped || this.scheduledFrame !== null) return
+    const run = (): void => {
+      this.scheduledFrame = null
+      if (!this.stopped) this.refreshObjectArea()
+    }
+    if (typeof requestAnimationFrame === 'function') {
+      this.scheduledByAnimationFrame = true
+      this.scheduledFrame = requestAnimationFrame(run)
+      return
+    }
+    this.scheduledByAnimationFrame = false
+    this.scheduledFrame = setTimeout(run, 0) as unknown as number
+  }
+
+  private cancelScheduledRefresh(): void {
+    if (this.scheduledFrame === null) return
+    if (this.scheduledByAnimationFrame && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.scheduledFrame)
+    } else {
+      clearTimeout(this.scheduledFrame)
+    }
+    this.scheduledFrame = null
   }
 
   private updatePresentation(): void {

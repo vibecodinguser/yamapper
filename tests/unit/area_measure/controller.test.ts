@@ -125,6 +125,48 @@ describe('AreaMeasureController', () => {
     expect(surface.isConnected).toBe(true)
   })
 
+  it('догружает соседнюю часть составного контура и суммирует площадь', async () => {
+    mountRuler()
+    const contourA = {
+      getId: () => 'part-1',
+      getGeometry: () => ({
+        getType: () => 'Polygon',
+        getCoordinates: () => [square(37, 55, 0.01)],
+      }),
+    }
+    const contourB = { getId: () => 'part-2', getGeometry: () => null }
+    const loadedB = {
+      getId: () => 'part-2',
+      getGeometry: () => ({
+        getType: () => 'Polygon',
+        getCoordinates: () => [square(37.02, 55, 0.01)],
+      }),
+    }
+    const getGeoObject = vi.fn(async () => loadedB)
+    const activity = {
+      service: { getGeoObject },
+      onViewAttrsRequest: () => ({
+        contourRoleId: 'contour',
+        geoObject: {
+          getGeometry: () => null,
+          getSlavesByRole: () => ({ getGeoObjects: () => [contourA, contourB] }),
+        },
+      }),
+    }
+    const controller = createController()
+    controller.start()
+    controller.toggle()
+    controller.attachActivity(activity)
+
+    const result = document.getElementById(AREA_MEASURE_RESULT_ID)
+    expect(result?.textContent).toContain('га')
+    await vi.waitFor(() => {
+      expect(getGeoObject).toHaveBeenCalledWith({ id: 'part-2' })
+      expect(result?.textContent).toContain('км²')
+    })
+    controller.stop()
+  })
+
   it('не перехватывает клики по карте, чтобы можно было выбрать полигон', () => {
     mountRuler()
     const { activity, surface } = createActivity()
