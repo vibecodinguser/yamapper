@@ -81,6 +81,12 @@ describe('ObjectTrackerNotificationSettings', () => {
 
     fireEvent.change(screen.getByLabelText('Интервал опроса'), { target: { value: '30' } })
     expect(mocks.setPollInterval).toHaveBeenCalledWith(30)
+    expect(
+      screen
+        .getByLabelText('Интервал опроса')
+        .closest('.settings-tracker-poll-select')
+        ?.classList.contains('nk-select'),
+    ).toBe(true)
 
     fireEvent.click(screen.getByRole('switch', { name: 'Тихие часы' }))
     expect(mocks.setQuietHours).toHaveBeenCalledWith({ enabled: false })

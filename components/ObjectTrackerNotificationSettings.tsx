@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, Clock3, Pencil, Plus, Trash2 } from 'lucide-react'
 import { SettingsToggleRow } from '@/components/SettingsToggleRow'
 import { useTranslate } from '@/hooks/useLocale'
 import type { ObjectTrackerNotificationsController } from '@/hooks/useObjectTrackerNotifications'
@@ -117,23 +117,34 @@ export const ObjectTrackerNotificationSettings = ({
       </fieldset>
 
       <div className="settings-field settings-tracker-row">
-        <label htmlFor="settings-object-tracker-poll-interval">
+        <span id="settings-object-tracker-poll-label">
           {t('settings.objectTrackerPollInterval')}
-        </label>
-        <select
-          id="settings-object-tracker-poll-interval"
-          value={settings.pollIntervalMinutes}
-          disabled={!isLoaded}
-          onChange={(event) => {
-            void setPollInterval(Number(event.target.value))
-          }}
-        >
-          {TRACKER_POLL_INTERVAL_OPTIONS.map((minutes) => (
-            <option key={minutes} value={minutes}>
-              {t('settings.objectTrackerPollIntervalOption', { minutes })}
-            </option>
-          ))}
-        </select>
+        </span>
+        <span className="nk-select nk-select_theme_islands nk-select_size_m nk-feedback-filters-task-types-selector nk-feedback-filters-view__task-types-selector settings-tracker-poll-select">
+          <Clock3 className="settings-tracker-poll-icon" size={16} aria-hidden />
+          <select
+            id="settings-object-tracker-poll-interval"
+            className="settings-tracker-poll-native"
+            value={settings.pollIntervalMinutes}
+            disabled={!isLoaded}
+            aria-labelledby="settings-object-tracker-poll-label"
+            title={t('settings.objectTrackerPollIntervalOption', {
+              minutes: settings.pollIntervalMinutes,
+            })}
+            onChange={(event) => {
+              void setPollInterval(Number(event.target.value))
+            }}
+          >
+            {TRACKER_POLL_INTERVAL_OPTIONS.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {t('settings.objectTrackerPollIntervalOption', { minutes })}
+              </option>
+            ))}
+          </select>
+          <span className="nk-select__tick settings-tracker-poll-tick" aria-hidden>
+            <ChevronDown size={12} />
+          </span>
+        </span>
       </div>
 
       <SettingsToggleRow
