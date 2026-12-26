@@ -460,16 +460,21 @@ describe('стрелки', () => {
     selection.removeAllRanges()
   })
 
-  it('подсказка показывается один раз за открытие редактора', () => {
-    const { controller, activity, onMessage } = createController()
-    controller.attachActivity(activity)
+  it('подсказка показывается один раз и только после первого сдвига стрелками', () => {
+    const { controller, onMessage } = setup()
+    const hints = () => onMessage.mock.calls.filter(([text]) => text.includes('Стрелки'))
 
-    controller.toggle()
-    controller.toggle()
-    controller.toggle()
+    expect(hints()).toHaveLength(0)
 
-    const hints = onMessage.mock.calls.filter(([text]) => text.includes('Стрелки'))
-    expect(hints).toHaveLength(1)
+    press('ArrowRight')
+    release('ArrowRight')
+    expect(hints()).toHaveLength(1)
+
+    press('ArrowRight')
+    release('ArrowRight')
+    controller.toggle()
+    controller.toggle()
+    expect(hints()).toHaveLength(1)
   })
 
   it('сообщает об отказе редактора', () => {

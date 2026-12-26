@@ -275,7 +275,7 @@ export class NudgeController {
     this.blurHandler = () => {
       // Keyup при потере фокуса может не прийти: серию надо закрыть.
       this.held.clear()
-      this.handleOutcome(this.mode.finalize())
+      this.finalizeSeries()
     }
 
     document.addEventListener('keydown', this.keyDownHandler, true)
@@ -320,7 +320,7 @@ export class NudgeController {
   private handleKeyUp(event: KeyboardEvent): void {
     if (!this.held.delete(event.key)) return
     if (this.held.size > 0) return
-    this.handleOutcome(this.mode.finalize())
+    this.finalizeSeries()
   }
 
   private setActive(active: boolean): void {
@@ -333,7 +333,6 @@ export class NudgeController {
       if (!this.editor || this.editor.getUnavailableReason() !== null) return
       this.mode.start()
       this.installKeyHandlers()
-      this.showHint()
     } else {
       this.handleOutcome(this.mode.stop())
       this.held.clear()
@@ -341,6 +340,13 @@ export class NudgeController {
     }
 
     this.updateButtonState()
+  }
+
+  /** Закрывает серию и после первого успешного сдвига показывает подсказку. */
+  private finalizeSeries(): void {
+    const outcome = this.mode.finalize()
+    if (outcome === 'moved') this.showHint()
+    this.handleOutcome(outcome)
   }
 
   private showHint(): void {
