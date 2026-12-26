@@ -57,14 +57,14 @@ describe('ObjectTrackerNotificationSettings', () => {
     })
 
     expect(screen.queryByText('Какие правки уведомлять')).toBeNull()
-    expect(screen.getByRole('group', { name: 'Какие правки уведомлять' })).toBeDefined()
-    const actionsRow = screen
-      .getByRole('button', { name: 'Удаление: Вкл.' })
-      .closest('.settings-tracker-actions-list')
+    const deletedButton = screen.getByRole('button', { name: 'Удаление: Вкл.' })
+    const actionsRow = deletedButton.closest('.settings-tracker-actions-list')
     expect(actionsRow?.classList.contains('nk-feedback-filters-view__filter-row')).toBe(true)
     expect(actionsRow?.classList.contains('nk-feedback-filters-view__task-types-filter')).toBe(true)
-    const deletedButton = screen.getByRole('button', { name: 'Удаление: Вкл.' })
     expect(deletedButton.getAttribute('data-action')).toBe('deleted')
+    expect(screen.getByLabelText('Интервал опроса').closest('.settings-tracker-actions-list')).toBe(
+      actionsRow,
+    )
     expect(deletedButton.classList.contains('nk-button')).toBe(true)
     expect(deletedButton.classList.contains('nk-button_theme_islands')).toBe(true)
     expect(deletedButton.classList.contains('nk-button_size_m')).toBe(true)

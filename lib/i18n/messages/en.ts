@@ -104,7 +104,6 @@ export const enMessages = {
     objectTrackerNotifications: 'Notifications about new edits',
     objectTrackerNotificationsAria: 'Notifications about new edits',
     objectTrackerNotificationsDenied: 'The browser did not grant notification permission',
-    objectTrackerActions: 'Which edits to notify about',
     objectTrackerActionCreated: 'Creation',
     objectTrackerActionModified: 'Editing',
     objectTrackerActionDeleted: 'Deletion',

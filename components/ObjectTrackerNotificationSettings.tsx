@@ -79,47 +79,37 @@ export const ObjectTrackerNotificationSettings = ({
         ) : null}
       </SettingsToggleRow>
 
-      <fieldset
-        className="settings-tracker-actions"
-        aria-label={t('settings.objectTrackerActions')}
-      >
-        <div className="settings-tracker-actions-list nk-feedback-filters-view__filter-row nk-feedback-filters-view__task-types-filter">
-          {NOTIFICATION_ACTIONS.map((action) => {
-            const active = settings.actions[action]
-            const label = actionLabel(action)
-            const stateLabel = active
-              ? t('settings.objectTrackerActionOn')
-              : t('settings.objectTrackerActionOff')
-            return (
-              <span key={action} className={ACTION_SELECT_CLASS}>
-                <button
-                  type="button"
-                  data-action={action}
-                  className={
-                    active ? `${ACTION_BUTTON_CLASS} nk-button_checked` : ACTION_BUTTON_CLASS
-                  }
-                  aria-pressed={active}
-                  aria-label={`${label}: ${stateLabel}`}
-                  title={`${label}: ${stateLabel}`}
-                  disabled={!isLoaded}
-                  onClick={() => {
-                    void setAction(action, !active)
-                  }}
-                >
-                  <span className="nk-button__text nk-select__text settings-tracker-action-toggle-icon">
-                    {actionIcon(action)}
-                  </span>
-                </button>
-              </span>
-            )
-          })}
-        </div>
-      </fieldset>
+      <div className="settings-tracker-actions-list nk-feedback-filters-view__filter-row nk-feedback-filters-view__task-types-filter">
+        {NOTIFICATION_ACTIONS.map((action) => {
+          const active = settings.actions[action]
+          const label = actionLabel(action)
+          const stateLabel = active
+            ? t('settings.objectTrackerActionOn')
+            : t('settings.objectTrackerActionOff')
+          return (
+            <span key={action} className={ACTION_SELECT_CLASS}>
+              <button
+                type="button"
+                data-action={action}
+                className={
+                  active ? `${ACTION_BUTTON_CLASS} nk-button_checked` : ACTION_BUTTON_CLASS
+                }
+                aria-pressed={active}
+                aria-label={`${label}: ${stateLabel}`}
+                title={`${label}: ${stateLabel}`}
+                disabled={!isLoaded}
+                onClick={() => {
+                  void setAction(action, !active)
+                }}
+              >
+                <span className="nk-button__text nk-select__text settings-tracker-action-toggle-icon">
+                  {actionIcon(action)}
+                </span>
+              </button>
+            </span>
+          )
+        })}
 
-      <div className="settings-field settings-tracker-row">
-        <span id="settings-object-tracker-poll-label">
-          {t('settings.objectTrackerPollInterval')}
-        </span>
         <span className="nk-select nk-select_theme_islands nk-select_size_m nk-feedback-filters-task-types-selector nk-feedback-filters-view__task-types-selector settings-tracker-poll-select">
           <Clock3 className="settings-tracker-poll-icon" size={16} aria-hidden />
           <select
@@ -127,7 +117,7 @@ export const ObjectTrackerNotificationSettings = ({
             className="settings-tracker-poll-native"
             value={settings.pollIntervalMinutes}
             disabled={!isLoaded}
-            aria-labelledby="settings-object-tracker-poll-label"
+            aria-label={t('settings.objectTrackerPollInterval')}
             title={t('settings.objectTrackerPollIntervalOption', {
               minutes: settings.pollIntervalMinutes,
             })}
