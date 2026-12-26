@@ -949,9 +949,9 @@ body {
 }
 
 /*
- * Список — `nk-popup_theme_islands` с `nk-menu_size_m` в режиме выбора:
- * строка 13px/24px, поля меню 4px, пункт с отступом 30px, галочка-маска
- * 15×16 в жёлобе 13px. Всегда раскрывается вниз и выезжает снизу на 10px
+ * Список — `nk-popup_theme_islands`, как и в попапе внешних геосервисов:
+ * строка 13px/24px, поля меню 4px; выбранный пункт выделяется цветом, а не
+ * галочкой. Всегда раскрывается вниз и выезжает снизу на 10px
  * за 0.1s (`nk-popup_theme_islands_bottom_visible`).
  */
 .settings-tracker-poll-popup {
@@ -989,7 +989,7 @@ body {
 
 .settings-tracker-poll-option {
   position: relative;
-  padding: 0 30px;
+  padding: 0 12px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -998,15 +998,9 @@ body {
   background: var(--menu-item-hovered-bg-color);
 }
 
-.settings-tracker-poll-option[aria-selected='true']::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--menu-item-tick-color);
-  pointer-events: none;
-  mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='16'%3E%3Cpath d='m13.5.5-8 12L1.7 8l-1 1.6L5.6 15l9.1-13.4z'/%3E%3C/svg%3E");
-  mask-position: 13px 50%;
-  mask-repeat: no-repeat;
+/* Выбранный пункт остаётся жёлтым и под курсором — как в меню геосервисов. */
+.settings-tracker-poll-option[aria-selected='true'] {
+  background: var(--button-checked-bg-color);
 }
 
 @media (prefers-reduced-motion: reduce) {
