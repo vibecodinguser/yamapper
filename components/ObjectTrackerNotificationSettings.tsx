@@ -13,8 +13,11 @@ const NOTIFICATION_ACTIONS: readonly TrackerNotificationAction[] = [
   'deleted',
 ]
 
-const ACTION_TOGGLE_CLASS =
-  'nk-select nk-select_theme_islands nk-select_size_m nk-feedback-filters-task-types-selector nk-feedback-filters-view__task-types-selector settings-tracker-action-toggle'
+const ACTION_SELECT_CLASS =
+  'nk-select nk-select_theme_islands nk-select_size_m nk-feedback-filters-task-types-selector nk-feedback-filters-view__task-types-selector settings-tracker-action-toggle-wrap'
+
+const ACTION_BUTTON_CLASS =
+  'nk-button nk-button_theme_islands nk-button_size_m nk-select__button settings-tracker-action-toggle'
 
 type ObjectTrackerNotificationSettingsProps = {
   controller: ObjectTrackerNotificationsController
@@ -86,22 +89,25 @@ export const ObjectTrackerNotificationSettings = ({
               ? t('settings.objectTrackerActionOn')
               : t('settings.objectTrackerActionOff')
             return (
-              <button
-                key={action}
-                type="button"
-                className={ACTION_TOGGLE_CLASS}
-                aria-pressed={active}
-                aria-label={`${label}: ${stateLabel}`}
-                title={`${label}: ${stateLabel}`}
-                disabled={!isLoaded}
-                onClick={() => {
-                  void setAction(action, !active)
-                }}
-              >
-                <span className="nk-button__text nk-select__text settings-tracker-action-toggle-icon">
-                  {actionIcon(action)}
-                </span>
-              </button>
+              <span key={action} className={ACTION_SELECT_CLASS}>
+                <button
+                  type="button"
+                  className={
+                    active ? `${ACTION_BUTTON_CLASS} nk-button_checked` : ACTION_BUTTON_CLASS
+                  }
+                  aria-pressed={active}
+                  aria-label={`${label}: ${stateLabel}`}
+                  title={`${label}: ${stateLabel}`}
+                  disabled={!isLoaded}
+                  onClick={() => {
+                    void setAction(action, !active)
+                  }}
+                >
+                  <span className="nk-button__text nk-select__text settings-tracker-action-toggle-icon">
+                    {actionIcon(action)}
+                  </span>
+                </button>
+              </span>
             )
           })}
         </div>

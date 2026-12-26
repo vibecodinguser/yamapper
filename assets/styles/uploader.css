@@ -737,21 +737,27 @@ body {
   min-width: 0;
 }
 
+.settings-tracker-action-toggle-wrap {
+  display: flex;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+}
+
 .settings-tracker-action-toggle {
   display: flex;
-  flex: 0 0 28px;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
-  min-height: 28px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--input);
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--background);
-  color: var(--icon-color);
+  background: transparent;
+  color: var(--muted-foreground);
   font: inherit;
   line-height: 1;
   cursor: pointer;
@@ -766,10 +772,12 @@ body {
   color: var(--foreground);
 }
 
+/* stylelint-disable-next-line selector-class-pattern -- нативный класс редактора */
+.settings-tracker-action-toggle.nk-button_checked,
 .settings-tracker-action-toggle[aria-pressed='true'] {
-  border-color: var(--muted-foreground);
+  border-color: var(--input);
   background: var(--background);
-  color: var(--foreground);
+  color: var(--icon-color);
 }
 
 .settings-tracker-action-toggle:focus-visible {

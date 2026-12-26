@@ -58,8 +58,14 @@ describe('ObjectTrackerNotificationSettings', () => {
 
     expect(screen.getByText('Какие правки уведомлять')).toBeDefined()
     const deletedButton = screen.getByRole('button', { name: 'Удаление: Вкл.' })
-    expect(deletedButton.classList.contains('nk-select')).toBe(true)
-    expect(deletedButton.classList.contains('nk-feedback-filters-task-types-selector')).toBe(true)
+    expect(deletedButton.classList.contains('nk-button')).toBe(true)
+    expect(deletedButton.classList.contains('nk-button_theme_islands')).toBe(true)
+    expect(deletedButton.classList.contains('nk-button_size_m')).toBe(true)
+    expect(deletedButton.classList.contains('nk-button_checked')).toBe(true)
+    expect(deletedButton.parentElement?.classList.contains('nk-select')).toBe(true)
+    expect(
+      deletedButton.parentElement?.classList.contains('nk-feedback-filters-task-types-selector'),
+    ).toBe(true)
     expect(deletedButton.getAttribute('aria-pressed')).toBe('true')
     expect(deletedButton.querySelector('svg')).not.toBeNull()
     expect(screen.getAllByRole('button', { name: /: Вкл\.|: Выкл\./ })).toHaveLength(3)
