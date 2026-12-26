@@ -1,6 +1,7 @@
 import { SettingsToggleRow } from '@/components/SettingsToggleRow'
 import { TrackerPollIntervalSelect } from '@/components/TrackerPollIntervalSelect'
 import { useTranslate } from '@/hooks/useLocale'
+import { useNativeTooltip } from '@/hooks/useNativeTooltip'
 import type { ObjectTrackerNotificationsController } from '@/hooks/useObjectTrackerNotifications'
 import {
   TRACKER_POLL_INTERVAL_OPTIONS,
@@ -57,6 +58,50 @@ const ACTION_BUTTON_CLASS =
   'nk-button nk-button_theme_islands nk-button_size_m settings-tracker-action-toggle'
 
 const ICON_CLASS = 'nk-icon nk-icon_align_auto nk-bitmask-edit-control__icon settings-tracker-icon'
+
+type ActionToggleProps = Readonly<{
+  action: TrackerNotificationAction
+  active: boolean
+  label: string
+  stateLabel: string
+  disabled: boolean
+  onToggle: () => void
+}>
+
+const ActionToggle = ({
+  action,
+  active,
+  label,
+  stateLabel,
+  disabled,
+  onToggle,
+}: ActionToggleProps) => {
+  const tooltipText = `${label}: ${stateLabel}`
+  const { triggerProps, tooltip } = useNativeTooltip(tooltipText)
+  const icon = ACTION_ICONS[action]
+
+  return (
+    <span className={ACTION_CHECKBOX_CLASS}>
+      <button
+        type="button"
+        data-action={action}
+        className={active ? `${ACTION_BUTTON_CLASS} nk-button_checked` : ACTION_BUTTON_CLASS}
+        aria-pressed={active}
+        aria-label={tooltipText}
+        disabled={disabled}
+        onClick={onToggle}
+        {...triggerProps}
+      >
+        <svg className={ICON_CLASS} viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+          {icon.shapes.map(({ d, evenodd }) => (
+            <path key={d} d={d} fillRule={evenodd ? 'evenodd' : undefined} />
+          ))}
+        </svg>
+      </button>
+      {tooltip}
+    </span>
+  )
+}
 
 type ObjectTrackerNotificationSettingsProps = {
   controller: ObjectTrackerNotificationsController
@@ -115,39 +160,22 @@ export const ObjectTrackerNotificationSettings = ({
         >
           {NOTIFICATION_ACTIONS.map((action) => {
             const active = settings.actions[action]
-            const label = actionLabel(action)
-            const icon = ACTION_ICONS[action]
-            const stateLabel = active
-              ? t('settings.objectTrackerActionOn')
-              : t('settings.objectTrackerActionOff')
             return (
-              <span key={action} className={ACTION_CHECKBOX_CLASS}>
-                <button
-                  type="button"
-                  data-action={action}
-                  className={
-                    active ? `${ACTION_BUTTON_CLASS} nk-button_checked` : ACTION_BUTTON_CLASS
-                  }
-                  aria-pressed={active}
-                  aria-label={`${label}: ${stateLabel}`}
-                  title={`${label}: ${stateLabel}`}
-                  disabled={!isLoaded}
-                  onClick={() => {
-                    void setAction(action, !active)
-                  }}
-                >
-                  <svg
-                    className={ICON_CLASS}
-                    viewBox="0 0 22 22"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    {icon.shapes.map(({ d, evenodd }) => (
-                      <path key={d} d={d} fillRule={evenodd ? 'evenodd' : undefined} />
-                    ))}
-                  </svg>
-                </button>
-              </span>
+              <ActionToggle
+                key={action}
+                action={action}
+                active={active}
+                label={actionLabel(action)}
+                stateLabel={
+                  active
+                    ? t('settings.objectTrackerActionOn')
+                    : t('settings.objectTrackerActionOff')
+                }
+                disabled={!isLoaded}
+                onToggle={() => {
+                  void setAction(action, !active)
+                }}
+              />
             )
           })}
         </fieldset>

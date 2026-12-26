@@ -121,6 +121,31 @@ describe('ObjectTrackerNotificationSettings', () => {
     expect(mocks.setPollInterval).toHaveBeenCalledWith(30)
   })
 
+  it('показывает подсказки при наведении и фокусе', () => {
+    const { controller } = makeController()
+    render(<ObjectTrackerNotificationSettings controller={controller} />, {
+      wrapper: LocaleProvider,
+    })
+
+    const deletedButton = screen.getByRole('button', { name: 'Удаление: Вкл.' })
+    fireEvent.mouseEnter(deletedButton)
+    expect(screen.getByRole('tooltip').textContent).toBe('Удаление: Вкл.')
+    fireEvent.mouseLeave(deletedButton)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    const createdButton = screen.getByRole('button', { name: 'Создание: Вкл.' })
+    fireEvent.focus(createdButton)
+    expect(screen.getByRole('tooltip').textContent).toBe('Создание: Вкл.')
+    fireEvent.blur(createdButton)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    const pollSelect = screen.getByRole('combobox', { name: 'Интервал опроса' })
+    fireEvent.mouseEnter(pollSelect)
+    expect(screen.getByRole('tooltip').textContent).toBe('Интервал опроса: Каждые 180 мин')
+    fireEvent.click(pollSelect)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
   it('показывает ошибку, если разрешение на уведомления не выдано', () => {
     const { controller } = makeController()
     render(

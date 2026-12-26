@@ -1003,8 +1003,38 @@ body {
   background: var(--button-checked-bg-color);
 }
 
+/* Подсказка как у нативных кнопок редактора (`.nk-popup_view_tooltip`). */
+.settings-native-tooltip {
+  position: fixed;
+  z-index: 60;
+  max-width: calc(100vw - 8px);
+  padding: 6px 8px 8px;
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 80%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 10%),
+    0 10px 20px -5px rgb(0 0 0 / 40%);
+  color: #fff;
+  font-size: var(--font-size-xs);
+  line-height: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: settingsNativeTooltipIn 0.1s ease-out;
+}
+
+@keyframes settingsNativeTooltipIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .settings-tracker-poll-popup {
+  .settings-tracker-poll-popup,
+  .settings-native-tooltip {
     animation: none;
   }
 }

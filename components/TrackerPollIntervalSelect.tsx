@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useNativeTooltip } from '@/hooks/useNativeTooltip'
 
 /** Зазор между контролом и списком — как у нативного `nk-popup`. */
 const POPUP_GAP = 4
@@ -60,6 +61,11 @@ export const TrackerPollIntervalSelect = ({
   const [activeIndex, setActiveIndex] = useState(0)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const popupRef = useRef<HTMLDivElement>(null)
+  const {
+    triggerProps,
+    tooltip,
+    hide: hideTooltip,
+  } = useNativeTooltip(`${label}: ${formatOption(value)}`)
 
   const baseId = useId()
   const popupId = `${baseId}-popup`
@@ -71,6 +77,7 @@ export const TrackerPollIntervalSelect = ({
   const openMenu = (): void => {
     const rect = buttonRef.current?.getBoundingClientRect()
     if (!rect) return
+    hideTooltip()
     setActiveIndex(selectedIndex)
     setPosition({ left: rect.left, top: rect.bottom + POPUP_GAP, minWidth: rect.width })
   }
@@ -165,13 +172,13 @@ export const TrackerPollIntervalSelect = ({
         aria-controls={open ? popupId : undefined}
         aria-activedescendant={open ? optionId(activeIndex) : undefined}
         aria-label={label}
-        title={formatOption(value)}
         disabled={disabled}
         onClick={() => {
           if (open) closeMenu(true)
           else openMenu()
         }}
         onKeyDown={onKeyDown}
+        {...triggerProps}
       >
         <span className={PART_CLASS}>
           <svg
@@ -191,6 +198,7 @@ export const TrackerPollIntervalSelect = ({
           </span>
         </span>
       </button>
+      {tooltip}
 
       {position &&
         createPortal(
