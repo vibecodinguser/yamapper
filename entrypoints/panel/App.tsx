@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useColorVisionScheme } from '@/hooks/useColorVisionScheme'
 import { useFeedsFilter } from '@/hooks/useFeedsFilter'
 import { useGoToLinks } from '@/hooks/useGoToLinks'
+import { useNotebookExportButton } from '@/hooks/useNotebookExportButton'
 import { useNotesButton } from '@/hooks/useNotesButton'
 import { useNspdButton } from '@/hooks/useNspdButton'
 import { useObjectTracker } from '@/hooks/useObjectTracker'
@@ -30,6 +31,7 @@ export const App = () => {
   const splitViewButton = useSplitViewButton()
   const notesButton = useNotesButton()
   const nspdButton = useNspdButton()
+  const notebookExportButton = useNotebookExportButton()
   const feedsFilter = useFeedsFilter()
   const pointCounter = usePointCounter()
   const objectTracker = useObjectTracker()
@@ -53,6 +55,7 @@ export const App = () => {
           splitViewButton={splitViewButton}
           notesButton={notesButton}
           nspdButton={nspdButton}
+          notebookExportButton={notebookExportButton}
           focusNspdAccess={focusNspdAccess}
           feedsFilter={feedsFilter}
           pointCounter={pointCounter}

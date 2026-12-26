@@ -16,6 +16,7 @@ import { GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/go_to_split_button
 import { ensureGoToStyles, removeGoToStyles } from '@/lib/go_to_styles'
 import { observeGoToTheme } from '@/lib/go_to_theme'
 import { observeNativeLocale } from '@/lib/i18n'
+import { NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/notebook_export/button'
 import { NOTES_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/notes_button'
 import { NSPD_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/nspd/nspd_button'
 import { type GoToLifecycleOptions, hasGoToRefreshStorageChange } from './lifecycle_contracts'
@@ -120,12 +121,14 @@ export class GoToToolbarLifecycleManager {
     splitButtonEnabled: boolean,
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
+    notebookExportButtonEnabled = false,
   ): void {
     this.mountManager.mountToolbarAtAnchor(
       menuEnabled,
       splitButtonEnabled,
       notesButtonEnabled,
       nspdButtonEnabled,
+      notebookExportButtonEnabled,
     )
   }
 
@@ -138,19 +141,32 @@ export class GoToToolbarLifecycleManager {
     splitButtonEnabled: boolean,
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
+    notebookExportButtonEnabled = false,
   ): Promise<void> {
     await this.mountManager.applyEnabledState(
       menuEnabled,
       splitButtonEnabled,
       notesButtonEnabled,
       nspdButtonEnabled,
+      notebookExportButtonEnabled,
     )
   }
 
   public refreshGoToEnabledState = async (): Promise<void> => {
-    const [enabled, splitButtonEnabled, notesButtonEnabled, nspdButtonEnabled] =
-      await loadGoToToolbarSettings()
-    await this.applyEnabledState(enabled, splitButtonEnabled, notesButtonEnabled, nspdButtonEnabled)
+    const [
+      enabled,
+      splitButtonEnabled,
+      notesButtonEnabled,
+      nspdButtonEnabled,
+      notebookExportButtonEnabled,
+    ] = await loadGoToToolbarSettings()
+    await this.applyEnabledState(
+      enabled,
+      splitButtonEnabled,
+      notesButtonEnabled,
+      nspdButtonEnabled,
+      notebookExportButtonEnabled,
+    )
   }
 
   public scheduleRefresh = (): void => {
@@ -188,9 +204,17 @@ export class GoToToolbarLifecycleManager {
       const next = changes[GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY]?.newValue
       if (typeof next === 'boolean') {
         if (next) {
-          void loadGoToToolbarSettings().then(([menuEnabled, , notesEnabled, nspdEnabled]) => {
-            this.mountToolbarAtAnchor(menuEnabled, true, notesEnabled, nspdEnabled)
-          })
+          void loadGoToToolbarSettings().then(
+            ([menuEnabled, , notesEnabled, nspdEnabled, notebookExportEnabled]) => {
+              this.mountToolbarAtAnchor(
+                menuEnabled,
+                true,
+                notesEnabled,
+                nspdEnabled,
+                notebookExportEnabled,
+              )
+            },
+          )
         } else {
           this.controller.removeSplitButton()
         }
@@ -221,12 +245,32 @@ export class GoToToolbarLifecycleManager {
       }
     }
 
+    if (NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY in changes) {
+      const next = changes[NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY]?.newValue
+      if (typeof next === 'boolean') {
+        if (next) {
+          this.controller.mountNotebookExportButton()
+          repairToolbarIcons()
+        } else {
+          this.controller.removeNotebookExportButton()
+        }
+      }
+    }
+
     if (GO_TO_MENU_ENABLED_STORAGE_KEY in changes) {
       const next = changes[GO_TO_MENU_ENABLED_STORAGE_KEY]?.newValue
       if (typeof next === 'boolean') {
-        void loadGoToToolbarSettings().then(([, splitEnabled, notesEnabled, nspdEnabled]) => {
-          this.mountToolbarAtAnchor(next, splitEnabled, notesEnabled, nspdEnabled)
-        })
+        void loadGoToToolbarSettings().then(
+          ([, splitEnabled, notesEnabled, nspdEnabled, notebookExportEnabled]) => {
+            this.mountToolbarAtAnchor(
+              next,
+              splitEnabled,
+              notesEnabled,
+              nspdEnabled,
+              notebookExportEnabled,
+            )
+          },
+        )
       }
     }
 
@@ -246,8 +290,14 @@ export class GoToToolbarLifecycleManager {
   private handleRuntimeMessage = (message: { action?: string }): void => {
     if (message?.action === GO_TO_REFRESH_ACTION) {
       void loadGoToToolbarSettings().then(
-        ([menuEnabled, splitEnabled, notesEnabled, nspdEnabled]) => {
-          this.mountToolbarAtAnchor(menuEnabled, splitEnabled, notesEnabled, nspdEnabled)
+        ([menuEnabled, splitEnabled, notesEnabled, nspdEnabled, notebookExportEnabled]) => {
+          this.mountToolbarAtAnchor(
+            menuEnabled,
+            splitEnabled,
+            notesEnabled,
+            nspdEnabled,
+            notebookExportEnabled,
+          )
         },
       )
       this.scheduleRefresh()

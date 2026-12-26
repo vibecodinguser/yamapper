@@ -42,6 +42,7 @@ const buildProps = () => ({
     permissionDenied: null,
     requestAccess: noop,
   },
+  notebookExportButton: { isEnabled: false, isLoaded: true, setIsEnabled: noop },
   feedsFilter: { isEnabled: true, isLoaded: true, setIsEnabled: noop },
   objectTracker: {
     isEnabled: true,
@@ -203,6 +204,7 @@ describe('SettingsTab: содержимое раздела «Редактор»'
       'Раздельный вид',
       'Заметки',
       'Загрузка из НСПД',
+      'Экспорт данных из Блокнота',
       'Счётчик вершин',
       'Отображать кнопку',
       'Автообновление после загрузки',
@@ -224,6 +226,7 @@ describe('SettingsTab: содержимое раздела «Редактор»'
       'Раздельный вид',
       'Заметки',
       'Загрузка из НСПД',
+      'Экспорт данных из Блокнота',
       'Внешние геосервисы',
       'Счётчик вершин',
       'Автообновление после загрузки',

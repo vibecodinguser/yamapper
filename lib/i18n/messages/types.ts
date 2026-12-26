@@ -87,6 +87,8 @@ export type Messages = {
     notesButtonAria: string
     nspdButton: string
     nspdButtonAria: string
+    notebookExportButton: string
+    notebookExportButtonAria: string
     grantNspdAccess: string
     grantYandexAccessAria: string
     yandexPermissionDenied: string

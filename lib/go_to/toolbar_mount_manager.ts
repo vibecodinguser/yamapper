@@ -56,6 +56,7 @@ export class GoToToolbarMountManager {
     splitButtonEnabled: boolean,
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
+    notebookExportButtonEnabled = false,
   ): void {
     const anchor = resolveAnchor()
     if (anchor) {
@@ -65,6 +66,7 @@ export class GoToToolbarMountManager {
         splitButtonEnabled,
         notesButtonEnabled,
         nspdButtonEnabled,
+        notebookExportButtonEnabled,
       )
     }
   }
@@ -75,13 +77,14 @@ export class GoToToolbarMountManager {
       BUTTON_ANCHOR_SELECTORS,
       (anchor) => {
         void loadGoToToolbarSettings().then(
-          ([menuEnabled, splitEnabled, notesEnabled, nspdEnabled]) => {
+          ([menuEnabled, splitEnabled, notesEnabled, nspdEnabled, notebookExportEnabled]) => {
             this.controller.mountToolbar(
               anchor,
               menuEnabled,
               splitEnabled,
               notesEnabled,
               nspdEnabled,
+              notebookExportEnabled,
             )
           },
         )
@@ -95,6 +98,7 @@ export class GoToToolbarMountManager {
     splitButtonEnabled: boolean,
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
+    notebookExportButtonEnabled = false,
   ): Promise<void> {
     const anchor = resolveAnchor()
     if (anchor) {
@@ -104,6 +108,7 @@ export class GoToToolbarMountManager {
         splitButtonEnabled,
         notesButtonEnabled,
         nspdButtonEnabled,
+        notebookExportButtonEnabled,
       )
     } else {
       this.waitForAnchorAndMount()

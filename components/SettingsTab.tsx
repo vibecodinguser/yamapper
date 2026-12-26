@@ -13,6 +13,7 @@ import type { useColorVisionScheme } from '@/hooks/useColorVisionScheme'
 import type { useFeedsFilter } from '@/hooks/useFeedsFilter'
 import type { useGoToLinks } from '@/hooks/useGoToLinks'
 import { useLocale } from '@/hooks/useLocale'
+import type { useNotebookExportButton } from '@/hooks/useNotebookExportButton'
 import type { useNotesButton } from '@/hooks/useNotesButton'
 import type { useNspdButton } from '@/hooks/useNspdButton'
 import type { useObjectTracker } from '@/hooks/useObjectTracker'
@@ -52,6 +53,11 @@ type NspdButtonSettings = Pick<
   'isEnabled' | 'isLoaded' | 'setIsEnabled' | 'permissionDenied' | 'requestAccess'
 >
 
+type NotebookExportButtonSettings = Pick<
+  ReturnType<typeof useNotebookExportButton>,
+  'isEnabled' | 'isLoaded' | 'setIsEnabled'
+>
+
 type FeedsFilterSettings = Pick<
   ReturnType<typeof useFeedsFilter>,
   'isEnabled' | 'isLoaded' | 'setIsEnabled'
@@ -80,6 +86,7 @@ type SettingsTabProps = {
   splitViewButton: SplitViewButtonSettings
   notesButton: NotesButtonSettings
   nspdButton: NspdButtonSettings
+  notebookExportButton?: NotebookExportButtonSettings
   /** Подсветить строку «Разрешить доступ» к НСПД после рендера. */
   focusNspdAccess?: boolean
   feedsFilter?: FeedsFilterSettings
@@ -96,6 +103,7 @@ export const SettingsTab = ({
   splitViewButton,
   notesButton,
   nspdButton,
+  notebookExportButton,
   feedsFilter,
   pointCounter,
   objectTracker,
@@ -207,9 +215,14 @@ export const SettingsTab = ({
   const isPointCounterLoaded = pointCounter?.isLoaded ?? true
   const isPointCounterDisabled = !isPointCounterLoaded
 
+  const isNotebookExportButtonEnabled = notebookExportButton?.isEnabled ?? false
+  const isNotebookExportButtonLoaded = notebookExportButton?.isLoaded ?? true
+  const setNotebookExportButtonEnabled = notebookExportButton?.setIsEnabled ?? (() => {})
+
   const isSplitViewButtonDisabled = !isSplitViewButtonLoaded
   const isNotesButtonDisabled = !isNotesButtonLoaded
   const isNspdButtonDisabled = !isNspdButtonLoaded
+  const isNotebookExportButtonDisabled = !isNotebookExportButtonLoaded
   const isReloadAfterUploadDisabled = !isReloadAfterUploadLoaded || !canChangeReloadAfterUpload
 
   const editingPanel = (
@@ -273,6 +286,16 @@ export const SettingsTab = ({
             </button>
           )
         }
+      />
+
+      <SettingsToggleRow
+        id="settings-notebook-export-button"
+        variant="plain"
+        title={t('settings.notebookExportButton')}
+        ariaLabel={t('settings.notebookExportButtonAria')}
+        checked={isNotebookExportButtonEnabled}
+        disabled={isNotebookExportButtonDisabled}
+        onChange={setNotebookExportButtonEnabled}
       />
 
       <GoToLinksSettings {...goToLinks} variant="plain" />

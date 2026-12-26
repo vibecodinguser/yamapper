@@ -22,6 +22,10 @@ import {
   GO_TO_SPLIT_BUTTON_ID,
 } from '@/lib/go_to_split_button'
 import { GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
+import {
+  NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY,
+  NOTEBOOK_EXPORT_BUTTON_ID,
+} from '@/lib/notebook_export/button'
 import { NOTES_BUTTON_ENABLED_STORAGE_KEY, NOTES_BUTTON_ID } from '@/lib/notes_button'
 import { NMAPS_TOGGLE_NOTES_PANEL_EVENT } from '@/lib/notes_panel/events'
 import { NSPD_BUTTON_ENABLED_STORAGE_KEY, NSPD_BUTTON_ID } from '@/lib/nspd/nspd_button'
@@ -129,7 +133,7 @@ describe('map-go-to.content', () => {
     })
   })
 
-  it('по умолчанию монтирует кнопку NSPD', async () => {
+  it('по умолчанию монтирует кнопку NSPD и не монтирует кнопку экспорта', async () => {
     mountNmapsToolbarAnchor()
     mapGoToScript.main?.(ctx)
 
@@ -139,6 +143,20 @@ describe('map-go-to.content', () => {
 
     await vi.waitFor(() => {
       expect(document.getElementById(NSPD_BUTTON_ID)).not.toBeNull()
+    })
+    expect(document.getElementById(NOTEBOOK_EXPORT_BUTTON_ID)).toBeNull()
+  })
+
+  it('монтирует кнопку экспорта из Блокнота, когда она включена в настройках', async () => {
+    await browser.storage.local.set({
+      [NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY]: true,
+      [NSPD_BUTTON_ENABLED_STORAGE_KEY]: false,
+    })
+    mountNmapsToolbarAnchor()
+    mapGoToScript.main?.(ctx)
+
+    await vi.waitFor(() => {
+      expect(document.getElementById(NOTEBOOK_EXPORT_BUTTON_ID)).not.toBeNull()
     })
   })
 

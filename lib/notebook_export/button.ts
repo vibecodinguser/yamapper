@@ -1,7 +1,9 @@
+import { browser } from 'wxt/browser'
 import { markNmapOwned } from '@/lib/go_to/ownership'
 import { parseStaticSvg } from '@/lib/parse_static_svg'
 
 export const NOTEBOOK_EXPORT_BUTTON_ID = 'nmapNotebookExportButton'
+export const NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY = 'notebook_export_button_enabled'
 
 export const NOTEBOOK_EXPORT_BUTTON_ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -24,4 +26,15 @@ export const createNotebookExportButton = (ariaLabel = ''): HTMLButtonElement =>
   iconHost.appendChild(parseStaticSvg(NOTEBOOK_EXPORT_BUTTON_ICON_SVG))
   button.appendChild(iconHost)
   return markNmapOwned(button)
+}
+
+/** Включена ли кнопка экспорта. По умолчанию выключена. */
+export const getStoredNotebookExportButtonEnabled = async (): Promise<boolean> => {
+  const stored = await browser.storage.local.get(NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY)
+  const value = stored[NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY]
+  return value === undefined ? false : Boolean(value)
+}
+
+export const setStoredNotebookExportButtonEnabled = async (enabled: boolean): Promise<void> => {
+  await browser.storage.local.set({ [NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY]: enabled })
 }

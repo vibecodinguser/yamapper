@@ -13,6 +13,7 @@ import { getOwnedElementById } from '@/lib/go_to/ownership'
 import {
   getButtonInsertParent,
   getGoToToolbarMountState,
+  getNotebookExportButton,
   getNotesButton,
   getNspdButton,
   getServiceButton,
@@ -30,7 +31,10 @@ import { GO_TO_BUTTON_HOVERED_CLASS } from '@/lib/go_to_styles'
 import { removeAllGoToToolbarButtons, shouldRemountGoToToolbar } from '@/lib/go_to_toolbar'
 import type { TranslateFn } from '@/lib/i18n'
 import type { Locale } from '@/lib/i18n/locale.types'
-import { destroyNotebookExportPermissionOverlay } from '@/lib/notebook_export/permission_overlay'
+import {
+  destroyNotebookExportPermissionOverlay,
+  syncNotebookExportPermissionOverlay,
+} from '@/lib/notebook_export/permission_overlay'
 import { closeNotebookExportPopup } from '@/lib/notebook_export/popup'
 import {
   destroyNotesPermissionOverlay,
@@ -123,6 +127,7 @@ export class GoToToolbarController {
     splitButtonEnabled: boolean,
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
+    notebookExportButtonEnabled = false,
   ): void {
     warnIfForeignGoToExtensionDetected()
 
@@ -194,7 +199,11 @@ export class GoToToolbarController {
       this.removeNspdButton()
     }
 
-    this.mountNotebookExportButton()
+    if (notebookExportButtonEnabled) {
+      this.mountNotebookExportButton()
+    } else {
+      this.removeNotebookExportButton()
+    }
 
     repairToolbarIcons()
   }
@@ -232,5 +241,11 @@ export class GoToToolbarController {
       getTranslator: this.getTranslator,
       onHideMenu: this.onHideMenu,
     })
+  }
+
+  public removeNotebookExportButton(): void {
+    closeNotebookExportPopup()
+    syncNotebookExportPermissionOverlay(null)
+    getNotebookExportButton()?.remove()
   }
 }
