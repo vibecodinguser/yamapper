@@ -9,6 +9,7 @@ import { useNotebookExportButton } from '@/hooks/useNotebookExportButton'
 import { useNotesButton } from '@/hooks/useNotesButton'
 import { useNspdButton } from '@/hooks/useNspdButton'
 import { useObjectTracker } from '@/hooks/useObjectTracker'
+import { useObjectTrackerNotifications } from '@/hooks/useObjectTrackerNotifications'
 import { usePointCounter } from '@/hooks/usePointCounter'
 import { useReloadAfterUpload } from '@/hooks/useReloadAfterUpload'
 import { useSelectionFill } from '@/hooks/useSelectionFill'
@@ -35,6 +36,7 @@ export const App = () => {
   const feedsFilter = useFeedsFilter()
   const pointCounter = usePointCounter()
   const objectTracker = useObjectTracker()
+  const objectTrackerNotifications = useObjectTrackerNotifications()
   const goToLinks = useGoToLinks()
 
   // Попап открыт кнопкой НСПД без доступа: подсветить строку «Разрешить доступ».
@@ -60,6 +62,7 @@ export const App = () => {
           feedsFilter={feedsFilter}
           pointCounter={pointCounter}
           objectTracker={objectTracker}
+          objectTrackerNotifications={objectTrackerNotifications}
           goToLinks={goToLinks}
         />
       </main>

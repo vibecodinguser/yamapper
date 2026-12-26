@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ColorSchemeSection } from '@/components/ColorSchemeSection'
 import { GoToLinksSettings } from '@/components/GoToLinksSettings'
+import { ObjectTrackerNotificationSettings } from '@/components/ObjectTrackerNotificationSettings'
 import {
   SelectionFillSection,
   type SelectionFillSettingsProps,
@@ -17,6 +18,7 @@ import type { useNotebookExportButton } from '@/hooks/useNotebookExportButton'
 import type { useNotesButton } from '@/hooks/useNotesButton'
 import type { useNspdButton } from '@/hooks/useNspdButton'
 import type { useObjectTracker } from '@/hooks/useObjectTracker'
+import type { ObjectTrackerNotificationsController } from '@/hooks/useObjectTrackerNotifications'
 import type { usePointCounter } from '@/hooks/usePointCounter'
 import type { useReloadAfterUpload } from '@/hooks/useReloadAfterUpload'
 import type { useSplitViewButton } from '@/hooks/useSplitViewButton'
@@ -92,6 +94,7 @@ type SettingsTabProps = {
   feedsFilter?: FeedsFilterSettings
   pointCounter?: PointCounterSettings
   objectTracker?: ObjectTrackerSettings
+  objectTrackerNotifications?: ObjectTrackerNotificationsController
   goToLinks: GoToLinksSettingsState
 }
 
@@ -107,6 +110,7 @@ export const SettingsTab = ({
   feedsFilter,
   pointCounter,
   objectTracker,
+  objectTrackerNotifications,
   goToLinks,
   focusNspdAccess = false,
 }: SettingsTabProps) => {
@@ -343,6 +347,10 @@ export const SettingsTab = ({
         disabled={isObjectTrackerDisabled}
         onChange={(checked) => objectTracker?.setIsEnabled(checked)}
       />
+
+      {objectTrackerNotifications ? (
+        <ObjectTrackerNotificationSettings controller={objectTrackerNotifications} />
+      ) : null}
     </>
   )
 

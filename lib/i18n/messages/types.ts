@@ -129,6 +129,19 @@ export type Messages = {
     strokeColorValidation: string
     pointCounter: string
     pointCounterAria: string
+    objectTrackerNotifications: string
+    objectTrackerNotificationsAria: string
+    objectTrackerNotificationsDenied: string
+    objectTrackerActions: string
+    objectTrackerActionCreated: string
+    objectTrackerActionModified: string
+    objectTrackerActionDeleted: string
+    objectTrackerPollInterval: string
+    objectTrackerPollIntervalOption: string
+    objectTrackerQuietHours: string
+    objectTrackerQuietHoursAria: string
+    objectTrackerQuietHoursStart: string
+    objectTrackerQuietHoursEnd: string
   }
   auth: {
     authError: string
@@ -308,6 +321,13 @@ export type Messages = {
     errorLimit: string
     errorInvalidId: string
     errorUnknown: string
+    notificationTitle: string
+    notificationBody: string
+    notificationBodyWithSummary: string
+    notificationActionCreated: string
+    notificationActionModified: string
+    notificationActionDeleted: string
+    notificationUnknownAuthor: string
   }
 }
 

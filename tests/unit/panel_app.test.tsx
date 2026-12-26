@@ -28,6 +28,12 @@ vi.mock('@/hooks/useNotebookExportButton', () => ({
 vi.mock('@/hooks/useFeedsFilter', () => ({
   useFeedsFilter: () => ({ isEnabled: true, isLoaded: true, setIsEnabled: vi.fn() }),
 }))
+vi.mock('@/hooks/useObjectTracker', () => ({
+  useObjectTracker: () => ({ isEnabled: true, isLoaded: true, setIsEnabled: vi.fn() }),
+}))
+vi.mock('@/hooks/useObjectTrackerNotifications', () => ({
+  useObjectTrackerNotifications: () => ({ settings: {}, isLoaded: true }),
+}))
 vi.mock('@/hooks/usePointCounter', () => ({
   usePointCounter: () => ({ isEnabled: true, isLoaded: true, setIsEnabled: vi.fn() }),
 }))

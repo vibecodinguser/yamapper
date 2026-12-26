@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser'
+import { readNativeLocale } from '@/lib/i18n'
 import {
   type BatchTransport,
   createFetchTransport,
@@ -11,25 +12,31 @@ import {
 } from './batch_api'
 import { getCsrfToken, onCsrfTokenAvailable, resetCsrfToken } from './csrf_token'
 import { ObjectTrackerNativeMenu } from './native_menu'
+import {
+  buildTrackerNotificationPayloads,
+  DEFAULT_TRACKER_NOTIFICATION_SETTINGS,
+  selectNotificationsToSend,
+  TRACKER_NOTIFICATION_SETTINGS_KEY,
+  type TrackerNotificationSettings,
+} from './notifications'
 import { buildReadMarks, mergeCachedCommits, pollTrackedObjects } from './poller'
+import { TRACKER_NOTIFY_COMMITS_ACTION, TRACKER_SET_BADGE_ACTION } from './protocol'
 import {
   forgetObjectLocalState,
+  getNotifiedCommitIds,
   getTrackerLocalState,
+  getTrackerNotificationSettings,
   getTrackerSettings,
   isValidObjectId,
   normalizeObjectId,
   setCachedCommits,
+  setNotifiedCommitIds,
   setReadMarks,
   setTrackedObjects,
   TRACKER_ENABLED_KEY,
   TRACKER_OBJECTS_KEY,
 } from './storage'
-import {
-  MAX_TRACKED_OBJECTS,
-  type ObjectCommit,
-  POLL_INTERVAL_MINUTES,
-  type TrackedObject,
-} from './types'
+import { MAX_TRACKED_OBJECTS, type ObjectCommit, type TrackedObject } from './types'
 import { renderPanel, type TrackerViewMode, type TrackerViewModel } from './ui/dom'
 import { ObjectTrackerSidebar } from './ui/mount'
 import { removeTrackerStyles } from './ui/styles'
@@ -40,6 +47,10 @@ interface TrackerControllerOptions {
   transport?: BatchTransport
   /** Источник текущего токена подменяется в тестах. */
   getToken?: () => string
+  /** Отправка фоновых сообщений (бейдж, уведомления); подменяется в тестах. */
+  sendMessage?: (message: Record<string, unknown>) => Promise<unknown>
+  /** Текущее время для тихих часов; подменяется в тестах. */
+  now?: () => Date
 }
 /**
  * Пауза после 429, если сервер не прислал `Retry-After`.
@@ -53,51 +64,20 @@ const RATE_LIMIT_MIN_MS = 5_000
 /** Верхняя граница: дольше суток ждать смысла нет. */
 const RATE_LIMIT_MAX_MS = 24 * 60 * 60 * 1000
 
-const BADGE_BACKGROUND = '#ffdb4d'
-const BADGE_TEXT_COLOR = '#000000'
-const BADGE_MAX_DIGITS = 3
-
-type ActionApi = {
-  setBadgeText?: (details: { text: string }) => Promise<void> | void
-  setBadgeBackgroundColor?: (details: { color: string }) => Promise<void> | void
-  setBadgeTextColor?: (details: { color: string }) => Promise<void> | void
-}
-
-/** В MV3 бейдж — `action`, в MV2 (Firefox) — `browserAction`. */
-const getActionApi = (): ActionApi | null => {
-  const candidate = browser as unknown as { action?: ActionApi; browserAction?: ActionApi }
-  return candidate.action ?? candidate.browserAction ?? null
-}
-
-/** Ставит число новых правок на иконку расширения. */
-const setTrackerBadge = async (count: number): Promise<void> => {
-  const action = getActionApi()
-  if (!action?.setBadgeText) {
-    return
-  }
-
-  const text = count > 0 ? String(count).slice(0, BADGE_MAX_DIGITS) : ''
-  try {
-    await action.setBadgeText({ text })
-    if (count > 0) {
-      await action.setBadgeBackgroundColor?.({ color: BADGE_BACKGROUND })
-      await action.setBadgeTextColor?.({ color: BADGE_TEXT_COLOR })
-    }
-  } catch (error: unknown) {
-    console.warn('[yamapper] object tracker badge failed:', error)
-  }
-}
-
 /**
  * Управляет наблюдением за историей объектов: настройки, опрос, интерфейс, бейдж.
  */
 export class ObjectTrackerController {
   private readonly transport: BatchTransport
   private readonly getToken: () => string
+  private readonly sendMessage: (message: Record<string, unknown>) => Promise<unknown>
+  private readonly now: () => Date
   private readonly sidebar: ObjectTrackerSidebar
   private readonly nativeMenu: ObjectTrackerNativeMenu
 
   private settingsEnabled = false
+  private notificationSettings: TrackerNotificationSettings = DEFAULT_TRACKER_NOTIFICATION_SETTINGS
+  private notifiedCommitIds = new Set<string>()
   private objects: TrackedObject[] = []
   private commitsByObject: Record<string, ObjectCommit[]> = {}
   private readMarks: Record<string, string> = {}
@@ -122,6 +102,10 @@ export class ObjectTrackerController {
   constructor(options?: TrackerControllerOptions) {
     this.transport = options?.transport ?? createFetchTransport(fetch)
     this.getToken = options?.getToken ?? getCsrfToken
+    this.sendMessage =
+      options?.sendMessage ??
+      ((message) => browser.runtime.sendMessage(message) as Promise<unknown>)
+    this.now = options?.now ?? (() => new Date())
     this.sidebar = new ObjectTrackerSidebar({
       onActivate: () => {
         void this.handleTabOpened()
@@ -161,7 +145,7 @@ export class ObjectTrackerController {
     hideTrackerToast()
     this.sidebar.unmount()
     removeTrackerStyles()
-    void setTrackerBadge(0)
+    void this.updateBadge(0)
   }
 
   /** Перечитывает настройки из хранилища и применяет их. */
@@ -171,17 +155,19 @@ export class ObjectTrackerController {
 
     this.settingsEnabled = settings.enabled
     this.objects = settings.objects
+    this.notificationSettings = await getTrackerNotificationSettings()
 
     const local = await getTrackerLocalState()
     this.readMarks = local.readMarks
     this.commitsByObject = local.cachedCommits
+    this.notifiedCommitIds = new Set(await getNotifiedCommitIds())
 
     if (this.settingsEnabled && !wasEnabled) {
       this.mount()
       await this.refresh()
     } else if (!this.settingsEnabled && wasEnabled) {
       this.sidebar.unmount()
-      void setTrackerBadge(0)
+      void this.updateBadge(0)
     }
 
     if (this.settingsEnabled) {
@@ -273,11 +259,10 @@ export class ObjectTrackerController {
       const pendingIds = new Set(this.pendingReadMarkIds)
       this.pendingReadMarkIds.clear()
 
-      this.newCommitIds = new Set(
-        result.newCommits
-          .filter((commit) => !pendingIds.has(commit.objectId))
-          .map((commit) => commit.id),
+      const candidateCommits = result.newCommits.filter(
+        (commit) => !pendingIds.has(commit.objectId),
       )
+      this.newCommitIds = new Set(candidateCommits.map((commit) => commit.id))
 
       // Дотягиваем название и категорию: без категории в карточке серый placeholder.
       if (Object.keys(result.enrichedObjects).length > 0) {
@@ -296,8 +281,9 @@ export class ObjectTrackerController {
         await setTrackedObjects(this.objects)
       }
 
+      await this.notifyNewCommits(candidateCommits)
       await setCachedCommits(this.commitsByObject)
-      await setTrackerBadge(this.newCommitIds.size)
+      await this.updateBadge(this.newCommitIds.size)
 
       // Названия могли не сохраниться при добавлении — подтягиваем из истории.
       this.render()
@@ -499,8 +485,58 @@ export class ObjectTrackerController {
     this.readMarks = buildReadMarks(this.commitsByObject, this.readMarks)
     await setReadMarks(this.readMarks)
     this.newCommitIds = new Set()
-    await setTrackerBadge(0)
+    this.notifiedCommitIds.clear()
+    await setNotifiedCommitIds([])
+    await this.updateBadge(0)
     this.render()
+  }
+
+  /** Открывает вкладку «Мои объекты» (например, по клику на уведомление). */
+  public openTrackerPanel(): void {
+    if (!this.settingsEnabled) return
+    this.mount()
+    this.sidebar.activate()
+    void this.handleTabOpened()
+  }
+
+  private async notifyNewCommits(commits: readonly ObjectCommit[]): Promise<void> {
+    if (commits.length === 0) return
+    const payloads = buildTrackerNotificationPayloads(commits, this.objects)
+    if (payloads.length === 0) return
+
+    const newPayloads = payloads.filter((payload) => !this.notifiedCommitIds.has(payload.key))
+    if (newPayloads.length === 0) return
+
+    const toSend = selectNotificationsToSend({
+      payloads: newPayloads,
+      settings: this.notificationSettings,
+      notifiedKeys: this.notifiedCommitIds,
+      now: this.now(),
+    })
+    if (toSend.length > 0) {
+      try {
+        await this.sendMessage({
+          action: TRACKER_NOTIFY_COMMITS_ACTION,
+          commits: toSend,
+          locale: readNativeLocale(),
+        })
+      } catch (error: unknown) {
+        console.warn('[yamapper] object tracker notifications failed:', error)
+      }
+    }
+
+    for (const payload of payloads) {
+      this.notifiedCommitIds.add(payload.key)
+    }
+    await setNotifiedCommitIds(Array.from(this.notifiedCommitIds))
+  }
+
+  private async updateBadge(count: number): Promise<void> {
+    try {
+      await this.sendMessage({ action: TRACKER_SET_BADGE_ACTION, count })
+    } catch (error: unknown) {
+      console.warn('[yamapper] object tracker badge failed:', error)
+    }
   }
 
   private async handleTabOpened(): Promise<void> {
@@ -525,7 +561,7 @@ export class ObjectTrackerController {
       return
     }
 
-    const intervalMs = POLL_INTERVAL_MINUTES * 60 * 1000
+    const intervalMs = Math.max(1, this.notificationSettings.pollIntervalMinutes) * 60 * 1000
     this.timer = setInterval(() => {
       void this.refresh()
     }, intervalMs)
@@ -627,7 +663,10 @@ export class ObjectTrackerController {
     }
 
     const listener = (changes: Record<string, unknown>, area: string): void => {
-      const relevant = TRACKER_ENABLED_KEY in changes || TRACKER_OBJECTS_KEY in changes
+      const relevant =
+        TRACKER_ENABLED_KEY in changes ||
+        TRACKER_OBJECTS_KEY in changes ||
+        TRACKER_NOTIFICATION_SETTINGS_KEY in changes
       if (!relevant) {
         return
       }

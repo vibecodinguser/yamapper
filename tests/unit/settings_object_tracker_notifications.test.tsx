@@ -1,0 +1,82 @@
+// @vitest-environment happy-dom
+
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ObjectTrackerNotificationSettings } from '@/components/ObjectTrackerNotificationSettings'
+import { LocaleProvider } from '@/hooks/useLocale'
+import {
+  DEFAULT_TRACKER_NOTIFICATION_SETTINGS,
+  type TrackerNotificationSettings,
+} from '@/lib/object_tracker/notifications'
+
+type Controller = Parameters<typeof ObjectTrackerNotificationSettings>[0]['controller']
+
+const makeController = (
+  overrides: Partial<TrackerNotificationSettings> = {},
+): { controller: Controller; mocks: Record<string, ReturnType<typeof vi.fn>> } => {
+  const mocks = {
+    setEnabled: vi.fn(async () => {}),
+    setAction: vi.fn(async () => {}),
+    setPollInterval: vi.fn(async () => {}),
+    setQuietHours: vi.fn(async () => {}),
+  }
+  return {
+    controller: {
+      settings: { ...DEFAULT_TRACKER_NOTIFICATION_SETTINGS, ...overrides },
+      isLoaded: true,
+      permissionDenied: false,
+      ...mocks,
+    },
+    mocks,
+  }
+}
+
+afterEach(cleanup)
+
+describe('ObjectTrackerNotificationSettings', () => {
+  it('показывает выключенные уведомления и передаёт переключение', () => {
+    const { controller, mocks } = makeController()
+    render(<ObjectTrackerNotificationSettings controller={controller} />, {
+      wrapper: LocaleProvider,
+    })
+
+    const toggle = screen.getByRole('switch', { name: 'Уведомления о новых правках' })
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+
+    fireEvent.click(toggle)
+    expect(mocks.setEnabled).toHaveBeenCalledWith(true)
+  })
+
+  it('передаёт фильтр действий, интервал и тихие часы', () => {
+    const { controller, mocks } = makeController({
+      enabled: true,
+      quietHours: { enabled: true, start: '23:00', end: '08:00' },
+    })
+    render(<ObjectTrackerNotificationSettings controller={controller} />, {
+      wrapper: LocaleProvider,
+    })
+
+    expect(screen.getByText('Какие правки уведомлять')).toBeDefined()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Удаление' }))
+    expect(mocks.setAction).toHaveBeenCalledWith('deleted', false)
+
+    fireEvent.change(screen.getByLabelText('Интервал опроса'), { target: { value: '30' } })
+    expect(mocks.setPollInterval).toHaveBeenCalledWith(30)
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Тихие часы' }))
+    expect(mocks.setQuietHours).toHaveBeenCalledWith({ enabled: false })
+
+    fireEvent.change(screen.getByLabelText('С'), { target: { value: '22:00' } })
+    expect(mocks.setQuietHours).toHaveBeenCalledWith({ start: '22:00' })
+  })
+
+  it('показывает ошибку, если разрешение на уведомления не выдано', () => {
+    const { controller } = makeController()
+    render(
+      <ObjectTrackerNotificationSettings controller={{ ...controller, permissionDenied: true }} />,
+      { wrapper: LocaleProvider },
+    )
+
+    expect(screen.getByRole('alert').textContent).toBe('Браузер не выдал разрешение на уведомления')
+  })
+})

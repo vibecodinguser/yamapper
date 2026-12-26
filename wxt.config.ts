@@ -62,6 +62,7 @@ const baseManifest = {
     manifestHostPattern('n.maps.yandex.ru/*'),
     manifestHostPattern('nakarte.me/*'),
   ],
+  optional_permissions: ['notifications'],
   web_accessible_resources: [
     {
       resources: [

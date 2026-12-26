@@ -1,0 +1,144 @@
+import { SettingsToggleRow } from '@/components/SettingsToggleRow'
+import { useTranslate } from '@/hooks/useLocale'
+import type { ObjectTrackerNotificationsController } from '@/hooks/useObjectTrackerNotifications'
+import {
+  TRACKER_POLL_INTERVAL_OPTIONS,
+  type TrackerNotificationAction,
+} from '@/lib/object_tracker/notifications'
+
+const NOTIFICATION_ACTIONS: readonly TrackerNotificationAction[] = [
+  'created',
+  'modified',
+  'deleted',
+]
+
+type ObjectTrackerNotificationSettingsProps = {
+  controller: ObjectTrackerNotificationsController
+}
+
+export const ObjectTrackerNotificationSettings = ({
+  controller,
+}: ObjectTrackerNotificationSettingsProps) => {
+  const t = useTranslate()
+  const {
+    settings,
+    isLoaded,
+    permissionDenied,
+    setEnabled,
+    setAction,
+    setPollInterval,
+    setQuietHours,
+  } = controller
+
+  const actionLabel = (action: TrackerNotificationAction): string => {
+    switch (action) {
+      case 'created':
+        return t('settings.objectTrackerActionCreated')
+      case 'modified':
+        return t('settings.objectTrackerActionModified')
+      default:
+        return t('settings.objectTrackerActionDeleted')
+    }
+  }
+
+  return (
+    <div className="settings-tracker-notifications">
+      <SettingsToggleRow
+        id="settings-object-tracker-notifications"
+        variant="plain"
+        title={t('settings.objectTrackerNotifications')}
+        ariaLabel={t('settings.objectTrackerNotificationsAria')}
+        checked={settings.enabled}
+        disabled={!isLoaded}
+        onChange={(checked) => {
+          void setEnabled(checked)
+        }}
+      >
+        {permissionDenied ? (
+          <p className="settings-field-error" role="alert">
+            {t('settings.objectTrackerNotificationsDenied')}
+          </p>
+        ) : null}
+      </SettingsToggleRow>
+
+      <fieldset className="settings-field settings-tracker-actions" disabled={!isLoaded}>
+        <legend>{t('settings.objectTrackerActions')}</legend>
+        <div className="settings-tracker-actions-list">
+          {NOTIFICATION_ACTIONS.map((action) => (
+            <label key={action} className="settings-checkbox-label">
+              <input
+                type="checkbox"
+                checked={settings.actions[action]}
+                onChange={(event) => {
+                  void setAction(action, event.target.checked)
+                }}
+              />
+              {actionLabel(action)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="settings-field settings-tracker-row">
+        <label htmlFor="settings-object-tracker-poll-interval">
+          {t('settings.objectTrackerPollInterval')}
+        </label>
+        <select
+          id="settings-object-tracker-poll-interval"
+          value={settings.pollIntervalMinutes}
+          disabled={!isLoaded}
+          onChange={(event) => {
+            void setPollInterval(Number(event.target.value))
+          }}
+        >
+          {TRACKER_POLL_INTERVAL_OPTIONS.map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {t('settings.objectTrackerPollIntervalOption', { minutes })}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <SettingsToggleRow
+        id="settings-object-tracker-quiet-hours"
+        variant="plain"
+        title={t('settings.objectTrackerQuietHours')}
+        ariaLabel={t('settings.objectTrackerQuietHoursAria')}
+        checked={settings.quietHours.enabled}
+        disabled={!isLoaded}
+        onChange={(checked) => {
+          void setQuietHours({ enabled: checked })
+        }}
+      />
+
+      {settings.quietHours.enabled ? (
+        <div className="settings-field settings-tracker-quiet-times">
+          <label htmlFor="settings-object-tracker-quiet-start">
+            {t('settings.objectTrackerQuietHoursStart')}
+            <input
+              id="settings-object-tracker-quiet-start"
+              type="time"
+              value={settings.quietHours.start}
+              disabled={!isLoaded}
+              onChange={(event) => {
+                void setQuietHours({ start: event.target.value })
+              }}
+            />
+          </label>
+          <label htmlFor="settings-object-tracker-quiet-end">
+            {t('settings.objectTrackerQuietHoursEnd')}
+            <input
+              id="settings-object-tracker-quiet-end"
+              type="time"
+              value={settings.quietHours.end}
+              disabled={!isLoaded}
+              onChange={(event) => {
+                void setQuietHours({ end: event.target.value })
+              }}
+            />
+          </label>
+        </div>
+      ) : null}
+    </div>
+  )
+}

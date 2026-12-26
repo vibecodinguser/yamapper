@@ -31,15 +31,18 @@ import {
   handleNotesSelect,
   handleNotesStartDraw,
   handleNotesUploadIcon,
+  handleNotifyTrackerCommits,
   handleOpenNspdTarget,
   handlePointPicked,
   handleReloadEditor,
+  handleSetTrackerBadge,
   handleSetTrackerDate,
   handleStartPointPicking,
   handleUndoLastUpload,
   handleUpload,
   handleUploadNspdGeoJson,
   initNspdPermissionsBroadcast,
+  initTrackerNotificationClicks,
   initYandexPermissionsBroadcast,
   type MessageHandler,
   migrateLegacyNotesFolderOnStartup,
@@ -75,6 +78,10 @@ import {
 } from '@/lib/nspd/content_scripts'
 import { GET_NSPD_PERMISSIONS_ACTION } from '@/lib/nspd/permission_protocol'
 import {
+  TRACKER_NOTIFY_COMMITS_ACTION,
+  TRACKER_SET_BADGE_ACTION,
+} from '@/lib/object_tracker/protocol'
+import {
   CANCEL_POINT_PICKING_ACTION,
   POINT_PICKED_ACTION,
   START_POINT_PICKING_ACTION,
@@ -108,6 +115,8 @@ const messageHandlers: Record<string, MessageHandler> = {
   [NOTEBOOK_EXPORT_ACTION]: handleDownloadNotebookIndex,
   [GET_LAST_UPLOAD_BATCH_ACTION]: handleGetLastUploadBatch,
   [UNDO_LAST_UPLOAD_ACTION]: handleUndoLastUpload,
+  [TRACKER_SET_BADGE_ACTION]: handleSetTrackerBadge,
+  [TRACKER_NOTIFY_COMMITS_ACTION]: handleNotifyTrackerCommits,
   [NOTES_LOAD_ACTION]: handleNotesLoad,
   [NOTES_SAVE_NOTE_ACTION]: handleNotesSaveNote,
   [NOTES_DELETE_NOTE_ACTION]: handleNotesDeleteNote,
@@ -159,6 +168,7 @@ const initBackground = (): void => {
   initNspdContentScriptSync()
   initNspdPermissionsBroadcast()
   initYandexPermissionsBroadcast()
+  initTrackerNotificationClicks()
 
   const toolbarAction = getToolbarActionApi()
   if (toolbarAction) {

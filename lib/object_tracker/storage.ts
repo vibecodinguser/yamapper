@@ -1,5 +1,10 @@
 import { browser } from 'wxt/browser'
 import {
+  normalizeTrackerNotificationSettings,
+  TRACKER_NOTIFICATION_SETTINGS_KEY,
+  type TrackerNotificationSettings,
+} from './notifications'
+import {
   MAX_TRACKED_OBJECTS,
   type ObjectCommit,
   type TrackedObject,
@@ -11,6 +16,8 @@ export const TRACKER_ENABLED_KEY = 'object_tracker_enabled'
 export const TRACKER_OBJECTS_KEY = 'object_tracker_objects'
 const TRACKER_READ_MARKS_KEY = 'object_tracker_read_marks'
 const TRACKER_CACHED_COMMITS_KEY = 'object_tracker_cached_commits'
+const TRACKER_NOTIFIED_COMMITS_KEY = 'object_tracker_notified_commits'
+const MAX_NOTIFIED_COMMITS = 300
 
 /** id объекта в редакторе — числовая строка. */
 export const isValidObjectId = (value: string): boolean => /^\d{1,20}$/.test(value.trim())
@@ -80,6 +87,20 @@ export const setTrackedObjects = async (objects: readonly TrackedObject[]): Prom
   await browser.storage.sync.set({ [TRACKER_OBJECTS_KEY]: sanitizeTrackedObjects(objects) })
 }
 
+/** Настройки уведомлений и интервала опроса. */
+export const getTrackerNotificationSettings = async (): Promise<TrackerNotificationSettings> => {
+  const stored = await browser.storage.sync.get(TRACKER_NOTIFICATION_SETTINGS_KEY)
+  return normalizeTrackerNotificationSettings(stored[TRACKER_NOTIFICATION_SETTINGS_KEY])
+}
+
+export const setTrackerNotificationSettings = async (
+  settings: TrackerNotificationSettings,
+): Promise<void> => {
+  await browser.storage.sync.set({
+    [TRACKER_NOTIFICATION_SETTINGS_KEY]: normalizeTrackerNotificationSettings(settings),
+  })
+}
+
 /** Читает локальное состояние устройства: отметки прочтения и кэш истории. */
 export const getTrackerLocalState = async (): Promise<TrackerLocalState> => {
   const stored = await browser.storage.local.get([
@@ -118,6 +139,20 @@ export const setCachedCommits = async (cache: Record<string, ObjectCommit[]>): P
   await browser.storage.local.set({ [TRACKER_CACHED_COMMITS_KEY]: cache })
 }
 
+/** Ключи уже показанных уведомлений: не дают повторному опросу их дублировать. */
+export const getNotifiedCommitIds = async (): Promise<string[]> => {
+  const stored = await browser.storage.local.get(TRACKER_NOTIFIED_COMMITS_KEY)
+  const raw = stored[TRACKER_NOTIFIED_COMMITS_KEY]
+  if (!Array.isArray(raw)) return []
+  return raw.filter((item): item is string => typeof item === 'string').slice(-MAX_NOTIFIED_COMMITS)
+}
+
+export const setNotifiedCommitIds = async (keys: readonly string[]): Promise<void> => {
+  await browser.storage.local.set({
+    [TRACKER_NOTIFIED_COMMITS_KEY]: keys.slice(-MAX_NOTIFIED_COMMITS),
+  })
+}
+
 /** Удаляет локальные данные объекта при снятии с наблюдения. */
 export const forgetObjectLocalState = async (objectId: string): Promise<void> => {
   const state = await getTrackerLocalState()
@@ -128,8 +163,12 @@ export const forgetObjectLocalState = async (objectId: string): Promise<void> =>
   const cachedCommits = { ...state.cachedCommits }
   delete cachedCommits[objectId]
 
+  const notified = await getNotifiedCommitIds()
+  const prefix = `${objectId}:`
+
   await browser.storage.local.set({
     [TRACKER_READ_MARKS_KEY]: readMarks,
     [TRACKER_CACHED_COMMITS_KEY]: cachedCommits,
+    [TRACKER_NOTIFIED_COMMITS_KEY]: notified.filter((key) => !key.startsWith(prefix)),
   })
 }
