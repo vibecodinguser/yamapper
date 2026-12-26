@@ -30,6 +30,7 @@ import { GO_TO_BUTTON_HOVERED_CLASS } from '@/lib/go_to_styles'
 import { removeAllGoToToolbarButtons, shouldRemountGoToToolbar } from '@/lib/go_to_toolbar'
 import type { TranslateFn } from '@/lib/i18n'
 import type { Locale } from '@/lib/i18n/locale.types'
+import { closeNotebookExportPopup } from '@/lib/notebook_export/popup'
 import {
   destroyNotesPermissionOverlay,
   syncNotesPermissionOverlay,
@@ -40,6 +41,7 @@ import {
 } from '@/lib/nspd/permission_overlay'
 import { closePolygonUploadPopup, teardownPolygonUploadPopup } from '@/lib/polygon_upload_popup'
 import {
+  mountNotebookExportButtonView,
   mountNotesButtonView,
   mountNspdButtonView,
   mountPolygonUploadButtonView,
@@ -101,6 +103,7 @@ export class GoToToolbarController {
     this.removeMenu()
     teardownSplitView()
     teardownPolygonUploadPopup()
+    closeNotebookExportPopup()
     removeAllGoToToolbarButtons()
     destroyNotesPermissionOverlay()
     destroyNspdPermissionOverlay()
@@ -144,6 +147,7 @@ export class GoToToolbarController {
         e.stopPropagation()
         e.stopImmediatePropagation()
         closePolygonUploadPopup()
+        closeNotebookExportPopup()
         this.onOpenMenu()
       })
       serviceButton.addEventListener('mouseover', (e) => {
@@ -188,6 +192,8 @@ export class GoToToolbarController {
       this.removeNspdButton()
     }
 
+    this.mountNotebookExportButton()
+
     repairToolbarIcons()
   }
 
@@ -214,6 +220,13 @@ export class GoToToolbarController {
 
   public mountNspdButton(): void {
     mountNspdButtonView({
+      getTranslator: this.getTranslator,
+      onHideMenu: this.onHideMenu,
+    })
+  }
+
+  public mountNotebookExportButton(): void {
+    mountNotebookExportButtonView({
       getTranslator: this.getTranslator,
       onHideMenu: this.onHideMenu,
     })

@@ -1,6 +1,7 @@
 import {
   BUTTON_ANCHOR_SELECTORS,
   type GoToToolbarController,
+  getNotebookExportButton,
   getNotesButton,
   getPolygonUploadButton,
   getSplitButton,
@@ -42,6 +43,11 @@ export class GoToToolbarMountManager {
     const notesButton = getNotesButton()
     if (notesButton) {
       notesButton.setAttribute('aria-label', this.contentTranslator('map.notes'))
+    }
+    const exportButton = getNotebookExportButton()
+    if (exportButton) {
+      exportButton.setAttribute('aria-label', this.contentTranslator('map.exportNotebook'))
+      exportButton.title = this.contentTranslator('map.exportNotebook')
     }
   }
 

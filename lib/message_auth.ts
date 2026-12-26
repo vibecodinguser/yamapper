@@ -16,6 +16,7 @@ const TRUSTED_EXTENSION_PAGE_PATHS = [
   '/panel.html',
   '/polygon-upload.html',
   '/notes-panel.html',
+  '/notebook-export.html',
 ] as const
 
 const getExtensionPageUrl = (path: (typeof TRUSTED_EXTENSION_PAGE_PATHS)[number]): string => {

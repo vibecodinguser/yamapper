@@ -131,9 +131,33 @@ export type Messages = {
     splitView: string
     uploadPolygons: string
     uploadPolygonsTooltip: string
+    exportNotebook: string
+    exportNotebookTooltip: string
     notes: string
     openNspd: string
     externalGeoservices: string
+  }
+  notebookExport: {
+    title: string
+    selectedObject: string
+    summary: string
+    loading: string
+    empty: string
+    notFound: string
+    loadError: string
+    authRequired: string
+    permissionRequired: string
+    login: string
+    loggingIn: string
+    exportGeoJson: string
+    exportKml: string
+    exportGpx: string
+    copyCoordinates: string
+    copySuccess: string
+    copyError: string
+    exported: string
+    objectNotFound: string
+    menuExportObject: string
   }
   goToSources: {
     Rosreestr: string

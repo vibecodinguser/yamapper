@@ -2,6 +2,7 @@
  * Изолированные фабрики и обработчики вспомогательных кнопок тулбара (Сплит, Полигоны, Заметки).
  */
 import {
+  getNotebookExportButton,
   getNotesButton,
   getNspdButton,
   getPolygonUploadButton,
@@ -16,6 +17,9 @@ import { createSplitViewButton } from '@/lib/go_to_split_button'
 import { toggleSplitView } from '@/lib/go_to_split_view'
 import { GO_TO_BUTTON_HOVERED_CLASS } from '@/lib/go_to_styles'
 import type { TranslateFn } from '@/lib/i18n'
+import { createNotebookExportButton } from '@/lib/notebook_export/button'
+import { closeNotebookExportPopup, toggleNotebookExportPopup } from '@/lib/notebook_export/popup'
+import { readNotebookTargetDateIso } from '@/lib/notebook_trace_targets'
 import { createNotesButton } from '@/lib/notes_button'
 import { notifyOpenNotesPanel, notifyToggleNotesPanel } from '@/lib/notes_panel/events'
 import { syncNotesPermissionOverlay } from '@/lib/notes_permission/overlay'
@@ -51,6 +55,7 @@ export const mountSplitButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
         e.stopPropagation()
         onHideMenu()
         closePolygonUploadPopup()
+        closeNotebookExportPopup()
         toggleSplitView()
       })
       created.addEventListener('mouseover', (e) => {
@@ -76,6 +81,7 @@ export const mountSplitButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
       e.stopPropagation()
       onHideMenu()
       closePolygonUploadPopup()
+      closeNotebookExportPopup()
       toggleSplitView()
     })
   }
@@ -107,6 +113,7 @@ export const mountPolygonUploadButtonView = ({
       e.stopPropagation()
       e.stopImmediatePropagation()
       onHideMenu()
+      closeNotebookExportPopup()
       togglePolygonUploadPopup(button)
     })
     button.addEventListener('mouseover', (e) => {
@@ -143,6 +150,7 @@ export const mountNotesButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
       e.stopImmediatePropagation()
       onHideMenu()
       closePolygonUploadPopup()
+      closeNotebookExportPopup()
       notifyToggleNotesPanel()
     })
     button.addEventListener('mouseover', (e) => {
@@ -188,6 +196,7 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
   const openNspdMap = (): void => {
     onHideMenu()
     closePolygonUploadPopup()
+    closeNotebookExportPopup()
 
     const nspdUrl =
       buildNspdMapUrl(window.location.href) ??
@@ -234,4 +243,51 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
     getLabel: () => getTranslator()('map.openNspd'),
     onResolved: openNspdMap,
   })
+}
+
+export const mountNotebookExportButtonView = ({
+  getTranslator,
+  onHideMenu,
+}: ToolbarActionContext): void => {
+  const insertAfter =
+    getNspdButton() ??
+    getNotesButton() ??
+    getPolygonUploadButton() ??
+    getSplitButton() ??
+    getServiceButton()
+  if (!insertAfter) return
+
+  const existingButton = getNotebookExportButton()
+  if (existingButton && existingButton.previousElementSibling !== insertAfter) {
+    closeNotebookExportPopup()
+    existingButton.remove()
+  }
+
+  if (!getNotebookExportButton()) {
+    const label = getTranslator()('map.exportNotebook')
+    const button = createNotebookExportButton(label)
+    button.title = label
+    insertAfter.insertAdjacentElement('afterend', button)
+
+    button.addEventListener('click', (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      e.stopImmediatePropagation()
+      onHideMenu()
+      closePolygonUploadPopup()
+      toggleNotebookExportPopup(button, { date: readNotebookTargetDateIso(document) })
+    })
+    button.addEventListener('mouseover', (e) => {
+      if (isToolbarButtonHoverTarget(button, e.target)) {
+        button.classList.add(GO_TO_BUTTON_HOVERED_CLASS)
+        showGoToTooltip(getTranslator()('map.exportNotebookTooltip'), button, 'top')
+      }
+    })
+    button.addEventListener('mouseout', (e) => {
+      if (isToolbarButtonHoverTarget(button, e.target)) {
+        button.classList.remove(GO_TO_BUTTON_HOVERED_CLASS)
+        hideGoToTooltip()
+      }
+    })
+  }
 }

@@ -8,6 +8,7 @@ import {
   handleCancelPointPicking,
   handleCenterMap,
   handleCloseCurrentTab,
+  handleDownloadNotebookIndex,
   handleEnsureAuth,
   handleGetAuth,
   handleGetNspdPermissions,
@@ -49,6 +50,7 @@ import {
 import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
 import { removeLegacyLocaleSetting } from '@/lib/i18n'
 import type { RuntimeMessageSender } from '@/lib/message_auth'
+import { NOTEBOOK_EXPORT_ACTION } from '@/lib/notebook_export/protocol'
 import {
   NOTES_DELETE_GROUP_ACTION,
   NOTES_DELETE_NOTE_ACTION,
@@ -100,6 +102,7 @@ const messageHandlers: Record<string, MessageHandler> = {
   [GET_NSPD_PERMISSIONS_ACTION]: handleGetNspdPermissions,
   listOccupiedDates: handleListOccupiedDates,
   uploadProcessedFiles: handleUpload,
+  [NOTEBOOK_EXPORT_ACTION]: handleDownloadNotebookIndex,
   [NOTES_LOAD_ACTION]: handleNotesLoad,
   [NOTES_SAVE_NOTE_ACTION]: handleNotesSaveNote,
   [NOTES_DELETE_NOTE_ACTION]: handleNotesDeleteNote,

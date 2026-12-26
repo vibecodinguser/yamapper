@@ -3,6 +3,7 @@
  */
 export * from '@/lib/background/auth_handlers'
 export * from '@/lib/background/message_router'
+export * from '@/lib/background/notebook_export_service'
 export * from '@/lib/background/notes_handlers'
 export * from '@/lib/background/nspd_handlers'
 export * from '@/lib/background/nspd_permissions'
