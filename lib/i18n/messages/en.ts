@@ -108,6 +108,8 @@ export const enMessages = {
     objectTrackerActionCreated: 'Creation',
     objectTrackerActionModified: 'Editing',
     objectTrackerActionDeleted: 'Deletion',
+    objectTrackerActionOn: 'On',
+    objectTrackerActionOff: 'Off',
     objectTrackerPollInterval: 'Polling interval',
     objectTrackerPollIntervalOption: 'Every {minutes} min',
     objectTrackerQuietHours: 'Quiet hours',

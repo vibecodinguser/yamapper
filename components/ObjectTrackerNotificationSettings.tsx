@@ -12,6 +12,9 @@ const NOTIFICATION_ACTIONS: readonly TrackerNotificationAction[] = [
   'deleted',
 ]
 
+const ACTION_TOGGLE_CLASS =
+  'nk-select nk-select_theme_islands nk-select_size_m nk-feedback-filters-task-types-selector nk-feedback-filters-view__task-types-selector settings-tracker-action-toggle'
+
 type ObjectTrackerNotificationSettingsProps = {
   controller: ObjectTrackerNotificationsController
 }
@@ -64,18 +67,32 @@ export const ObjectTrackerNotificationSettings = ({
       <fieldset className="settings-field settings-tracker-actions" disabled={!isLoaded}>
         <legend>{t('settings.objectTrackerActions')}</legend>
         <div className="settings-tracker-actions-list">
-          {NOTIFICATION_ACTIONS.map((action) => (
-            <label key={action} className="settings-checkbox-label">
-              <input
-                type="checkbox"
-                checked={settings.actions[action]}
-                onChange={(event) => {
-                  void setAction(action, event.target.checked)
+          {NOTIFICATION_ACTIONS.map((action) => {
+            const active = settings.actions[action]
+            const label = actionLabel(action)
+            const stateLabel = active
+              ? t('settings.objectTrackerActionOn')
+              : t('settings.objectTrackerActionOff')
+            return (
+              <button
+                key={action}
+                type="button"
+                className={ACTION_TOGGLE_CLASS}
+                aria-pressed={active}
+                aria-label={`${label}: ${stateLabel}`}
+                title={`${label}: ${stateLabel}`}
+                disabled={!isLoaded}
+                onClick={() => {
+                  void setAction(action, !active)
                 }}
-              />
-              {actionLabel(action)}
-            </label>
-          ))}
+              >
+                <span className="nk-button__text nk-select__text settings-tracker-action-toggle-text">
+                  <span className="settings-tracker-action-toggle-label">{label}</span>
+                  <span className="settings-tracker-action-toggle-state">{stateLabel}</span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       </fieldset>
 

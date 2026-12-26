@@ -57,7 +57,11 @@ describe('ObjectTrackerNotificationSettings', () => {
     })
 
     expect(screen.getByText('Какие правки уведомлять')).toBeDefined()
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Удаление' }))
+    const deletedButton = screen.getByRole('button', { name: 'Удаление: Вкл.' })
+    expect(deletedButton.classList.contains('nk-select')).toBe(true)
+    expect(deletedButton.classList.contains('nk-feedback-filters-task-types-selector')).toBe(true)
+    expect(deletedButton.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(deletedButton)
     expect(mocks.setAction).toHaveBeenCalledWith('deleted', false)
 
     fireEvent.change(screen.getByLabelText('Интервал опроса'), { target: { value: '30' } })

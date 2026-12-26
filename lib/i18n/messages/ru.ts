@@ -108,6 +108,8 @@ export const ruMessages = {
     objectTrackerActionCreated: 'Создание',
     objectTrackerActionModified: 'Редактирование',
     objectTrackerActionDeleted: 'Удаление',
+    objectTrackerActionOn: 'Вкл.',
+    objectTrackerActionOff: 'Выкл.',
     objectTrackerPollInterval: 'Интервал опроса',
     objectTrackerPollIntervalOption: 'Каждые {minutes} мин',
     objectTrackerQuietHours: 'Тихие часы',

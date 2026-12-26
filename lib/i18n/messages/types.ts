@@ -136,6 +136,8 @@ export type Messages = {
     objectTrackerActionCreated: string
     objectTrackerActionModified: string
     objectTrackerActionDeleted: string
+    objectTrackerActionOn: string
+    objectTrackerActionOff: string
     objectTrackerPollInterval: string
     objectTrackerPollIntervalOption: string
     objectTrackerQuietHours: string
