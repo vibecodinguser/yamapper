@@ -82,9 +82,10 @@ afterEach(() => {
 })
 
 describe('AreaMeasureController', () => {
-  it('рисует на кнопке контур с подписью m²', () => {
+  it('рисует на кнопке подпись m²', () => {
     expect(AREA_MEASURE_BUTTON_ICON_SVG).toContain('viewBox="0 0 22 22"')
     expect(AREA_MEASURE_BUTTON_ICON_SVG).toContain('>m²</text>')
+    expect(AREA_MEASURE_BUTTON_ICON_SVG).not.toContain('<path')
   })
 
   it('ставит кнопку над нативной линейкой и переключает режим', () => {
