@@ -79,8 +79,10 @@ export const ObjectTrackerNotificationSettings = ({
         ) : null}
       </SettingsToggleRow>
 
-      <fieldset className="settings-field settings-tracker-actions" disabled={!isLoaded}>
-        <legend>{t('settings.objectTrackerActions')}</legend>
+      <fieldset
+        className="settings-tracker-actions"
+        aria-label={t('settings.objectTrackerActions')}
+      >
         <div className="settings-tracker-actions-list nk-feedback-filters-view__filter-row nk-feedback-filters-view__task-types-filter">
           {NOTIFICATION_ACTIONS.map((action) => {
             const active = settings.actions[action]
@@ -92,6 +94,7 @@ export const ObjectTrackerNotificationSettings = ({
               <span key={action} className={ACTION_SELECT_CLASS}>
                 <button
                   type="button"
+                  data-action={action}
                   className={
                     active ? `${ACTION_BUTTON_CLASS} nk-button_checked` : ACTION_BUTTON_CLASS
                   }

@@ -722,13 +722,6 @@ body {
   border: 0;
 }
 
-.settings-tracker-actions legend {
-  margin: 0;
-  padding: 0;
-  font-size: var(--text-xs);
-  color: var(--muted-foreground);
-}
-
 .settings-tracker-actions-list {
   display: flex;
   flex-flow: row nowrap;
@@ -794,6 +787,18 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.settings-tracker-action-toggle[data-action='created'] .settings-tracker-action-toggle-icon {
+  color: var(--success);
+}
+
+.settings-tracker-action-toggle[data-action='modified'] .settings-tracker-action-toggle-icon {
+  color: var(--link);
+}
+
+.settings-tracker-action-toggle[data-action='deleted'] .settings-tracker-action-toggle-icon {
+  color: var(--error);
 }
 
 .settings-tracker-action-toggle-icon svg {
