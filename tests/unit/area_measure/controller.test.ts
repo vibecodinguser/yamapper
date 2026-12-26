@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  AREA_MEASURE_BUTTON_ICON_SVG,
   AREA_MEASURE_BUTTON_ID,
   AREA_MEASURE_RESULT_ID,
   AreaMeasureController,
@@ -81,6 +82,11 @@ afterEach(() => {
 })
 
 describe('AreaMeasureController', () => {
+  it('рисует на кнопке контур с подписью m²', () => {
+    expect(AREA_MEASURE_BUTTON_ICON_SVG).toContain('viewBox="0 0 22 22"')
+    expect(AREA_MEASURE_BUTTON_ICON_SVG).toContain('>m²</text>')
+  })
+
   it('ставит кнопку над нативной линейкой и переключает режим', () => {
     const native = mountRuler()
     const controller = createController()

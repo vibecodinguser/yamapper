@@ -11,8 +11,13 @@ import { parseStaticSvg } from '@/lib/parse_static_svg'
 
 export const AREA_MEASURE_BUTTON_ID = 'yamapper-area-measure-button'
 
+/**
+ * Контур участка с подписью `m²` внутри: так назначение кнопки читается сразу,
+ * без наведения. Подпись — `<text>` в системном шрифте без засечек, чтобы
+ * оставаться чёткой при размере иконки 22×22.
+ */
 export const AREA_MEASURE_BUTTON_ICON_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><path fill-rule="evenodd" d="M4 6.7 9 3l8 2.5 1.5 9.3L10 19l-7-4.5zm1.4 1L4.5 13.7l5.3 3.7 7.1-3.3-1.6-7.4L9 4.6z"/></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><path fill-rule="evenodd" d="M3 5.5 8 2.5l11 2.5.5 11.5L9 20l-6.5-5zM4.8 6.5l-.5 8.2 5 3.5 7.5-2.7-.5-9.3L8.4 4.3z"/><text x="11" y="14.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7" font-weight="500" fill="currentColor">m²</text></svg>'
 
 const BUTTON_CLASSES = [
   'yamapper-area-measure-btn',
