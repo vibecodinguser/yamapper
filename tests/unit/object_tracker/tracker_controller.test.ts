@@ -208,7 +208,7 @@ describe('object_tracker: контроллер', () => {
 
   it('отклоняет добавление сверх лимита', async () => {
     await setTrackerEnabled(true)
-    const objects = Array.from({ length: 30 }, (_, index) => ({
+    const objects = Array.from({ length: MAX_TRACKED_OBJECTS }, (_, index) => ({
       id: String(index + 1),
       title: '',
       addedAt: 0,

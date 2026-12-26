@@ -67,4 +67,4 @@ export interface TrackerLocalState {
 
 /** Период фонового опроса истории: 3 часа. */
 export const POLL_INTERVAL_MINUTES = 180
-export const MAX_TRACKED_OBJECTS = 30
+export const MAX_TRACKED_OBJECTS = 50

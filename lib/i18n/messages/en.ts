@@ -315,7 +315,7 @@ export const enMessages = {
     menuUntrack: 'Stop watching',
     menuLimit: 'Watching limit reached',
     errorDuplicate: 'The object is already in “My objects”',
-    errorLimit: 'Tracking limit reached: no more than 30 objects',
+    errorLimit: 'Tracking limit reached: no more than 50 objects',
     errorInvalidId: 'Could not determine the object id',
     errorUnknown: 'Could not add the object to “My objects”',
     errorUntrack: 'Could not remove the object from “My objects”',
