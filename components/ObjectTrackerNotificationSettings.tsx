@@ -1,3 +1,4 @@
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { SettingsToggleRow } from '@/components/SettingsToggleRow'
 import { useTranslate } from '@/hooks/useLocale'
 import type { ObjectTrackerNotificationsController } from '@/hooks/useObjectTrackerNotifications'
@@ -32,6 +33,17 @@ export const ObjectTrackerNotificationSettings = ({
     setPollInterval,
     setQuietHours,
   } = controller
+
+  const actionIcon = (action: TrackerNotificationAction) => {
+    switch (action) {
+      case 'created':
+        return <Plus size={16} aria-hidden />
+      case 'modified':
+        return <Pencil size={16} aria-hidden />
+      default:
+        return <Trash2 size={16} aria-hidden />
+    }
+  }
 
   const actionLabel = (action: TrackerNotificationAction): string => {
     switch (action) {
@@ -86,9 +98,8 @@ export const ObjectTrackerNotificationSettings = ({
                   void setAction(action, !active)
                 }}
               >
-                <span className="nk-button__text nk-select__text settings-tracker-action-toggle-text">
-                  <span className="settings-tracker-action-toggle-label">{label}</span>
-                  <span className="settings-tracker-action-toggle-state">{stateLabel}</span>
+                <span className="nk-button__text nk-select__text settings-tracker-action-toggle-icon">
+                  {actionIcon(action)}
                 </span>
               </button>
             )

@@ -61,6 +61,8 @@ describe('ObjectTrackerNotificationSettings', () => {
     expect(deletedButton.classList.contains('nk-select')).toBe(true)
     expect(deletedButton.classList.contains('nk-feedback-filters-task-types-selector')).toBe(true)
     expect(deletedButton.getAttribute('aria-pressed')).toBe('true')
+    expect(deletedButton.querySelector('svg')).not.toBeNull()
+    expect(screen.getAllByRole('button', { name: /: Вкл\.|: Выкл\./ })).toHaveLength(3)
     fireEvent.click(deletedButton)
     expect(mocks.setAction).toHaveBeenCalledWith('deleted', false)
 
