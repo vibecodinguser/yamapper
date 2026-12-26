@@ -29,7 +29,12 @@ import {
   unwrapAreaMap,
 } from './geometry'
 import { createAreaMeasureOverlay } from './overlay'
-import { hideAreaMeasureMessage, removeAreaMeasureMessage, showAreaMeasureMessage } from './ui'
+import {
+  ensureAreaMeasureStyles,
+  hideAreaMeasureMessage,
+  removeAreaMeasureMessage,
+  showAreaMeasureMessage,
+} from './ui'
 
 type AreaMeasureControllerOptions = {
   getTranslator: () => TranslateFn
@@ -102,6 +107,7 @@ export class AreaMeasureController {
   /** Подписывается на активности редактора и следит за кнопкой в DOM. */
   public start(): () => void {
     this.stop()
+    ensureAreaMeasureStyles()
     this.cleanupHook = installActivityHook(
       {
         onStart: (activity) => {

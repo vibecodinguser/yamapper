@@ -5,9 +5,14 @@ export const AREA_MEASURE_RESULT_ID = 'yamapper-area-measure-result'
 export const AREA_MEASURE_STYLE_ID = 'yamapper-area-measure-style'
 export const AREA_MEASURE_CSS = areaMeasureCss
 
+export const ensureAreaMeasureStyles = (): void => {
+  if (typeof document === 'undefined') return
+  ensureInjectedStyle(AREA_MEASURE_STYLE_ID, areaMeasureCss)
+}
+
 const ensureResultElement = (): HTMLElement | null => {
   if (typeof document === 'undefined') return null
-  ensureInjectedStyle(AREA_MEASURE_STYLE_ID, areaMeasureCss)
+  ensureAreaMeasureStyles()
   const existing = document.getElementById(AREA_MEASURE_RESULT_ID)
   if (existing) return existing
   if (!document.body) return null

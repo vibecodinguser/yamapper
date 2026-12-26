@@ -100,8 +100,10 @@ export const ensureAreaMeasureButton = ({
     })
   }
 
-  if (button.parentElement !== parent || button.nextElementSibling !== anchor) {
-    parent.insertBefore(button, anchor)
+  // Список левых контролов карты — flex column-reverse, поэтому визуально
+  // «над линейкой» значит сразу после неё в DOM.
+  if (button.parentElement !== parent || button.previousElementSibling !== anchor) {
+    parent.insertBefore(button, anchor.nextSibling)
   }
   return button
 }

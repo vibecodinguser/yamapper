@@ -95,7 +95,8 @@ describe('AreaMeasureController', () => {
 
     const button = document.getElementById(AREA_MEASURE_BUTTON_ID)
     expect(button).not.toBeNull()
-    expect(native.previousElementSibling).toBe(button)
+    // В списке column-reverse «над линейкой» — сразу после неё в DOM.
+    expect(native.nextElementSibling).toBe(button)
     expect(button?.classList.contains('nk-button_theme_air')).toBe(true)
     expect(button?.classList.contains('nk-button_size_xl')).toBe(true)
 
