@@ -59,6 +59,13 @@ export const enMessages = {
     authDiskRequired:
       'Yandex.Disk access is required for upload. Allow write access in the Yandex ID window',
     sessionExpired: 'Session expired. Retry the upload to sign in again',
+    previewLoading: 'Calculating preview…',
+    previewError: 'Failed to parse file',
+    previewSummary: 'Objects: {objects}, vertices: {vertices} · {size}',
+    previewOverLimitFile: 'Objects with more than {limit} vertices: {count}',
+    previewOverLimitItem: '{name} — vertices: {vertices}',
+    selectedFilesAria: 'Selected files',
+    selectedFilesTitle: 'Files ({count})',
   },
   settings: {
     title: 'YaMapper settings',

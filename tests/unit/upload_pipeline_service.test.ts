@@ -4,6 +4,7 @@ import {
   executeUploadPipeline,
   type UploadPipelineDependencies,
 } from '@/lib/upload_pipeline_service'
+import { setPreviewConversion } from '@/lib/upload_preview_cache'
 
 describe('UploadPipelineService (TDD)', () => {
   const dummyFile = {
@@ -123,6 +124,41 @@ describe('UploadPipelineService (TDD)', () => {
       processed: Array<{ name: string }>
     }
     expect(uploadInput.processed.map((item) => item.name)).toEqual(['test.geojson'])
+  })
+
+  it('переиспользует результат предпросмотра и не читает файл повторно', async () => {
+    const cachedResult = {
+      paths: { object: [[37.6, 55.7]] },
+      points: { object: { coords: [37.6, 55.7] as [number, number], desc: 'Из кэша' } },
+      metadata: [],
+    }
+    const arrayBuffer = vi.fn(async () => {
+      throw new Error('файл не должен читаться повторно')
+    })
+    const cachedFile = { name: 'cached.geojson', arrayBuffer } as unknown as File
+    setPreviewConversion(cachedFile, cachedResult)
+    const uploadProcessedFiles = vi.fn().mockResolvedValue({ ok: true, logs: [] })
+    const mockDeps: UploadPipelineDependencies = {
+      ensureAuth: vi.fn().mockResolvedValue({ ok: true }),
+      uploadProcessedFiles,
+      invalidateCache: vi.fn(),
+      triggerReload: vi.fn().mockResolvedValue(undefined),
+      getReloadPreference: vi.fn().mockResolvedValue(false),
+      t: mockTranslate,
+    }
+
+    const result = await executeUploadPipeline({
+      files: [cachedFile],
+      rawDate: '20-10-2026',
+      deps: mockDeps,
+    })
+
+    expect(result.ok).toBe(true)
+    expect(arrayBuffer).not.toHaveBeenCalled()
+    const uploadInput = uploadProcessedFiles.mock.calls[0]?.[0] as {
+      processed: Array<{ result: unknown }>
+    }
+    expect(uploadInput.processed[0]?.result).toBe(cachedResult)
   })
 
   it('останавливается при отмене до начала конвертации', async () => {

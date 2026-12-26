@@ -31,17 +31,15 @@ export const UploadActions = ({
         >
           {t('upload.cancelUpload')}
         </button>
-      ) : (
+      ) : hasFiles ? (
         <>
-          {hasFiles ? (
-            <button
-              type="submit"
-              className="submit-btn--inline upload-submit-btn"
-              disabled={hasInvalidFiles || !isDateValid}
-            >
-              {uploadButtonText}
-            </button>
-          ) : null}
+          <button
+            type="submit"
+            className="submit-btn--inline upload-submit-btn"
+            disabled={hasInvalidFiles || !isDateValid}
+          >
+            {uploadButtonText}
+          </button>
           <button
             type="button"
             className="submit-btn--outline upload-clear-btn"
@@ -50,7 +48,7 @@ export const UploadActions = ({
             {t('upload.clearFiles')}
           </button>
         </>
-      )}
+      ) : null}
     </div>
   )
 }

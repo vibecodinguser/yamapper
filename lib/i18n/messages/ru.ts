@@ -58,6 +58,13 @@ export const ruMessages = {
     saveError: 'Ошибка сохранения',
     authDiskRequired: 'Для загрузки нужен доступ к Яндекс.Диску. Разрешите запись в окне Яндекс ID',
     sessionExpired: 'Сессия истекла. Повторите загрузку для повторного входа',
+    previewLoading: 'Расчёт предпросмотра…',
+    previewError: 'Не удалось разобрать файл',
+    previewSummary: 'Объектов: {objects}, вершин: {vertices} · {size}',
+    previewOverLimitFile: 'Объектов с числом вершин больше {limit}: {count}',
+    previewOverLimitItem: '{name} — вершин: {vertices}',
+    selectedFilesAria: 'Выбранные файлы',
+    selectedFilesTitle: 'Файлы ({count})',
   },
   settings: {
     title: 'Настройки YaMapper',

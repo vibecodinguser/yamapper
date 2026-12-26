@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
-import { extractFeatureName } from '@/lib/geo_converters/feature_names'
+import { collectIgnoredAttributeKeys, extractFeatureName } from '@/lib/geo_converters/feature_names'
 import { addFeatureToOutput, extractPaths } from '@/lib/geometry'
 import type { ProcessResult } from '@/lib/nmap_index'
 import { createNmapOutputTemplate } from '@/lib/nmap_index'
@@ -10,12 +10,14 @@ const processGeometry = ({
   description,
   metadata,
   featureName,
+  ignoredAttributeKeys,
 }: {
   output: ProcessResult
   geom: Geometry | null | undefined
   description: string
   metadata: string[]
   featureName?: string
+  ignoredAttributeKeys: string[]
 }): void => {
   if (geom) {
     const paths = extractPaths(geom)
@@ -25,6 +27,8 @@ const processGeometry = ({
           metadata.push(featureName)
         }
       }
+
+      countIgnoredAttributes(output, ignoredAttributeKeys)
 
       let descriptionForFeature = description
       if (featureName !== undefined) {
@@ -38,6 +42,17 @@ const processGeometry = ({
         description: descriptionForFeature,
       })
     }
+  }
+}
+
+const countIgnoredAttributes = (output: ProcessResult, keys: string[]): void => {
+  if (keys.length === 0) return
+  if (!output.ignoredAttributes) {
+    output.ignoredAttributes = {}
+  }
+  const counts = output.ignoredAttributes
+  for (const key of keys) {
+    counts[key] = (counts[key] ?? 0) + 1
   }
 }
 
@@ -59,6 +74,7 @@ const processFeature = ({
     description: fileDesc,
     metadata,
     featureName,
+    ignoredAttributeKeys: collectIgnoredAttributeKeys(feature.properties),
   })
 }
 
@@ -70,7 +86,11 @@ export const processGeoJsonData = ({
   data: FeatureCollection | Feature
   fileDesc: string
 }): ProcessResult => {
-  const output: ProcessResult = { ...createNmapOutputTemplate(), metadata: [] }
+  const output: ProcessResult = {
+    ...createNmapOutputTemplate(),
+    metadata: [],
+    ignoredAttributes: {},
+  }
 
   if (data.type === 'Feature') {
     processFeature({ feature: data, fileDesc, metadata: output.metadata, output })

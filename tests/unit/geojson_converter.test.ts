@@ -80,6 +80,30 @@ describe('processFile: GeoJSON', () => {
     expect(Object.values(result.points)).toHaveLength(1)
   })
 
+  it('собирает атрибуты, которые не переносятся в Блокнот', async () => {
+    const buffer = new TextEncoder().encode(
+      JSON.stringify({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [37.6, 55.7] },
+            properties: { name: 'Парк', source: 'nspd', layer: 1, empty: '   ' },
+          },
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [37.7, 55.8] },
+            properties: { title: 'Сквер', source: 'osm', empty: '' },
+          },
+        ],
+      }),
+    ).buffer
+
+    const result = await processFile({ name: 'attributes.geojson', buffer })
+
+    expect(result.ignoredAttributes).toEqual({ source: 2, layer: 1 })
+  })
+
   it('отклоняет GeoJSON с crs', async () => {
     await expectGeoJsonProcessingError(
       () =>

@@ -8,6 +8,7 @@ import { UploadStatusMessage } from '@/components/UploadStatusMessage'
 import type { UploadStatus } from '@/hooks/useFileUpload'
 import { useTranslate } from '@/hooks/useLocale'
 import { usePolygonSelection } from '@/hooks/usePolygonSelection'
+import { useUploadPreview } from '@/hooks/useUploadPreview'
 import { formatDateDisplay, isValidDisplayDate } from '@/lib/date_format'
 import { requireAuthBeforeAction } from '@/lib/require_auth'
 
@@ -42,10 +43,11 @@ function getUploadButtonText(
 function getUploadStatusMessage(
   isUploading: boolean,
   uploadStatus: UploadStatus | null,
+  hiddenFileNames: string[],
 ): ReactNode {
   let message: ReactNode = null
   if (!isUploading && uploadStatus) {
-    message = <UploadStatusMessage status={uploadStatus} />
+    message = <UploadStatusMessage status={uploadStatus} hiddenFileNames={hiddenFileNames} />
   }
   return message
 }
@@ -89,6 +91,8 @@ export const PoligonTab = ({
     onFilesAdded: handleFilesAdded,
   })
 
+  const { previews } = useUploadPreview(selectedFiles)
+
   const isDateValid = isValidDisplayDate(polygonDate)
   const showProgressUi = hasUploadSession || isUploading || uploadStatus !== null
   const uploadButtonText = getUploadButtonText(
@@ -96,7 +100,11 @@ export const PoligonTab = ({
     uploadStatus?.level === 'error' && hasFiles,
     t,
   )
-  const uploadStatusMessage = getUploadStatusMessage(isUploading, uploadStatus)
+  const uploadStatusMessage = getUploadStatusMessage(
+    isUploading,
+    uploadStatus,
+    selectedFiles.map((entry) => entry.file.name),
+  )
   let progressCurrentText: string | null = null
   if (isUploading) {
     if (currentFileName) {
@@ -191,6 +199,8 @@ export const PoligonTab = ({
 
         <PolygonUploadDropzone
           selectedFiles={selectedFiles}
+          previews={previews}
+          uploadStatus={uploadStatus}
           selectionNotice={selectionNotice}
           isUploading={isUploading}
           inputRef={inputRef}
@@ -200,7 +210,7 @@ export const PoligonTab = ({
           onRemoveFile={handleRemoveFile}
         />
 
-        {hasFiles || isUploading || uploadStatus !== null ? (
+        {hasFiles || isUploading ? (
           <UploadActions
             isUploading={isUploading}
             hasFiles={hasFiles}

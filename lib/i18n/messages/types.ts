@@ -62,6 +62,13 @@ export type Messages = {
     saveError: string
     authDiskRequired: string
     sessionExpired: string
+    previewLoading: string
+    previewError: string
+    previewSummary: string
+    previewOverLimitFile: string
+    previewOverLimitItem: string
+    selectedFilesAria: string
+    selectedFilesTitle: string
   }
   settings: {
     title: string

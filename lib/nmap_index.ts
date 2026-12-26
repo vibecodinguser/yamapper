@@ -12,6 +12,11 @@ export type NmapIndex = {
 
 export type ProcessResult = NmapIndex & {
   metadata: string[]
+  /**
+   * Атрибуты исходного файла, которые не переносятся в Блокнот:
+   * ключ свойства → число объектов, где он встретился.
+   */
+  ignoredAttributes?: Record<string, number>
 }
 
 export const createNmapOutputTemplate = (): NmapIndex => ({

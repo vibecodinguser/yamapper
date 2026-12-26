@@ -1,12 +1,12 @@
 import { normalizeDisplayTargetDate } from '@/lib/date_format'
 import { isAllowedFile } from '@/lib/formats'
-import { processGeoFile } from '@/lib/geo_converters'
 import type { TranslateFn } from '@/lib/i18n'
 import { invalidateOccupiedDatesCache } from '@/lib/occupied_dates_cache'
 import {
   resolveReloadAfterUploadPreference,
   triggerEditorReloadIfNeeded,
 } from '@/lib/reload_after_upload'
+import { loadPreviewConversion } from '@/lib/upload_preview_cache'
 import { buildExpiredSessionLogs, hasUploadAuthError } from './auth_flow'
 import { createUploadLog, deriveUploadStatus } from './logs'
 import { defaultEnsureAuth, defaultUploadProcessedFiles } from './pipeline_adapters'
@@ -197,12 +197,7 @@ export const executeUploadPipeline = async ({
     )
     logs.push(createUploadLog('info', t('upload.processing', { file: file.name })))
 
-    const buffer = await file.arrayBuffer()
-    if (isCancelled()) return cancelled()
-    const convertResult = await processGeoFile({
-      buffer,
-      fileName: file.name,
-    })
+    const convertResult = await loadPreviewConversion(file)
     if (isCancelled()) return cancelled()
 
     if (!convertResult.ok) {

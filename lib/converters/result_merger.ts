@@ -23,10 +23,22 @@ const appendUniqueMetadata = (metadata: string[], items: string[]): void => {
   }
 }
 
+const mergeIgnoredAttributes = (merged: ProcessResult, part: ProcessResult): void => {
+  if (!part.ignoredAttributes) return
+  if (!merged.ignoredAttributes) {
+    merged.ignoredAttributes = {}
+  }
+  const target = merged.ignoredAttributes
+  for (const [key, count] of Object.entries(part.ignoredAttributes)) {
+    target[key] = (target[key] ?? 0) + count
+  }
+}
+
 export const mergePartIntoResult = (merged: ProcessResult, part: ProcessResult): void => {
   merged.paths = { ...merged.paths, ...part.paths }
   merged.points = { ...merged.points, ...part.points }
   appendUniqueMetadata(merged.metadata, part.metadata)
+  mergeIgnoredAttributes(merged, part)
 }
 
 export const mergeProcessResults = (parts: ProcessResult[]): ProcessResult => {

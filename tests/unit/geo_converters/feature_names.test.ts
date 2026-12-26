@@ -1,6 +1,6 @@
 import type { Feature } from 'geojson'
 import { describe, expect, it } from 'vitest'
-import { extractFeatureName } from '@/lib/geo_converters/feature_names'
+import { collectIgnoredAttributeKeys, extractFeatureName } from '@/lib/geo_converters/feature_names'
 
 describe('extractFeatureName (TDD slice: GeoJSON attribute extraction)', () => {
   it('извлекает имя объекта по ключам name, title, Name и т.д.', () => {
@@ -45,5 +45,26 @@ describe('extractFeatureName (TDD slice: GeoJSON attribute extraction)', () => {
 
     expect(extractFeatureName(fEmpty)).toBeUndefined()
     expect(extractFeatureName(fNoProps)).toBeUndefined()
+  })
+})
+
+describe('collectIgnoredAttributeKeys', () => {
+  it('не считает названия и пустые значения потерянными атрибутами', () => {
+    expect(
+      collectIgnoredAttributeKeys({
+        name: 'Парк',
+        title: 'Запасное имя',
+        source: 'nspd',
+        layer: 2,
+        empty: '   ',
+        nothing: null,
+        missing: undefined,
+      }),
+    ).toEqual(['source', 'layer'])
+  })
+
+  it('возвращает пустой список без свойств', () => {
+    expect(collectIgnoredAttributeKeys(null)).toEqual([])
+    expect(collectIgnoredAttributeKeys('строка')).toEqual([])
   })
 })

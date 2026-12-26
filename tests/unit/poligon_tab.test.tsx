@@ -6,6 +6,7 @@ import { PoligonTab } from '@/components/PoligonTab'
 import type { UploadStatus } from '@/hooks/useFileUpload'
 import { LocaleProvider } from '@/hooks/useLocale'
 import { OccupiedDatesProvider } from '@/hooks/useOccupiedDates'
+import { formatFileSize } from '@/lib/file_size'
 
 const noop = () => {}
 
@@ -83,6 +84,13 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     selectFiles(container, [file])
 
     expect(screen.getByText('polygons.geojson')).toBeDefined()
+    expect(screen.queryByText('Перетащите файлы сюда')).toBeNull()
+    expect(container.querySelector('.upload-dropzone-pick')).toBeNull()
+    expect(container.querySelector('.upload-dropzone-choose')).toBeNull()
+    expect(container.querySelector('.upload-files-header .upload-files-add-btn')).not.toBeNull()
+    expect(screen.getByText('Файлы (1)')).toBeDefined()
+    expect(container.querySelector('.upload-actions .upload-submit-btn')).not.toBeNull()
+    expect(container.querySelector('.upload-actions .upload-clear-btn')).not.toBeNull()
     expect(onUpload).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Загрузить' }))
@@ -149,6 +157,7 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     expect(screen.queryByText('first.geojson')).toBeNull()
     expect(screen.queryByText('second.gpx')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Загрузить' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Очистить' })).toBeNull()
     expect(screen.getByText('Перетащите файлы сюда')).toBeDefined()
   })
 
@@ -194,21 +203,17 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     expect(onResetUpload).toHaveBeenCalledOnce()
   })
 
-  it('очищает результаты загрузки после успешной загрузки', () => {
+  it('не показывает кнопку «Очистить» после успешной загрузки без файлов', () => {
     const onResetUpload = vi.fn()
-    const { rerender } = renderTab({
+    const { container } = renderTab({
       isLoggedIn: true,
       onResetUpload,
       uploadStatus: { level: 'success', message: 'Загрузка завершена' },
     })
 
     expect(screen.getByText('Загрузка завершена')).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: 'Очистить' }))
-    expect(onResetUpload).toHaveBeenCalledOnce()
-
-    rerender(buildTab({ isLoggedIn: true, uploadStatus: null }))
-    expect(screen.queryByText('Загрузка завершена')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Очистить' })).toBeNull()
+    expect(container.querySelector('.upload-actions')).toBeNull()
   })
 
   it('не даёт загрузить форму с невалидной датой', () => {
@@ -303,5 +308,179 @@ describe('PoligonTab: выбор и загрузка файла', () => {
 
     expect(onResetUpload).toHaveBeenCalledOnce()
     expect(screen.getByText('second.gpx')).toBeDefined()
+  })
+})
+
+const makeGeoJsonFile = (features: unknown[], name = 'preview.geojson'): File =>
+  new File([JSON.stringify({ type: 'FeatureCollection', features })], name, {
+    type: 'application/geo+json',
+  })
+
+const polygonFeature = {
+  type: 'Feature',
+  geometry: {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [37.6, 55.7],
+        [37.7, 55.7],
+        [37.7, 55.8],
+        [37.6, 55.7],
+      ],
+    ],
+  },
+  properties: { name: 'Квартал', source: 'nspd' },
+}
+
+const pointFeature = {
+  type: 'Feature',
+  geometry: { type: 'Point', coordinates: [37.65, 55.75] },
+  properties: { name: 'Точка' },
+}
+
+const longLineFeature = {
+  type: 'Feature',
+  geometry: {
+    type: 'LineString',
+    coordinates: Array.from({ length: 501 }, (_, index) => [37 + index * 0.0001, 55]),
+  },
+  properties: { name: 'Длинная линия' },
+}
+
+describe('PoligonTab: предпросмотр загрузки', () => {
+  it('показывает в карточке файла сводку с размером, мини-превью и без лишних строк', async () => {
+    const file = makeGeoJsonFile([polygonFeature])
+    const { container } = renderTab({ isLoggedIn: true })
+    selectFiles(container, [file])
+
+    expect(
+      await screen.findByText(`Объектов: 1, вершин: 4 · ${formatFileSize(file.size)}`),
+    ).toBeDefined()
+    expect(screen.queryByText(/Границы/)).toBeNull()
+    expect(screen.queryByText(/Не переносятся атрибуты/)).toBeNull()
+    expect(container.querySelector('.upload-file-preview .upload-preview-thumb')).not.toBeNull()
+    expect(container.querySelector('.upload-preview-thumb-shape--filled')).not.toBeNull()
+    const section = container.querySelector('.upload-files-section')
+    expect(section?.querySelector('.upload-selected-files')).not.toBeNull()
+    expect(section?.querySelector('.upload-file-preview')).not.toBeNull()
+    const info = container.querySelector('.upload-selected-file-info')
+    expect(info?.querySelector('.upload-selected-file')?.textContent).toBe('preview.geojson')
+    expect(info?.querySelector('.upload-selected-file-meta')?.textContent).toBe(
+      `Объектов: 1, вершин: 4 · ${formatFileSize(file.size)}`,
+    )
+  })
+
+  it('показывает отдельные карточки по нескольким файлам без общего саммари', async () => {
+    const areaFile = makeGeoJsonFile([polygonFeature], 'area.geojson')
+    const pointFile = makeGeoJsonFile([pointFeature], 'point.geojson')
+    const { container } = renderTab({ isLoggedIn: true })
+    selectFiles(container, [areaFile, pointFile])
+
+    expect(
+      await screen.findByText(`Объектов: 1, вершин: 4 · ${formatFileSize(areaFile.size)}`),
+    ).toBeDefined()
+    expect(
+      screen.getByText(`Объектов: 1, вершин: 1 · ${formatFileSize(pointFile.size)}`),
+    ).toBeDefined()
+    expect(screen.queryByText('Предпросмотр загрузки')).toBeNull()
+    expect(container.querySelectorAll('.upload-file-preview .upload-preview-thumb')).toHaveLength(2)
+    expect(container.querySelectorAll('.upload-files-section')).toHaveLength(1)
+  })
+
+  it('предупреждает о лимите 500 вершин в карточке файла и не блокирует загрузку', async () => {
+    const onUpload = vi.fn()
+    const { container } = renderTab({ isLoggedIn: true, onUpload })
+    selectFiles(container, [makeGeoJsonFile([longLineFeature])])
+
+    expect(await screen.findByText('Объектов с числом вершин больше 500: 1')).toBeDefined()
+    expect(screen.getByText('Длинная линия — вершин: 501')).toBeDefined()
+
+    const uploadButton = screen.getByRole('button', { name: 'Загрузить' })
+    expect(uploadButton.hasAttribute('disabled')).toBe(false)
+
+    fireEvent.click(uploadButton)
+
+    expect(onUpload).toHaveBeenCalledOnce()
+  })
+
+  it('убирает предпросмотр при удалении файла', async () => {
+    const file = makeGeoJsonFile([polygonFeature], 'area.geojson')
+    const { container } = renderTab({ isLoggedIn: true })
+    selectFiles(container, [file])
+    await screen.findByText(`Объектов: 1, вершин: 4 · ${formatFileSize(file.size)}`)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить файл area.geojson' }))
+
+    expect(container.querySelector('.upload-file-preview')).toBeNull()
+    expect(screen.queryByText('area.geojson')).toBeNull()
+  })
+
+  it('объединяет ошибки загрузки с карточками файлов и не дублирует список результатов', async () => {
+    const first = makeGeoJsonFile([pointFeature], 'first.geojson')
+    const second = makeGeoJsonFile([polygonFeature], 'second.geojson')
+    const { container, rerender } = renderTab({ isLoggedIn: true })
+    selectFiles(container, [first, second])
+    await screen.findByText(`Объектов: 1, вершин: 1 · ${formatFileSize(first.size)}`)
+    expect(
+      screen.getByText(`Объектов: 1, вершин: 4 · ${formatFileSize(second.size)}`),
+    ).toBeDefined()
+
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        uploadStatus: {
+          level: 'error',
+          message: 'Ошибка загрузки',
+          fileResults: [
+            { name: 'first.geojson', ok: false, message: 'Нет доступа' },
+            { name: 'second.geojson', ok: false, message: 'Нет доступа' },
+          ],
+        },
+      }),
+    )
+
+    expect(screen.getByText('Ошибка загрузки')).toBeDefined()
+    expect(screen.getAllByText('Нет доступа')).toHaveLength(2)
+    expect(screen.getAllByText('first.geojson')).toHaveLength(1)
+    expect(screen.getAllByText('second.geojson')).toHaveLength(1)
+    expect(container.querySelector('.upload-file-results')).toBeNull()
+    expect(container.querySelectorAll('.upload-selected-file-error')).toHaveLength(2)
+    expect(container.querySelectorAll('.upload-file-preview')).toHaveLength(2)
+  })
+
+  it('после частичной загрузки показывает успешные файлы в статусе, а ошибки — в карточках', async () => {
+    const okFile = makeGeoJsonFile([pointFeature], 'ok.geojson')
+    const failedFile = makeGeoJsonFile([polygonFeature], 'failed.geojson')
+    const { container, rerender } = renderTab({ isLoggedIn: true })
+    selectFiles(container, [okFile, failedFile])
+    await screen.findByText(`Объектов: 1, вершин: 1 · ${formatFileSize(okFile.size)}`)
+    expect(
+      screen.getByText(`Объектов: 1, вершин: 4 · ${formatFileSize(failedFile.size)}`),
+    ).toBeDefined()
+
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        uploadStatus: {
+          level: 'success',
+          message: 'Файлов загружено: 1, с ошибками: 1',
+          fileResults: [
+            { name: 'ok.geojson', ok: true },
+            { name: 'failed.geojson', ok: false, message: 'Ошибка файла' },
+          ],
+        },
+      }),
+    )
+
+    expect(container.querySelectorAll('.upload-selected-file')).toHaveLength(1)
+    expect(screen.getAllByText('failed.geojson')).toHaveLength(1)
+    expect(screen.getAllByText('ok.geojson')).toHaveLength(1)
+    expect(
+      Array.from(container.querySelectorAll('.upload-file-result-name')).map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(['ok.geojson'])
+    expect(screen.getByText('Ошибка файла')).toBeDefined()
+    expect(container.querySelector('.upload-file-preview')).not.toBeNull()
   })
 })

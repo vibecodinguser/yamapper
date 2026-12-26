@@ -1,6 +1,8 @@
 import type { Feature } from 'geojson'
 
-const FEATURE_NAME_KEYS = ['name', 'title', 'NAME', 'TITLE', 'Name'] as const
+export const FEATURE_NAME_KEYS = ['name', 'title', 'NAME', 'TITLE', 'Name'] as const
+
+const FEATURE_NAME_KEY_SET = new Set<string>(FEATURE_NAME_KEYS)
 
 const getTrimmedNonEmptyString = (value: unknown): string | undefined => {
   if (typeof value === 'string') {
@@ -27,4 +29,18 @@ export const extractFeatureName = (feature: Feature): string | undefined => {
   }
 
   return undefined
+}
+
+const hasAttributeValue = (value: unknown): boolean =>
+  value !== null && value !== undefined && (typeof value !== 'string' || value.trim().length > 0)
+
+/**
+ * Ключи свойств, которые не используются для названия и не переносятся в
+ * Блокнот. Пустые значения не считаются потерей данных.
+ */
+export const collectIgnoredAttributeKeys = (properties: unknown): string[] => {
+  if (typeof properties !== 'object' || properties === null) return []
+  return Object.entries(properties)
+    .filter(([key, value]) => !FEATURE_NAME_KEY_SET.has(key) && hasAttributeValue(value))
+    .map(([key]) => key)
 }
