@@ -9,8 +9,9 @@ import type { UploadStatus } from '@/hooks/useFileUpload'
 import { useTranslate } from '@/hooks/useLocale'
 import { usePolygonSelection } from '@/hooks/usePolygonSelection'
 import { useUploadPreview } from '@/hooks/useUploadPreview'
-import { formatDateDisplay, isValidDisplayDate } from '@/lib/date_format'
+import { formatDateDisplay, isValidDisplayDate, parseDateIso } from '@/lib/date_format'
 import { requireAuthBeforeAction } from '@/lib/require_auth'
+import type { UploadBatchSummary } from '@/lib/upload_history'
 
 type PoligonTabProps = {
   isUploading: boolean
@@ -22,6 +23,9 @@ type PoligonTabProps = {
   onUpload: (input: { files: File[]; date: string }) => void
   onCancelUpload: () => void
   onResetUpload: () => void
+  lastBatch?: UploadBatchSummary | null
+  isUndoing?: boolean
+  onUndoLastUpload?: () => void
 }
 
 function getUploadButtonText(
@@ -62,6 +66,9 @@ export const PoligonTab = ({
   onUpload,
   onCancelUpload,
   onResetUpload,
+  lastBatch = null,
+  isUndoing = false,
+  onUndoLastUpload = () => {},
 }: PoligonTabProps) => {
   const t = useTranslate()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -94,7 +101,8 @@ export const PoligonTab = ({
   const { previews } = useUploadPreview(selectedFiles)
 
   const isDateValid = isValidDisplayDate(polygonDate)
-  const showProgressUi = hasUploadSession || isUploading || uploadStatus !== null
+  const showProgressUi =
+    hasUploadSession || isUploading || uploadStatus !== null || lastBatch !== null
   const uploadButtonText = getUploadButtonText(
     isUploading,
     uploadStatus?.level === 'error' && hasFiles,
@@ -229,6 +237,27 @@ export const PoligonTab = ({
               <p className="upload-progress-current">{progressCurrentText}</p>
             ) : null}
             {uploadStatusMessage}
+            {lastBatch && !isUploading ? (
+              <div className="upload-undo">
+                <p className="upload-undo-info">
+                  {t('upload.undoLastInfo', {
+                    date: lastBatch.date
+                      ? formatDateDisplay(parseDateIso(lastBatch.date) ?? new Date())
+                      : '—',
+                    files: lastBatch.files.length,
+                    objects: lastBatch.objectCount,
+                  })}
+                </p>
+                <button
+                  type="button"
+                  className="submit-btn--outline upload-undo-btn"
+                  disabled={isUndoing}
+                  onClick={onUndoLastUpload}
+                >
+                  {isUndoing ? t('upload.undoing') : t('upload.undoLast')}
+                </button>
+              </div>
+            ) : null}
           </div>
         )}
       </form>

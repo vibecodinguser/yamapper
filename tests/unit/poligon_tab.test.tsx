@@ -7,6 +7,7 @@ import type { UploadStatus } from '@/hooks/useFileUpload'
 import { LocaleProvider } from '@/hooks/useLocale'
 import { OccupiedDatesProvider } from '@/hooks/useOccupiedDates'
 import { formatFileSize } from '@/lib/file_size'
+import type { UploadBatchSummary } from '@/lib/upload_history'
 
 const noop = () => {}
 
@@ -19,6 +20,9 @@ type RenderOptions = {
   onCancelUpload?: () => void
   onResetUpload?: () => void
   uploadStatus?: UploadStatus | null
+  lastBatch?: UploadBatchSummary | null
+  isUndoing?: boolean
+  onUndoLastUpload?: () => void
 }
 
 const buildTab = ({
@@ -30,6 +34,9 @@ const buildTab = ({
   onCancelUpload = noop,
   onResetUpload = noop,
   uploadStatus = null,
+  lastBatch = null,
+  isUndoing = false,
+  onUndoLastUpload = noop,
 }: RenderOptions = {}) => (
   <LocaleProvider>
     <OccupiedDatesProvider isLoggedIn={isLoggedIn}>
@@ -43,6 +50,9 @@ const buildTab = ({
         onUpload={onUpload}
         onCancelUpload={onCancelUpload}
         onResetUpload={onResetUpload}
+        lastBatch={lastBatch}
+        isUndoing={isUndoing}
+        onUndoLastUpload={onUndoLastUpload}
       />
     </OccupiedDatesProvider>
   </LocaleProvider>
@@ -241,6 +251,33 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     expect(screen.getByText('Обработка: first.geojson')).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Отменить' }))
     expect(onCancelUpload).toHaveBeenCalledOnce()
+  })
+
+  it('показывает последнюю загрузку и отменяет её по кнопке', () => {
+    const onUndoLastUpload = vi.fn()
+    const lastBatch: UploadBatchSummary = {
+      batchId: 'batch-1',
+      date: '2026-12-26',
+      files: ['area.geojson', 'line.geojson'],
+      objectCount: 3,
+      createdAt: 100,
+    }
+    const { container, rerender } = renderTab({
+      isLoggedIn: true,
+      onUndoLastUpload,
+      uploadStatus: { level: 'success', message: 'Загрузка завершена' },
+      lastBatch,
+    })
+
+    expect(
+      screen.getByText('Последняя загрузка: 26-12-2026 · файлов: 2 · объектов: 3'),
+    ).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Отменить последнюю загрузку' }))
+    expect(onUndoLastUpload).toHaveBeenCalledOnce()
+
+    rerender(buildTab({ isLoggedIn: true, lastBatch, isUndoing: true }))
+    expect(screen.getByRole('button', { name: 'Откат…' }).hasAttribute('disabled')).toBe(true)
+    expect(container.querySelector('.upload-undo-btn')).not.toBeNull()
   })
 
   it('показывает «Повторить» после ошибки и оставляет файлы', () => {

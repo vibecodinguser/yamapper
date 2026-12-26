@@ -2,11 +2,13 @@ import { HttpResponse, http } from 'msw'
 import {
   AVATAR_API,
   AVATAR_PNG,
+  addBackupUpload,
   DISK_API,
   getIndexJsonBody,
   getRequestSearchParam,
   getTokenFromAuth,
   isExpiredToken,
+  MOCK_BACKUP_UPLOADER,
   MOCK_INDEX_DOWNLOADER,
   MOCK_INDEX_UPLOADER,
   normalizeDiskPath,
@@ -53,6 +55,8 @@ function handleDiskResourcesUploadGet({ request }: { request: Request }) {
       const normalizedUploadPath = normalizeDiskPath(path)
       if (normalizedUploadPath.endsWith('/index.json')) {
         response = HttpResponse.json({ href: MOCK_INDEX_UPLOADER })
+      } else if (normalizedUploadPath.includes('/yamapper/backups/')) {
+        response = HttpResponse.json({ href: MOCK_BACKUP_UPLOADER })
       } else {
         response = new HttpResponse(null, { status: 400 })
       }
@@ -70,6 +74,11 @@ async function handleMockIndexUploadPut({ request }: { request: Request }) {
   return new HttpResponse(null, { status: 201 })
 }
 
+async function handleMockBackupUploadPut({ request }: { request: Request }) {
+  addBackupUpload(await request.text())
+  return new HttpResponse(null, { status: 201 })
+}
+
 function handleAvatarGet() {
   return new HttpResponse(AVATAR_PNG, {
     headers: { 'Content-Type': 'image/png' },
@@ -81,5 +90,6 @@ export const yandexTransferHandlers = [
   http.get(MOCK_INDEX_DOWNLOADER, handleMockIndexDownloadGet),
   http.get(`${DISK_API}/resources/upload`, handleDiskResourcesUploadGet),
   http.put(MOCK_INDEX_UPLOADER, handleMockIndexUploadPut),
+  http.put(MOCK_BACKUP_UPLOADER, handleMockBackupUploadPut),
   http.get(AVATAR_API, handleAvatarGet),
 ]

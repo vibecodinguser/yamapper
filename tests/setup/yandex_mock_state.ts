@@ -3,6 +3,7 @@ const DISK_API_HOST = 'cloud-api.yandex.net/v1/disk'
 const LOGIN_INFO_HOST = 'login.yandex.ru/info'
 const MOCK_INDEX_DOWNLOADER_HOST = 'downloader.disk.yandex.ru/mock-index'
 const MOCK_INDEX_UPLOADER_HOST = 'uploader.disk.yandex.ru/mock-index'
+const MOCK_BACKUP_UPLOADER_HOST = 'uploader.disk.yandex.ru/mock-backup'
 const AVATAR_API_HOST = 'avatars.yandex.net/get-yapic/*'
 
 // biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
@@ -13,6 +14,8 @@ export const LOGIN_INFO = URI_SCHEME + '://' + LOGIN_INFO_HOST
 export const MOCK_INDEX_DOWNLOADER = URI_SCHEME + '://' + MOCK_INDEX_DOWNLOADER_HOST
 // biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
 export const MOCK_INDEX_UPLOADER = URI_SCHEME + '://' + MOCK_INDEX_UPLOADER_HOST
+// biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
+export const MOCK_BACKUP_UPLOADER = URI_SCHEME + '://' + MOCK_BACKUP_UPLOADER_HOST
 // biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
 export const AVATAR_API = URI_SCHEME + '://' + AVATAR_API_HOST
 
@@ -34,6 +37,8 @@ export const DISK_APPLICATIONS_PATH = 'disk:/Приложения'
 const createdPaths = new Set<string>()
 const putFailureCounts = new Map<string, number>()
 let indexJsonBody: Record<string, unknown> | null = null
+let indexJsonRevision = 0
+const backupUploads: string[] = []
 
 export const getTokenFromAuth = (request: Request): string => {
   const auth = request.headers.get('Authorization') ?? ''
@@ -65,6 +70,8 @@ export const resetYandexMockState = () => {
   createdPaths.clear()
   putFailureCounts.clear()
   indexJsonBody = null
+  indexJsonRevision = 0
+  backupUploads.length = 0
 }
 
 /** Возвращает нормализованные пути папок, созданных через PUT. */
@@ -102,7 +109,16 @@ export const getAllCreatedPaths = (): string[] => {
 
 export const getIndexJsonBody = (): Record<string, unknown> | null => indexJsonBody
 
+export const getIndexJsonRevision = (): number => indexJsonRevision
+
 /** Предзаполняет index.json на «Диске» для сценариев с существующим файлом. */
 export const seedIndexJson = (data: Record<string, unknown>) => {
   indexJsonBody = data
+  indexJsonRevision += 1
 }
+
+export const addBackupUpload = (body: string): void => {
+  backupUploads.push(body)
+}
+
+export const getBackupUploads = (): string[] => [...backupUploads]

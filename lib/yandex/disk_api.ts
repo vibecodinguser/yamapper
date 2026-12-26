@@ -4,6 +4,7 @@ import { fetchDiskListOffset } from './disk_folder_lister'
 import { ensureFolderExists, resolveFolderPath as resolveFolder } from './disk_folder_ops'
 import {
   downloadIndexJson as downloadIndex,
+  getIndexJsonRevision as getIndexRevision,
   uploadIndexJson as uploadIndex,
 } from './disk_index_storage'
 
@@ -60,6 +61,38 @@ export const downloadIndexJson = async ({
   const folderPath = resolveFolderPath({ targetDate, includeToday: targetDate === undefined })
   const headers = getHeaders(token)
   return downloadIndex({ folderPath, headers })
+}
+
+export type IndexJsonState = {
+  data: NmapIndex | null
+  /** Ревизия файла на момент чтения; `null` — файла ещё не было. */
+  revision: string | null
+}
+
+export const readIndexJson = async ({
+  token,
+  targetDate,
+}: {
+  token: string
+  targetDate?: string
+}): Promise<IndexJsonState> => {
+  const folderPath = resolveFolderPath({ targetDate, includeToday: targetDate === undefined })
+  const headers = getHeaders(token)
+  const revision = await getIndexRevision({ folderPath, headers })
+  const data = await downloadIndex({ folderPath, headers })
+  return { data, revision }
+}
+
+export const getIndexJsonRevision = async ({
+  token,
+  targetDate,
+}: {
+  token: string
+  targetDate?: string
+}): Promise<string | null> => {
+  const folderPath = resolveFolderPath({ targetDate, includeToday: targetDate === undefined })
+  const headers = getHeaders(token)
+  return getIndexRevision({ folderPath, headers })
 }
 
 export const uploadIndexJson = async ({

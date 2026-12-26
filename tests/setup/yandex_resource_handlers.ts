@@ -5,6 +5,7 @@ import {
   decrementPutFailureAttempts,
   getAllCreatedPaths,
   getIndexJsonBody,
+  getIndexJsonRevision,
   getPutFailureAttempts,
   getRequestSearchParam,
   getTokenFromAuth,
@@ -116,7 +117,12 @@ function buildResourceMetaResponse(path: string, normalizedPath: string): Respon
   const isIndexJson = normalizedPath.endsWith('/index.json') && indexBody
 
   if (isIndexJson) {
-    response = HttpResponse.json({ type: 'file', name: 'index.json', path: normalizedPath })
+    response = HttpResponse.json({
+      type: 'file',
+      name: 'index.json',
+      path: normalizedPath,
+      revision: getIndexJsonRevision(),
+    })
   } else if (isDirectoryCreated(path)) {
     const directoryName = lastPathSegment(normalizedPath)
     response = HttpResponse.json({

@@ -65,6 +65,15 @@ export const ruMessages = {
     previewOverLimitItem: '{name} — вершин: {vertices}',
     selectedFilesAria: 'Выбранные файлы',
     selectedFilesTitle: 'Файлы ({count})',
+    indexChanged:
+      'Файл index.json изменился во время операции. Повторите ещё раз — данные будут перечитаны',
+    backupError: 'Не удалось сохранить резервную копию index.json',
+    undoLast: 'Отменить последнюю загрузку',
+    undoing: 'Откат…',
+    undoLastInfo: 'Последняя загрузка: {date} · файлов: {files} · объектов: {objects}',
+    undoComplete: 'Загрузка отменена: удалено объектов: {count}',
+    undoNothing: 'Нет загрузки для отмены',
+    undoFailed: 'Не удалось отменить загрузку',
   },
   settings: {
     title: 'Настройки YaMapper',

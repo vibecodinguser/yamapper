@@ -11,6 +11,7 @@ import {
   handleDownloadNotebookIndex,
   handleEnsureAuth,
   handleGetAuth,
+  handleGetLastUploadBatch,
   handleGetNspdPermissions,
   handleGetYandexPermissions,
   handleGoToRefresh,
@@ -35,6 +36,7 @@ import {
   handleReloadEditor,
   handleSetTrackerDate,
   handleStartPointPicking,
+  handleUndoLastUpload,
   handleUpload,
   handleUploadNspdGeoJson,
   initNspdPermissionsBroadcast,
@@ -77,6 +79,7 @@ import {
   POINT_PICKED_ACTION,
   START_POINT_PICKING_ACTION,
 } from '@/lib/pick_point_action'
+import { GET_LAST_UPLOAD_BATCH_ACTION, UNDO_LAST_UPLOAD_ACTION } from '@/lib/upload_history'
 import { installWxtDevLogFilter } from '@/lib/wxt_dev_log_filter'
 
 const handleToolbarClick = (tab: Browser.tabs.Tab): void => {
@@ -103,6 +106,8 @@ const messageHandlers: Record<string, MessageHandler> = {
   listOccupiedDates: handleListOccupiedDates,
   uploadProcessedFiles: handleUpload,
   [NOTEBOOK_EXPORT_ACTION]: handleDownloadNotebookIndex,
+  [GET_LAST_UPLOAD_BATCH_ACTION]: handleGetLastUploadBatch,
+  [UNDO_LAST_UPLOAD_ACTION]: handleUndoLastUpload,
   [NOTES_LOAD_ACTION]: handleNotesLoad,
   [NOTES_SAVE_NOTE_ACTION]: handleNotesSaveNote,
   [NOTES_DELETE_NOTE_ACTION]: handleNotesDeleteNote,

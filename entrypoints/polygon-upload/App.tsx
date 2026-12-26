@@ -13,7 +13,10 @@ export const PolygonUploadApp = () => {
     currentFileName,
     performUpload,
     cancelUpload,
+    undoLastUpload,
     resetUpload,
+    lastBatch,
+    isUndoing,
   } = useFileUpload({
     onAuthenticated: refreshUser,
   })
@@ -38,6 +41,9 @@ export const PolygonUploadApp = () => {
           onUpload={performUpload}
           onCancelUpload={cancelUpload}
           onResetUpload={resetUpload}
+          lastBatch={lastBatch}
+          isUndoing={isUndoing}
+          onUndoLastUpload={undoLastUpload}
         />
       </OccupiedDatesProvider>
     </main>

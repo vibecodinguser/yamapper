@@ -1,9 +1,50 @@
 import { ERR_NETWORK, ProcessingError } from '@/lib/errors'
 import type { NmapIndex } from '@/lib/nmap_index'
 import { assertAllowedDiskHref } from '@/lib/yandex/disk_url'
-import { safeFetch } from './auth'
+import { safeFetch, throwIfUnauthorized } from './auth'
 import { API_BASE_URL } from './constants'
 import { toDiskApiPath } from './disk_path_utils'
+
+const readRevision = (meta: unknown): string | null => {
+  if (!meta || typeof meta !== 'object') return null
+  const record = meta as Record<string, unknown>
+  for (const key of ['revision', 'etag', 'md5', 'sha256']) {
+    const value = record[key]
+    if (typeof value === 'string' && value !== '') return `${key}:${value}`
+    if (typeof value === 'number' && Number.isFinite(value)) return `${key}:${value}`
+  }
+  return null
+}
+
+/** Ревизия index.json из метаданных ресурса; `null`, если файла ещё нет. */
+export const getIndexJsonRevision = async ({
+  folderPath,
+  headers,
+}: {
+  folderPath: string
+  headers: Record<string, string>
+}): Promise<string | null> => {
+  const filePath = `${folderPath}/index.json`
+  const diskPath = toDiskApiPath(filePath)
+  const searchParams = new URLSearchParams({ path: diskPath })
+  const response = await safeFetch(`${API_BASE_URL}?${searchParams}`, { headers })
+
+  if (response.status === 404) {
+    return null
+  }
+  throwIfUnauthorized(response.status, 'Проверка index.json')
+  if (!response.ok) {
+    throw new ProcessingError(
+      ERR_NETWORK,
+      `Не удалось проверить index.json: ${response.statusText}`,
+    )
+  }
+  try {
+    return readRevision(await response.json())
+  } catch {
+    return null
+  }
+}
 
 export const downloadIndexJson = async ({
   folderPath,

@@ -6,6 +6,7 @@ import {
   resolveReloadAfterUploadPreference,
   triggerEditorReloadIfNeeded,
 } from '@/lib/reload_after_upload'
+import type { UploadBatchSummary } from '@/lib/upload_history'
 import { loadPreviewConversion } from '@/lib/upload_preview_cache'
 import { buildExpiredSessionLogs, hasUploadAuthError } from './auth_flow'
 import { createUploadLog, deriveUploadStatus } from './logs'
@@ -36,7 +37,7 @@ export type UploadPipelineDependencies = {
   uploadProcessedFiles: (input: {
     processed: ProcessedFileInput[]
     targetDate?: string
-  }) => Promise<{ logs?: UploadLogEntry[]; ok?: boolean }>
+  }) => Promise<{ logs?: UploadLogEntry[]; ok?: boolean; batch?: UploadBatchSummary }>
   invalidateCache: () => void
   triggerReload: (input: { reloadAfterUpload: boolean; uploadOk?: boolean }) => Promise<void>
   getReloadPreference: () => Promise<boolean>
@@ -57,6 +58,8 @@ export type UploadPipelineResult = {
   ok: boolean
   status: UploadStatus
   logs: UploadLogEntry[]
+  /** Партия, сохранённая в истории после успешной загрузки. */
+  batch?: UploadBatchSummary
 }
 
 function startUploadProgressTicker(onProgress: (percent: number) => void): () => void {
@@ -238,7 +241,7 @@ export const executeUploadPipeline = async ({
 
   const stopUploadProgress = startUploadProgressTicker(onProgress)
 
-  let uploadResponse: { logs?: UploadLogEntry[]; ok?: boolean }
+  let uploadResponse: { logs?: UploadLogEntry[]; ok?: boolean; batch?: UploadBatchSummary }
   try {
     uploadResponse = await uploadProcessedFiles({ processed: processedFiles, targetDate })
   } finally {
@@ -280,5 +283,6 @@ export const executeUploadPipeline = async ({
     ok: uploadOk,
     status,
     logs: mergedLogs,
+    batch: uploadOk ? uploadResponse.batch : undefined,
   }
 }

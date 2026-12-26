@@ -60,6 +60,30 @@ describe('UploadPipelineService (TDD)', () => {
     expect(progressSteps).toContain(100)
   })
 
+  it('передаёт сводку партии из фоновой загрузки в результат пайплайна', async () => {
+    const batch = {
+      batchId: 'batch-1',
+      date: '2026-10-20',
+      files: ['test.geojson'],
+      objectCount: 1,
+      createdAt: 100,
+    }
+    const result = await executeUploadPipeline({
+      files: [dummyFile],
+      rawDate: '20-10-2026',
+      deps: {
+        ensureAuth: vi.fn().mockResolvedValue({ ok: true }),
+        uploadProcessedFiles: vi.fn().mockResolvedValue({ ok: true, logs: [], batch }),
+        invalidateCache: vi.fn(),
+        triggerReload: vi.fn().mockResolvedValue(undefined),
+        getReloadPreference: vi.fn().mockResolvedValue(false),
+        t: mockTranslate,
+      },
+    })
+
+    expect(result.batch).toEqual(batch)
+  })
+
   it('конвертирует все выбранные файлы и отправляет их одной загрузкой', async () => {
     const secondFile = {
       ...dummyFile,
