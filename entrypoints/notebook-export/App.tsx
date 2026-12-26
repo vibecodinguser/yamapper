@@ -1,7 +1,6 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { browser } from 'wxt/browser'
 import { PointDateField } from '@/components/PointDateField'
-import { useAuth } from '@/hooks/useAuth'
 import { useLocale } from '@/hooks/useLocale'
 import { useNotebookExportFitHeight } from '@/hooks/useNotebookExportFitHeight'
 import { OccupiedDatesProvider } from '@/hooks/useOccupiedDates'
@@ -27,8 +26,6 @@ import {
   type NotebookIndexResponse,
   selectNotebookObjects,
 } from '@/lib/notebook_export'
-
-type NotebookExportAuth = ReturnType<typeof useAuth>
 
 type LoadState =
   | { status: 'idle' }
@@ -61,9 +58,26 @@ const getInitialDateValue = (): string => {
 
 const EXPORT_FORMATS: readonly NotebookExportFormat[] = ['geojson', 'kml', 'gpx']
 
-const NotebookExportPanel = ({ auth }: { auth: NotebookExportAuth }) => {
+const getErrorText = (
+  code: 'AUTH_REQUIRED' | 'PERMISSION_REQUIRED' | 'INVALID_DATE' | 'NOT_FOUND' | 'FAILED',
+  t: ReturnType<typeof useLocale>['t'],
+): string => {
+  switch (code) {
+    case 'AUTH_REQUIRED':
+      return t('notebookExport.authRequired')
+    case 'PERMISSION_REQUIRED':
+      return t('notebookExport.permissionRequired')
+    case 'NOT_FOUND':
+      return t('notebookExport.notFound')
+    case 'INVALID_DATE':
+      return t('common.invalidDateFormat')
+    default:
+      return t('notebookExport.loadError')
+  }
+}
+
+const NotebookExportPanel = () => {
   const { t, locale } = useLocale()
-  const { isLoggedIn, isLoggingIn, handleLogin } = auth
   const params = useMemo(() => new URLSearchParams(window.location.search), [])
   const objectId = params.get(NOTEBOOK_EXPORT_OBJECT_ID_PARAM)
   const objectTitle = params.get(NOTEBOOK_EXPORT_TITLE_PARAM)
@@ -71,13 +85,18 @@ const NotebookExportPanel = ({ auth }: { auth: NotebookExportAuth }) => {
   const [dateValue, setDateValue] = useState(getInitialDateValue)
   const [loadState, setLoadState] = useState<LoadState>({ status: 'idle' })
   const [actionStatus, setActionStatus] = useState<ActionStatus>('idle')
+  const [isLoggingIn, setIsLoggingIn] = useState(false)
+  const [hasDiskAccess, setHasDiskAccess] = useState(false)
+  const [reloadToken, setReloadToken] = useState(0)
+  const autoLoginAttemptedRef = useRef(false)
 
   const isDateValid = isValidDisplayDate(dateValue)
   const isoDate = displayToIso(dateValue)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadToken перечитывает запись после входа
   useEffect(
     function loadNotebookIndex() {
-      if (!isLoggedIn || !isoDate) {
+      if (!isoDate) {
         setLoadState({ status: 'idle' })
         return
       }
@@ -96,10 +115,36 @@ const NotebookExportPanel = ({ auth }: { auth: NotebookExportAuth }) => {
         .then((response) => {
           if (cancelled) return
           if (response?.ok && isNotebookIndex(response.data)) {
+            setHasDiskAccess(true)
             setLoadState({ status: 'ready', index: response.data })
             return
           }
           if (response && !response.ok) {
+            if (response.code === 'AUTH_REQUIRED' && !autoLoginAttemptedRef.current) {
+              autoLoginAttemptedRef.current = true
+              setIsLoggingIn(true)
+              void browser.runtime
+                .sendMessage({ action: 'login', locale })
+                .then((loginResponse: { ok?: boolean } | undefined) => {
+                  if (cancelled) return
+                  setIsLoggingIn(false)
+                  if (loginResponse?.ok) {
+                    setHasDiskAccess(true)
+                    setReloadToken((value) => value + 1)
+                    return
+                  }
+                  setLoadState({ status: 'error', code: 'AUTH_REQUIRED' })
+                })
+                .catch(() => {
+                  if (cancelled) return
+                  setIsLoggingIn(false)
+                  setLoadState({ status: 'error', code: 'AUTH_REQUIRED' })
+                })
+              return
+            }
+            if (response.code !== 'AUTH_REQUIRED' && response.code !== 'PERMISSION_REQUIRED') {
+              setHasDiskAccess(true)
+            }
             setLoadState({
               status: 'error',
               code: response.code,
@@ -122,7 +167,7 @@ const NotebookExportPanel = ({ auth }: { auth: NotebookExportAuth }) => {
         cancelled = true
       }
     },
-    [isLoggedIn, isoDate, locale],
+    [isoDate, locale, reloadToken],
   )
 
   const objects = useMemo(
@@ -132,11 +177,6 @@ const NotebookExportPanel = ({ auth }: { auth: NotebookExportAuth }) => {
         : [],
     [loadState, objectId, objectTitle],
   )
-
-  const needsAuth =
-    !isLoggedIn ||
-    (loadState.status === 'error' &&
-      (loadState.code === 'AUTH_REQUIRED' || loadState.code === 'PERMISSION_REQUIRED'))
 
   const selectedObjectName = objectTitle ?? objects[0]?.name ?? objectId ?? ''
 
@@ -168,46 +208,22 @@ const NotebookExportPanel = ({ auth }: { auth: NotebookExportAuth }) => {
   }
 
   let content: ReactNode = null
-  if (needsAuth && !isDateValid) {
-    content = (
-      <div className="notebook-export-auth">
-        <p className="notebook-export-message notebook-export-message--error">
-          {t('common.invalidDateFormat')}
-        </p>
-      </div>
-    )
-  } else if (needsAuth) {
-    const authMessage =
-      loadState.status === 'error' && loadState.code === 'PERMISSION_REQUIRED'
-        ? t('notebookExport.permissionRequired')
-        : t('notebookExport.authRequired')
-    content = (
-      <div className="notebook-export-auth">
-        <p className="notebook-export-message">{authMessage}</p>
-        <button
-          type="button"
-          className="submit-btn--inline notebook-export-login-btn"
-          disabled={isLoggingIn}
-          onClick={() => void handleLogin()}
-        >
-          {isLoggingIn ? t('notebookExport.loggingIn') : t('notebookExport.login')}
-        </button>
-      </div>
-    )
-  } else if (!isDateValid) {
+  if (!isDateValid) {
     content = (
       <p className="notebook-export-message notebook-export-message--error" role="alert">
         {t('common.invalidDateFormat')}
       </p>
     )
   } else if (loadState.status === 'loading' || loadState.status === 'idle') {
-    content = <p className="notebook-export-message">{t('notebookExport.loading')}</p>
+    content = (
+      <p className="notebook-export-message">
+        {isLoggingIn ? t('notebookExport.loggingIn') : t('notebookExport.loading')}
+      </p>
+    )
   } else if (loadState.status === 'error') {
-    const message =
-      loadState.code === 'NOT_FOUND' ? t('notebookExport.notFound') : t('notebookExport.loadError')
     content = (
       <p className="notebook-export-message notebook-export-message--error" role="alert">
-        {message}
+        {getErrorText(loadState.code, t)}
       </p>
     )
   } else if (objectId && objects.length === 0) {
@@ -278,32 +294,31 @@ const NotebookExportPanel = ({ auth }: { auth: NotebookExportAuth }) => {
   }
 
   return (
-    <section className="notebook-export-panel" aria-label={t('notebookExport.title')}>
-      <h2 className="notebook-export-title">{t('notebookExport.title')}</h2>
-      <div className="coords-row--polygon notebook-export-date">
-        <PointDateField
-          id="notebook_export_date"
-          value={dateValue}
-          disabled={isLoggingIn}
-          invalid={!isDateValid}
-          syncTrackerDate={false}
-          onChange={setDateValue}
-        />
-      </div>
-      {content}
-    </section>
+    <OccupiedDatesProvider isLoggedIn={hasDiskAccess}>
+      <section className="notebook-export-panel" aria-label={t('notebookExport.title')}>
+        <h2 className="notebook-export-title">{t('notebookExport.title')}</h2>
+        <div className="coords-row--polygon notebook-export-date">
+          <PointDateField
+            id="notebook_export_date"
+            value={dateValue}
+            disabled={isLoggingIn}
+            invalid={!isDateValid}
+            syncTrackerDate={false}
+            onChange={setDateValue}
+          />
+        </div>
+        {content}
+      </section>
+    </OccupiedDatesProvider>
   )
 }
 
 export const NotebookExportApp = () => {
-  const auth = useAuth()
   useNotebookExportFitHeight()
 
   return (
     <main className="notebook-export-popup-app" data-testid="notebook-export-view">
-      <OccupiedDatesProvider isLoggedIn={auth.isLoggedIn}>
-        <NotebookExportPanel auth={auth} />
-      </OccupiedDatesProvider>
+      <NotebookExportPanel />
     </main>
   )
 }

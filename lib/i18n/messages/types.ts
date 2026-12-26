@@ -155,7 +155,6 @@ export type Messages = {
     loadError: string
     authRequired: string
     permissionRequired: string
-    login: string
     loggingIn: string
     exportGeoJson: string
     exportKml: string

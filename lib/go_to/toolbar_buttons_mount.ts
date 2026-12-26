@@ -18,6 +18,7 @@ import { toggleSplitView } from '@/lib/go_to_split_view'
 import { GO_TO_BUTTON_HOVERED_CLASS } from '@/lib/go_to_styles'
 import type { TranslateFn } from '@/lib/i18n'
 import { createNotebookExportButton } from '@/lib/notebook_export/button'
+import { syncNotebookExportPermissionOverlay } from '@/lib/notebook_export/permission_overlay'
 import { closeNotebookExportPopup, toggleNotebookExportPopup } from '@/lib/notebook_export/popup'
 import { readNotebookTargetDateIso } from '@/lib/notebook_trace_targets'
 import { createNotesButton } from '@/lib/notes_button'
@@ -263,6 +264,14 @@ export const mountNotebookExportButtonView = ({
     existingButton.remove()
   }
 
+  const openExport = (): void => {
+    const button = getNotebookExportButton()
+    if (!button) return
+    onHideMenu()
+    closePolygonUploadPopup()
+    toggleNotebookExportPopup(button, { date: readNotebookTargetDateIso(document) })
+  }
+
   if (!getNotebookExportButton()) {
     const label = getTranslator()('map.exportNotebook')
     const button = createNotebookExportButton(label)
@@ -273,9 +282,7 @@ export const mountNotebookExportButtonView = ({
       e.preventDefault()
       e.stopPropagation()
       e.stopImmediatePropagation()
-      onHideMenu()
-      closePolygonUploadPopup()
-      toggleNotebookExportPopup(button, { date: readNotebookTargetDateIso(document) })
+      openExport()
     })
     button.addEventListener('mouseover', (e) => {
       if (isToolbarButtonHoverTarget(button, e.target)) {
@@ -290,4 +297,9 @@ export const mountNotebookExportButtonView = ({
       }
     })
   }
+
+  syncNotebookExportPermissionOverlay(getNotebookExportButton(), {
+    getLabel: () => getTranslator()('map.exportNotebook'),
+    onResolved: openExport,
+  })
 }

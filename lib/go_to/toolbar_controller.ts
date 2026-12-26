@@ -30,6 +30,7 @@ import { GO_TO_BUTTON_HOVERED_CLASS } from '@/lib/go_to_styles'
 import { removeAllGoToToolbarButtons, shouldRemountGoToToolbar } from '@/lib/go_to_toolbar'
 import type { TranslateFn } from '@/lib/i18n'
 import type { Locale } from '@/lib/i18n/locale.types'
+import { destroyNotebookExportPermissionOverlay } from '@/lib/notebook_export/permission_overlay'
 import { closeNotebookExportPopup } from '@/lib/notebook_export/popup'
 import {
   destroyNotesPermissionOverlay,
@@ -104,6 +105,7 @@ export class GoToToolbarController {
     teardownSplitView()
     teardownPolygonUploadPopup()
     closeNotebookExportPopup()
+    destroyNotebookExportPermissionOverlay()
     removeAllGoToToolbarButtons()
     destroyNotesPermissionOverlay()
     destroyNspdPermissionOverlay()
