@@ -19,6 +19,20 @@ export const analyzeFeedMutations = (mutations: MutationRecord[]): MutationAnaly
       shouldCheckPlacement = true
     }
 
+    for (const node of mutation.removedNodes) {
+      if (!(node instanceof HTMLElement)) continue
+      if (
+        node.matches(
+          '.nmap-feeds-extra-filters, .nmap-feeds-status-select, .nmap-feeds-action-select',
+        ) ||
+        node.querySelector(
+          '.nmap-feeds-extra-filters, .nmap-feeds-status-select, .nmap-feeds-action-select',
+        )
+      ) {
+        shouldCheckPlacement = true
+      }
+    }
+
     if (mutation.addedNodes.length === 0) {
       continue
     }
@@ -28,7 +42,9 @@ export const analyzeFeedMutations = (mutations: MutationRecord[]): MutationAnaly
         if (
           node.id === FEEDS_FILTER_SELECT_ID ||
           node.id === FEEDS_FILTER_POPUP_ID ||
-          node.closest(`#${FEEDS_FILTER_SELECT_ID}`)
+          node.id.startsWith('yamapper-feeds-') ||
+          node.closest(`#${FEEDS_FILTER_SELECT_ID}`) ||
+          node.closest('[id^="yamapper-feeds-"]')
         ) {
           continue
         }

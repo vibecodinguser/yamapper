@@ -9,8 +9,11 @@ export interface StorageChangeEmitter {
   }
 }
 
+import type { TranslateFn } from '@/lib/i18n'
+
 export interface FeedFilterLifecycleOptions {
   storage?: StorageChangeEmitter
+  getTranslator?: () => TranslateFn
 }
 
 export const STARTUP_RETRY_DELAYS_MS = [100, 250, 500, 800, 1200, 1800, 2500, 3500, 5000]

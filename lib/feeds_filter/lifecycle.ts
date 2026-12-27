@@ -25,7 +25,7 @@ export * from './retry_scheduler'
  */
 export class FeedFilterLifecycleManager {
   private isFeatureEnabled = false
-  private readonly domAdapter = new FeedFilterDomAdapter()
+  private readonly domAdapter: FeedFilterDomAdapter
   private bodyObserver: MutationObserver | null = null
   private readonly retryScheduler: RetrySchedulerController
   private readonly storageEmitter?: StorageChangeEmitter
@@ -33,6 +33,7 @@ export class FeedFilterLifecycleManager {
 
   constructor(options?: FeedFilterLifecycleOptions) {
     this.storageEmitter = options?.storage
+    this.domAdapter = new FeedFilterDomAdapter({ getTranslator: options?.getTranslator })
     this.retryScheduler = createRetryScheduler({
       onRetry: () => this.checkAndAttachFilter(),
       onHeartbeatTick: () => this.handleHeartbeatTick(),

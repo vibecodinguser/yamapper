@@ -32,6 +32,7 @@
       align-items: center !important;
       justify-content: flex-start !important;
       gap: 8px !important;
+      flex-wrap: wrap !important;
       overflow: visible !important;
       box-sizing: border-box !important;
     }
@@ -306,4 +307,194 @@
       to {
         transform: rotate(360deg);
       }
+    }
+
+    /* Расширенные фильтры ленты: автор, категория, поиск, «только не мои», пресеты. */
+    .nmap-feeds-extra-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .nmap-feeds-extra-select {
+      position: relative;
+      display: inline-flex;
+      flex: 0 1 180px;
+      min-width: 140px;
+      max-width: 240px;
+      height: var(--nmap-feeds-select-height, 28px);
+      vertical-align: middle;
+      box-sizing: border-box;
+      font-family: inherit;
+      z-index: 10;
+    }
+    .nmap-feeds-extra-select .nk-select__button {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      height: var(--nmap-feeds-select-height, 28px);
+      min-height: var(--nmap-feeds-select-height, 28px);
+      max-height: var(--nmap-feeds-select-height, 28px);
+      line-height: var(--nmap-feeds-select-height, 28px);
+      padding: 0 25px 0 10px;
+      border: var(--nmap-feeds-select-border, 1px solid var(--nmap-popup-border));
+      border-radius: var(--nmap-feeds-select-radius, var(--nmap-radius-sm));
+      outline: 0;
+      background: var(--nmap-feeds-select-bg, transparent);
+      background-color: var(--nmap-feeds-select-bg, transparent);
+      color: var(--nmap-feeds-select-color, inherit);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      box-sizing: border-box;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: auto;
+      text-align: left;
+      vertical-align: middle;
+      overflow: hidden;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nmap-feeds-extra-select .nk-select__button::before {
+      display: none;
+    }
+    .nmap-feeds-extra-select .nk-select__button:hover,
+    .nmap-feeds-extra-select.nk-select_opened .nk-select__button,
+    .nmap-feeds-extra-select .nk-select__button:focus {
+      background: var(--nmap-feeds-select-hover-bg, var(--nmap-popup-hover-bg));
+      border-color: var(--nmap-feeds-select-hover-border, var(--nmap-accent-strong));
+      outline: 0;
+      box-shadow: none;
+    }
+    .nmap-feeds-extra-select.nmap-feeds-extra-select_active .nk-select__button {
+      border-color: var(--nmap-accent-strong);
+      color: var(--nmap-popup-text-strong);
+    }
+    .nmap-feeds-extra-select .nk-select__text {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: calc(100% - 20px);
+      max-width: calc(100% - 20px);
+      line-height: normal;
+      pointer-events: none;
+      z-index: 1;
+      color: inherit;
+      overflow: hidden;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+    .nmap-feeds-extra-select .nmap-feeds-button-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 0 1 auto;
+    }
+    .nmap-feeds-extra-select .nmap-status-count-badge {
+      display: inline-block;
+      margin-left: 2px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.65;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .nmap-feeds-extra-select .nk-select__tick {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 25px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      background-image: var(
+        --nmap-feeds-select-tick,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='6'%3E%3Cpath fill='%23000' d='M10.3 0L5.5 4.7.7 0 0 .7 5.5 6 11 .7z'/%3E%3C/svg%3E")
+      );
+      background-repeat: no-repeat;
+      background-position: center center;
+      transition: transform 0.15s ease-out;
+    }
+    .nmap-feeds-extra-select.nk-select_opened .nk-select__tick {
+      transform: rotate(180deg);
+    }
+    .nmap-feeds-search-wrap {
+      display: flex;
+      flex: 1 1 180px;
+      min-width: 150px;
+      box-sizing: border-box;
+    }
+    .nmap-feeds-search-input {
+      width: 100%;
+      height: var(--nmap-feeds-select-height, 28px);
+      box-sizing: border-box;
+      padding: 0 10px;
+      border: 1px solid var(--nmap-popup-border);
+      border-radius: var(--nmap-radius-sm);
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 13px;
+      line-height: normal;
+    }
+    .nmap-feeds-search-input::placeholder {
+      color: inherit;
+      opacity: 0.55;
+    }
+    .nmap-feeds-search-input:focus {
+      border-color: var(--nmap-accent-strong);
+    }
+    .nmap-feeds-filter-btn.nk-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: var(--nmap-feeds-select-height, 28px);
+      min-height: var(--nmap-feeds-select-height, 28px);
+      padding: 0 10px;
+      box-sizing: border-box;
+      border: 1px solid var(--nmap-popup-border);
+      border-radius: var(--nmap-radius-sm);
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: normal;
+      box-shadow: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nmap-feeds-filter-btn.nk-button:hover {
+      background: var(--nmap-popup-hover-bg);
+      border-color: var(--nmap-accent-strong);
+      color: var(--nmap-popup-text-strong);
+    }
+    .nmap-feeds-filter-btn.nmap-feeds-filter-btn_active {
+      border-color: var(--nmap-accent-strong);
+      background: color-mix(in srgb, var(--nmap-accent-strong) 12%, transparent);
+      color: var(--nmap-popup-text-strong);
+    }
+    .nmap-feeds-active-indicator {
+      font-size: 12px;
+      line-height: 1.2;
+      color: var(--nmap-accent-strong);
+      white-space: nowrap;
     }

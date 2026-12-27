@@ -320,6 +320,31 @@ export type Messages = {
     unitHa: string
     unitSqkm: string
   }
+  feedsFilter: {
+    allAuthors: string
+    allCategories: string
+    unknownAuthor: string
+    unknownCategory: string
+    authorLabel: string
+    categoryLabel: string
+    searchPlaceholder: string
+    searchAria: string
+    onlyNotMine: string
+    onlyNotMineAria: string
+    reset: string
+    resetAria: string
+    activeIndicator: string
+    presets: string
+    presetsAria: string
+    presetsEmpty: string
+    presetNamePlaceholder: string
+    presetNameAria: string
+    defaultPresetName: string
+    savePreset: string
+    deletePreset: string
+    deletePresetAria: string
+    applyPresetAria: string
+  }
   objectTracker: {
     menuTrack: string
     menuUntrack: string
