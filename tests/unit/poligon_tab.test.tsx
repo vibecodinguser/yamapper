@@ -436,9 +436,9 @@ describe('PoligonTab: предпросмотр загрузки', () => {
 
     expect(await screen.findByText('Отчёт о проверке геометрии')).toBeDefined()
     expect(screen.queryByText(/Объектов с числом вершин больше 500/)).toBeNull()
-    expect(
-      screen.getByText(/Длинная линия — вершин: 501; замечания: .*разбит на части: 2 \(500, 2\)/),
-    ).toBeDefined()
+    expect(screen.getByText('Объектов: 1, вершин до разбиения: 501, после: 502')).toBeDefined()
+    expect(screen.getByText(/Объектов разбито на части: 1/)).toBeDefined()
+    expect(screen.queryByText(/Длинная линия — вершин/)).toBeNull()
 
     const uploadButton = screen.getByRole('button', { name: 'Загрузить' })
     expect(uploadButton.hasAttribute('disabled')).toBe(false)

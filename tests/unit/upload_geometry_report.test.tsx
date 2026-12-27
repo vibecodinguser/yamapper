@@ -39,8 +39,11 @@ describe('UploadGeometryReport', () => {
     expect(screen.getByText('Отчёт о проверке геометрии')).toBeDefined()
     expect(screen.getByText('Объектов: 1, вершин до разбиения: 501, после: 502')).toBeDefined()
     expect(
-      screen.getByText(/Длинная линия — вершин: 501; замечания: .*разбит на части: 2 \(500, 2\)/),
+      screen.getByText(
+        'Объектов с замечаниями: 1 · Объектов разбито на части: 1 · Объектов не будет загружено: 0',
+      ),
     ).toBeDefined()
+    expect(screen.queryByText(/Длинная линия — вершин/)).toBeNull()
     expect(screen.queryByRole('button')).toBeNull()
   })
 
@@ -61,8 +64,7 @@ describe('UploadGeometryReport', () => {
       metadata: [],
     })
 
-    expect(screen.getByText(/Битый контур — вершин: 601; замечания:/)).toBeDefined()
-    expect(screen.getByText(/не будет загружено: нельзя разбить без новых точек/)).toBeDefined()
+    expect(screen.queryByText(/Битый контур — вершин/)).toBeNull()
     expect(screen.getByText(/Объектов не будет загружено: 1/)).toBeDefined()
   })
 })

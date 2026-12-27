@@ -1,8 +1,7 @@
 import { useTranslate } from '@/hooks/useLocale'
-import { formatGeometryObjectLine } from '@/lib/geometry_report'
 import type { UploadFilePreview } from '@/lib/upload_preview'
 
-/** Отчёт о проверке геометрии файла и действиях разбиения. */
+/** Статистика проверки геометрии файла и разбиения длинных объектов. */
 export const UploadGeometryReport = ({ summary }: { summary: UploadFilePreview }) => {
   const t = useTranslate()
   const validation = summary.validation
@@ -37,13 +36,6 @@ export const UploadGeometryReport = ({ summary }: { summary: UploadFilePreview }
         {t('upload.geometryReportSplit', { count: validation.splitObjectCount })} ·{' '}
         {t('upload.geometryReportBlocked', { count: validation.blockedObjectCount })}
       </p>
-      {validation.objects.length > 0 ? (
-        <ul className="upload-geometry-report-list">
-          {validation.objects.map((object) => (
-            <li key={object.id}>{formatGeometryObjectLine(object, t)}</li>
-          ))}
-        </ul>
-      ) : null}
     </section>
   )
 }

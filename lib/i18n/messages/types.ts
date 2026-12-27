@@ -92,20 +92,7 @@ export type Messages = {
     geometryReportIssues: string
     geometryReportSplit: string
     geometryReportBlocked: string
-    geometryObjectLine: string
-    geometryObjectIssueSummary: string
-    geometryObjectSplitSummary: string
-    geometryObjectBlockedSummary: string
     geometryBlockedAll: string
-    geometryIssueUnclosedRing: string
-    geometryIssueZeroLengthSegment: string
-    geometryIssueDuplicateVertex: string
-    geometryIssueCollinearVertex: string
-    geometryIssueSelfIntersection: string
-    geometryIssueShortSegment: string
-    geometryIssueOverLimit: string
-    geometryIssueCannotSplit: string
-    geometryIssueRepeated: string
   }
   settings: {
     title: string

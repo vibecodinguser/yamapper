@@ -726,14 +726,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-.upload-geometry-report-list {
-  max-height: 10rem;
-  margin: 0;
-  padding-left: 1rem;
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-}
-
 .upload-actions {
   display: flex;
   flex-wrap: nowrap;
