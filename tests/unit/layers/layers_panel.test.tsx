@@ -1,12 +1,18 @@
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LayersPanel } from '@/components/layers/LayersPanel'
 import { LocaleProvider } from '@/hooks/useLocale'
 import { resetLayerGeometryMemoryForTests } from '@/lib/layers/geometry_store'
 import { getStoredLayersState } from '@/lib/layers/storage'
-import { resetBrowserMocks } from '../../setup/browser_mock'
+import { permissionsMock, resetBrowserMocks } from '../../setup/browser_mock'
+
+vi.mock('@/lib/layers/geometry_bridge', () => ({
+  listLayerGeometryInfoThroughBackground: vi.fn(async () => []),
+  saveLayerGeometryThroughBackground: vi.fn(async () => 0),
+  deleteLayerGeometryThroughBackground: vi.fn(async () => {}),
+}))
 
 const renderPanel = () =>
   render(
@@ -105,6 +111,37 @@ describe('LayersPanel', () => {
     await waitFor(async () => {
       const state = await getStoredLayersState()
       expect(state.layers).toEqual([])
+    })
+  })
+
+  it('применяет готовый набор НСПД с подписями участков', async () => {
+    renderPanel()
+    expect(await screen.findByText('Слои на карте')).toBeDefined()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Применить пресет НСПД ПКК: Земельные участки' }),
+    )
+
+    expect(await screen.findByText('НСПД ПКК: Земельные участки ЕГРН')).toBeDefined()
+    expect(screen.getByText('НСПД ПКК: Подписи участков')).toBeDefined()
+    expect(permissionsMock.request).toHaveBeenCalledWith({ origins: ['https://nspd.gov.ru/*'] })
+    await waitFor(async () => {
+      const state = await getStoredLayersState()
+      expect(state.layers).toHaveLength(2)
+      expect(state.layers[0]).toMatchObject({
+        kind: 'wms',
+        name: 'НСПД ПКК: Подписи участков',
+        url: 'https://nspd.gov.ru/api/aeggis/v4/876367/wms',
+        wmsLayers: '876367',
+        wmsVersion: '1.3.0',
+      })
+      expect(state.layers[1]).toMatchObject({
+        kind: 'wms',
+        name: 'НСПД ПКК: Земельные участки ЕГРН',
+        url: 'https://nspd.gov.ru/api/aeggis/v4/36048/wms',
+        wmsLayers: '36048',
+        wmsVersion: '1.3.0',
+      })
     })
   })
 

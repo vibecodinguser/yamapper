@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { requestTileHostPermission, tileOriginPatternFromUrl } from '@/lib/layers/permissions'
+import {
+  requestTileHostPermission,
+  requestTileHostPermissions,
+  tileOriginPatternFromUrl,
+} from '@/lib/layers/permissions'
 import { permissionsMock, resetBrowserMocks } from '../../setup/browser_mock'
 
 describe('разрешения тайловых подложек', () => {
@@ -26,6 +30,20 @@ describe('разрешения тайловых подложек', () => {
     await expect(requestTileHostPermission(url)).resolves.toBe(true)
     expect(permissionsMock.request).toHaveBeenCalledWith({
       origins: ['https://tiles.example.com/*'],
+    })
+  })
+
+  it('объединяет хосты набора подложек в один запрос', async () => {
+    await expect(
+      requestTileHostPermissions([
+        'https://nspd.gov.ru/api/aeggis/v4/36048/wms',
+        'https://nspd.gov.ru/api/aeggis/v4/876367/wms',
+        'https://tiles.example.com/{z}/{x}/{y}.png',
+        'http://ignored.example.com/{z}/{x}/{y}.png',
+      ]),
+    ).resolves.toBe(true)
+    expect(permissionsMock.request).toHaveBeenCalledWith({
+      origins: ['https://nspd.gov.ru/*', 'https://tiles.example.com/*'],
     })
   })
 

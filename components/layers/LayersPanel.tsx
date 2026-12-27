@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslate } from '@/hooks/useLocale'
 import { formatFileSize } from '@/lib/file_size'
 import { isAllowedFile } from '@/lib/formats'
+import { buildBuiltinLayerPresets } from '@/lib/layers/builtin_presets'
 import { convertFileToLayerGeometry } from '@/lib/layers/convert'
 import { convertErrorKey } from '@/lib/layers/errors'
 import {
@@ -28,7 +29,7 @@ import {
   removePresetFromState,
   updateLayerInState,
 } from '@/lib/layers/model'
-import { requestTileHostPermission } from '@/lib/layers/permissions'
+import { requestTileHostPermission, requestTileHostPermissions } from '@/lib/layers/permissions'
 import {
   LAYERS_TILE_STATUS_REQUEST_ACTION,
   parseLayersTileStatusAction,
@@ -46,6 +47,7 @@ const isAbortError = (error: unknown): boolean =>
 
 export const LayersPanel = () => {
   const t = useTranslate()
+  const builtinPresets = useMemo(() => buildBuiltinLayerPresets(t), [t])
   const [state, setState] = useState<LayersState>(createEmptyLayersState)
   const stateRef = useRef<LayersState>(state)
   const [isLoaded, setIsLoaded] = useState(false)
@@ -243,12 +245,27 @@ export const LayersPanel = () => {
 
   const handleApplyPreset = useCallback(
     async function handleApplyPreset(presetId: string): Promise<void> {
+      const builtinPreset = builtinPresets.find((item) => item.id === presetId)
+      const preset = builtinPreset ?? stateRef.current.presets.find((item) => item.id === presetId)
+      if (!preset) return
+      const tileUrls: string[] = []
+      for (const layer of preset.layers) {
+        if (layer.kind !== 'local') tileUrls.push(layer.url)
+      }
+      if (tileUrls.length > 0) {
+        await requestTileHostPermissions(tileUrls)
+      }
       try {
         const geometryInfo = await listLayerGeometryInfoThroughBackground()
         const availableLocalIds = new Set(geometryInfo.map((entry) => entry.id))
-        const result = applyPresetToState(stateRef.current, presetId, availableLocalIds)
-        if (result.state === stateRef.current) return
-        const next = commit(() => result.state)
+        const stateForApply = builtinPreset
+          ? { ...stateRef.current, presets: [builtinPreset] }
+          : stateRef.current
+        const result = applyPresetToState(stateForApply, presetId, availableLocalIds)
+        if (result.state === stateForApply) return
+        const next = commit((current) =>
+          builtinPreset ? { layers: result.state.layers, presets: current.presets } : result.state,
+        )
         setTileStatuses({})
         if (result.skippedLocalLayers > 0) {
           setPresetNotice({ kind: 'skipped', count: result.skippedLocalLayers })
@@ -260,7 +277,7 @@ export const LayersPanel = () => {
         console.warn('[yamapper] apply preset failed:', error)
       }
     },
-    [commit, pruneGeometry],
+    [builtinPresets, commit, pruneGeometry],
   )
 
   const handleDeletePreset = useCallback(
@@ -325,6 +342,7 @@ export const LayersPanel = () => {
 
           <PresetsSection
             presets={state.presets}
+            builtinPresets={builtinPresets}
             notice={presetNoticeText}
             onSave={handleSavePreset}
             onApply={(presetId) => void handleApplyPreset(presetId)}

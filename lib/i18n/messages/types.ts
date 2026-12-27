@@ -454,6 +454,14 @@ export type Messages = {
     presetCount: string
     savePreset: string
     presetsEmpty: string
+    builtinTitle: string
+    builtinHint: string
+    builtinNspdParcels: string
+    builtinNspdParcelsLayer: string
+    builtinNspdParcelsLabels: string
+    builtinNspdBuildings: string
+    builtinNspdBuildingsLayer: string
+    builtinNspdBuildingsLabels: string
     applyPreset: string
     deletePreset: string
     applyPresetAria: string
