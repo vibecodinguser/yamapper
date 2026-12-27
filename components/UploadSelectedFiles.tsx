@@ -1,9 +1,11 @@
 import { X } from 'lucide-react'
 import type { MouseEvent } from 'react'
+import { UploadFileCrs } from '@/components/UploadFileCrs'
 import { UploadFilePreview } from '@/components/UploadFilePreview'
 import { useTranslate } from '@/hooks/useLocale'
 import type { SelectedFileEntry } from '@/hooks/usePolygonSelection'
 import type { FilePreviewState } from '@/hooks/useUploadPreview'
+import { AUTO_CRS, type CrsSelection, isCrsSelectableFile } from '@/lib/crs'
 import { formatFileSize } from '@/lib/file_size'
 import { MAX_POINTS_LIMIT } from '@/lib/point_counter/core'
 import type { UploadStatus } from '@/lib/upload_logs'
@@ -11,16 +13,20 @@ import type { UploadStatus } from '@/lib/upload_logs'
 type UploadSelectedFilesProps = {
   files: SelectedFileEntry[]
   previews: Record<string, FilePreviewState>
+  crsSelections: Record<string, CrsSelection>
   uploadStatus: UploadStatus | null
   isUploading: boolean
+  onCrsChange: (fileId: string, selection: CrsSelection) => void
   onRemove: (id: string, event: MouseEvent<HTMLButtonElement>) => void
 }
 
 export const UploadSelectedFiles = ({
   files,
   previews,
+  crsSelections,
   uploadStatus,
   isUploading,
+  onCrsChange,
   onRemove,
 }: UploadSelectedFilesProps) => {
   const t = useTranslate()
@@ -73,6 +79,15 @@ export const UploadSelectedFiles = ({
               </p>
               {previewMeta ? <p className="upload-selected-file-meta">{previewMeta}</p> : null}
               {loadingMeta ? <p className="upload-selected-file-meta">{loadingMeta}</p> : null}
+              {!entry.error && isCrsSelectableFile(entry.file.name) ? (
+                <UploadFileCrs
+                  selection={crsSelections[entry.id] ?? AUTO_CRS}
+                  disabled={isUploading}
+                  report={preview?.status === 'ready' ? preview.crs : undefined}
+                  bounds={preview?.status === 'ready' ? preview.summary.bounds : null}
+                  onChange={(selection) => onCrsChange(entry.id, selection)}
+                />
+              ) : null}
               {fileError ? (
                 <span
                   className="upload-selected-file-error"

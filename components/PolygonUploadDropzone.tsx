@@ -4,12 +4,14 @@ import { UploadSelectedFiles } from '@/components/UploadSelectedFiles'
 import { useTranslate } from '@/hooks/useLocale'
 import type { SelectedFileEntry } from '@/hooks/usePolygonSelection'
 import type { FilePreviewState } from '@/hooks/useUploadPreview'
+import type { CrsSelection } from '@/lib/crs'
 import { ACCEPTED_FORMATS } from '@/lib/formats'
 import type { UploadStatus } from '@/lib/upload_logs'
 
 type PolygonUploadDropzoneProps = {
   selectedFiles: SelectedFileEntry[]
   previews: Record<string, FilePreviewState>
+  crsSelections: Record<string, CrsSelection>
   uploadStatus: UploadStatus | null
   selectionNotice: string | null
   isUploading: boolean
@@ -17,6 +19,7 @@ type PolygonUploadDropzoneProps = {
   chooseFileButtonRef: RefObject<HTMLButtonElement | null>
   onOpenFilePicker: () => void
   onFilesSelected: (fileList: FileList | null) => void
+  onCrsChange: (fileId: string, selection: CrsSelection) => void
   onRemoveFile: (id: string, event: MouseEvent<HTMLButtonElement>) => void
 }
 
@@ -41,6 +44,7 @@ function getDropzoneClassName(
 export const PolygonUploadDropzone = ({
   selectedFiles,
   previews,
+  crsSelections,
   uploadStatus,
   selectionNotice,
   isUploading,
@@ -48,6 +52,7 @@ export const PolygonUploadDropzone = ({
   chooseFileButtonRef,
   onOpenFilePicker,
   onFilesSelected,
+  onCrsChange,
   onRemoveFile,
 }: PolygonUploadDropzoneProps) => {
   const t = useTranslate()
@@ -131,8 +136,10 @@ export const PolygonUploadDropzone = ({
           <UploadSelectedFiles
             files={selectedFiles}
             previews={previews}
+            crsSelections={crsSelections}
             uploadStatus={uploadStatus}
             isUploading={isUploading}
+            onCrsChange={onCrsChange}
             onRemove={onRemoveFile}
           />
         </section>

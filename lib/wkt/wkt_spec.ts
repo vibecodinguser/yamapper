@@ -1,6 +1,6 @@
 import type { Geometry } from 'geojson'
 import { parse as parseWkt } from 'wellknown'
-import { validateGeometryCoordinates } from './wkt_coords'
+import { validateGeometryCoordinates, type WktValidationOptions } from './wkt_coords'
 import {
   DECIMAL_COMMA_PATTERN,
   extractWktKeyword,
@@ -99,7 +99,10 @@ const getErrorMessage = (error: unknown): string => {
 }
 
 /** Разбирает и валидирует одну строку геометрии WKT. */
-export const parseAndValidateGeometryWkt = (line: string): Geometry => {
+export const parseAndValidateGeometryWkt = (
+  line: string,
+  options: WktValidationOptions = {},
+): Geometry => {
   validateGeometryWktLine(line)
 
   let geometry: Geometry | null
@@ -111,7 +114,7 @@ export const parseAndValidateGeometryWkt = (line: string): Geometry => {
   }
 
   if (geometry) {
-    validateGeometryCoordinates(geometry)
+    validateGeometryCoordinates(geometry, 'WKT', options)
     return geometry
   }
 
@@ -155,7 +158,10 @@ export const extractWktGeometryLines = (text: string): string[] => {
 }
 
 /** Проверяет весь WKT-файл и возвращает разобранные геометрии. */
-export const parseAndValidateWktText = (text: string): Geometry[] => {
+export const parseAndValidateWktText = (
+  text: string,
+  options: WktValidationOptions = {},
+): Geometry[] => {
   const lines = extractWktGeometryLines(text)
   if (lines.length === 0) {
     throw toProcessingError('WKT-файл не содержит строк с геометрией')
@@ -163,7 +169,7 @@ export const parseAndValidateWktText = (text: string): Geometry[] => {
 
   const geometries: Geometry[] = []
   for (let index = 0; index < lines.length; index += 1) {
-    const geometry = parseAndValidateGeometryWkt(lines[index])
+    const geometry = parseAndValidateGeometryWkt(lines[index], options)
     geometries.push(geometry)
   }
 

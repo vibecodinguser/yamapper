@@ -10,6 +10,7 @@ import type {
   Position,
 } from 'geojson'
 import {
+  type GeoJsonValidationOptions,
   readStringMember,
   rejectLegacyCrs,
   toProcessingError,
@@ -28,7 +29,11 @@ export const GEOJSON_GEOMETRY_TYPES = new Set([
   'GeometryCollection',
 ])
 
-const validateLinearRing = (ring: unknown, context: string): void => {
+const validateLinearRing = (
+  ring: unknown,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
   if (!Array.isArray(ring)) {
     throw toProcessingError(`${context}: linear ring должен быть массивом позиций`)
   }
@@ -39,7 +44,7 @@ const validateLinearRing = (ring: unknown, context: string): void => {
     )
   }
 
-  validatePositionList(ring, context)
+  validatePositionList(ring, context, options)
 
   const first = ring[0] as Position
   const last = ring[ring.length - 1] as Position
@@ -56,15 +61,27 @@ const validateLinearRing = (ring: unknown, context: string): void => {
   }
 }
 
-const validatePointGeometry = (geom: Point, context: string): void => {
-  validateGeoJsonPosition(geom.coordinates, `${context}.coordinates`)
+const validatePointGeometry = (
+  geom: Point,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
+  validateGeoJsonPosition(geom.coordinates, `${context}.coordinates`, options)
 }
 
-const validateMultiPointGeometry = (geom: MultiPoint, context: string): void => {
-  validatePositionList(geom.coordinates, `${context}.coordinates`)
+const validateMultiPointGeometry = (
+  geom: MultiPoint,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
+  validatePositionList(geom.coordinates, `${context}.coordinates`, options)
 }
 
-const validateLineStringGeometry = (geom: LineString, context: string): void => {
+const validateLineStringGeometry = (
+  geom: LineString,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
   const coordinates = geom.coordinates
 
   if (coordinates.length < 2) {
@@ -73,10 +90,14 @@ const validateLineStringGeometry = (geom: LineString, context: string): void => 
     )
   }
 
-  validatePositionList(coordinates, `${context}.coordinates`)
+  validatePositionList(coordinates, `${context}.coordinates`, options)
 }
 
-const validateMultiLineStringGeometry = (geom: MultiLineString, context: string): void => {
+const validateMultiLineStringGeometry = (
+  geom: MultiLineString,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
   const lines = geom.coordinates
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
@@ -88,29 +109,45 @@ const validateMultiLineStringGeometry = (geom: MultiLineString, context: string)
       )
     }
 
-    validatePositionList(line, `${context}.coordinates[${lineIndex}]`)
+    validatePositionList(line, `${context}.coordinates[${lineIndex}]`, options)
   }
 }
 
-const validatePolygonRings = (rings: Position[][], ringContextPrefix: string): void => {
+const validatePolygonRings = (
+  rings: Position[][],
+  ringContextPrefix: string,
+  options: GeoJsonValidationOptions,
+): void => {
   for (let ringIndex = 0; ringIndex < rings.length; ringIndex += 1) {
-    validateLinearRing(rings[ringIndex], `${ringContextPrefix}[${ringIndex}]`)
+    validateLinearRing(rings[ringIndex], `${ringContextPrefix}[${ringIndex}]`, options)
   }
 }
 
-const validatePolygonGeometry = (geom: Polygon, context: string): void => {
-  validatePolygonRings(geom.coordinates, `${context}.coordinates`)
+const validatePolygonGeometry = (
+  geom: Polygon,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
+  validatePolygonRings(geom.coordinates, `${context}.coordinates`, options)
 }
 
-const validateMultiPolygonGeometry = (geom: MultiPolygon, context: string): void => {
+const validateMultiPolygonGeometry = (
+  geom: MultiPolygon,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
   const polygons = geom.coordinates
 
   for (let polygonIndex = 0; polygonIndex < polygons.length; polygonIndex += 1) {
-    validatePolygonRings(polygons[polygonIndex], `${context}.coordinates[${polygonIndex}]`)
+    validatePolygonRings(polygons[polygonIndex], `${context}.coordinates[${polygonIndex}]`, options)
   }
 }
 
-const validateGeometryCollectionGeometry = (geom: GeometryCollection, context: string): void => {
+const validateGeometryCollectionGeometry = (
+  geom: GeometryCollection,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
   const parts = geom.geometries
 
   if (!Array.isArray(parts)) {
@@ -118,32 +155,37 @@ const validateGeometryCollectionGeometry = (geom: GeometryCollection, context: s
   }
 
   for (let index = 0; index < parts.length; index += 1) {
-    validateGeoJsonGeometry(parts[index], `${context}.geometries[${index}]`)
+    validateGeoJsonGeometry(parts[index], `${context}.geometries[${index}]`, options)
   }
 }
 
-const validateGeometryByType = (geom: Geometry, geometryType: string, context: string): void => {
+const validateGeometryByType = (
+  geom: Geometry,
+  geometryType: string,
+  context: string,
+  options: GeoJsonValidationOptions,
+): void => {
   switch (geometryType) {
     case 'Point':
-      validatePointGeometry(geom as Point, context)
+      validatePointGeometry(geom as Point, context, options)
       break
     case 'MultiPoint':
-      validateMultiPointGeometry(geom as MultiPoint, context)
+      validateMultiPointGeometry(geom as MultiPoint, context, options)
       break
     case 'LineString':
-      validateLineStringGeometry(geom as LineString, context)
+      validateLineStringGeometry(geom as LineString, context, options)
       break
     case 'MultiLineString':
-      validateMultiLineStringGeometry(geom as MultiLineString, context)
+      validateMultiLineStringGeometry(geom as MultiLineString, context, options)
       break
     case 'Polygon':
-      validatePolygonGeometry(geom as Polygon, context)
+      validatePolygonGeometry(geom as Polygon, context, options)
       break
     case 'MultiPolygon':
-      validateMultiPolygonGeometry(geom as MultiPolygon, context)
+      validateMultiPolygonGeometry(geom as MultiPolygon, context, options)
       break
     case 'GeometryCollection':
-      validateGeometryCollectionGeometry(geom as GeometryCollection, context)
+      validateGeometryCollectionGeometry(geom as GeometryCollection, context, options)
       break
     default:
       throw toProcessingError(
@@ -153,7 +195,11 @@ const validateGeometryByType = (geom: Geometry, geometryType: string, context: s
 }
 
 /** Проверяет Geometry object (RFC 7946, §3.1). */
-export const validateGeoJsonGeometry = (geometry: unknown, context = 'geometry'): void => {
+export const validateGeoJsonGeometry = (
+  geometry: unknown,
+  context = 'geometry',
+  options: GeoJsonValidationOptions = {},
+): void => {
   if (!geometry || typeof geometry !== 'object') {
     throw toProcessingError(`${context}: geometry должна быть объектом`)
   }
@@ -169,5 +215,5 @@ export const validateGeoJsonGeometry = (geometry: unknown, context = 'geometry')
 
   rejectLegacyCrs(geom, context)
   validateOptionalBbox(geom.bbox, `${context}.bbox`)
-  validateGeometryByType(geom, geometryType, context)
+  validateGeometryByType(geom, geometryType, context, options)
 }

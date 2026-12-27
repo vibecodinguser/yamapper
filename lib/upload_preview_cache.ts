@@ -1,51 +1,86 @@
+import { type CrsSelection, crsSelectionKey } from '@/lib/crs'
 import { type GeoConvertResult, processGeoFile } from '@/lib/geo_converters'
 import type { ProcessResult } from '@/lib/nmap_index'
 
 /**
  * Результаты локальной конвертации для предпросмотра и загрузки.
  *
- * Ключ — сам объект `File`: предпросмотр и загрузка получают одни и те же
- * файлы из выбранных, поэтому парсинг не повторяется, а WeakMap не держит
- * удалённые из списка файлы в памяти.
+ * Ключ — сам объект `File` и выбранная система координат: предпросмотр и
+ * загрузка получают одни и те же файлы из выбранных, поэтому парсинг не
+ * повторяется, а WeakMap не держит удалённые из списка файлы в памяти. При
+ * смене CRS результат пересчитывается.
  */
-const previewConversions = new WeakMap<File, ProcessResult>()
-const pendingConversions = new WeakMap<File, Promise<GeoConvertResult>>()
+const previewConversions = new WeakMap<File, Map<string, ProcessResult>>()
+const pendingConversions = new WeakMap<File, Map<string, Promise<GeoConvertResult>>>()
 
-export const getPreviewConversion = (file: File): ProcessResult | undefined => {
-  return previewConversions.get(file)
+const getMapValue = <T>(
+  map: WeakMap<File, Map<string, T>>,
+  file: File,
+  key: string,
+): T | undefined => map.get(file)?.get(key)
+
+const setMapValue = <T>(
+  map: WeakMap<File, Map<string, T>>,
+  file: File,
+  key: string,
+  value: T,
+): void => {
+  const existing = map.get(file) ?? new Map<string, T>()
+  existing.set(key, value)
+  map.set(file, existing)
 }
 
-export const setPreviewConversion = (file: File, result: ProcessResult): void => {
-  previewConversions.set(file, result)
+const deleteMapValue = <T>(map: WeakMap<File, Map<string, T>>, file: File, key: string): void => {
+  map.get(file)?.delete(key)
+}
+
+export const getPreviewConversion = (file: File, crs?: CrsSelection): ProcessResult | undefined => {
+  return getMapValue(previewConversions, file, crsSelectionKey(crs))
+}
+
+export const setPreviewConversion = (
+  file: File,
+  result: ProcessResult,
+  crs?: CrsSelection,
+): void => {
+  setMapValue(previewConversions, file, crsSelectionKey(crs), result)
 }
 
 /**
- * Конвертирует файл один раз на объект `File`.
+ * Конвертирует файл один раз на объект `File` и выбранную CRS.
  *
  * Повторный вызов (в том числе во время ещё идущей конвертации) получает тот
  * же результат или промис: предпросмотр и загрузка не парсят файл дважды.
  */
-export const loadPreviewConversion = (file: File): Promise<GeoConvertResult> => {
-  const cached = previewConversions.get(file)
+export const loadPreviewConversion = (
+  file: File,
+  crs?: CrsSelection,
+): Promise<GeoConvertResult> => {
+  const key = crsSelectionKey(crs)
+  const cached = getMapValue(previewConversions, file, key)
   if (cached) {
     return Promise.resolve({ ok: true, value: cached })
   }
 
-  const pending = pendingConversions.get(file)
+  const pending = getMapValue(pendingConversions, file, key)
   if (pending) return pending
 
   const promise = (async (): Promise<GeoConvertResult> => {
     const buffer = await file.arrayBuffer()
-    const result = await processGeoFile({ buffer, fileName: file.name })
+    const result = await processGeoFile({ buffer, fileName: file.name, crs })
     if (result.ok) {
-      previewConversions.set(file, result.value)
+      setPreviewConversion(file, result.value, crs)
     }
     return result
-  })().catch((error: unknown) => {
-    pendingConversions.delete(file)
-    throw error
-  })
+  })()
+    .catch((error: unknown) => {
+      deleteMapValue(pendingConversions, file, key)
+      throw error
+    })
+    .finally(() => {
+      deleteMapValue(pendingConversions, file, key)
+    })
 
-  pendingConversions.set(file, promise)
+  setMapValue(pendingConversions, file, key, promise)
   return promise
 }

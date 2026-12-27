@@ -1,9 +1,11 @@
 import JSZip from 'jszip'
+import type { CrsSelection } from '@/lib/crs'
 import { ERR_SHAPEFILE, ProcessingError } from '@/lib/errors'
 
 export type ZipContext = {
   buffer: ArrayBuffer
   fileDesc: string
+  crs?: CrsSelection
   zip: JSZip
   entries: string[]
 }

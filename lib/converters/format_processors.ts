@@ -44,7 +44,11 @@ const processZipEntries = async (context: ZipContext): Promise<ProcessResult> =>
   return result
 }
 
-export const processZip = async ({ buffer, fileDesc }: ConverterInput): Promise<ProcessResult> => {
+export const processZip = async ({
+  buffer,
+  fileDesc,
+  crs,
+}: ConverterInput): Promise<ProcessResult> => {
   const zip = await loadZipFromBuffer(buffer)
   const entries = listZipEntries(zip)
 
@@ -52,5 +56,5 @@ export const processZip = async ({ buffer, fileDesc }: ConverterInput): Promise<
     throw new ProcessingError(ERR_SHAPEFILE, 'ZIP-архив пуст')
   }
 
-  return processZipEntries({ zip, buffer, fileDesc, entries })
+  return processZipEntries({ zip, buffer, fileDesc, crs, entries })
 }

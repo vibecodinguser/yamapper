@@ -9,6 +9,7 @@ import type { UploadStatus } from '@/hooks/useFileUpload'
 import { useTranslate } from '@/hooks/useLocale'
 import { usePolygonSelection } from '@/hooks/usePolygonSelection'
 import { useUploadPreview } from '@/hooks/useUploadPreview'
+import { AUTO_CRS, type CrsSelection } from '@/lib/crs'
 import { formatDateDisplay, isValidDisplayDate, parseDateIso } from '@/lib/date_format'
 import { requireAuthBeforeAction } from '@/lib/require_auth'
 import type { UploadBatchSummary } from '@/lib/upload_history'
@@ -20,7 +21,11 @@ type PoligonTabProps = {
   uploadStatus: UploadStatus | null
   isLoggedIn: boolean
   onRequireAuth: () => void
-  onUpload: (input: { files: File[]; date: string }) => void
+  onUpload: (input: {
+    files: File[]
+    date: string
+    crsByFile?: ReadonlyMap<File, CrsSelection>
+  }) => void
   onCancelUpload: () => void
   onResetUpload: () => void
   lastBatch?: UploadBatchSummary | null
@@ -75,6 +80,7 @@ export const PoligonTab = ({
   const chooseFileButtonRef = useRef<HTMLButtonElement>(null)
   const [polygonDate, setPolygonDate] = useState(() => formatDateDisplay(new Date()))
   const [hasUploadSession, setHasUploadSession] = useState(false)
+  const [crsSelections, setCrsSelections] = useState<Record<string, CrsSelection>>({})
 
   const handleFilesAdded = useCallback(
     function handleFilesAdded(): void {
@@ -98,7 +104,26 @@ export const PoligonTab = ({
     onFilesAdded: handleFilesAdded,
   })
 
-  const { previews } = useUploadPreview(selectedFiles)
+  const { previews } = useUploadPreview(selectedFiles, crsSelections)
+
+  useEffect(
+    function cleanupCrsSelections(): void {
+      const activeIds = new Set(selectedFiles.map((entry) => entry.id))
+      setCrsSelections((previous) => {
+        const activeEntries = Object.entries(previous).filter(([id]) => activeIds.has(id))
+        if (activeEntries.length === Object.keys(previous).length) return previous
+        return Object.fromEntries(activeEntries)
+      })
+    },
+    [selectedFiles],
+  )
+
+  const handleCrsChange = useCallback(function handleCrsChange(
+    fileId: string,
+    selection: CrsSelection,
+  ): void {
+    setCrsSelections((previous) => ({ ...previous, [fileId]: selection }))
+  }, [])
 
   const isDateValid = isValidDisplayDate(polygonDate)
   const showProgressUi =
@@ -156,7 +181,19 @@ export const PoligonTab = ({
     if (hasFiles && !hasInvalidFiles && isDateValid && !isUploading && ensureAuthenticated()) {
       setHasUploadSession(true)
       clearNotice()
-      onUpload({ files: selectedFiles.map((entry) => entry.file), date: polygonDate })
+      const files = selectedFiles.map((entry) => entry.file)
+      const crsByFile = new Map<File, CrsSelection>()
+      let hasManualCrs = false
+      for (const entry of selectedFiles) {
+        const selection = crsSelections[entry.id] ?? AUTO_CRS
+        crsByFile.set(entry.file, selection)
+        if (selection.kind !== 'auto') hasManualCrs = true
+      }
+      if (hasManualCrs) {
+        onUpload({ files, date: polygonDate, crsByFile })
+      } else {
+        onUpload({ files, date: polygonDate })
+      }
     }
   }
 
@@ -208,6 +245,7 @@ export const PoligonTab = ({
         <PolygonUploadDropzone
           selectedFiles={selectedFiles}
           previews={previews}
+          crsSelections={crsSelections}
           uploadStatus={uploadStatus}
           selectionNotice={selectionNotice}
           isUploading={isUploading}
@@ -215,6 +253,7 @@ export const PoligonTab = ({
           chooseFileButtonRef={chooseFileButtonRef}
           onOpenFilePicker={openFilePicker}
           onFilesSelected={handleFilesSelected}
+          onCrsChange={handleCrsChange}
           onRemoveFile={handleRemoveFile}
         />
 

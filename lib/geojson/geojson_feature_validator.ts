@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection } from 'geojson'
 import {
+  type GeoJsonValidationOptions,
   readStringMember,
   rejectLegacyCrs,
   toProcessingError,
@@ -20,7 +21,11 @@ const validateFeatureProperties = (properties: unknown, context: string): void =
 }
 
 /** Проверяет Feature (RFC 7946, §3.2). */
-export const validateGeoJsonFeature = (feature: unknown, context = 'Feature'): void => {
+export const validateGeoJsonFeature = (
+  feature: unknown,
+  context = 'Feature',
+  options: GeoJsonValidationOptions = {},
+): void => {
   if (feature && typeof feature === 'object') {
     const obj = feature as Feature & { bbox?: unknown }
     const featureType = readStringMember(feature, 'type', context)
@@ -34,7 +39,7 @@ export const validateGeoJsonFeature = (feature: unknown, context = 'Feature'): v
 
         if ('geometry' in obj) {
           if (obj.geometry !== null) {
-            validateGeoJsonGeometry(obj.geometry, `${context}.geometry`)
+            validateGeoJsonGeometry(obj.geometry, `${context}.geometry`, options)
           }
         } else {
           throw toProcessingError(
@@ -58,6 +63,7 @@ export const validateGeoJsonFeature = (feature: unknown, context = 'Feature'): v
 export const validateGeoJsonFeatureCollection = (
   collection: unknown,
   context = 'FeatureCollection',
+  options: GeoJsonValidationOptions = {},
 ): void => {
   if (collection && typeof collection === 'object') {
     const obj = collection as FeatureCollection & { bbox?: unknown }
@@ -69,7 +75,7 @@ export const validateGeoJsonFeatureCollection = (
 
       if (Array.isArray(obj.features)) {
         for (let index = 0; index < obj.features.length; index += 1) {
-          validateGeoJsonFeature(obj.features[index], `${context}.features[${index}]`)
+          validateGeoJsonFeature(obj.features[index], `${context}.features[${index}]`, options)
         }
         return
       }

@@ -1,3 +1,4 @@
+import type { CrsSelection } from '@/lib/crs'
 import { normalizeDisplayTargetDate } from '@/lib/date_format'
 import { isAllowedFile } from '@/lib/formats'
 import type { TranslateFn } from '@/lib/i18n'
@@ -46,6 +47,8 @@ export type UploadPipelineDependencies = {
 
 export type ExecuteUploadPipelineInput = {
   files: File[]
+  /** Система координат для файлов, где пользователь выбрал её вручную. */
+  crsByFile?: ReadonlyMap<File, CrsSelection>
   rawDate: string
   onProgress?: (percent: number) => void
   onCurrentFileChange?: (fileName: string | null) => void
@@ -123,6 +126,7 @@ function buildFinalUploadStatus({
 
 export const executeUploadPipeline = async ({
   files,
+  crsByFile,
   rawDate,
   onProgress = () => {},
   onCurrentFileChange = () => {},
@@ -200,7 +204,7 @@ export const executeUploadPipeline = async ({
     )
     logs.push(createUploadLog('info', t('upload.processing', { file: file.name })))
 
-    const convertResult = await loadPreviewConversion(file)
+    const convertResult = await loadPreviewConversion(file, crsByFile?.get(file))
     if (isCancelled()) return cancelled()
 
     if (!convertResult.ok) {

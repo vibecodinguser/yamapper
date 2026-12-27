@@ -16,7 +16,20 @@ type ShapefileFixture = {
   basename: string
   shapeType: 1 | 3 | 5 | 8
   records: readonly ShapeRecord[]
+  prj?: string
 }
+
+const WEB_MERCATOR_WKT =
+  'PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS["WGS 84",DATUM["WGS_1984",' +
+  'SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],' +
+  'AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],' +
+  'UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],' +
+  'PROJECTION["Mercator_1SP"],PARAMETER["central_meridian",0],' +
+  'PARAMETER["scale_factor",1],PARAMETER["false_easting",0],' +
+  'PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],' +
+  'AXIS["Easting",EAST],AXIS["Northing",NORTH],EXTENSION["PROJ4",' +
+  '"+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 ' +
+  '+units=m +nadgrids=@null +wktext +no_defs"],AUTHORITY["EPSG","3857"]]'
 
 const FIXTURES: Record<string, ShapefileFixture> = {
   'point_shapefile.zip': {
@@ -98,6 +111,23 @@ const FIXTURES: Record<string, ShapefileFixture> = {
     basename: 'empty',
     shapeType: 1,
     records: [],
+  },
+  'point_3857_shapefile.zip': {
+    basename: 'point_3857',
+    shapeType: 1,
+    records: [{ type: 1, point: [4187572.076865048, 7509955.142338095], name: 'Kreml3857' }],
+    prj: WEB_MERCATOR_WKT,
+  },
+  'point_3857_no_prj_shapefile.zip': {
+    basename: 'point_3857',
+    shapeType: 1,
+    records: [{ type: 1, point: [4187572.076865048, 7509955.142338095], name: 'Kreml3857' }],
+  },
+  'point_bad_prj_shapefile.zip': {
+    basename: 'point_bad_prj',
+    shapeType: 1,
+    records: [{ type: 1, point: [37.6176, 55.7558], name: 'Kreml' }],
+    prj: 'NOT A VALID CRS',
   },
 }
 
@@ -254,11 +284,15 @@ export const createShapefileFixture = async (name: string): Promise<ArrayBuffer>
   }
 
   const { shp, shx } = createShpAndShx(fixture)
-  return createZipBuffer({
+  const entries: Record<string, string | Uint8Array> = {
     [`${fixture.basename}.shp`]: shp,
     [`${fixture.basename}.shx`]: shx,
     [`${fixture.basename}.dbf`]: createDbf(fixture.records),
-  })
+  }
+  if (fixture.prj) {
+    entries[`${fixture.basename}.prj`] = fixture.prj
+  }
+  return createZipBuffer(entries)
 }
 
 /** Собирает ZIP в памяти для негативных сценариев. */

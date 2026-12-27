@@ -1,4 +1,5 @@
 import { type BinaryPayload, normalizeBinaryBuffer } from '@/lib/binary_buffer'
+import type { CrsSelection } from '@/lib/crs'
 import { ERR_SHAPEFILE, ProcessingError } from '@/lib/errors'
 import { getFileExtension } from '@/lib/formats'
 import type { ProcessResult } from '@/lib/nmap_index'
@@ -31,10 +32,15 @@ const extensionProcessors: Record<string, FileProcessor> = {
 type UploadFileInput = {
   name: string
   buffer: ArrayBuffer | BinaryPayload
+  crs?: CrsSelection
 }
 
 /** Универсальная точка входа: выбор обработчика по расширению. */
-export const processFile = async ({ name, buffer }: UploadFileInput): Promise<ProcessResult> => {
+export const processFile = async ({
+  name,
+  buffer,
+  crs,
+}: UploadFileInput): Promise<ProcessResult> => {
   const normalizedBuffer = normalizeBinaryBuffer(buffer)
   const extension = getFileExtension(name)
   const nameParts = name.split('/')
@@ -44,5 +50,5 @@ export const processFile = async ({ name, buffer }: UploadFileInput): Promise<Pr
     throw new ProcessingError(ERR_SHAPEFILE, `Неподдерживаемый тип файла: .${extension}`)
   }
 
-  return processor({ buffer: normalizedBuffer, fileDesc })
+  return processor({ buffer: normalizedBuffer, fileDesc, crs })
 }

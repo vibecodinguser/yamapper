@@ -1,4 +1,5 @@
 import type { Geometry } from 'geojson'
+import type { CrsSelection } from '@/lib/crs'
 import { extractPaths, getPointForGeometry } from '@/lib/geometry'
 import type { ProcessResult } from '@/lib/nmap_index'
 import { createNmapOutputTemplate } from '@/lib/nmap_index'
@@ -6,6 +7,7 @@ import { createNmapOutputTemplate } from '@/lib/nmap_index'
 export type ConverterInput = {
   buffer: ArrayBuffer
   fileDesc: string
+  crs?: CrsSelection
 }
 
 export const getErrorMessage = (error: unknown): string => {

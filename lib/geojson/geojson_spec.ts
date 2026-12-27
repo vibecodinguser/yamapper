@@ -1,6 +1,10 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import { extractPaths } from '@/lib/geometry'
-import { readStringMember, toProcessingError } from './geojson_coords'
+import {
+  type GeoJsonValidationOptions,
+  readStringMember,
+  toProcessingError,
+} from './geojson_coords'
 import {
   validateGeoJsonFeature,
   validateGeoJsonFeatureCollection,
@@ -28,7 +32,7 @@ const getErrorMessage = (error: unknown): string => {
 }
 
 /** Проверяет корневой GeoJSON object (RFC 7946, §2–3). */
-const validateGeoJsonObject = (value: unknown): void => {
+const validateGeoJsonObject = (value: unknown, options: GeoJsonValidationOptions = {}): void => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw toProcessingError('GeoJSON должен быть JSON-объектом')
   }
@@ -40,17 +44,20 @@ const validateGeoJsonObject = (value: unknown): void => {
   }
 
   if (rootType === 'Feature') {
-    validateGeoJsonFeature(value)
+    validateGeoJsonFeature(value, 'Feature', options)
   } else if (rootType === 'FeatureCollection') {
-    validateGeoJsonFeatureCollection(value)
+    validateGeoJsonFeatureCollection(value, 'FeatureCollection', options)
   } else {
-    validateGeoJsonGeometry(value)
+    validateGeoJsonGeometry(value, 'geometry', options)
   }
 }
 
 /** Нормализует Geometry в Feature для конвертера. */
-export const normalizeGeoJsonRoot = (value: unknown): Feature | FeatureCollection => {
-  validateGeoJsonObject(value)
+export const normalizeGeoJsonRoot = (
+  value: unknown,
+  options: GeoJsonValidationOptions = {},
+): Feature | FeatureCollection => {
+  validateGeoJsonObject(value, options)
   const obj = value as GeoJsonRoot
   let normalized: Feature | FeatureCollection
 
@@ -109,7 +116,10 @@ const decodeUtf8GeoJsonText = (buffer: ArrayBuffer): string => {
 }
 
 /** Парсит и валидирует GeoJSON-текст по RFC 7946. */
-export const parseAndValidateGeoJsonText = (text: string): Feature | FeatureCollection => {
+export const parseAndValidateGeoJsonText = (
+  text: string,
+  options: GeoJsonValidationOptions = {},
+): Feature | FeatureCollection => {
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
@@ -118,13 +128,16 @@ export const parseAndValidateGeoJsonText = (text: string): Feature | FeatureColl
     throw toProcessingError(`Ошибка чтения GeoJSON: ${errorMessage}`)
   }
 
-  const normalized = normalizeGeoJsonRoot(parsed)
+  const normalized = normalizeGeoJsonRoot(parsed, options)
   assertGeoJsonHasGeometry(normalized)
   return normalized
 }
 
 /** Парсит и валидирует GeoJSON из ArrayBuffer. */
-export const parseAndValidateGeoJsonBuffer = (buffer: ArrayBuffer): Feature | FeatureCollection => {
+export const parseAndValidateGeoJsonBuffer = (
+  buffer: ArrayBuffer,
+  options: GeoJsonValidationOptions = {},
+): Feature | FeatureCollection => {
   const text = decodeUtf8GeoJsonText(buffer)
-  return parseAndValidateGeoJsonText(text)
+  return parseAndValidateGeoJsonText(text, options)
 }

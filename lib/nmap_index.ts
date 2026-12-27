@@ -17,6 +17,12 @@ export type ProcessResult = NmapIndex & {
    * ключ свойства → число объектов, где он встретился.
    */
   ignoredAttributes?: Record<string, number>
+  /** Отчёт о системе координат исходного файла для предпросмотра загрузки. */
+  crs?: {
+    status: 'wgs84' | 'detected' | 'manual' | 'assumed'
+    label: string
+    warning?: 'MISSING_PRJ' | 'UNRECOGNIZED_PRJ' | 'AMBIGUOUS_PRJ'
+  }
 }
 
 export const createNmapOutputTemplate = (): NmapIndex => ({

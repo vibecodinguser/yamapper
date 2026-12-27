@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { browser } from 'wxt/browser'
 import { useLocale } from '@/hooks/useLocale'
 import { useSmoothProgress } from '@/hooks/useSmoothProgress'
+import type { CrsSelection } from '@/lib/crs'
 import type { UndoUploadResult, UploadStatus } from '@/lib/upload/types'
 import {
   GET_LAST_UPLOAD_BATCH_ACTION,
@@ -20,6 +21,7 @@ type UseFileUploadOptions = {
 type PerformUploadInput = {
   files: File[]
   date: string
+  crsByFile?: ReadonlyMap<File, CrsSelection>
 }
 
 export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
@@ -54,7 +56,7 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
   )
 
   const performUpload = useCallback(
-    async ({ files, date }: PerformUploadInput) => {
+    async ({ files, date, crsByFile }: PerformUploadInput) => {
       const controller = new AbortController()
       abortControllerRef.current = controller
 
@@ -71,6 +73,7 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
       try {
         const result = await executeUploadPipeline({
           files,
+          crsByFile,
           rawDate: date,
           onProgress: setProgressTarget,
           onCurrentFileChange: setCurrentFileName,

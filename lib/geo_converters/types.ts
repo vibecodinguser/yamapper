@@ -1,3 +1,4 @@
+import type { CrsSelection } from '@/lib/crs'
 import type { ProcessResult } from '@/lib/nmap_index'
 
 export type GeoConvertError = {
@@ -13,4 +14,5 @@ export type GeoConvertResult =
 export type ProcessGeoFileInput = {
   readonly buffer: ArrayBuffer
   readonly fileName: string
+  readonly crs?: CrsSelection
 }

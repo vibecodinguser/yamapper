@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SelectedFileEntry } from '@/hooks/usePolygonSelection'
+import { type CrsReport, type CrsSelection, crsSelectionKey } from '@/lib/crs'
 import type { ProcessResult } from '@/lib/nmap_index'
 import {
   buildUploadPreviewShapes,
@@ -11,12 +12,20 @@ import { getPreviewConversion, loadPreviewConversion } from '@/lib/upload_previe
 
 export type FilePreviewState =
   | { status: 'loading' }
-  | { status: 'ready'; summary: UploadFilePreview; shapes: UploadPreviewShape[] }
+  | {
+      status: 'ready'
+      summary: UploadFilePreview
+      shapes: UploadPreviewShape[]
+      crs?: CrsReport
+    }
   | { status: 'error'; message: string }
 
 type PreviewTask = {
+  key: string
   cancelled: boolean
 }
+
+const EMPTY_CRS_SELECTIONS: Record<string, CrsSelection> = {}
 
 const buildReadyState = (result: ProcessResult): FilePreviewState => {
   const summary = summarizeProcessResult(result)
@@ -24,17 +33,18 @@ const buildReadyState = (result: ProcessResult): FilePreviewState => {
     status: 'ready',
     summary,
     shapes: buildUploadPreviewShapes(result, summary.bounds),
+    crs: result.crs,
   }
 }
 
-const loadFilePreview = async (file: File): Promise<FilePreviewState> => {
-  const cached = getPreviewConversion(file)
+const loadFilePreview = async (file: File, crs?: CrsSelection): Promise<FilePreviewState> => {
+  const cached = getPreviewConversion(file, crs)
   if (cached) {
     return buildReadyState(cached)
   }
 
   try {
-    const convertResult = await loadPreviewConversion(file)
+    const convertResult = await loadPreviewConversion(file, crs)
     if (!convertResult.ok) {
       return { status: 'error', message: convertResult.error.message }
     }
@@ -51,23 +61,46 @@ const loadFilePreview = async (file: File): Promise<FilePreviewState> => {
  * Локальный предпросмотр выбранных файлов.
  *
  * Конвертирует файлы в памяти (без обращений к Яндекс.Диску) и складывает
- * результат в кэш для повторного использования при загрузке.
+ * результат в кэш для повторного использования при загрузке. Выбранная
+ * система координат входит в ключ кэша: смена CRS пересчитывает только этот
+ * файл.
  */
-export function useUploadPreview(selectedFiles: SelectedFileEntry[]): {
+export function useUploadPreview(
+  selectedFiles: SelectedFileEntry[],
+  crsSelections: Record<string, CrsSelection> = EMPTY_CRS_SELECTIONS,
+): {
   previews: Record<string, FilePreviewState>
 } {
   const [previews, setPreviews] = useState<Record<string, FilePreviewState>>({})
   const tasksRef = useRef(new Map<string, PreviewTask>())
+  const previewKeysRef = useRef(new Map<string, string>())
 
   useEffect(
     function computePreviews() {
       const validEntries = selectedFiles.filter((entry) => entry.error === null)
-      const activeIds = new Set(validEntries.map((entry) => entry.id))
+      const desired = new Map<
+        string,
+        { entry: SelectedFileEntry; crs: CrsSelection | undefined; key: string }
+      >()
+      for (const entry of validEntries) {
+        const crs = crsSelections[entry.id]
+        desired.set(entry.id, { entry, crs, key: crsSelectionKey(crs) })
+      }
 
       for (const [id, task] of tasksRef.current) {
-        if (!activeIds.has(id)) {
+        const target = desired.get(id)
+        if (!target || target.key !== task.key) {
           task.cancelled = true
           tasksRef.current.delete(id)
+        }
+      }
+
+      const staleIds = new Set<string>()
+      for (const id of [...previewKeysRef.current.keys()]) {
+        const target = desired.get(id)
+        if (!target || target.key !== previewKeysRef.current.get(id)) {
+          previewKeysRef.current.delete(id)
+          staleIds.add(id)
         }
       }
 
@@ -75,41 +108,44 @@ export function useUploadPreview(selectedFiles: SelectedFileEntry[]): {
         let changed = false
         const next: Record<string, FilePreviewState> = {}
         for (const [id, state] of Object.entries(current)) {
-          if (activeIds.has(id)) {
+          if (desired.has(id) && !staleIds.has(id)) {
             next[id] = state
           } else {
             changed = true
           }
         }
-        for (const entry of validEntries) {
-          if (!next[entry.id]) {
-            next[entry.id] = { status: 'loading' }
+        for (const id of desired.keys()) {
+          if (!next[id]) {
+            next[id] = { status: 'loading' }
             changed = true
           }
         }
         return changed ? next : current
       })
 
-      for (const entry of validEntries) {
-        if (tasksRef.current.has(entry.id)) continue
-        const task: PreviewTask = { cancelled: false }
-        tasksRef.current.set(entry.id, task)
-        void loadFilePreview(entry.file).then((state) => {
-          if (task.cancelled) return
-          setPreviews((current) => ({ ...current, [entry.id]: state }))
+      for (const [id, target] of desired) {
+        if (tasksRef.current.has(id)) continue
+        const task: PreviewTask = { key: target.key, cancelled: false }
+        tasksRef.current.set(id, task)
+        void loadFilePreview(target.entry.file, target.crs).then((state) => {
+          if (task.cancelled || tasksRef.current.get(id) !== task) return
+          previewKeysRef.current.set(id, target.key)
+          setPreviews((current) => ({ ...current, [id]: state }))
         })
       }
     },
-    [selectedFiles],
+    [selectedFiles, crsSelections],
   )
 
   useEffect(() => {
     const tasks = tasksRef.current
+    const previewKeys = previewKeysRef.current
     return () => {
       for (const task of tasks.values()) {
         task.cancelled = true
       }
       tasks.clear()
+      previewKeys.clear()
     }
   }, [])
 

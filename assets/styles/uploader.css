@@ -562,6 +562,107 @@ body {
   overflow-wrap: anywhere;
 }
 
+.upload-crs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  margin-top: 0.125rem;
+}
+
+.upload-crs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.upload-crs-field {
+  display: flex;
+  flex: 1 1 150px;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.upload-crs-label {
+  flex: 0 0 auto;
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.upload-crs-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.125rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-xs);
+}
+
+.upload-crs-select:focus-visible,
+.upload-crs-input:focus-visible,
+.upload-crs-apply:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.upload-crs-custom {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.upload-crs-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.125rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-xs);
+}
+
+.upload-crs-apply {
+  flex: 0 0 auto;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.upload-crs-apply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upload-crs-status {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.upload-crs-warning {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--warning);
+  overflow-wrap: anywhere;
+}
+
 .upload-selected-file-remove {
   display: inline-flex;
   flex-shrink: 0;
