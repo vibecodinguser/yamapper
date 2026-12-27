@@ -1,0 +1,160 @@
+/*
+ * Импорт и экспорт заметок: кнопки в строке инструментов и диалоги переноса.
+ */
+.notes-panel__transfer-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.notes-panel__dialog--transfer {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: hidden auto;
+  box-sizing: border-box;
+}
+
+.notes-panel__transfer-pick {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.notes-panel__transfer-group {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.notes-panel__transfer-legend {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--muted-foreground, #6b6b6b);
+  font-size: var(--font-size-xs);
+}
+
+.notes-panel__transfer-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.notes-panel__transfer-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--notes-control, 40px);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.notes-panel__transfer-radio input {
+  accent-color: var(--notes-accent, #ffdb4d);
+}
+
+.notes-panel__transfer-hint {
+  margin: 0 0 12px;
+  color: var(--muted-foreground, #6b6b6b);
+  font-size: var(--font-size-xs);
+}
+
+.notes-panel__transfer-error {
+  margin: 0 0 12px;
+  color: var(--notes-danger, #c00);
+  font-size: var(--font-size-xs);
+}
+
+.notes-panel__transfer-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.notes-panel__transfer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 240px;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border, #e6e6e6);
+  border-radius: var(--notes-radius-sm, 6px);
+  list-style: none;
+}
+
+.notes-panel__transfer-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border, #e6e6e6);
+}
+
+.notes-panel__transfer-list-item:last-child {
+  border-bottom: 0;
+}
+
+.notes-panel__transfer-item {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.notes-panel__transfer-item input {
+  flex: 0 0 auto;
+  accent-color: var(--notes-accent, #ffdb4d);
+}
+
+.notes-panel__transfer-item-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.notes-panel__transfer-item-name {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-panel__transfer-item-meta {
+  overflow: hidden;
+  color: var(--muted-foreground, #6b6b6b);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-panel__transfer-badge {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--notes-danger, #c00) 15%, transparent);
+  color: var(--notes-danger, #c00);
+  font-size: var(--font-size-xs);
+}
+
+.notes-panel__transfer-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 10px;
+  color: var(--muted-foreground, #6b6b6b);
+  font-size: var(--font-size-xs);
+}
+
+.notes-panel__transfer-warning {
+  color: var(--notes-danger, #c00);
+}
+
+.notes-panel__dialog--transfer .notes-panel__dialog-actions {
+  flex-wrap: wrap;
+}

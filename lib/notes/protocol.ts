@@ -61,6 +61,8 @@ export const NOTES_HIDDEN_CHANGED_ACTION = 'NOTES_HIDDEN_CHANGED'
 /** Массовые действия: удалить или перенести несколько заметок одной операцией. */
 export const NOTES_DELETE_NOTES_ACTION = 'NOTES_DELETE_NOTES'
 export const NOTES_MOVE_NOTES_ACTION = 'NOTES_MOVE_NOTES'
+/** Пакетный импорт заметок и групп из файла переноса. */
+export const NOTES_IMPORT_ACTION = 'NOTES_IMPORT'
 
 export type NotesLoadResponse = { ok: true; snapshot: NotesSnapshot } | { ok: false; error: string }
 

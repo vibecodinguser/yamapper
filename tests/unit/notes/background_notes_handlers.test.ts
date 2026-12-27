@@ -24,6 +24,7 @@ import {
   NOTES_DELETE_NOTE_ACTION,
   NOTES_DRAW_FINISHED_ACTION,
   NOTES_HIDDEN_CHANGED_ACTION,
+  NOTES_IMPORT_ACTION,
   NOTES_LOAD_ACTION,
   NOTES_MOVE_NOTE_ACTION,
   NOTES_RENDER_ACTION,
@@ -390,6 +391,33 @@ describe('мутации заметок', () => {
     await vi.waitFor(() => expect(sendResponse).toHaveBeenCalledTimes(1))
     const [response] = responsesOf(sendResponse)
     expect((response.patch as NotesPatch).manifest.notes[0]?.groupId).toBe('group-1')
+  })
+
+  it('NOTES_IMPORT добавляет заметки с группами и рассылает снимок', async () => {
+    await signIn()
+    const group = sampleGroup({ id: 'group-1', name: 'Мосты' })
+    const note = sampleNote({ id: 'note-1', groupId: 'group-1' })
+    const { handleNotesImport } = await loadHandlers()
+
+    const { sendResponse } = invoke(
+      handleNotesImport,
+      {
+        action: NOTES_IMPORT_ACTION,
+        groups: [group],
+        notes: [{ note, geometry: pointGeometry }],
+      },
+      panelSender(),
+    )
+
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalledTimes(1))
+    const [response] = responsesOf(sendResponse)
+    expect(response.ok).toBe(true)
+    const patch = response.patch as NotesPatch
+    expect(patch.manifest.groups.map((item) => item.id)).toEqual(['group-1'])
+    expect(patch.manifest.notes.map((item) => item.id)).toEqual(['note-1'])
+    expect(patch.shards['2026-11']?.notes['note-1']).toEqual(pointGeometry)
+    await vi.waitFor(() => expect(store.hub).not.toHaveLength(0))
+    expect(store.hub.some((message) => message.action === NOTES_SNAPSHOT_ACTION)).toBe(true)
   })
 })
 

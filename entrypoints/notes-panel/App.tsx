@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ConfirmDeleteDialog } from '@/components/notes_panel/ConfirmDeleteDialog'
 import { DeleteGroupDialog } from '@/components/notes_panel/DeleteGroupDialog'
+import {
+  ExportNotesDialog,
+  type NotesExportScope,
+} from '@/components/notes_panel/ExportNotesDialog'
+import { ImportNotesDialog } from '@/components/notes_panel/ImportNotesDialog'
 import { ListToolbar } from '@/components/notes_panel/ListToolbar'
 import { NoteList } from '@/components/notes_panel/NoteList'
 import { NoteProperties } from '@/components/notes_panel/NoteProperties'
@@ -33,6 +38,7 @@ export const NotesPanelApp = () => {
   const [pendingDelete, setPendingDelete] = useState<
     { kind: 'note'; id: string } | { kind: 'bulk' } | null
   >(null)
+  const [exportDialog, setExportDialog] = useState<{ scope: NotesExportScope } | null>(null)
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -107,6 +113,13 @@ export const NotesPanelApp = () => {
               onChange: panel.setFilters,
               onReset: panel.resetFilters,
             }}
+            transfer={{
+              onImport: (file) => {
+                panel.openImport()
+                void panel.loadImportFile(file)
+              },
+              onExport: () => setExportDialog({ scope: 'all' }),
+            }}
             hasNotes={panel.notes.length > 0}
             selection={{
               count: panel.checkedIds.length,
@@ -123,6 +136,7 @@ export const NotesPanelApp = () => {
                */
               onDelete: () => setPendingDelete({ kind: 'bulk' }),
               onMoveToGroup: panel.moveCheckedToGroup,
+              onExport: () => setExportDialog({ scope: 'selected' }),
             }}
           />
         )}
@@ -214,6 +228,38 @@ export const NotesPanelApp = () => {
             panel.removeGroup(groupToDelete, mode)
             setGroupToDelete(null)
           }}
+        />
+      )}
+
+      {exportDialog && (
+        <ExportNotesDialog
+          allCount={panel.exportInfo.allCount}
+          selectedCount={panel.exportInfo.selectedCount}
+          initialScope={exportDialog.scope}
+          onCancel={() => setExportDialog(null)}
+          onExport={(format, scope) => {
+            panel.exportNotes(format, scope)
+            setExportDialog(null)
+          }}
+        />
+      )}
+
+      {panel.importOpen && (
+        <ImportNotesDialog
+          fileName={panel.importFileName}
+          parsed={panel.importParsed}
+          selectedKeys={panel.importSelectedKeys}
+          conflictsByKey={panel.importPreview?.conflictsByKey ?? {}}
+          report={panel.importPreview?.report ?? null}
+          error={panel.importError}
+          importing={panel.importing}
+          onChooseFile={(file) => {
+            void panel.loadImportFile(file)
+          }}
+          onToggle={panel.toggleImportKey}
+          onSelectAll={panel.selectAllImport}
+          onCancel={panel.closeImport}
+          onConfirm={panel.confirmImport}
         />
       )}
 

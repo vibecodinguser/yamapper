@@ -14,6 +14,7 @@ export {
   handleNotesDeleteGroup,
   handleNotesDeleteNote,
   handleNotesDeleteNotes,
+  handleNotesImport,
   handleNotesMoveNote,
   handleNotesMoveNotes,
   handleNotesSaveGroup,

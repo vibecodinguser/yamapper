@@ -80,6 +80,38 @@ export const parseMoveNoteRequest = (message: Record<string, unknown>): Parsed<M
   return { ok: true, value: { noteId: message.noteId, groupId } }
 }
 
+type ImportNotesRequest = {
+  notes: Array<{ note: Note; geometry: NoteGeometry }>
+  groups: NoteGroup[]
+}
+
+/** Пакет импорта: каждая заметка и группа проверяются тем же нормализатором. */
+export const parseImportNotesRequest = (
+  message: Record<string, unknown>,
+): Parsed<ImportNotesRequest> => {
+  if (!Array.isArray(message.notes) || !Array.isArray(message.groups)) return invalid()
+
+  const notes: ImportNotesRequest['notes'] = []
+  for (const item of message.notes) {
+    if (typeof item !== 'object' || item === null) return invalid()
+    const record = item as Record<string, unknown>
+    const note = normalizeNote(record.note)
+    const geometry = normalizeGeometry(record.geometry)
+    if (!note || !geometry) return invalid()
+    notes.push({ note, geometry })
+  }
+
+  const groups: NoteGroup[] = []
+  for (const item of message.groups) {
+    const group = normalizeGroup(item)
+    if (!group) return invalid()
+    groups.push(group)
+  }
+
+  if (notes.length === 0 && groups.length === 0) return invalid()
+  return { ok: true, value: { notes, groups } }
+}
+
 /** Скрытые id приходят из панели; мусор в массиве отбрасывается, а не роняет запрос. */
 export const parseHiddenIds = (message: Record<string, unknown>): Parsed<string[]> => {
   if (!Array.isArray(message.hiddenIds)) return invalid()

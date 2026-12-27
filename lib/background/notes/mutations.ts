@@ -1,6 +1,7 @@
 import {
   parseDeleteGroupRequest,
   parseDeleteNoteRequest,
+  parseImportNotesRequest,
   parseMoveNoteRequest,
   parseMoveNotesRequest,
   parseNoteIds,
@@ -11,12 +12,14 @@ import {
   NOTES_DELETE_GROUP_ACTION,
   NOTES_DELETE_NOTE_ACTION,
   NOTES_DELETE_NOTES_ACTION,
+  NOTES_IMPORT_ACTION,
   NOTES_MOVE_NOTE_ACTION,
   NOTES_MOVE_NOTES_ACTION,
   NOTES_SAVE_GROUP_ACTION,
   NOTES_SAVE_NOTE_ACTION,
 } from '@/lib/notes/protocol'
 import { deleteNotes, moveNotesToGroup } from '@/lib/notes/storage/batch_repository'
+import { importNotes } from '@/lib/notes/storage/import_repository'
 import {
   deleteGroup,
   deleteNote,
@@ -83,4 +86,10 @@ export const handleNotesMoveNotes = mutationHandler({
   action: NOTES_MOVE_NOTES_ACTION,
   parse: parseMoveNotesRequest,
   run: (ports, request) => moveNotesToGroup({ ports, ...request }),
+})
+
+export const handleNotesImport = mutationHandler({
+  action: NOTES_IMPORT_ACTION,
+  parse: parseImportNotesRequest,
+  run: (ports, request) => importNotes({ ports, ...request }),
 })

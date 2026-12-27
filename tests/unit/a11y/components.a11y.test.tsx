@@ -3,12 +3,16 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, it, vi } from 'vitest'
 import { Header } from '@/components/Header'
+import { ExportNotesDialog } from '@/components/notes_panel/ExportNotesDialog'
+import { ImportNotesDialog } from '@/components/notes_panel/ImportNotesDialog'
 import { NoteList as NoteListBase } from '@/components/notes_panel/NoteList'
 import { NoteProperties } from '@/components/notes_panel/NoteProperties'
 import { PoligonTab } from '@/components/PoligonTab'
 import { SettingsTab } from '@/components/SettingsTab'
 import { UploadStatusMessage } from '@/components/UploadStatusMessage'
+import { createDefaultStyle } from '@/lib/notes/model/style_resolution'
 import type { Note } from '@/lib/notes/model/types'
+import type { ParsedNotesFile } from '@/lib/notes/transfer'
 import { cleanupA11y, expectNoA11yViolations, renderA11y } from '@/tests/setup/a11y'
 import { listProps, type NoteListProps } from '@/tests/unit/notes_panel/list_props'
 
@@ -202,6 +206,66 @@ describe('a11y: свойства заметки', () => {
         onBack={noop}
         groups={[]}
         onMoveToGroup={() => {}}
+      />,
+    )
+
+    await expectNoA11yViolations(container)
+  })
+})
+
+const parsedNotes: ParsedNotesFile = {
+  format: 'geojson',
+  groups: [],
+  items: [
+    {
+      key: 'a',
+      sourceId: 'note-1',
+      kind: 'Point',
+      name: 'Точка',
+      description: '',
+      date: '14-11-2026',
+      icon: null,
+      showLabel: false,
+      style: createDefaultStyle('Point'),
+      geometry: { kind: 'Point', coords: [37.6, 55.7] },
+      groupId: null,
+      groupName: null,
+    },
+  ],
+  warnings: [],
+}
+
+describe('a11y: перенос заметок', () => {
+  it('диалог экспорта без нарушений', async () => {
+    const { container } = renderA11y(
+      <ExportNotesDialog allCount={1} selectedCount={0} onCancel={noop} onExport={noop} />,
+    )
+
+    await expectNoA11yViolations(container)
+  })
+
+  it('диалог импорта с предпросмотром без нарушений', async () => {
+    const { container } = renderA11y(
+      <ImportNotesDialog
+        fileName="notes.geojson"
+        parsed={parsedNotes}
+        selectedKeys={['a']}
+        conflictsByKey={{}}
+        report={{
+          selected: 1,
+          notes: 1,
+          groupsCreated: 0,
+          groupsReused: 0,
+          noteIdConflicts: 0,
+          groupIdConflicts: 0,
+        }}
+        error={null}
+        importing={false}
+        onChooseFile={noop}
+        onToggle={noop}
+        onSelectAll={noop}
+        onCancel={noop}
+        onConfirm={noop}
       />,
     )
 

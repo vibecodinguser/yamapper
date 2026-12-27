@@ -7,6 +7,7 @@ import { useNotesDrawing } from './notes_panel/useNotesDrawing'
 import { useNotesMutations } from './notes_panel/useNotesMutations'
 import { useNotesPanelState } from './notes_panel/useNotesPanelState'
 import { useNotesSync } from './notes_panel/useNotesSync'
+import { useNotesTransfer } from './notes_panel/useNotesTransfer'
 import { useNotesView } from './notes_panel/useNotesView'
 import { useNotesWrites } from './notes_panel/useNotesWrites'
 
@@ -33,6 +34,7 @@ export const useNotesPanel = () => {
   const sync = useNotesSync(store, mutations.createNote)
   const groups = useNoteGroups(store, writes, () => sync.loadNotes({ silent: true }))
   const drawing = useNotesDrawing(store)
+  const transfer = useNotesTransfer(store, writes)
   // Свёрнутость групп — состояние вида: живёт рядом с ним, но с сохранением.
   useCollapsedGroupsPersistence(store)
 
@@ -50,5 +52,6 @@ export const useNotesPanel = () => {
     ...selection,
     ...groups,
     ...drawing,
+    ...transfer,
   }
 }

@@ -291,6 +291,41 @@ export type Messages = {
     confirmDeleteSelected: string
     moveToGroup: string
     list: string
+    exportButton: string
+    exportTitle: string
+    exportAll: string
+    exportSelected: string
+    exportScope: string
+    exportFormat: string
+    exportFormatGeoJson: string
+    exportFormatKml: string
+    exportFormatGpx: string
+    exportFormatCsv: string
+    exportCsvHint: string
+    exportAction: string
+    exportEmpty: string
+    importButton: string
+    importTitle: string
+    importChooseFile: string
+    importFileHint: string
+    importErrorRead: string
+    importErrorUnsupportedFormat: string
+    importErrorInvalidGeoJson: string
+    importErrorInvalidXml: string
+    importErrorCsvHeader: string
+    importErrorNoObjects: string
+    importErrorFailed: string
+    importSelectAll: string
+    importClearSelection: string
+    importSelectedCount: string
+    importGroupsCreated: string
+    importGroupsReused: string
+    importIdConflicts: string
+    importGroupIdConflicts: string
+    importConflictBadge: string
+    importWarnings: string
+    importAction: string
+    importNothingSelected: string
   }
   mapPointCounter: {
     points: string

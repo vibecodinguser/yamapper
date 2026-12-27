@@ -21,6 +21,7 @@ export const SelectionBar = ({
   onClear,
   onDelete,
   onMoveToGroup,
+  onExport,
 }: {
   count: number
   /** Отмечено всё видимое: тогда «Отметить все» работает наоборот — снимает. */
@@ -30,6 +31,7 @@ export const SelectionBar = ({
   onClear: () => void
   onDelete: () => void
   onMoveToGroup: (groupId: string | null) => void
+  onExport?: () => void
 }) => {
   const { t } = useLocale()
 
@@ -70,6 +72,12 @@ export const SelectionBar = ({
             onMoveToGroup(groupId === '__none__' ? null : groupId)
           }}
         />
+      )}
+
+      {onExport && (
+        <button type="button" className="notes-panel__button" onClick={onExport}>
+          {t('notesPanel.exportButton')}
+        </button>
       )}
 
       <button
