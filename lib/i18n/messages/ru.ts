@@ -75,7 +75,7 @@ export const ruMessages = {
     undoNothing: 'Нет загрузки для отмены',
     undoFailed: 'Не удалось отменить загрузку',
     crsLabel: 'Система координат',
-    crsAuto: 'Авто (по файлу)',
+    crsAuto: 'Авто',
     crsCustom: 'Другая система (EPSG или proj-строка)',
     crsCustomPlaceholder: 'EPSG:3857 или +proj=...',
     crsApply: 'Применить',

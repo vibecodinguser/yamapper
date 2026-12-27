@@ -78,6 +78,19 @@ describe('CRS: ручной выбор и перепроецирование', (
     expect(plan.allowOutsideWgs84).toBe(false)
   })
 
+  it('канонизирует WKT с EPSG-кодом в EPSG-определение', () => {
+    const wkt =
+      'PROJCS["WGS 84 / Pseudo-Mercator",GEOGCS["WGS 84",DATUM["WGS_1984",' +
+      'SPHEROID["WGS 84",6378137,298.257223563]],PRIMEM["Greenwich",0],' +
+      'UNIT["degree",0.0174532925199433]],PROJECTION["Mercator_1SP"],' +
+      'PARAMETER["central_meridian",0],PARAMETER["scale_factor",1],' +
+      'PARAMETER["false_easting",0],PARAMETER["false_northing",0],' +
+      'UNIT["metre",1],AUTHORITY["EPSG","3857"]]'
+    const normalized = normalizeCrsInput(wkt)
+    expect(normalized.definition).toBe('EPSG:3857')
+    expect(normalized.label).toContain('Pseudo-Mercator')
+  })
+
   it('отклоняет неизвестный EPSG и мусорную proj-строку', () => {
     expect(() => normalizeCrsInput('EPSG:99999')).toThrow('не поддерживается')
     expect(() => normalizeCrsInput('не система координат')).toThrow('Не удалось разобрать')

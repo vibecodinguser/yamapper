@@ -39,10 +39,17 @@ export const isCrsSelectableFile = (fileName: string): boolean => {
 
 const WKT_NAME_PATTERN =
   /^\s*(?:PROJCS|GEOGCS|PROJCRS|GEOGCRS|COMPD_CS|COMPOUNDCRS|BOUNDCRS)\s*\[\s*"([^"]+)"/i
+const WKT_AUTHORITY_PATTERN =
+  /(?:AUTHORITY\s*\[\s*"EPSG"\s*,\s*"(\d+)"\s*\]|ID\s*\[\s*"EPSG"\s*,\s*(\d+)\s*\])\s*\]\s*$/i
 
 const extractWktName = (definition: string): string | null => {
   const match = definition.match(WKT_NAME_PATTERN)
   return match?.[1]?.trim() || null
+}
+
+const extractWktEpsgCode = (definition: string): string | null => {
+  const match = definition.match(WKT_AUTHORITY_PATTERN)
+  return match?.[1] ?? match?.[2] ?? null
 }
 
 const isWgs84Projection = (projection: unknown): boolean => {
@@ -70,6 +77,11 @@ export const normalizeCrsInput = (rawValue: string): NormalizedCrs => {
     definition = `EPSG:${epsgMatch[1]}`
   } else if (/^\d{4,6}$/.test(raw)) {
     definition = `EPSG:${raw}`
+  } else if (!raw.startsWith('+')) {
+    const wktCode = extractWktEpsgCode(raw)
+    if (wktCode && proj4.defs(`EPSG:${wktCode}`)) {
+      definition = `EPSG:${wktCode}`
+    }
   }
 
   if (definition.startsWith('EPSG:') && !proj4.defs(definition)) {
@@ -80,18 +92,22 @@ export const normalizeCrsInput = (rawValue: string): NormalizedCrs => {
 
   let projection: unknown
   try {
-    projection = new proj4.Proj(definition)
+    projection = new proj4.Proj(definition === raw ? definition : raw)
   } catch {
-    throw toProcessingError(
-      `Не удалось разобрать систему координат «${raw}». Укажите EPSG:xxxx или proj-строку.`,
-    )
+    try {
+      projection = new proj4.Proj(definition)
+    } catch {
+      throw toProcessingError(
+        `Не удалось разобрать систему координат «${raw}». Укажите EPSG:xxxx или proj-строку.`,
+      )
+    }
   }
 
   let label = 'proj4'
-  if (definition.startsWith('EPSG:')) {
+  if (raw.trim().toUpperCase().startsWith('EPSG') || /^\d{4,6}$/.test(raw)) {
     label = definition
-  } else {
-    label = extractWktName(definition) ?? 'proj4'
+  } else if (!raw.startsWith('+')) {
+    label = extractWktName(raw) ?? definition
   }
 
   return {
@@ -178,7 +194,11 @@ export const planShapefileCrs = ({
   if (prj.status === 'resolved') {
     const { crs } = prj
     return {
-      report: { status: 'detected', label: crs.isWgs84 ? 'WGS 84' : crs.label },
+      report: {
+        status: 'detected',
+        label: crs.isWgs84 ? 'WGS 84' : crs.label,
+        definition: crs.isWgs84 ? 'EPSG:4326' : crs.definition,
+      },
       transform: crs.isWgs84 ? null : createTransform(crs.definition),
       allowOutsideWgs84: !crs.isWgs84,
       validateResult: false,

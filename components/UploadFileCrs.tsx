@@ -4,6 +4,7 @@ import { AUTO_CRS, CRS_PRESETS, type CrsReport, type CrsSelection, findCrsPreset
 import { formatPreviewBounds, type UploadPreviewBounds } from '@/lib/upload_preview'
 
 const CUSTOM_VALUE = '__custom__'
+const DETECTED_VALUE = '__detected__'
 
 const statusText = (
   report: CrsReport | undefined,
@@ -42,6 +43,7 @@ export const UploadFileCrs = ({
   const [customValue, setCustomValue] = useState(
     selection.kind === 'manual' && !preset ? selection.value : '',
   )
+  const [showAutoValue, setShowAutoValue] = useState(false)
 
   useEffect(
     function syncSelection() {
@@ -49,6 +51,7 @@ export const UploadFileCrs = ({
         setCustomMode(false)
         return
       }
+      setShowAutoValue(false)
       const matchedPreset = findCrsPreset(selection.value)
       if (matchedPreset) {
         setCustomMode(false)
@@ -60,11 +63,27 @@ export const UploadFileCrs = ({
     [selection],
   )
 
-  const selectValue = customMode
-    ? CUSTOM_VALUE
-    : selection.kind === 'auto'
-      ? 'auto'
-      : (preset?.id ?? CUSTOM_VALUE)
+  const detectedDefinition = report
+    ? (report.definition ??
+      (report.status === 'wgs84' || report.status === 'assumed' ? 'EPSG:4326' : undefined))
+    : undefined
+  const detectedPreset =
+    selection.kind === 'auto' && detectedDefinition ? findCrsPreset(detectedDefinition) : undefined
+  const showDetectedOption =
+    selection.kind === 'auto' && !showAutoValue && report !== undefined && !detectedPreset
+
+  let selectValue: string
+  if (customMode) {
+    selectValue = CUSTOM_VALUE
+  } else if (selection.kind === 'manual') {
+    selectValue = preset?.id ?? CUSTOM_VALUE
+  } else if (showAutoValue || !report) {
+    selectValue = 'auto'
+  } else if (detectedPreset) {
+    selectValue = detectedPreset.id
+  } else {
+    selectValue = DETECTED_VALUE
+  }
 
   const commitCustom = (): void => {
     const value = customValue.trim()
@@ -94,22 +113,29 @@ export const UploadFileCrs = ({
               const value = event.target.value
               if (value === CUSTOM_VALUE) {
                 setCustomMode(true)
+                setShowAutoValue(false)
                 if (selection.kind === 'manual') setCustomValue(selection.value)
                 return
               }
+              if (value === DETECTED_VALUE) return
               if (value === 'auto') {
                 setCustomMode(false)
+                setShowAutoValue(true)
                 onChange(AUTO_CRS)
                 return
               }
               const chosen = CRS_PRESETS.find((item) => item.id === value)
               if (chosen) {
                 setCustomMode(false)
+                setShowAutoValue(false)
                 onChange({ kind: 'manual', value: chosen.definition })
               }
             }}
           >
             <option value="auto">{t('upload.crsAuto')}</option>
+            {showDetectedOption && report ? (
+              <option value={DETECTED_VALUE}>{report.label}</option>
+            ) : null}
             {CRS_PRESETS.map((item) => (
               <option key={item.id} value={item.id}>
                 {t(item.labelKey)}

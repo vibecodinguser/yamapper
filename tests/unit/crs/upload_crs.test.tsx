@@ -46,6 +46,55 @@ describe('UploadFileCrs', () => {
     expect(onChange).toHaveBeenCalledWith({ kind: 'manual', value: 'EPSG:32637' })
   })
 
+  it('подставляет определённую систему в дропдаун и называет авто «Авто»', () => {
+    const { rerender } = renderWithLocale(
+      <UploadFileCrs selection={AUTO_CRS} disabled={false} onChange={vi.fn()} />,
+    )
+    const select = screen.getByRole('combobox', { name: 'Система координат' }) as HTMLSelectElement
+    expect(select.querySelector('option[value="auto"]')?.textContent).toBe('Авто')
+
+    rerender(
+      <LocaleProvider>
+        <UploadFileCrs
+          selection={AUTO_CRS}
+          disabled={false}
+          report={{
+            status: 'detected',
+            label: 'WGS 84 / Pseudo-Mercator',
+            definition: 'EPSG:3857',
+          }}
+          onChange={vi.fn()}
+        />
+      </LocaleProvider>,
+    )
+
+    expect(select.value).toBe('web-mercator')
+    expect(select.querySelector('option[value="web-mercator"]')?.textContent).toBe(
+      'Web Mercator (EPSG:3857)',
+    )
+  })
+
+  it('показывает определённую систему без пресета отдельным пунктом', () => {
+    renderWithLocale(
+      <UploadFileCrs
+        selection={AUTO_CRS}
+        disabled={false}
+        report={{
+          status: 'detected',
+          label: 'Местная система',
+          definition: 'PROJCS["Местная система"]',
+        }}
+        onChange={vi.fn()}
+      />,
+    )
+
+    const select = screen.getByRole('combobox', { name: 'Система координат' }) as HTMLSelectElement
+    expect(select.value).toBe('__detected__')
+    expect(select.querySelector('option[value="__detected__"]')?.textContent).toBe(
+      'Местная система',
+    )
+  })
+
   it('показывает отчёт по CRS и предупреждение об отсутствии .prj', () => {
     renderWithLocale(
       <UploadFileCrs

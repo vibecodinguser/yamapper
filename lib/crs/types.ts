@@ -10,6 +10,8 @@ export type CrsReport = {
   status: 'wgs84' | 'detected' | 'manual' | 'assumed'
   /** Короткая подпись для интерфейса: EPSG:3857 или имя из WKT. */
   label: string
+  /** Определение CRS, чтобы интерфейс мог подставить её в список выбора. */
+  definition?: string
   warning?: CrsWarningCode
 }
 

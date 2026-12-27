@@ -75,7 +75,7 @@ export const enMessages = {
     undoNothing: 'No upload to undo',
     undoFailed: 'Failed to undo the upload',
     crsLabel: 'Coordinate system',
-    crsAuto: 'Auto (from file)',
+    crsAuto: 'Auto',
     crsCustom: 'Other system (EPSG or proj string)',
     crsCustomPlaceholder: 'EPSG:3857 or +proj=...',
     crsApply: 'Apply',

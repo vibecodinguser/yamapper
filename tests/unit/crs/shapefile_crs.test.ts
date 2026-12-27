@@ -20,7 +20,7 @@ describe('CRS: shapefile', () => {
       buffer: await createShapefileFixture('point_3857_shapefile.zip'),
     })
 
-    expect(result.crs).toMatchObject({ status: 'detected' })
+    expect(result.crs).toMatchObject({ status: 'detected', definition: 'EPSG:3857' })
     expect(result.crs?.label).toContain('Pseudo-Mercator')
     const point = Object.values(result.points)[0]
     expect(point?.coords[0]).toBeCloseTo(37.6176, 6)
