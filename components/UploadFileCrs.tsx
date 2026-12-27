@@ -1,40 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useTranslate } from '@/hooks/useLocale'
 import { AUTO_CRS, CRS_PRESETS, type CrsReport, type CrsSelection, findCrsPreset } from '@/lib/crs'
-import { formatPreviewBounds, type UploadPreviewBounds } from '@/lib/upload_preview'
 
 const CUSTOM_VALUE = '__custom__'
 const DETECTED_VALUE = '__detected__'
-
-const statusText = (
-  report: CrsReport | undefined,
-  t: ReturnType<typeof useTranslate>,
-): string | null => {
-  if (!report) return null
-  switch (report.status) {
-    case 'detected':
-      return t('upload.crsDetected', { crs: report.label })
-    case 'manual':
-      return t('upload.crsManual', { crs: report.label })
-    case 'assumed':
-      return t('upload.crsAssumed')
-    default:
-      return t('upload.crsWgs84')
-  }
-}
 
 /** Выбор системы координат исходного файла и предупреждение о её отсутствии. */
 export const UploadFileCrs = ({
   selection,
   disabled,
   report,
-  bounds,
   onChange,
 }: {
   selection: CrsSelection
   disabled: boolean
   report?: CrsReport
-  bounds?: UploadPreviewBounds | null
   onChange: (selection: CrsSelection) => void
 }) => {
   const t = useTranslate()
@@ -91,7 +71,6 @@ export const UploadFileCrs = ({
     onChange({ kind: 'manual', value })
   }
 
-  const status = statusText(report, t)
   const warningText =
     report?.warning === 'MISSING_PRJ'
       ? t('upload.crsWarningMissingPrj')
@@ -172,12 +151,6 @@ export const UploadFileCrs = ({
           </div>
         )}
       </div>
-      {status ? (
-        <p className="upload-crs-status">
-          {status}
-          {bounds ? ` · ${t('upload.crsBbox', { bounds: formatPreviewBounds(bounds) })}` : ''}
-        </p>
-      ) : null}
       {warningText ? (
         <p className="upload-crs-warning" role="status">
           {warningText}

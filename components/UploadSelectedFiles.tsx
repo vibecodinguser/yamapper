@@ -84,7 +84,6 @@ export const UploadSelectedFiles = ({
                   selection={crsSelections[entry.id] ?? AUTO_CRS}
                   disabled={isUploading}
                   report={preview?.status === 'ready' ? preview.crs : undefined}
-                  bounds={preview?.status === 'ready' ? preview.summary.bounds : null}
                   onChange={(selection) => onCrsChange(entry.id, selection)}
                 />
               ) : null}

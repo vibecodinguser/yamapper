@@ -95,20 +95,18 @@ describe('UploadFileCrs', () => {
     )
   })
 
-  it('показывает отчёт по CRS и предупреждение об отсутствии .prj', () => {
+  it('показывает предупреждение об отсутствии .prj', () => {
     renderWithLocale(
       <UploadFileCrs
         selection={AUTO_CRS}
         disabled={false}
         report={{ status: 'assumed', label: 'WGS 84', warning: 'MISSING_PRJ' }}
-        bounds={{ minLon: 37.6, minLat: 55.7, maxLon: 37.7, maxLat: 55.8 }}
         onChange={vi.fn()}
       />,
     )
 
-    expect(screen.getByText(/Система координат не указана/)).toBeTruthy()
     expect(screen.getByText(/В файле нет \.prj/)).toBeTruthy()
-    expect(screen.getByText(/bbox: 55\.70000, 37\.60000/)).toBeTruthy()
+    expect(screen.queryByText(/bbox:/)).toBeNull()
   })
 })
 

@@ -88,13 +88,8 @@ export type Messages = {
     crsPresetSk42Z8: string
     crsPresetSk95Z7: string
     crsPresetSk95Z8: string
-    crsDetected: string
-    crsManual: string
-    crsAssumed: string
-    crsWgs84: string
     crsWarningMissingPrj: string
     crsWarningUnrecognizedPrj: string
-    crsBbox: string
   }
   settings: {
     title: string

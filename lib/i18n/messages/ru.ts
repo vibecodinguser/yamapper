@@ -85,15 +85,10 @@ export const ruMessages = {
     crsPresetSk42Z8: 'СК-42, зона 8 (EPSG:28408)',
     crsPresetSk95Z7: 'СК-95, зона 7 (EPSG:20007)',
     crsPresetSk95Z8: 'СК-95, зона 8 (EPSG:20008)',
-    crsDetected: 'Определена по .prj: {crs}',
-    crsManual: 'Выбрана вручную: {crs}',
-    crsAssumed: 'Система координат не указана — принята WGS 84',
-    crsWgs84: 'Система координат: WGS 84',
     crsWarningMissingPrj:
       'В файле нет .prj — проверьте, что объекты на месте, или выберите систему координат вручную',
     crsWarningUnrecognizedPrj:
       'Не удалось распознать .prj — координаты приняты как WGS 84. Проверьте предпросмотр или выберите систему координат вручную',
-    crsBbox: 'bbox: {bounds}',
   },
   settings: {
     title: 'Настройки YaMapper',

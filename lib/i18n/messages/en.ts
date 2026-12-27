@@ -85,15 +85,10 @@ export const enMessages = {
     crsPresetSk42Z8: 'SK-42, zone 8 (EPSG:28408)',
     crsPresetSk95Z7: 'SK-95, zone 7 (EPSG:20007)',
     crsPresetSk95Z8: 'SK-95, zone 8 (EPSG:20008)',
-    crsDetected: 'Detected from .prj: {crs}',
-    crsManual: 'Selected manually: {crs}',
-    crsAssumed: 'Coordinate system not specified — assumed WGS 84',
-    crsWgs84: 'Coordinate system: WGS 84',
     crsWarningMissingPrj:
       'The file has no .prj — check that objects are in place or choose the coordinate system manually',
     crsWarningUnrecognizedPrj:
       'Could not recognize .prj — coordinates assumed as WGS 84. Check the preview or choose the coordinate system manually',
-    crsBbox: 'bbox: {bounds}',
   },
   settings: {
     title: 'YaMapper settings',
