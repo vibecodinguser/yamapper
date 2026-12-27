@@ -5,7 +5,6 @@ import type {
   GeometryIssue,
   GeometryIssueCode,
   GeometryValidationObject,
-  GeometryValidationReport,
 } from './geometry_validation'
 
 const ISSUE_KEY: Record<GeometryIssueCode, MessageKey> = {
@@ -19,7 +18,7 @@ const ISSUE_KEY: Record<GeometryIssueCode, MessageKey> = {
   CANNOT_SPLIT: 'upload.geometryIssueCannotSplit',
 }
 
-/** Название замечания валидатора для интерфейса и текстового отчёта. */
+/** Название замечания валидатора для интерфейса. */
 export const formatGeometryIssue = (issue: GeometryIssue, t: TranslateFn): string => {
   const label = t(ISSUE_KEY[issue.code], { limit: MAX_POINTS_LIMIT })
   return issue.count > 1 ? t('upload.geometryIssueRepeated', { label, count: issue.count }) : label
@@ -55,30 +54,4 @@ export const formatGeometryObjectLine = (
     parts.push(t('upload.geometryObjectBlockedSummary'))
   }
   return parts.join('; ')
-}
-
-/** Текст отчёта для копирования и выгрузки в файл. */
-export const buildGeometryReportText = (
-  report: GeometryValidationReport,
-  fileName: string,
-  t: TranslateFn,
-): string => {
-  const lines = [
-    t('upload.geometryReportFile', { file: fileName }),
-    t('upload.geometryReportTitle'),
-    t('upload.geometryReportSummary', {
-      objects: report.objects.length,
-      before: report.vertexCountBefore,
-      after: report.vertexCountAfter,
-    }),
-    t('upload.geometryReportIssues', { count: report.issueObjectCount }),
-    t('upload.geometryReportSplit', { count: report.splitObjectCount }),
-    t('upload.geometryReportBlocked', { count: report.blockedObjectCount }),
-    '',
-    t('upload.geometryReportObjects'),
-  ]
-  for (const object of report.objects) {
-    lines.push(`- ${formatGeometryObjectLine(object, t)}`)
-  }
-  return `${lines.join('\n')}\n`
 }

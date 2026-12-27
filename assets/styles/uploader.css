@@ -726,41 +726,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-.upload-geometry-report-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.upload-geometry-report-button {
-  padding: 0.125rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-xs);
-  cursor: pointer;
-}
-
-.upload-geometry-report-button:hover:not(:disabled) {
-  background: var(--muted);
-}
-
-.upload-geometry-report-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.upload-geometry-report-status {
-  color: var(--muted-foreground);
-}
-
-.upload-geometry-report-status--error {
-  color: var(--error);
-}
-
 .upload-geometry-report-list {
   max-height: 10rem;
   margin: 0;

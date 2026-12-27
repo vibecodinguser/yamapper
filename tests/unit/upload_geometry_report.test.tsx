@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { UploadGeometryReport } from '@/components/UploadGeometryReport'
 import { LocaleProvider } from '@/hooks/useLocale'
@@ -11,12 +11,12 @@ import { summarizeProcessResult } from '@/lib/upload_preview'
 const makeLine = (count: number): number[][] =>
   Array.from({ length: count }, (_, index) => [37 + index * 0.0001, 55])
 
-const renderReport = (result: ProcessResult, fileName = 'data.geojson') => {
+const renderReport = (result: ProcessResult) => {
   const prepared = prepareUploadResult(result)
   const summary = summarizeProcessResult(prepared)
   return render(
     <LocaleProvider>
-      <UploadGeometryReport fileName={fileName} summary={summary} />
+      <UploadGeometryReport summary={summary} />
     </LocaleProvider>,
   )
 }
@@ -27,7 +27,7 @@ afterEach(() => {
 })
 
 describe('UploadGeometryReport', () => {
-  it('показывает отчёт о проверке геометрии и точное число вершин каждого объекта', () => {
+  it('показывает статистику и точное число вершин каждого объекта без кнопок', () => {
     const line = makeLine(501)
     renderReport({
       paths: { line },
@@ -41,6 +41,7 @@ describe('UploadGeometryReport', () => {
     expect(
       screen.getByText(/Длинная линия — вершин: 501; замечания: .*разбит на части: 2 \(500, 2\)/),
     ).toBeDefined()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('показывает причину, по которой объект не будет загружен', () => {
@@ -63,54 +64,5 @@ describe('UploadGeometryReport', () => {
     expect(screen.getByText(/Битый контур — вершин: 601; замечания:/)).toBeDefined()
     expect(screen.getByText(/не будет загружено: нельзя разбить без новых точек/)).toBeDefined()
     expect(screen.getByText(/Объектов не будет загружено: 1/)).toBeDefined()
-  })
-
-  it('копирует отчёт в буфер обмена', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText },
-      configurable: true,
-    })
-    const line = makeLine(501)
-    renderReport({
-      paths: { line },
-      points: { line: { coords: line[0], desc: 'Длинная линия' } },
-      metadata: [],
-    })
-
-    fireEvent.click(screen.getByRole('button', { name: 'Скопировать отчёт' }))
-
-    await waitFor(() => expect(writeText).toHaveBeenCalledOnce())
-    expect(writeText.mock.calls[0]?.[0]).toContain('Файл: data.geojson')
-    expect(writeText.mock.calls[0]?.[0]).toContain('Длинная линия — вершин: 501')
-    expect(await screen.findByText('Отчёт скопирован')).toBeDefined()
-  })
-
-  it('выгружает отчёт файлом с префиксом yamapper-', () => {
-    const createObjectURL = vi.fn(() => 'blob:report')
-    const revokeObjectURL = vi.fn()
-    Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true })
-    Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true })
-    const downloads: string[] = []
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      downloads.push(this.download)
-    })
-    const line = makeLine(501)
-    renderReport(
-      {
-        paths: { line },
-        points: { line: { coords: line[0], desc: 'Длинная линия' } },
-        metadata: [],
-      },
-      'my-data.geojson',
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Скачать отчёт' }))
-
-    expect(createObjectURL).toHaveBeenCalledOnce()
-    expect(downloads).toEqual(['yamapper-geometry-report-my-data.txt'])
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:report')
   })
 })

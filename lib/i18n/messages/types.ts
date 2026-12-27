@@ -88,20 +88,14 @@ export type Messages = {
     crsWarningMissingPrj: string
     crsWarningUnrecognizedPrj: string
     geometryReportTitle: string
-    geometryReportFile: string
     geometryReportSummary: string
     geometryReportIssues: string
     geometryReportSplit: string
     geometryReportBlocked: string
-    geometryReportObjects: string
     geometryObjectLine: string
     geometryObjectIssueSummary: string
     geometryObjectSplitSummary: string
     geometryObjectBlockedSummary: string
-    geometryReportCopy: string
-    geometryReportDownload: string
-    geometryReportCopied: string
-    geometryReportCopyError: string
     geometryBlockedAll: string
     geometryIssueUnclosedRing: string
     geometryIssueZeroLengthSegment: string

@@ -96,7 +96,7 @@ export const UploadSelectedFiles = ({
                 </span>
               ) : null}
               {!entry.error && preview?.status === 'ready' ? (
-                <UploadGeometryReport fileName={entry.file.name} summary={preview.summary} />
+                <UploadGeometryReport summary={preview.summary} />
               ) : null}
             </div>
             <button
