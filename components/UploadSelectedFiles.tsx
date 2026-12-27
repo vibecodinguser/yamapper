@@ -37,6 +37,7 @@ export const UploadSelectedFiles = ({
       {files.map((entry) => {
         const preview = previews[entry.id]
         const uploadResult = fileResults.find((result) => result.name === entry.file.name)
+        const hasUploadError = uploadResult !== undefined && !uploadResult.ok
         const uploadErrorMessage =
           !entry.error &&
           uploadResult &&
@@ -79,7 +80,7 @@ export const UploadSelectedFiles = ({
               </p>
               {previewMeta ? <p className="upload-selected-file-meta">{previewMeta}</p> : null}
               {loadingMeta ? <p className="upload-selected-file-meta">{loadingMeta}</p> : null}
-              {!entry.error && isCrsSelectableFile(entry.file.name) ? (
+              {!entry.error && !hasUploadError && isCrsSelectableFile(entry.file.name) ? (
                 <UploadFileCrs
                   selection={crsSelections[entry.id] ?? AUTO_CRS}
                   disabled={isUploading}

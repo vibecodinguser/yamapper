@@ -283,6 +283,28 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     expect(container.querySelector('.upload-undo-btn')).not.toBeNull()
   })
 
+  it('скрывает форму системы координат для файла с ошибкой загрузки', () => {
+    const file = new File(['one'], 'first.geojson', { type: 'application/geo+json' })
+    const { container, rerender } = renderTab({ isLoggedIn: true })
+
+    selectFiles(container, [file])
+    expect(screen.getByRole('combobox', { name: 'Система координат' })).toBeDefined()
+
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        uploadStatus: {
+          level: 'error',
+          message: 'Общая ошибка',
+          fileResults: [{ name: 'first.geojson', ok: false, message: 'Ошибка файла' }],
+        },
+      }),
+    )
+
+    expect(screen.queryByRole('combobox', { name: 'Система координат' })).toBeNull()
+    expect(screen.getByText('Ошибка файла')).toBeDefined()
+  })
+
   it('показывает «Повторить» после ошибки и оставляет файлы', () => {
     const file = new File(['one'], 'first.geojson', { type: 'application/geo+json' })
     const { container, rerender } = renderTab({ isLoggedIn: true })
