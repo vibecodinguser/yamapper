@@ -1,4 +1,4 @@
-import { Plus, Upload } from 'lucide-react'
+import { Upload } from 'lucide-react'
 import { type ChangeEvent, type DragEvent, type MouseEvent, type RefObject, useState } from 'react'
 import { UploadSelectedFiles } from '@/components/UploadSelectedFiles'
 import { useTranslate } from '@/hooks/useLocale'
@@ -122,16 +122,6 @@ export const PolygonUploadDropzone = ({
             <p className="upload-files-title">
               {t('upload.selectedFilesTitle', { count: selectedFiles.length })}
             </p>
-            <button
-              ref={chooseFileButtonRef}
-              type="button"
-              className="upload-files-add-btn"
-              disabled={isUploading}
-              onClick={onOpenFilePicker}
-            >
-              <Plus size={14} aria-hidden />
-              {t('upload.addFiles')}
-            </button>
           </div>
           <UploadSelectedFiles
             files={selectedFiles}

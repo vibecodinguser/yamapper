@@ -751,6 +751,18 @@ body {
   min-width: 0;
 }
 
+.upload-actions .upload-files-add-btn {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 2.5rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
 .upload-actions .upload-clear-btn {
   flex: 0 0 auto;
   width: auto;

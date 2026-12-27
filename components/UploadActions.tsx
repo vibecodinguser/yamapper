@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react'
+import type { RefObject } from 'react'
 import { useTranslate } from '@/hooks/useLocale'
 
 type UploadActionsProps = {
@@ -6,6 +8,8 @@ type UploadActionsProps = {
   hasInvalidFiles: boolean
   isDateValid: boolean
   uploadButtonText: string
+  chooseFileButtonRef: RefObject<HTMLButtonElement | null>
+  onOpenFilePicker: () => void
   onCancelUpload: () => void
   onClearFiles: () => void
 }
@@ -16,6 +20,8 @@ export const UploadActions = ({
   hasInvalidFiles,
   isDateValid,
   uploadButtonText,
+  chooseFileButtonRef,
+  onOpenFilePicker,
   onCancelUpload,
   onClearFiles,
 }: UploadActionsProps) => {
@@ -33,6 +39,15 @@ export const UploadActions = ({
         </button>
       ) : hasFiles ? (
         <>
+          <button
+            ref={chooseFileButtonRef}
+            type="button"
+            className="upload-files-add-btn"
+            onClick={onOpenFilePicker}
+          >
+            <Plus size={14} aria-hidden />
+            {t('upload.addFiles')}
+          </button>
           <button
             type="submit"
             className="submit-btn--inline upload-submit-btn"

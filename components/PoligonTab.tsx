@@ -264,6 +264,8 @@ export const PoligonTab = ({
             hasInvalidFiles={hasInvalidFiles}
             isDateValid={isDateValid}
             uploadButtonText={uploadButtonText}
+            chooseFileButtonRef={chooseFileButtonRef}
+            onOpenFilePicker={openFilePicker}
             onCancelUpload={onCancelUpload}
             onClearFiles={handleClearFiles}
           />
