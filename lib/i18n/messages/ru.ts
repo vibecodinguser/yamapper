@@ -64,7 +64,6 @@ export const ruMessages = {
     previewOverLimitFile: 'Объектов с числом вершин больше {limit}: {count}',
     previewOverLimitItem: '{name} — вершин: {vertices}',
     selectedFilesAria: 'Выбранные файлы',
-    selectedFilesTitle: 'Файлы ({count})',
     indexChanged:
       'Файл index.json изменился во время операции. Повторите ещё раз — данные будут перечитаны',
     backupError: 'Не удалось сохранить резервную копию index.json',

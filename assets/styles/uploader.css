@@ -456,22 +456,6 @@ body {
   text-align: left;
 }
 
-.upload-files-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-width: 0;
-  padding: 0 0.125rem;
-}
-
-.upload-files-title {
-  margin: 0;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--muted-foreground);
-}
-
 .upload-files-add-btn {
   display: inline-flex;
   flex-shrink: 0;

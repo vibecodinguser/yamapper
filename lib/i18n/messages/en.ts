@@ -65,7 +65,6 @@ export const enMessages = {
     previewOverLimitFile: 'Objects with more than {limit} vertices: {count}',
     previewOverLimitItem: '{name} — vertices: {vertices}',
     selectedFilesAria: 'Selected files',
-    selectedFilesTitle: 'Files ({count})',
     indexChanged: 'index.json changed during the operation. Try again — the data will be reread',
     backupError: 'Failed to save the index.json backup',
     undoLast: 'Undo last upload',

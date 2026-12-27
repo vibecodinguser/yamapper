@@ -118,11 +118,6 @@ export const PolygonUploadDropzone = ({
       ) : null}
       {hasFiles ? (
         <section className="upload-files-section" aria-label={t('upload.selectedFilesAria')}>
-          <div className="upload-files-header">
-            <p className="upload-files-title">
-              {t('upload.selectedFilesTitle', { count: selectedFiles.length })}
-            </p>
-          </div>
           <UploadSelectedFiles
             files={selectedFiles}
             previews={previews}

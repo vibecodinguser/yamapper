@@ -21,7 +21,6 @@ const CRITICAL_SELECTORS = [
   '.yandex-tooltip-wrapper',
   '.upload-dropzone',
   '.upload-files-section',
-  '.upload-files-header',
   '.upload-files-add-btn',
   '.upload-file-preview',
   '.upload-preview-warning',
