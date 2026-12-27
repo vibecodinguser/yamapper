@@ -1,0 +1,107 @@
+#yamapper-clipboard-shift-panel {
+  position: fixed;
+  z-index: 10001;
+  width: 260px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  border: 1px solid var(--nmap-popup-border, #e6e6e6);
+  border-radius: var(--nmap-radius-sm, 4px);
+  background: var(--nmap-popup-bg, #ffffff);
+  color: var(--nmap-popup-text, #000000);
+  font-family: var(--nmap-font-stack, "Yandex Sans Text", Arial, Helvetica, sans-serif);
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+
+.yamapper-clipboard-shift-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.yamapper-clipboard-shift-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--nmap-popup-text-strong, #000000);
+}
+
+.yamapper-clipboard-shift-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.yamapper-clipboard-shift-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--nmap-text-muted, #999999);
+}
+
+.yamapper-clipboard-shift-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--nmap-popup-border, #e6e6e6);
+  border-radius: var(--nmap-radius-sm, 4px);
+  background: transparent;
+  color: var(--nmap-popup-text-strong, #000000);
+  font: inherit;
+  font-size: 13px;
+}
+
+.yamapper-clipboard-shift-field input:focus-visible {
+  outline: var(--nmap-focus-outline, 2px solid #ffdb4d);
+  outline-offset: 1px;
+}
+
+.yamapper-clipboard-shift-error {
+  margin: 0;
+  color: var(--nmap-error, #e00000);
+  font-size: 12px;
+}
+
+.yamapper-clipboard-shift-error[hidden] {
+  display: none;
+}
+
+.yamapper-clipboard-shift-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.yamapper-clipboard-shift-apply,
+.yamapper-clipboard-shift-cancel {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--nmap-popup-border, #e6e6e6);
+  border-radius: var(--nmap-radius-sm, 4px);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.yamapper-clipboard-shift-apply {
+  border-color: transparent;
+  background: var(--nmap-accent, #ffdb4d);
+  color: #000000;
+  font-weight: 500;
+}
+
+.yamapper-clipboard-shift-cancel {
+  background: transparent;
+  color: var(--nmap-popup-text-strong, #000000);
+}
+
+.yamapper-clipboard-shift-apply:focus-visible,
+.yamapper-clipboard-shift-cancel:focus-visible {
+  outline: var(--nmap-focus-outline, 2px solid #ffdb4d);
+  outline-offset: 1px;
+}

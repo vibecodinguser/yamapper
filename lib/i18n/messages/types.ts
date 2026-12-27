@@ -506,6 +506,54 @@ export type Messages = {
     notificationActionDeleted: string
     notificationUnknownAuthor: string
   }
+  clipboard: {
+    copyButton: string
+    pasteButton: string
+    duplicateButton: string
+    shiftButton: string
+    shiftTitle: string
+    shiftDx: string
+    shiftDy: string
+    shiftApply: string
+    shiftCancel: string
+    copied: string
+    nothingToCopy: string
+    nothingToPaste: string
+    cannotPaste: string
+    cannotDuplicate: string
+    cannotShift: string
+    operationFailed: string
+    invalidShift: string
+    pasteDone: string
+    duplicateDone: string
+    shiftDone: string
+    noEditor: string
+  }
+  massOps: {
+    title: string
+    shiftButton: string
+    duplicateButton: string
+    pasteButton: string
+    undoButton: string
+    busy: string
+    undoing: string
+    lastOperationInfo: string
+    kindShift: string
+    kindDuplicate: string
+    kindPaste: string
+    noBatch: string
+    noObjects: string
+    clipboardEmpty: string
+    invalidShift: string
+    shiftDone: string
+    duplicateDone: string
+    pasteDone: string
+    undoDone: string
+    undoNothing: string
+    undoBackupMissing: string
+    failed: string
+    undoFailed: string
+  }
 }
 
 export type MessageKey = {
