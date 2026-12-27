@@ -41,7 +41,7 @@ export const UploadActions = ({
           <button
             ref={chooseFileButtonRef}
             type="button"
-            className="upload-files-add-btn"
+            className="submit-btn--inline upload-files-add-btn"
             title={t('upload.addFiles')}
             aria-label={t('upload.addFiles')}
             onClick={onOpenFilePicker}
