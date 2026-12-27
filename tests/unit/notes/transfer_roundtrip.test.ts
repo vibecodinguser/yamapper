@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { NOTES_MANIFEST_VERSION, type NotesManifest } from '@/lib/notes/model/manifest'
 import type { Note, NoteGeometry, NoteGroup } from '@/lib/notes/model/types'
-import { exportNotesToText, parseNotesTransferFile, planNotesImport } from '@/lib/notes/transfer'
+import {
+  buildNotesExportFileName,
+  exportNotesToText,
+  parseNotesTransferFile,
+  planNotesImport,
+} from '@/lib/notes/transfer'
 import { sampleGroup, sampleNote } from '@/tests/unit/notes_panel/list_props'
 
 const emptySnapshot = (): { manifest: NotesManifest } => ({
@@ -131,6 +136,15 @@ const parseAndPlan = (text: string, fileName: string) => {
 }
 
 describe('перенос заметок: экспорт → импорт', () => {
+  it('имя файла начинается с префикса yamapper-', () => {
+    expect(buildNotesExportFileName('geojson', new Date(2026, 10, 16))).toBe(
+      'yamapper-notes-2026-11-16.geojson',
+    )
+    expect(buildNotesExportFileName('csv', new Date(2026, 10, 16))).toBe(
+      'yamapper-notes-2026-11-16.csv',
+    )
+  })
+
   for (const format of ['geojson', 'kml', 'gpx'] as const) {
     it(`${format}: сохраняет геометрию, название, группу и стиль`, () => {
       const text = exportNotesToText({

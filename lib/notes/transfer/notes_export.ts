@@ -36,7 +36,7 @@ export const YAMAPPER_NOTES_NAMESPACE = 'https://yamapper.dev/notes/v1'
 export const buildNotesExportFileName = (
   format: NotesTransferFormat,
   date: Date = new Date(),
-): string => `notes-${formatDateIso(date)}.${NOTES_TRANSFER_EXTENSIONS[format]}`
+): string => `yamapper-notes-${formatDateIso(date)}.${NOTES_TRANSFER_EXTENSIONS[format]}`
 
 const closeRing = (coords: readonly LonLat[]): LonLat[] => {
   if (coords.length === 0) return []
