@@ -305,6 +305,16 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     expect(screen.getByText('Ошибка файла')).toBeDefined()
   })
 
+  it('скрывает форму системы координат, если не удалось разобрать файл', async () => {
+    const file = new File(['{broken'], 'broken.geojson', { type: 'application/geo+json' })
+    const { container } = renderTab({ isLoggedIn: true })
+
+    selectFiles(container, [file])
+
+    expect(await screen.findByText(/Не удалось разобрать файл/)).toBeDefined()
+    expect(screen.queryByRole('combobox', { name: 'Система координат' })).toBeNull()
+  })
+
   it('показывает «Повторить» после ошибки и оставляет файлы', () => {
     const file = new File(['one'], 'first.geojson', { type: 'application/geo+json' })
     const { container, rerender } = renderTab({ isLoggedIn: true })

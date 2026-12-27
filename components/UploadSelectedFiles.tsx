@@ -51,6 +51,7 @@ export const UploadSelectedFiles = ({
             ? `${t('upload.previewError')}: ${preview.message}`
             : null
         const fileError = entry.error ?? uploadErrorMessage ?? previewErrorMessage
+        const hasFileError = Boolean(entry.error || hasUploadError || preview?.status === 'error')
         const previewMeta =
           !entry.error && !fileError && preview?.status === 'ready'
             ? t('upload.previewSummary', {
@@ -80,7 +81,7 @@ export const UploadSelectedFiles = ({
               </p>
               {previewMeta ? <p className="upload-selected-file-meta">{previewMeta}</p> : null}
               {loadingMeta ? <p className="upload-selected-file-meta">{loadingMeta}</p> : null}
-              {!entry.error && !hasUploadError && isCrsSelectableFile(entry.file.name) ? (
+              {!hasFileError && isCrsSelectableFile(entry.file.name) ? (
                 <UploadFileCrs
                   selection={crsSelections[entry.id] ?? AUTO_CRS}
                   disabled={isUploading}
