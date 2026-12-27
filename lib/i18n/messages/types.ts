@@ -93,6 +93,16 @@ export type Messages = {
     geometryReportSplit: string
     geometryReportBlocked: string
     geometryBlockedAll: string
+    reportTitleSuccess: string
+    reportTitlePartial: string
+    reportTitleError: string
+    reportDate: string
+    reportFiles: string
+    reportFilesOfTotal: string
+    reportObjects: string
+    reportFilesAria: string
+    reportFailedInListHint: string
+    reportUndo: string
   }
   settings: {
     title: string

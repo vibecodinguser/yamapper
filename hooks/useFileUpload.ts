@@ -81,9 +81,11 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
           onAuthenticated,
           deps: { t },
         })
-        setUploadStatus(result.status)
         if (result.batch) {
+          setUploadStatus({ ...result.status, batch: result.batch })
           setLastBatch(result.batch)
+        } else {
+          setUploadStatus(result.status)
         }
       } catch (error) {
         setProgressTarget(100)
@@ -118,6 +120,7 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
         if (response?.ok) {
           setUploadStatus({
             level: 'success',
+            kind: 'undo',
             message:
               response.message ?? t('upload.undoComplete', { count: response.removedCount ?? 0 }),
           })
@@ -125,11 +128,12 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
         } else {
           setUploadStatus({
             level: 'error',
+            kind: 'undo',
             message: response?.message ?? t('upload.undoFailed'),
           })
         }
       } catch {
-        setUploadStatus({ level: 'error', message: t('upload.undoFailed') })
+        setUploadStatus({ level: 'error', kind: 'undo', message: t('upload.undoFailed') })
       } finally {
         setIsUndoing(false)
       }

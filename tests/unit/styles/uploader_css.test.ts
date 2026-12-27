@@ -25,6 +25,7 @@ const CRITICAL_SELECTORS = [
   '.upload-file-preview',
   '.upload-geometry-report',
   '.upload-undo-btn',
+  '.upload-report',
   '.coords-row--polygon',
   '.point-date-trigger',
   '.tab-panel',

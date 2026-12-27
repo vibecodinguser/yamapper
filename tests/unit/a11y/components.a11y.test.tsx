@@ -9,7 +9,7 @@ import { NoteList as NoteListBase } from '@/components/notes_panel/NoteList'
 import { NoteProperties } from '@/components/notes_panel/NoteProperties'
 import { PoligonTab } from '@/components/PoligonTab'
 import { SettingsTab } from '@/components/SettingsTab'
-import { UploadStatusMessage } from '@/components/UploadStatusMessage'
+import { UploadReport } from '@/components/UploadReport'
 import { createDefaultStyle } from '@/lib/notes/model/style_resolution'
 import type { Note } from '@/lib/notes/model/types'
 import type { ParsedNotesFile } from '@/lib/notes/transfer'
@@ -154,10 +154,24 @@ describe('a11y: SettingsTab', () => {
   })
 })
 
-describe('a11y: UploadStatusMessage', () => {
-  it('без нарушений для статуса успеха', async () => {
+describe('a11y: UploadReport', () => {
+  it('без нарушений для успеха со сводкой и откатом', async () => {
     const { container } = renderA11y(
-      <UploadStatusMessage status={{ level: 'success', message: 'Загружено' }} />,
+      <UploadReport
+        status={{
+          level: 'success',
+          message: 'Загружено',
+          fileResults: [{ name: 'area.geojson', ok: true }],
+          batch: {
+            batchId: 'batch-1',
+            date: '2026-12-26',
+            files: ['area.geojson'],
+            objectCount: 3,
+            createdAt: 100,
+          },
+        }}
+        undo={{ isUndoing: false, onUndo: noop }}
+      />,
     )
 
     await expectNoA11yViolations(container)
@@ -165,7 +179,13 @@ describe('a11y: UploadStatusMessage', () => {
 
   it('без нарушений для статуса ошибки', async () => {
     const { container } = renderA11y(
-      <UploadStatusMessage status={{ level: 'error', message: 'Ошибка загрузки' }} />,
+      <UploadReport
+        status={{
+          level: 'error',
+          message: 'Ошибка загрузки',
+          fileResults: [{ name: 'area.geojson', ok: false, message: 'Нет доступа' }],
+        }}
+      />,
     )
 
     await expectNoA11yViolations(container)

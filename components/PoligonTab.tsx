@@ -1,10 +1,10 @@
-import type { FormEvent, MouseEvent, ReactNode } from 'react'
+import type { FormEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PointDateField } from '@/components/PointDateField'
 import { PolygonUploadDropzone } from '@/components/PolygonUploadDropzone'
 import { UploadActions } from '@/components/UploadActions'
 import { UploadProgressRing } from '@/components/UploadProgressRing'
-import { UploadStatusMessage } from '@/components/UploadStatusMessage'
+import { UploadReport } from '@/components/UploadReport'
 import type { UploadStatus } from '@/hooks/useFileUpload'
 import { useTranslate } from '@/hooks/useLocale'
 import { usePolygonSelection } from '@/hooks/usePolygonSelection'
@@ -47,18 +47,6 @@ function getUploadButtonText(
     text = t('common.upload')
   }
   return text
-}
-
-function getUploadStatusMessage(
-  isUploading: boolean,
-  uploadStatus: UploadStatus | null,
-  hiddenFileNames: string[],
-): ReactNode {
-  let message: ReactNode = null
-  if (!isUploading && uploadStatus) {
-    message = <UploadStatusMessage status={uploadStatus} hiddenFileNames={hiddenFileNames} />
-  }
-  return message
 }
 
 export const PoligonTab = ({
@@ -133,11 +121,11 @@ export const PoligonTab = ({
     uploadStatus?.level === 'error' && hasFiles,
     t,
   )
-  const uploadStatusMessage = getUploadStatusMessage(
-    isUploading,
-    uploadStatus,
-    selectedFiles.map((entry) => entry.file.name),
-  )
+  const reportBatchId = uploadStatus?.kind === 'undo' ? undefined : uploadStatus?.batch?.batchId
+  const canUndoFromReport =
+    reportBatchId !== undefined && lastBatch !== null && lastBatch.batchId === reportBatchId
+  const showReport = !isUploading && uploadStatus !== null
+  const showLastBatch = !isUploading && lastBatch !== null && !(showReport && canUndoFromReport)
   let progressCurrentText: string | null = null
   if (isUploading) {
     if (currentFileName) {
@@ -277,8 +265,14 @@ export const PoligonTab = ({
             {progressCurrentText ? (
               <p className="upload-progress-current">{progressCurrentText}</p>
             ) : null}
-            {uploadStatusMessage}
-            {lastBatch && !isUploading ? (
+            {showReport && uploadStatus ? (
+              <UploadReport
+                status={uploadStatus}
+                hiddenFileNames={selectedFiles.map((entry) => entry.file.name)}
+                undo={canUndoFromReport ? { isUndoing, onUndo: onUndoLastUpload } : null}
+              />
+            ) : null}
+            {showLastBatch && lastBatch ? (
               <div className="upload-undo">
                 <p className="upload-undo-info">
                   {t('upload.undoLastInfo', {

@@ -383,6 +383,109 @@ describe('PoligonTab: выбор и загрузка файла', () => {
   })
 })
 
+describe('PoligonTab: итоговый отчёт', () => {
+  const batch: UploadBatchSummary = {
+    batchId: 'batch-7',
+    date: '2026-12-27',
+    files: ['area.geojson', 'line.geojson'],
+    objectCount: 1240,
+    createdAt: 100,
+  }
+
+  it('после успешной загрузки показывает дату, файлы, объекты и откат этой партии', () => {
+    const onUndoLastUpload = vi.fn()
+    const { container } = renderTab({
+      isLoggedIn: true,
+      onUndoLastUpload,
+      lastBatch: batch,
+      uploadStatus: {
+        level: 'success',
+        message: 'Завершено: загружено файлов: 2',
+        fileResults: [
+          { name: 'area.geojson', ok: true },
+          { name: 'line.geojson', ok: true },
+        ],
+        batch,
+      },
+    })
+
+    const report = container.querySelector('.upload-report--success')
+    expect(report).not.toBeNull()
+    expect(screen.getByText('Загрузка завершена')).toBeDefined()
+    expect(screen.queryByText('Завершено: загружено файлов: 2')).toBeNull()
+    const stats = Array.from(container.querySelectorAll('.upload-report-stat')).map((node) => [
+      node.querySelector('dt')?.textContent,
+      node.querySelector('dd')?.textContent?.replace(/\s/g, ' '),
+    ])
+    expect(stats).toEqual([
+      ['Дата блокнота', '27-12-2026'],
+      ['Файлов', '2'],
+      ['Объектов', '1 240'],
+    ])
+    expect(screen.getByRole('list', { name: 'Результаты по файлам' }).children).toHaveLength(2)
+    expect(container.querySelector('.upload-undo-info')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Отменить эту загрузку' }))
+    expect(onUndoLastUpload).toHaveBeenCalledOnce()
+  })
+
+  it('при частичной загрузке считает файлы «из» и подсказывает, что делать с ошибками', () => {
+    const second = new File(['two'], 'broken.gpx', { type: 'application/gpx+xml' })
+    const partialBatch = { ...batch, files: ['area.geojson'] }
+    const { container, rerender } = renderTab({ isLoggedIn: true })
+
+    selectFiles(container, [second])
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        lastBatch: partialBatch,
+        uploadStatus: {
+          level: 'success',
+          message: 'Файлов загружено: 1, с ошибками: 1',
+          fileResults: [
+            { name: 'area.geojson', ok: true },
+            { name: 'broken.gpx', ok: false, message: 'Ошибка' },
+          ],
+          batch: partialBatch,
+        },
+      }),
+    )
+
+    expect(container.querySelector('.upload-report--partial')).not.toBeNull()
+    expect(screen.getByText('Загружено частично')).toBeDefined()
+    expect(screen.getByText('1 из 2')).toBeDefined()
+    expect(screen.getByText(/Файлы с ошибками остались в списке выше/)).toBeDefined()
+  })
+
+  it('после отката показывает его результат заголовком, без цифр загрузки', () => {
+    const { container } = renderTab({
+      isLoggedIn: true,
+      uploadStatus: {
+        level: 'success',
+        kind: 'undo',
+        message: 'Загрузка отменена: удалено объектов: 3',
+      },
+    })
+
+    expect(container.querySelector('.upload-report-title')?.textContent).toBe(
+      'Загрузка отменена: удалено объектов: 3',
+    )
+    expect(screen.queryByText('Загрузка завершена')).toBeNull()
+    expect(container.querySelector('.upload-report-stats')).toBeNull()
+  })
+
+  it('при ошибке называет её в заголовке и показывает причину', () => {
+    const { container } = renderTab({
+      isLoggedIn: true,
+      uploadStatus: { level: 'error', message: 'Нет доступа к Яндекс.Диску' },
+    })
+
+    expect(container.querySelector('.upload-report--error')).not.toBeNull()
+    expect(screen.getByText('Не удалось загрузить')).toBeDefined()
+    expect(screen.getByText('Нет доступа к Яндекс.Диску')).toBeDefined()
+  })
+})
+
 const makeGeoJsonFile = (features: unknown[], name = 'preview.geojson'): File =>
   new File([JSON.stringify({ type: 'FeatureCollection', features })], name, {
     type: 'application/geo+json',

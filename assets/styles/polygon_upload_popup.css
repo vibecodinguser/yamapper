@@ -47,7 +47,3 @@ body:has(.polygon-upload-popup-app) {
   width: 6.5rem;
   height: 6.5rem;
 }
-
-.polygon-upload-popup-app .upload-progress-status {
-  margin: 0;
-}

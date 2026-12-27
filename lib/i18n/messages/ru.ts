@@ -92,6 +92,17 @@ export const ruMessages = {
     geometryReportSplit: 'Объектов разбито на части: {count}',
     geometryReportBlocked: 'Объектов не будет загружено: {count}',
     geometryBlockedAll: 'Файл не загружен: объекты нельзя разбить на части без новых точек',
+    reportTitleSuccess: 'Загрузка завершена',
+    reportTitlePartial: 'Загружено частично',
+    reportTitleError: 'Не удалось загрузить',
+    reportDate: 'Дата блокнота',
+    reportFiles: 'Файлов',
+    reportFilesOfTotal: '{uploaded} из {total}',
+    reportObjects: 'Объектов',
+    reportFilesAria: 'Результаты по файлам',
+    reportFailedInListHint:
+      'Файлы с ошибками остались в списке выше. Исправьте их или удалите и нажмите «Повторить»',
+    reportUndo: 'Отменить эту загрузку',
   },
   settings: {
     title: 'Настройки YaMapper',

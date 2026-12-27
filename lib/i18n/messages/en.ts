@@ -92,6 +92,17 @@ export const enMessages = {
     geometryReportSplit: 'Objects split into parts: {count}',
     geometryReportBlocked: 'Objects not uploaded: {count}',
     geometryBlockedAll: 'File not uploaded: objects cannot be split into parts without new points',
+    reportTitleSuccess: 'Upload complete',
+    reportTitlePartial: 'Partially uploaded',
+    reportTitleError: 'Upload failed',
+    reportDate: 'Notebook date',
+    reportFiles: 'Files',
+    reportFilesOfTotal: '{uploaded} of {total}',
+    reportObjects: 'Objects',
+    reportFilesAria: 'Results by file',
+    reportFailedInListHint:
+      'Files with errors are kept in the list above. Fix or remove them and press “Retry”',
+    reportUndo: 'Undo this upload',
   },
   settings: {
     title: 'YaMapper settings',

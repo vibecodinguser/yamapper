@@ -65,6 +65,7 @@ describe('useFileUpload: история и откат', () => {
     })
     expect(result.current.uploadStatus).toEqual({
       level: 'success',
+      kind: 'undo',
       message: 'Загрузка отменена: удалено объектов: 2',
     })
     await waitFor(() => expect(result.current.lastBatch).toBeNull())

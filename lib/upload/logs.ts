@@ -39,9 +39,3 @@ export const waitForNextFrame = (): Promise<void> =>
   new Promise<void>((resolve) => {
     requestAnimationFrame(() => resolve())
   })
-
-export const getUploadStatusClassName = (level: UploadLogLevel): string => {
-  if (level === 'error') return 'upload-progress-status upload-progress-status--error'
-  if (level === 'success') return 'upload-progress-status upload-progress-status--success'
-  return 'upload-progress-status'
-}

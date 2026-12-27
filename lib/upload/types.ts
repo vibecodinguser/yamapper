@@ -41,6 +41,10 @@ export type UploadStatus = {
   level: UploadLogLevel
   message: string
   fileResults?: UploadFileResult[]
+  /** Статус отката партии, а не загрузки файлов: у отчёта другой заголовок. */
+  kind?: 'upload' | 'undo'
+  /** Партия, записанная именно этой загрузкой: из неё отчёт берёт дату и число объектов. */
+  batch?: UploadBatchSummary
 }
 
 export type UploadAuthResult = { ok: true } | { ok: false; message: string }
