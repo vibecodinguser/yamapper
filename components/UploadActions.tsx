@@ -1,4 +1,3 @@
-import { Plus } from 'lucide-react'
 import type { RefObject } from 'react'
 import { useTranslate } from '@/hooks/useLocale'
 
@@ -47,7 +46,6 @@ export const UploadActions = ({
             aria-label={t('upload.addFiles')}
             onClick={onOpenFilePicker}
           >
-            <Plus size={14} aria-hidden />
             {t('upload.addFiles')}
           </button>
           <button
