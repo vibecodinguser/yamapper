@@ -11,6 +11,7 @@
  */
 
 import { isNmapOwned, markNmapOwned, removeOwnedElementsById } from '@/lib/go_to/ownership'
+import { attachNativeTooltip, hideNativeTooltip } from '@/lib/native_tooltip'
 import { parseStaticSvg } from '@/lib/parse_static_svg'
 
 /**
@@ -78,14 +79,15 @@ export const createNudgeButton = (label: string): HTMLButtonElement => {
   button.className = BUTTON_CLASSES.join(' ')
   button.setAttribute('aria-label', label)
   button.setAttribute('aria-pressed', 'false')
-  button.title = label
 
   const iconHost = document.createElement('span')
   iconHost.className = 'nk-icon nk-icon_align_auto yamapper-nudge-icon'
   iconHost.appendChild(parseStaticSvg(NUDGE_ICON_SVG))
   button.appendChild(iconHost)
 
-  return markNmapOwned(button)
+  markNmapOwned(button)
+  attachNativeTooltip(button, label)
+  return button
 }
 
 export const getNudgeButton = (): HTMLButtonElement | null => {
@@ -111,6 +113,7 @@ export const setNudgeButtonDisabled = (button: HTMLButtonElement, disabled: bool
 
 /** Убирает кнопку и её возможный дубль. */
 export const removeNudgeButton = (): void => {
+  hideNativeTooltip()
   removeOwnedElementsById(NUDGE_BUTTON_ID)
 }
 
@@ -134,7 +137,11 @@ export const ensureNudgeButton = ({
   if (!toolbar) return null
 
   const existing = getNudgeButton()
-  if (existing && existing.parentElement === toolbar) return existing
+  if (existing && existing.parentElement === toolbar) {
+    existing.removeAttribute('title')
+    attachNativeTooltip(existing, label)
+    return existing
+  }
 
   const button = existing ?? createNudgeButton(label)
 

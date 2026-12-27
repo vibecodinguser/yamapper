@@ -7,6 +7,7 @@
  */
 
 import { isNmapOwned, markNmapOwned, removeOwnedElementsById } from '@/lib/go_to/ownership'
+import { attachNativeTooltip, hideNativeTooltip } from '@/lib/native_tooltip'
 import { parseStaticSvg } from '@/lib/parse_static_svg'
 
 export const CLIPBOARD_COPY_BUTTON_ID = 'yamapper-clipboard-copy-button'
@@ -57,14 +58,15 @@ const createClipboardButton = (id: string, label: string, iconSvg: string): HTML
   button.id = id
   button.className = BUTTON_CLASSES.join(' ')
   button.setAttribute('aria-label', label)
-  button.title = label
 
   const iconHost = document.createElement('span')
   iconHost.className = 'nk-icon nk-icon_align_auto yamapper-clipboard-icon'
   iconHost.appendChild(parseStaticSvg(iconSvg))
   button.appendChild(iconHost)
 
-  return markNmapOwned(button)
+  markNmapOwned(button)
+  attachNativeTooltip(button, label)
+  return button
 }
 
 export const setClipboardButtonDisabled = (button: HTMLButtonElement, disabled: boolean): void => {
@@ -96,6 +98,8 @@ export const ensureClipboardButtons = (
   for (const config of configs) {
     const existing = getClipboardButton(config.id)
     if (existing && existing.parentElement === toolbar && isNmapOwned(existing)) {
+      existing.removeAttribute('title')
+      attachNativeTooltip(existing, config.label)
       result.set(config.id, existing)
       continue
     }
@@ -117,6 +121,7 @@ export const ensureClipboardButtons = (
 }
 
 export const removeClipboardButton = (id: string): void => {
+  hideNativeTooltip()
   removeOwnedElementsById(id)
 }
 

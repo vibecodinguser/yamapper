@@ -15,6 +15,7 @@ import {
 } from '@/lib/geometry_clipboard/panel'
 import { GEOMETRY_CLIPBOARD_VERSION } from '@/lib/geometry_clipboard/types'
 import { createTranslator } from '@/lib/i18n'
+import { NATIVE_TOOLTIP_ID } from '@/lib/native_tooltip'
 import { createFakeEditor, LINE_TWO } from './fake_editor'
 
 const translator = createTranslator('ru')
@@ -66,6 +67,7 @@ describe('geometry_clipboard/controller', () => {
       expect(button).not.toBeNull()
       expect(button?.classList.contains('nk-on-map-toolbar__item')).toBe(true)
       expect(button?.getAttribute('aria-label')).toBeTruthy()
+      expect(button?.getAttribute('title')).toBeNull()
     }
 
     expect(getButton(CLIPBOARD_COPY_BUTTON_ID)?.disabled).toBe(false)
@@ -75,6 +77,19 @@ describe('geometry_clipboard/controller', () => {
 
     controller.stop()
     expect(getButton(CLIPBOARD_COPY_BUTTON_ID)).toBeNull()
+  })
+
+  it('показывает нативную подсказку при наведении на кнопку', () => {
+    mountToolbar()
+    const { controller, activity } = createController()
+    controller.attachActivity(activity)
+
+    const button = getButton(CLIPBOARD_COPY_BUTTON_ID)
+    button?.dispatchEvent(new MouseEvent('mouseenter'))
+    expect(document.getElementById(NATIVE_TOOLTIP_ID)?.textContent).toBe('Копировать геометрию')
+
+    button?.dispatchEvent(new MouseEvent('mouseleave'))
+    expect(document.getElementById(NATIVE_TOOLTIP_ID)).toBeNull()
   })
 
   it('копирует геометрию, вставляет буфер и дублирует контур', () => {

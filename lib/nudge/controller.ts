@@ -12,6 +12,7 @@
 
 import { installActivityHook } from '@/lib/cut/editor_access'
 import type { TranslateFn } from '@/lib/i18n'
+import { setNativeTooltipText } from '@/lib/native_tooltip'
 import { observeWebpackModules } from '@/lib/nmaps_webpack_module_observer'
 import { createNudgeBridge, type NudgeEditor } from './bridge'
 import {
@@ -400,7 +401,10 @@ export class NudgeController {
     })
     if (!button) return
 
-    button.title = reason === null ? label : `${label} — ${translate('nudge.unavailable')}`
+    setNativeTooltipText(
+      button,
+      reason === null ? label : `${label} — ${translate('nudge.unavailable')}`,
+    )
     setNudgeButtonDisabled(button, reason !== null)
     setNudgeButtonActive(button, this.mode.isActive())
 

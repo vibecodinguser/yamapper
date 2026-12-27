@@ -10,6 +10,7 @@
  */
 
 import { markNmapOwned, removeOwnedElementsById } from '@/lib/go_to/ownership'
+import { attachNativeTooltip, hideNativeTooltip } from '@/lib/native_tooltip'
 import { parseStaticSvg } from '@/lib/parse_static_svg'
 import type { CutTarget } from './targets'
 
@@ -45,14 +46,15 @@ export const createCutButton = (target: CutTarget, label: string): HTMLButtonEle
   button.className = BUTTON_CLASSES.join(' ')
   button.setAttribute('aria-label', label)
   button.setAttribute('aria-pressed', 'false')
-  button.title = label
 
   const iconHost = document.createElement('span')
   iconHost.className = 'nk-icon nk-icon_align_auto yamapper-cut-icon'
   iconHost.appendChild(parseStaticSvg(CUT_ICON_SVG))
   button.appendChild(iconHost)
 
-  return markNmapOwned(button)
+  markNmapOwned(button)
+  attachNativeTooltip(button, label)
+  return button
 }
 
 export const getCutButton = (target: CutTarget): HTMLButtonElement | null => {
@@ -67,6 +69,7 @@ export const setCutButtonActive = (button: HTMLElement, active: boolean): void =
 
 /** Убирает кнопку цели и её возможный дубль. */
 export const removeCutButton = (target: CutTarget): void => {
+  hideNativeTooltip()
   removeOwnedElementsById(target.buttonId)
 }
 
@@ -98,6 +101,8 @@ export const ensureCutButton = ({
 
   const existing = getCutButton(target)
   if (existing && existing.parentElement === toolbar) {
+    existing.removeAttribute('title')
+    attachNativeTooltip(existing, label)
     return existing
   }
 
