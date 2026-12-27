@@ -204,14 +204,16 @@ export const TileLayerForm = ({ onSubmit }: TileLayerFormProps) => {
                 <label className="layers-field__label" htmlFor="layers-tile-wms-version">
                   {t('layers.wmsVersionLabel')}
                 </label>
-                <select
-                  id="layers-tile-wms-version"
-                  value={wmsVersion}
-                  onChange={(event) => setWmsVersion(event.target.value as WmsVersion)}
-                >
-                  <option value="1.1.1">1.1.1</option>
-                  <option value="1.3.0">1.3.0</option>
-                </select>
+                <div className="layers-select">
+                  <select
+                    id="layers-tile-wms-version"
+                    value={wmsVersion}
+                    onChange={(event) => setWmsVersion(event.target.value as WmsVersion)}
+                  >
+                    <option value="1.1.1">1.1.1</option>
+                    <option value="1.3.0">1.3.0</option>
+                  </select>
+                </div>
                 {errorMessages.wmsVersion ? (
                   <span className="layers-error" role="alert">
                     {errorMessages.wmsVersion}

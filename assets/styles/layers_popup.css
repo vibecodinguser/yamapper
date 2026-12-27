@@ -1,3 +1,13 @@
+/*
+ * Попап «Временные слои» в стиле нативного редактора.
+ *
+ * Стили редактора в iframe не переезжают, поэтому контролы повторяют
+ * `nk-button_theme_islands`, `nk-text-input_theme_islands`, `nk-checkbox`,
+ * `nk-select`, `nk-tag-view` и секции `nk-section_level_2` теми же числами и
+ * токенами из `theme_tokens.css`. Соответствия — в
+ * `docs/checklists/panel-parity.md`.
+ */
+
 html,
 body,
 #root {
@@ -10,10 +20,15 @@ body:has(.layers-popup-app) {
   overflow: hidden;
 }
 
+body {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-block);
+}
+
 .layers-popup-app {
   height: 100%;
   min-height: 0;
-  padding: 14px 16px;
+  padding: 0;
   box-sizing: border-box;
   overflow: hidden auto;
 }
@@ -21,47 +36,65 @@ body:has(.layers-popup-app) {
 .layers-panel {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   width: 100%;
   min-width: 0;
   color: var(--foreground);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-block);
   text-align: left;
 }
 
+/* Заголовок — `nk-sidebar-header-view__title`: 16px/22px, поля 12px 16px. */
 .layers-title {
   margin: 0;
+  padding: 12px 16px;
   font-size: var(--font-size-header);
-  font-weight: 500;
+  font-weight: 400;
   line-height: var(--line-height-header);
   text-align: center;
 }
 
+/*
+ * Секция — `nk-section nk-section_level_2`: прозрачная верхняя рамка и
+ * разделитель `::before` толщиной 1px с отступом 12px от краёв.
+ */
 .layers-section {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 8px;
   min-width: 0;
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--background);
+  padding: 12px 16px;
+  border-top: 1px solid transparent;
+}
+
+.layers-section::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: var(--section-border-color);
 }
 
 .layers-section__title {
   margin: 0;
   font-size: var(--font-size-title);
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 22px;
 }
 
 .layers-subsection-title {
   margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: var(--line-height-block);
 }
 
 .layers-hint {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--font-size-xs);
   line-height: var(--line-height-relaxed);
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
@@ -69,13 +102,13 @@ body:has(.layers-popup-app) {
 
 .layers-notice {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--font-size-xs);
   color: var(--success);
 }
 
 .layers-error {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--font-size-xs);
   line-height: var(--line-height-relaxed);
   color: var(--error);
   overflow-wrap: anywhere;
@@ -90,58 +123,94 @@ body:has(.layers-popup-app) {
   white-space: nowrap;
 }
 
+/*
+ * Кнопка — `nk-button_theme_islands nk-button_size_m`: строка 16px, поля
+ * текста 8px 12px (с рамкой 1px — 7px 11px), высота 32px, радиус 4px.
+ * Рамка и фон — токены `--control-*`, наведение — `--control-hovered-*`,
+ * нажатие — `--button_theme_islands_pressed--bg-color` (`--muted`),
+ * фокус — рамка 2px `#ffdb4d`.
+ */
 .layers-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2rem;
-  padding: 0.375rem 0.75rem;
-  border: 1px solid var(--border);
+  min-height: 32px;
+  padding: 7px 11px;
+  border: 1px solid var(--control-border-color);
   border-radius: var(--radius);
-  background-color: var(--background);
+  background-color: var(--control-bg-color);
   color: var(--foreground);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-block);
   cursor: pointer;
   transition:
-    background-color var(--transition-ui),
-    border-color var(--transition-ui);
+    background-color 0.1s ease-out,
+    border-color 0.1s ease-out;
 }
 
 .layers-button:hover:not(:disabled) {
+  border-color: var(--control-hovered-border-color);
+}
+
+.layers-button:active:not(:disabled) {
   background-color: var(--muted);
 }
 
-.layers-button:focus-visible,
-.layers-icon-btn:focus-visible,
-.layers-kind-btn:focus-visible,
-.layers-field input:focus-visible,
-.layers-field select:focus-visible,
-.layers-preset-form input:focus-visible {
+.layers-button:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .layers-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  border-color: transparent;
+  background-color: var(--control-disabled-border-color);
+  color: var(--button-disabled-font-color);
+  cursor: default;
 }
 
+/*
+ * Акцентное действие — `nk-button_view_action`: жёлтый фон `#ffdb4d`, тёмный
+ * текст, наведение `#ffd633`, нажатие `#ffcc00`. Фокус в редакторе мигает
+ * жёлто-оранжевым (`nk-button_theme_islands_view_action_focused_hard`).
+ */
 .layers-button--primary {
-  border-color: var(--primary);
-  background-color: var(--primary);
-  color: var(--primary-foreground);
+  border-color: transparent;
+  background-color: var(--accent);
+  color: #000000;
 }
 
 .layers-button--primary:hover:not(:disabled) {
-  background-color: var(--primary);
-  opacity: 0.85;
+  border-color: transparent;
+  background-color: var(--button-action-hover-bg-color);
+}
+
+.layers-button--primary:active:not(:disabled) {
+  background-color: var(--accent-strong);
+}
+
+.layers-button--primary:focus-visible {
+  outline: none;
+  animation: layersActionFocus 1s linear infinite;
+}
+
+@keyframes layersActionFocus {
+  0%,
+  100% {
+    background-color: var(--accent-strong);
+  }
+
+  40%,
+  60% {
+    background-color: var(--accent);
+  }
 }
 
 .layers-button--small {
-  min-height: 1.75rem;
-  padding: 0.25rem 0.5rem;
-  font-size: var(--text-xs);
+  min-height: 32px;
+  padding: 7px 11px;
+  font-size: var(--font-size-sm);
 }
 
 .layers-button--danger {
@@ -151,102 +220,297 @@ body:has(.layers-popup-app) {
 .layers-form {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 12px;
   min-width: 0;
 }
 
 .layers-form__row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .layers-field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 4px;
   min-width: 0;
 }
 
+/* Подпись поля — `nk-form-control__label`: 12px, `--form-control__label--font-color`. */
 .layers-field__label {
-  font-size: var(--text-xs);
-  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-block);
+  color: var(--form-label-color);
 }
 
+/*
+ * Поле — `nk-text-input_theme_islands nk-text-input_size_m`: строка 16px,
+ * поля 8px (с рамкой 1px — 7px 8px), высота 32px, радиус 4px.
+ */
 .layers-field input[type='text'],
 .layers-field input[type='url'],
 .layers-field select,
 .layers-preset-form input[type='text'] {
   width: 100%;
-  min-height: 2rem;
-  padding: 0.375rem 0.5rem;
-  border: 1px solid var(--border);
+  min-height: 32px;
+  padding: 7px 8px;
+  border: 1px solid var(--control-border-color);
   border-radius: var(--radius);
-  background-color: var(--background);
+  background-color: var(--control-bg-color);
   color: var(--foreground);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-block);
   box-sizing: border-box;
+  transition: border-color 0.1s ease-out;
+}
+
+.layers-field input[type='text']::placeholder,
+.layers-field input[type='url']::placeholder,
+.layers-preset-form input[type='text']::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.layers-field input[type='text']:hover:not(:read-only),
+.layers-field input[type='url']:hover:not(:read-only),
+.layers-field select:hover,
+.layers-preset-form input[type='text']:hover {
+  border-color: var(--control-hovered-border-color);
+}
+
+.layers-field input[type='text']:focus-visible,
+.layers-field input[type='url']:focus-visible,
+.layers-field select:focus-visible,
+.layers-preset-form input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.layers-field input[aria-invalid='true'] {
+  border-color: var(--control-invalid-border-color);
 }
 
 .layers-field input[readonly] {
-  background-color: var(--muted);
-  color: var(--muted-foreground);
+  border-color: transparent;
+  background-color: var(--control-disabled-bg-color);
+  color: var(--control-disabled-font-color);
 }
 
-.layers-field input[type='range'] {
+/*
+ * Селект — `nk-select__button`: стрелка `nk-select__tick` 11×6 цветом рамки
+ * контрола, справа, с отступом текста под неё.
+ */
+.layers-select {
+  position: relative;
   width: 100%;
-  margin: 0;
+  min-width: 0;
 }
 
-.layers-field--color input[type='color'] {
-  width: 100%;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: transparent;
-  cursor: pointer;
+.layers-select select {
+  padding-right: 28px;
+  appearance: none;
+}
+
+.layers-select::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  width: 11px;
+  height: 6px;
+  margin-top: -3px;
+  background-color: var(--control-border-color);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='6'%3E%3Cpath d='M10.3 0 5.5 4.7.7 0 0 .7 5.5 6 11 .7z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  pointer-events: none;
 }
 
 .layers-field--compact {
-  gap: 0.125rem;
+  gap: 2px;
 }
 
-.layers-kind-toggle {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem;
-  min-width: 0;
+/*
+ * Ползунок. В редакторе его нет, поэтому рисунок собран из тех же деталей:
+ * дорожка 2px цветом рамки контрола, бегунок 16px — фон и рамка контрола,
+ * фокус — акцентная рамка. Высота 32px — как у нативного контрола.
+ */
+.layers-field input[type='range'] {
+  width: 100%;
+  height: 32px;
   margin: 0;
-  padding: 0.25rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--muted);
-}
-
-.layers-kind-btn {
-  min-height: 1.75rem;
-  padding: 0.25rem 0.5rem;
-  border: none;
-  border-radius: var(--radius);
-  background-color: transparent;
-  color: var(--muted-foreground);
-  font: inherit;
-  font-size: var(--text-xs);
+  padding: 0;
+  appearance: none;
+  background: transparent;
   cursor: pointer;
 }
 
-.layers-kind-btn[aria-pressed='true'] {
-  background-color: var(--background);
-  color: var(--foreground);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+.layers-field input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--control-border-color);
 }
 
+.layers-field input[type='range']::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -7px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 50%;
+  background: var(--control-bg-color);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+  box-sizing: border-box;
+  appearance: none;
+}
+
+.layers-field input[type='range']::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--control-border-color);
+}
+
+.layers-field input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 50%;
+  background: var(--control-bg-color);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+  box-sizing: border-box;
+}
+
+.layers-field input[type='range']:hover::-webkit-slider-thumb {
+  border-color: var(--control-hovered-border-color);
+}
+
+.layers-field input[type='range']:hover::-moz-range-thumb {
+  border-color: var(--control-hovered-border-color);
+}
+
+.layers-field input[type='range']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+
+/* Цвет — 32×32 в рамке контрола, как нативная кнопка-образец цвета. */
+.layers-field--color input[type='color'] {
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+  background-color: var(--control-bg-color);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.layers-field--color input[type='color']:hover {
+  border-color: var(--control-hovered-border-color);
+}
+
+.layers-field--color input[type='color']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.layers-field--color input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.layers-field--color input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+
+.layers-field--color input[type='color']::-moz-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+
+/*
+ * Переключатель вида — `nk-control-group` из `nk-checkbox_type_button`:
+ * кнопки стоят вплотную (`margin-left: -1px`), скругление только у крайних,
+ * отмеченная — жёлтая (`--button-checked-*`), текст `#000`.
+ */
+.layers-kind-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.layers-kind-btn {
+  position: relative;
+  min-height: 32px;
+  padding: 7px 11px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 0;
+  background-color: var(--control-bg-color);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-block);
+  cursor: pointer;
+  transition:
+    background-color 0.1s ease-out,
+    border-color 0.1s ease-out;
+}
+
+.layers-kind-btn:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.layers-kind-btn:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.layers-kind-btn:hover {
+  z-index: 1;
+  border-color: var(--control-hovered-border-color);
+}
+
+.layers-kind-btn:active {
+  background-color: var(--muted);
+}
+
+.layers-kind-btn:focus-visible {
+  z-index: 2;
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.layers-kind-btn[aria-pressed='true'] {
+  z-index: 1;
+  border-color: var(--button-checked-border-color);
+  background-color: var(--button-checked-bg-color);
+  color: #000000;
+}
+
+.layers-kind-btn[aria-pressed='true']:active {
+  background-color: var(--button-checked-pressed-bg-color);
+}
+
+.layers-kind-btn[aria-pressed='true']:focus-visible {
+  border-color: var(--accent);
+}
+
+/*
+ * Список слоёв — строки без коробок: соседние карточки разделяет
+ * `--section-border-color`, как элементы нативной панели.
+ */
 .layers-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -255,36 +519,117 @@ body:has(.layers-popup-app) {
 .layers-card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 8px;
   min-width: 0;
-  padding: 0.625rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: 10px 0;
+}
+
+.layers-card:first-child {
+  padding-top: 0;
+}
+
+.layers-card:last-child {
+  padding-bottom: 0;
+}
+
+.layers-card + .layers-card {
+  border-top: 1px solid var(--section-border-color);
 }
 
 .layers-card__header {
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: 8px;
   min-width: 0;
 }
 
+/*
+ * Чекбокс видимости — `nk-checkbox_theme_islands nk-checkbox_size_m`:
+ * квадрат 14×14 с радиусом 3px, внешний слой — рамка цветом
+ * `--control-border-color`, внутренний `::before` inset 1px — фон
+ * `--control-bg-color`. Отмеченный: внешний `#e6b800`, внутренний `#ffeb99`,
+ * галочка 15×15 цветом `--checkbox-tick-color` со сдвигом вверх-вправо.
+ */
 .layers-card__visibility {
-  display: flex;
-  align-items: center;
-  padding-top: 2px;
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+
+.layers-card__visibility input {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  background: var(--control-border-color);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.layers-card__visibility::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 2px;
+  background: var(--control-bg-color);
+  pointer-events: none;
+}
+
+.layers-card__visibility::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  background: var(--checkbox-tick-color);
+  opacity: 0;
+  pointer-events: none;
+  mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='16'%3E%3Cpath d='m13.5.5-8 12L1.7 8l-1 1.6L5.6 15l9.1-13.4z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  transform: translateY(-5px);
+  transition:
+    transform 0.05s ease-out,
+    opacity 0.05s ease-out;
+}
+
+.layers-card__visibility:has(input:checked) input {
+  background: var(--checkbox-checked-border-color);
+}
+
+.layers-card__visibility:has(input:checked)::before {
+  background: var(--checkbox-checked-bg-color);
+}
+
+.layers-card__visibility:has(input:checked)::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.layers-card__visibility:has(input:focus-visible)::before {
+  box-shadow:
+    0 0 0 1px var(--accent-strong),
+    inset 0 0 0 1px var(--accent-strong);
 }
 
 .layers-card__titles {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: 2px;
   min-width: 0;
 }
 
 .layers-card__name {
-  font-size: var(--text-sm);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-block);
   overflow-wrap: anywhere;
 }
 
@@ -292,52 +637,86 @@ body:has(.layers-popup-app) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
-  font-size: var(--text-xs);
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-block);
   color: var(--muted-foreground);
 }
 
+/* Бейдж — `nk-tag-view`: рамка и фон `--tag-*`, строка 22px, поля 0 6px. */
 .layers-card__badge {
-  padding: 0.0625rem 0.375rem;
-  border-radius: 999px;
-  background-color: var(--muted);
-  color: var(--foreground);
-  font-size: var(--text-xs);
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--tag-border-color);
+  border-radius: var(--radius);
+  background-color: var(--tag-bg-color);
+  color: var(--tag-font-color);
+  font-size: var(--font-size-xs);
+  line-height: 22px;
+  white-space: nowrap;
 }
 
 .layers-card__actions {
   display: flex;
   flex-shrink: 0;
-  gap: 0.25rem;
+  gap: 4px;
 }
 
+/*
+ * Кнопка-иконка — `nk-button_theme_islands nk-button_size_m`: 32×32, рамка и
+ * фон контрола, глиф 22px цветом `--icon-color`, наведение `--icon-hovered-color`.
+ */
 .layers-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border-color);
   border-radius: var(--radius);
-  background-color: var(--background);
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-sm);
+  background-color: var(--control-bg-color);
+  color: var(--icon-color);
   cursor: pointer;
+  transition:
+    background-color 0.1s ease-out,
+    border-color 0.1s ease-out,
+    color 0.1s ease-out;
 }
 
 .layers-icon-btn:hover:not(:disabled) {
+  border-color: var(--control-hovered-border-color);
+  color: var(--icon-hovered-color);
+}
+
+.layers-icon-btn:active:not(:disabled) {
   background-color: var(--muted);
 }
 
+.layers-icon-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
 .layers-icon-btn:disabled {
-  opacity: 0.4;
+  border-color: transparent;
+  background-color: var(--control-disabled-border-color);
+  color: var(--button-disabled-font-color);
   cursor: default;
 }
 
-.layers-icon-btn--danger {
+.layers-icon-btn--danger,
+.layers-icon-btn--danger:hover:not(:disabled) {
   color: var(--error);
+}
+
+.layers-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: currentcolor;
+  pointer-events: none;
 }
 
 .layers-card__control {
@@ -347,15 +726,15 @@ body:has(.layers-popup-app) {
 
 .layers-card__style {
   display: grid;
-  grid-template-columns: 72px repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  align-items: end;
+  grid-template-columns: 32px repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
   min-width: 0;
 }
 
 .layers-card__status {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--font-size-xs);
   color: var(--success);
 }
 
@@ -365,7 +744,7 @@ body:has(.layers-popup-app) {
 
 .layers-preset-form {
   display: flex;
-  gap: 0.5rem;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -377,7 +756,7 @@ body:has(.layers-popup-app) {
 .layers-presets {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -386,33 +765,52 @@ body:has(.layers-popup-app) {
 .layers-preset {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   min-width: 0;
-  padding: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: 8px 0;
+}
+
+.layers-preset:first-child {
+  padding-top: 0;
+}
+
+.layers-preset:last-child {
+  padding-bottom: 0;
+}
+
+.layers-preset + .layers-preset {
+  border-top: 1px solid var(--section-border-color);
 }
 
 .layers-preset__info {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: 2px;
   min-width: 0;
 }
 
 .layers-preset__name {
-  font-size: var(--text-sm);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-block);
   overflow-wrap: anywhere;
 }
 
 .layers-preset__meta {
-  font-size: var(--text-xs);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-block);
   color: var(--muted-foreground);
 }
 
 .layers-preset__actions {
   display: flex;
   flex-shrink: 0;
-  gap: 0.25rem;
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layers-button--primary:focus-visible {
+    animation: none;
+    background-color: var(--accent-strong);
+  }
 }

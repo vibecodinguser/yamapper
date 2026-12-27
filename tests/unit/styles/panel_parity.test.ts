@@ -8,6 +8,7 @@
  * размерами шрифта в трёх видах записи (`rem`, сырые `px`, токены).
  */
 import { describe, expect, it } from 'vitest'
+import layersPopupCss from '@/assets/styles/layers_popup.css?inline'
 import nkFontsCss from '@/assets/styles/nk_fonts.css?inline'
 import dialogCss from '@/assets/styles/notes_panel/dialog.css?inline'
 import groupHeaderCss from '@/assets/styles/notes_panel/group_header.css?inline'
@@ -23,6 +24,7 @@ const PANEL_SHEETS: Record<string, string> = {
   'uploader.css': uploaderCss,
   'theme_tokens.css': themeTokensCss,
   'nk_fonts.css': nkFontsCss,
+  'layers_popup.css': layersPopupCss,
   'notes_panel.css': notesPanelCss,
   'notes_panel/layout.css': layoutCss,
   'notes_panel/note_list.css': noteListCss,
