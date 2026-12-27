@@ -98,6 +98,7 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     expect(container.querySelector('.upload-dropzone-pick')).toBeNull()
     expect(container.querySelector('.upload-dropzone-choose')).toBeNull()
     expect(container.querySelector('.upload-actions .upload-files-add-btn')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Добавить файлы' })).toBeDefined()
     expect(screen.getByText('Файлы (1)')).toBeDefined()
     expect(container.querySelector('.upload-actions .upload-submit-btn')).not.toBeNull()
     expect(container.querySelector('.upload-actions .upload-clear-btn')).not.toBeNull()

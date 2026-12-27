@@ -43,6 +43,8 @@ export const UploadActions = ({
             ref={chooseFileButtonRef}
             type="button"
             className="upload-files-add-btn"
+            title={t('upload.addFiles')}
+            aria-label={t('upload.addFiles')}
             onClick={onOpenFilePicker}
           >
             <Plus size={14} aria-hidden />
