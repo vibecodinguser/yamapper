@@ -5,7 +5,7 @@
  * отрисовке тайлов и тесты.
  */
 
-import type { WmsCrs, WmsVersion } from './model'
+import type { Layer, TileLayer, WmsCrs, WmsVersion } from './model'
 
 export type TileUrlErrorCode =
   | 'EMPTY_URL'
@@ -189,4 +189,75 @@ export const tileMercatorBbox = (x: number, y: number, z: number): WmsBbox => {
   const maxY = MERCATOR_HALF_WORLD - y * tileSpan
   const minY = maxY - tileSpan
   return [minX, minY, maxX, maxY]
+}
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const XYZ_PLACEHOLDER_PATTERNS: Record<string, string> = {
+  '{z}': '\\d+',
+  '{x}': '\\d+',
+  '{y}': '\\d+',
+  '{s}': '[a-z0-9]',
+}
+
+const buildXyzTemplateRegExp = (template: string): RegExp | null => {
+  const trimmed = template.trim()
+  if (!validateXyzTemplate(trimmed).ok) return null
+  const pattern = trimmed
+    .split(/(\{[sxyz]\})/)
+    .map((part) => XYZ_PLACEHOLDER_PATTERNS[part] ?? escapeRegExp(part))
+    .join('')
+  try {
+    return new RegExp(`^${pattern}$`)
+  } catch {
+    return null
+  }
+}
+
+const isWmsTileUrlAllowed = (url: URL, layer: TileLayer): boolean => {
+  if (layer.kind !== 'wms') return false
+  const config = {
+    url: layer.url,
+    layers: layer.wmsLayers ?? '',
+    version: layer.wmsVersion ?? '1.1.1',
+    format: layer.wmsFormat ?? 'image/png',
+    crs: layer.wmsCrs ?? 'EPSG:3857',
+  }
+  if (!validateWmsConfig(config).ok) return false
+  let base: URL
+  try {
+    base = new URL(layer.url.trim())
+  } catch {
+    return false
+  }
+  if (url.origin !== base.origin || url.pathname !== base.pathname) return false
+  if (url.searchParams.get('SERVICE')?.toUpperCase() !== 'WMS') return false
+  if (url.searchParams.get('REQUEST')?.toLowerCase() !== 'getmap') return false
+  return url.searchParams.get('LAYERS') === config.layers.trim()
+}
+
+/**
+ * Разрешён ли запрос тайла текущими слоями.
+ *
+ * Фоновый скрипт скачивает картинки по просьбе MAIN-мира, поэтому нельзя
+ * давать странице качать произвольные адреса через расширение: URL обязан
+ * совпадать с шаблоном XYZ или базой WMS одного из добавленных слоёв.
+ */
+export const isTileUrlAllowedByLayers = (url: string, layers: readonly Layer[]): boolean => {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return false
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false
+  for (const layer of layers) {
+    if (layer.kind === 'xyz') {
+      const pattern = buildXyzTemplateRegExp(layer.url)
+      if (pattern?.test(url)) return true
+      continue
+    }
+    if (layer.kind === 'wms' && isWmsTileUrlAllowed(parsed, layer)) return true
+  }
+  return false
 }

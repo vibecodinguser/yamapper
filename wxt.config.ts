@@ -6,6 +6,7 @@ import {
   type ManifestWithPermissions,
   moveNspdHostPermissionsToOptional,
 } from './lib/manifest/nspd_optional_hosts'
+import { moveTileHostPermissionsToOptional } from './lib/manifest/tile_host_permissions'
 import { moveYandexPermissionsToOptional } from './lib/manifest/yandex_optional_hosts'
 import { patchReactDomForAmo } from './lib/vite_patch_react_dom_amo'
 import packageJson from './package.json'
@@ -167,6 +168,7 @@ export default defineConfig({
     'build:manifestGenerated': (wxt, manifest) => {
       moveYandexPermissionsToOptional(manifest as ManifestWithPermissions, wxt.config.browser)
       moveNspdHostPermissionsToOptional(manifest as ManifestWithPermissions)
+      moveTileHostPermissionsToOptional(manifest as ManifestWithPermissions)
     },
   },
   webExt: {

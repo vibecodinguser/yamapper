@@ -16,6 +16,8 @@ export const LAYERS_MESSAGE_TYPE = 'nmap:layers-render' as const
 export const LAYERS_REQUEST_TYPE = 'nmap:layers-request' as const
 export const LAYERS_DISPOSE_TYPE = 'nmap:layers-dispose' as const
 export const LAYERS_TILE_STATUS_MESSAGE = 'nmap:layers-tile-status' as const
+export const LAYERS_TILE_FETCH_TYPE = 'nmap:layers-tile-fetch' as const
+export const LAYERS_TILE_DATA_TYPE = 'nmap:layers-tile-data' as const
 
 /** Действие фонового скрипта: отдать геометрию локального слоя. */
 export const GET_LAYER_GEOMETRY_ACTION = 'layersGetGeometry' as const
@@ -23,6 +25,8 @@ export const GET_LAYER_GEOMETRY_ACTION = 'layersGetGeometry' as const
 export const SAVE_LAYER_GEOMETRY_ACTION = 'layersSaveGeometry' as const
 export const DELETE_LAYER_GEOMETRY_ACTION = 'layersDeleteGeometry' as const
 export const LIST_LAYER_GEOMETRY_ACTION = 'layersListGeometry' as const
+/** Действие фонового скрипта: скачать тайл и вернуть data URL. */
+export const FETCH_LAYER_TILE_ACTION = 'layersFetchTile' as const
 /** Сообщение попапу о состоянии загрузки тайлов (через iframe). */
 export const LAYERS_TILE_STATUS_ACTION = 'layersTileStatus' as const
 /** Запрос попапа: пришли текущие статусы тайлов. */
@@ -72,6 +76,30 @@ type LayersTileStatusRequestMessage = {
   action: typeof LAYERS_TILE_STATUS_REQUEST_ACTION
 }
 
+export type LayersTileFetchRequest = {
+  requestId: string
+  url: string
+}
+
+export type LayersTileDataResponse = {
+  requestId: string
+  ok: boolean
+  dataUrl?: string
+}
+
+type LayersTileFetchMessage = {
+  type: typeof LAYERS_TILE_FETCH_TYPE
+  requestId: string
+  url: string
+}
+
+type LayersTileDataMessage = {
+  type: typeof LAYERS_TILE_DATA_TYPE
+  requestId: string
+  ok: boolean
+  dataUrl?: string
+}
+
 export const postLayersSnapshot = (snapshot: LayersRenderSnapshot): void => {
   if (typeof window === 'undefined') return
   window.postMessage(
@@ -116,6 +144,55 @@ export const postLayersTileStatusToFrame = (
     } satisfies LayersTileStatusActionMessage,
     '*',
   )
+}
+
+export const postLayersTileFetch = (request: LayersTileFetchRequest): void => {
+  if (typeof window === 'undefined') return
+  window.postMessage(
+    {
+      type: LAYERS_TILE_FETCH_TYPE,
+      requestId: request.requestId,
+      url: request.url,
+    } satisfies LayersTileFetchMessage,
+    NMAPS_ORIGIN,
+  )
+}
+
+export const postLayersTileData = (response: LayersTileDataResponse): void => {
+  if (typeof window === 'undefined') return
+  const message: LayersTileDataMessage = {
+    type: LAYERS_TILE_DATA_TYPE,
+    requestId: response.requestId,
+    ok: response.ok,
+  }
+  if (response.dataUrl !== undefined) {
+    message.dataUrl = response.dataUrl
+  }
+  window.postMessage(message, NMAPS_ORIGIN)
+}
+
+export const parseLayersTileFetch = (data: unknown): LayersTileFetchRequest | null => {
+  if (!data || typeof data !== 'object') return null
+  const message = data as Partial<LayersTileFetchMessage>
+  if (message.type !== LAYERS_TILE_FETCH_TYPE) return null
+  if (typeof message.requestId !== 'string' || !message.requestId) return null
+  if (typeof message.url !== 'string' || !message.url) return null
+  return { requestId: message.requestId, url: message.url }
+}
+
+export const parseLayersTileData = (data: unknown): LayersTileDataResponse | null => {
+  if (!data || typeof data !== 'object') return null
+  const message = data as Partial<LayersTileDataMessage>
+  if (message.type !== LAYERS_TILE_DATA_TYPE) return null
+  if (typeof message.requestId !== 'string' || !message.requestId) return null
+  const response: LayersTileDataResponse = {
+    requestId: message.requestId,
+    ok: message.ok === true,
+  }
+  if (typeof message.dataUrl === 'string') {
+    response.dataUrl = message.dataUrl
+  }
+  return response
 }
 
 export const isLayersRequest = (data: unknown): boolean =>

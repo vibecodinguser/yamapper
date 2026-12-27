@@ -7,7 +7,12 @@ import type { TileLayer } from '@/lib/layers/model'
 import type { LayersRenderSnapshot } from '@/lib/layers/protocol'
 import type { YmapsMapLike } from '@/lib/nmaps/map_discovery'
 import { LayersVectorLayer } from './adapter'
-import { LayersTileOverlay, type TileOverlayMapLike, type TileStatusCallback } from './tile_overlay'
+import {
+  LayersTileOverlay,
+  type TileLoader,
+  type TileOverlayMapLike,
+  type TileStatusCallback,
+} from './tile_overlay'
 
 type LayersMap = YmapsMapLike & TileOverlayMapLike
 
@@ -19,10 +24,11 @@ export class LayersMapController {
 
   constructor(
     private readonly getMap: () => YmapsMapLike | null,
+    loadTile: TileLoader,
     onTileStatus: TileStatusCallback = () => {},
   ) {
     this.vector = new LayersVectorLayer(this.getMap)
-    this.overlay = new LayersTileOverlay(onTileStatus)
+    this.overlay = new LayersTileOverlay(onTileStatus, loadTile)
   }
 
   public render(snapshot: LayersRenderSnapshot): void {

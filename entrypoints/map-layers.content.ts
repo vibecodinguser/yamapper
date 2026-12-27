@@ -6,12 +6,15 @@ import type { LayerGeometry } from '@/lib/layers/model'
 import { LAYERS_STATE_STORAGE_KEY } from '@/lib/layers/model'
 import { getLayersPopupFrameWindow } from '@/lib/layers/popup'
 import {
+  FETCH_LAYER_TILE_ACTION,
   GET_LAYER_GEOMETRY_ACTION,
   isLayersRequest,
   isLayersTileStatusRequestMessage,
+  parseLayersTileFetch,
   parseLayersTileStatus,
   postLayersDispose,
   postLayersSnapshot,
+  postLayersTileData,
 } from '@/lib/layers/protocol'
 import { getStoredLayersState } from '@/lib/layers/storage'
 
@@ -66,6 +69,26 @@ export default defineContentScript({
     }
     browser.storage.onChanged.addListener(handleStorageChange)
 
+    const fetchTile = async (request: { requestId: string; url: string }): Promise<void> => {
+      try {
+        const response = (await browser.runtime.sendMessage({
+          action: FETCH_LAYER_TILE_ACTION,
+          url: request.url,
+        })) as { ok?: unknown; dataUrl?: unknown } | null | undefined
+        if (response?.ok === true && typeof response.dataUrl === 'string') {
+          postLayersTileData({
+            requestId: request.requestId,
+            ok: true,
+            dataUrl: response.dataUrl,
+          })
+          return
+        }
+        postLayersTileData({ requestId: request.requestId, ok: false })
+      } catch {
+        postLayersTileData({ requestId: request.requestId, ok: false })
+      }
+    }
+
     const handleWindowMessage = (event: MessageEvent): void => {
       if (isLayersTileStatusRequestMessage(event.data)) {
         controller.handleTileStatusRequest()
@@ -74,6 +97,11 @@ export default defineContentScript({
       if (event.source !== window || !isNmapsOrigin(event.origin)) return
       if (isLayersRequest(event.data)) {
         void controller.refresh()
+        return
+      }
+      const tileRequest = parseLayersTileFetch(event.data)
+      if (tileRequest) {
+        void fetchTile(tileRequest)
         return
       }
       const status = parseLayersTileStatus(event.data)

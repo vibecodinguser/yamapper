@@ -7,10 +7,14 @@ import {
   LAYERS_DISPOSE_TYPE,
   LAYERS_MESSAGE_TYPE,
   LAYERS_REQUEST_TYPE,
+  LAYERS_TILE_DATA_TYPE,
+  LAYERS_TILE_FETCH_TYPE,
   LAYERS_TILE_STATUS_ACTION,
   LAYERS_TILE_STATUS_MESSAGE,
   LAYERS_TILE_STATUS_REQUEST_ACTION,
   parseLayersSnapshot,
+  parseLayersTileData,
+  parseLayersTileFetch,
   parseLayersTileStatus,
   parseLayersTileStatusAction,
 } from '@/lib/layers/protocol'
@@ -144,5 +148,36 @@ describe('сообщения протокола', () => {
       }),
     ).toEqual({ layerId: 'tile-1', status: 'ok' })
     expect(parseLayersTileStatusAction({ action: LAYERS_TILE_STATUS_ACTION })).toBeNull()
+  })
+})
+
+describe('загрузка тайлов через протокол', () => {
+  it('разбирает запрос тайла', () => {
+    expect(
+      parseLayersTileFetch({
+        type: LAYERS_TILE_FETCH_TYPE,
+        requestId: 'req-1',
+        url: 'https://tiles.example.com/1/0/0.png',
+      }),
+    ).toEqual({ requestId: 'req-1', url: 'https://tiles.example.com/1/0/0.png' })
+    expect(
+      parseLayersTileFetch({ type: LAYERS_TILE_FETCH_TYPE, requestId: '', url: 'x' }),
+    ).toBeNull()
+    expect(parseLayersTileFetch({ type: 'другое', requestId: 'req', url: 'x' })).toBeNull()
+  })
+
+  it('разбирает ответ с data URL и без него', () => {
+    expect(
+      parseLayersTileData({
+        type: LAYERS_TILE_DATA_TYPE,
+        requestId: 'req-1',
+        ok: true,
+        dataUrl: 'data:image/png;base64,AA==',
+      }),
+    ).toEqual({ requestId: 'req-1', ok: true, dataUrl: 'data:image/png;base64,AA==' })
+    expect(
+      parseLayersTileData({ type: LAYERS_TILE_DATA_TYPE, requestId: 'req-1', ok: false }),
+    ).toEqual({ requestId: 'req-1', ok: false })
+    expect(parseLayersTileData({ type: LAYERS_TILE_DATA_TYPE, requestId: '', ok: true })).toBeNull()
   })
 })

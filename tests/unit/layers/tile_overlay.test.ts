@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TileLayer } from '@/lib/layers/model'
-import { LayersTileOverlay } from '@/lib/layers/render/tile_overlay'
+import { LayersTileOverlay, type TileLoader } from '@/lib/layers/render/tile_overlay'
 
 const xyzLayer = (overrides: Partial<TileLayer> = {}): TileLayer => ({
   id: 'tile-1',
@@ -37,6 +37,16 @@ const createMap = () => {
   }
 }
 
+const dataUrlFor = (url: string): string => `data:image/png;base64,${btoa(url)}`
+
+const createLoader = (): TileLoader & ReturnType<typeof vi.fn> =>
+  vi.fn(async (url: string) => dataUrlFor(url)) as unknown as TileLoader & ReturnType<typeof vi.fn>
+
+const flushPromises = async (): Promise<void> => {
+  await Promise.resolve()
+  await Promise.resolve()
+}
+
 describe('LayersTileOverlay', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
@@ -46,10 +56,11 @@ describe('LayersTileOverlay', () => {
     vi.restoreAllMocks()
   })
 
-  it('создаёт контейнер по прямоугольнику карты и загружает видимые тайлы', () => {
+  it('создаёт контейнер по прямоугольнику карты и загружает видимые тайлы через data URL', async () => {
     const map = createMap()
     const onStatus = vi.fn()
-    const overlay = new LayersTileOverlay(onStatus)
+    const loader = createLoader()
+    const overlay = new LayersTileOverlay(onStatus, loader)
     overlay.setMap(map)
     overlay.setLayers([{ layer: xyzLayer(), zIndex: 5 }])
     overlay.refresh()
@@ -65,7 +76,12 @@ describe('LayersTileOverlay', () => {
 
     const images = container?.querySelectorAll<HTMLImageElement>('.nmap-layers-tile')
     expect(images).toHaveLength(4)
-    expect(images?.[0]?.src).toBe('https://tiles.example.com/1/0/0.png')
+    // Напрямую внешний URL в img не ставится: его заблокирует CSP страницы.
+    expect(images?.[0]?.getAttribute('src')).toBeNull()
+
+    await flushPromises()
+    expect(loader).toHaveBeenCalledWith('https://tiles.example.com/1/0/0.png')
+    expect(images?.[0]?.src).toBe(dataUrlFor('https://tiles.example.com/1/0/0.png'))
 
     images?.[0]?.dispatchEvent(new Event('load'))
     expect(onStatus).toHaveBeenCalledWith('tile-1', 'ok')
@@ -77,9 +93,25 @@ describe('LayersTileOverlay', () => {
     expect(document.querySelector('.nmap-layers-tile-layer')).toBeNull()
   })
 
+  it('сообщает об ошибке, если загрузчик тайла не смог его скачать', async () => {
+    const map = createMap()
+    const onStatus = vi.fn()
+    const loader = vi.fn(async () => {
+      throw new Error('network')
+    })
+    const overlay = new LayersTileOverlay(onStatus, loader)
+    overlay.setMap(map)
+    overlay.setLayers([{ layer: xyzLayer(), zIndex: 1 }])
+    overlay.refresh()
+
+    await flushPromises()
+    expect(onStatus).toHaveBeenCalledWith('tile-1', 'error')
+    overlay.destroy()
+  })
+
   it('прячет и очищает выключенный слой', () => {
     const map = createMap()
-    const overlay = new LayersTileOverlay()
+    const overlay = new LayersTileOverlay(vi.fn(), createLoader())
     overlay.setMap(map)
     overlay.setLayers([{ layer: xyzLayer(), zIndex: 1 }])
     overlay.refresh()
@@ -96,7 +128,8 @@ describe('LayersTileOverlay', () => {
   it('сообщает об ошибке для небезопасного URL и не создаёт картинок', () => {
     const map = createMap()
     const onStatus = vi.fn()
-    const overlay = new LayersTileOverlay(onStatus)
+    const loader = createLoader()
+    const overlay = new LayersTileOverlay(onStatus, loader)
     overlay.setMap(map)
     overlay.setLayers([
       {
@@ -107,13 +140,14 @@ describe('LayersTileOverlay', () => {
     overlay.refresh()
 
     expect(document.querySelectorAll('.nmap-layers-tile')).toHaveLength(0)
+    expect(loader).not.toHaveBeenCalled()
     expect(onStatus).toHaveBeenCalledWith('tile-1', 'error')
     overlay.destroy()
   })
 
   it('удаляет контейнеры слоёв, которых больше нет в списке', () => {
     const map = createMap()
-    const overlay = new LayersTileOverlay()
+    const overlay = new LayersTileOverlay(vi.fn(), createLoader())
     overlay.setMap(map)
     overlay.setLayers([{ layer: xyzLayer(), zIndex: 1 }])
     overlay.refresh()
@@ -125,7 +159,7 @@ describe('LayersTileOverlay', () => {
 
   it('обновляет прозрачность и порядок без пересоздания контейнера', () => {
     const map = createMap()
-    const overlay = new LayersTileOverlay()
+    const overlay = new LayersTileOverlay(vi.fn(), createLoader())
     overlay.setMap(map)
     overlay.setLayers([{ layer: xyzLayer(), zIndex: 1 }])
     overlay.refresh()
@@ -139,9 +173,10 @@ describe('LayersTileOverlay', () => {
     overlay.destroy()
   })
 
-  it('пересчитывает WMS-URL с BBOX', () => {
+  it('пересчитывает WMS-URL с BBOX', async () => {
     const map = createMap()
-    const overlay = new LayersTileOverlay()
+    const loader = createLoader()
+    const overlay = new LayersTileOverlay(vi.fn(), loader)
     overlay.setMap(map)
     overlay.setLayers([
       {
@@ -157,13 +192,17 @@ describe('LayersTileOverlay', () => {
       },
     ])
     overlay.refresh()
+    await flushPromises()
 
-    const image = document.querySelector<HTMLImageElement>('.nmap-layers-tile')
-    const src = new URL(image?.src ?? '')
+    const requested = String(loader.mock.calls[0]?.[0] ?? '')
+    const src = new URL(requested)
     expect(src.searchParams.get('REQUEST')).toBe('GetMap')
     expect(src.searchParams.get('LAYERS')).toBe('ns:layer')
     expect(src.searchParams.get('CRS')).toBe('EPSG:3857')
     expect(src.searchParams.get('BBOX')).not.toBeNull()
+
+    const image = document.querySelector<HTMLImageElement>('.nmap-layers-tile')
+    expect(image?.src).toBe(dataUrlFor(requested))
     overlay.destroy()
   })
 })

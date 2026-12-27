@@ -28,6 +28,7 @@ import {
   removePresetFromState,
   updateLayerInState,
 } from '@/lib/layers/model'
+import { requestTileHostPermission } from '@/lib/layers/permissions'
 import {
   LAYERS_TILE_STATUS_REQUEST_ACTION,
   parseLayersTileStatusAction,
@@ -192,7 +193,8 @@ export const LayersPanel = () => {
   )
 
   const handleAddTile = useCallback(
-    function handleAddTile(input: NewTileLayerInput): void {
+    async function handleAddTile(input: NewTileLayerInput): Promise<void> {
+      await requestTileHostPermission(input.url)
       const layer = createTileLayer(input)
       commit((current) => addLayerToState(current, layer))
     },
@@ -295,7 +297,7 @@ export const LayersPanel = () => {
             error={localError}
             onPickFile={(file) => void handlePickFile(file)}
           />
-          <TileLayerForm onSubmit={handleAddTile} />
+          <TileLayerForm onSubmit={(input) => void handleAddTile(input)} />
 
           <section className="layers-section" aria-labelledby="layers-list-title">
             <h2 id="layers-list-title" className="layers-section__title">

@@ -21,6 +21,8 @@ export type TileOverlayMapLike = {
 }
 
 export type TileStatusCallback = (layerId: string, status: 'ok' | 'error') => void
+/** Загружает тайл и возвращает data URL (страница блокирует чужие картинки CSP). */
+export type TileLoader = (url: string) => Promise<string>
 
 type TileImage = {
   image: HTMLImageElement
@@ -106,7 +108,10 @@ export class LayersTileOverlay {
   private frame: number | null = null
   private destroyed = false
 
-  constructor(private readonly onStatus: TileStatusCallback = () => {}) {}
+  constructor(
+    private readonly onStatus: TileStatusCallback,
+    private readonly loadTile: TileLoader,
+  ) {}
 
   public setMap(map: TileOverlayMapLike | null): void {
     this.map = map
@@ -253,7 +258,22 @@ export class LayersTileOverlay {
         })
         entry.images.set(url, entryImage)
         entry.element.appendChild(image)
-        image.src = url
+        this.loadTile(url).then(
+          (dataUrl) => {
+            if (entry.images.get(url) !== currentEntry) return
+            if (!dataUrl) {
+              currentEntry.failed = true
+              this.evaluateStatus(entry, layer.id)
+              return
+            }
+            image.src = dataUrl
+          },
+          () => {
+            if (entry.images.get(url) !== currentEntry) return
+            currentEntry.failed = true
+            this.evaluateStatus(entry, layer.id)
+          },
+        )
       }
       entryImage.image.style.left = `${tile.left}px`
       entryImage.image.style.top = `${tile.top}px`

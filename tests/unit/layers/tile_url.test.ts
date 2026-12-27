@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import type { Layer, TileLayer } from '@/lib/layers/model'
 import {
   buildWmsTileUrl,
   buildXyzTileUrl,
+  isTileUrlAllowedByLayers,
   lonLatToWorldPixel,
   normalizeWmsVersion,
   tileMercatorBbox,
@@ -162,5 +164,68 @@ describe('проекция Web Mercator', () => {
     expect(minY).toBeCloseTo(0, 6)
     expect(maxX).toBeCloseTo(20037508.342789, 5)
     expect(maxY).toBeCloseTo(20037508.342789, 5)
+  })
+})
+
+describe('isTileUrlAllowedByLayers', () => {
+  const xyz: TileLayer = {
+    id: 'tile-1',
+    kind: 'xyz',
+    name: 'Схема',
+    visible: true,
+    opacity: 1,
+    url: 'https://{s}.tiles.example.com/{z}/{x}/{y}.png?key=abc',
+    createdAt: 1,
+  }
+  const wms: TileLayer = {
+    id: 'tile-2',
+    kind: 'wms',
+    name: 'WMS',
+    visible: true,
+    opacity: 1,
+    url: 'https://wms.example.com/service?token=abc',
+    wmsLayers: 'ns:layer',
+    wmsVersion: '1.1.1',
+    wmsFormat: 'image/png',
+    wmsCrs: 'EPSG:3857',
+    createdAt: 1,
+  }
+  const layers: Layer[] = [xyz, wms]
+
+  it('разрешает тайлы по шаблону XYZ и базе WMS', () => {
+    expect(
+      isTileUrlAllowedByLayers('https://a.tiles.example.com/13/4982/2945.png?key=abc', layers),
+    ).toBe(true)
+    const wmsUrl = buildWmsTileUrl(
+      {
+        url: wms.url,
+        layers: 'ns:layer',
+        version: '1.1.1',
+        format: 'image/png',
+        crs: 'EPSG:3857',
+      },
+      [0, 1, 2, 3],
+    )
+    expect(isTileUrlAllowedByLayers(wmsUrl ?? '', layers)).toBe(true)
+  })
+
+  it('отклоняет чужие хосты, пути и небезопасные схемы', () => {
+    expect(isTileUrlAllowedByLayers('https://other.example.com/13/1/2.png', layers)).toBe(false)
+    expect(
+      isTileUrlAllowedByLayers('https://a.tiles.example.com/13/1/2.png?key=other', layers),
+    ).toBe(false)
+    expect(
+      isTileUrlAllowedByLayers('https://wms.example.com/other?SERVICE=WMS&REQUEST=GetMap', layers),
+    ).toBe(false)
+    expect(
+      isTileUrlAllowedByLayers(
+        'https://wms.example.com/service?SERVICE=WMS&REQUEST=GetMap&LAYERS=other',
+        layers,
+      ),
+    ).toBe(false)
+    expect(isTileUrlAllowedByLayers('http://a.tiles.example.com/13/1/2.png?key=abc', layers)).toBe(
+      false,
+    )
+    expect(isTileUrlAllowedByLayers('не url', layers)).toBe(false)
   })
 })

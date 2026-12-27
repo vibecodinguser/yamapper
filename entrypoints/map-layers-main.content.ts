@@ -3,10 +3,13 @@ import { isNmapsOrigin } from '@/lib/extension_origins'
 import {
   isLayersDispose,
   parseLayersSnapshot,
+  parseLayersTileData,
+  postLayersTileFetch,
   postLayersTileStatus,
   requestLayersFromPage,
 } from '@/lib/layers/protocol'
 import { LayersMapController } from '@/lib/layers/render/controller'
+import { TileDataBridge } from '@/lib/layers/render/tile_data_bridge'
 import { ensureLayersOverlayStyles, removeLayersOverlayStyles } from '@/lib/layers/ui'
 import {
   findActiveMap,
@@ -33,7 +36,10 @@ export default defineContentScript({
   main() {
     ensureLayersOverlayStyles()
     const getActiveMap = (): YmapsMapLike | null => getSharedActiveMap() ?? findActiveMap()
-    const controller = new LayersMapController(getActiveMap, (layerId, status) => {
+    const tileBridge = new TileDataBridge((requestId, url) => {
+      postLayersTileFetch({ requestId, url })
+    })
+    const controller = new LayersMapController(getActiveMap, tileBridge.load, (layerId, status) => {
       postLayersTileStatus({ layerId, status })
     })
 
@@ -61,6 +67,11 @@ export default defineContentScript({
         cleanup()
         return
       }
+      const tileData = parseLayersTileData(event.data)
+      if (tileData) {
+        tileBridge.handleResponse(tileData)
+        return
+      }
       const snapshot = parseLayersSnapshot(event.data)
       if (!snapshot) return
       controller.render(snapshot)
@@ -71,6 +82,7 @@ export default defineContentScript({
       cleanupDone = true
       clearInterval(pollTimer)
       window.removeEventListener('message', onMessage)
+      tileBridge.destroy()
       controller.destroy()
       removeLayersOverlayStyles()
     }

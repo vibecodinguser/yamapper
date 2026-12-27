@@ -14,6 +14,7 @@ import {
   handleDownloadNotebookIndex,
   handleEnqueueUploadJob,
   handleEnsureAuth,
+  handleFetchLayerTile,
   handleGetAuth,
   handleGetLastUploadBatch,
   handleGetLayerGeometry,
@@ -66,6 +67,7 @@ import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
 import { removeLegacyLocaleSetting } from '@/lib/i18n'
 import {
   DELETE_LAYER_GEOMETRY_ACTION,
+  FETCH_LAYER_TILE_ACTION,
   GET_LAYER_GEOMETRY_ACTION,
   LIST_LAYER_GEOMETRY_ACTION,
   SAVE_LAYER_GEOMETRY_ACTION,
@@ -147,6 +149,7 @@ const messageHandlers: Record<string, MessageHandler> = {
   [SAVE_LAYER_GEOMETRY_ACTION]: handleSaveLayerGeometry,
   [DELETE_LAYER_GEOMETRY_ACTION]: handleDeleteLayerGeometry,
   [LIST_LAYER_GEOMETRY_ACTION]: handleListLayerGeometry,
+  [FETCH_LAYER_TILE_ACTION]: handleFetchLayerTile,
   [GET_LAST_UPLOAD_BATCH_ACTION]: handleGetLastUploadBatch,
   [UNDO_LAST_UPLOAD_ACTION]: handleUndoLastUpload,
   [TRACKER_SET_BADGE_ACTION]: handleSetTrackerBadge,
