@@ -12,6 +12,7 @@ import { useUploadPreview } from '@/hooks/useUploadPreview'
 import { AUTO_CRS, type CrsSelection } from '@/lib/crs'
 import { formatDateDisplay, isValidDisplayDate, parseDateIso } from '@/lib/date_format'
 import { requireAuthBeforeAction } from '@/lib/require_auth'
+import { UPLOAD_PROGRESS } from '@/lib/upload/progress'
 import type { UploadBatchSummary } from '@/lib/upload_history'
 
 type PoligonTabProps = {
@@ -252,6 +253,7 @@ export const PoligonTab = ({
             hasInvalidFiles={hasInvalidFiles}
             isDateValid={isDateValid}
             uploadButtonText={uploadButtonText}
+            canCancel={progress < UPLOAD_PROGRESS.uploadStart}
             chooseFileButtonRef={chooseFileButtonRef}
             onOpenFilePicker={openFilePicker}
             onCancelUpload={onCancelUpload}

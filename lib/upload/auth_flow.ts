@@ -38,11 +38,18 @@ export const ensureUploadAuth = async ({
 export const buildExpiredSessionLogs = async ({
   priorLogs,
   uploadLogs,
+  expireSession,
 }: {
   priorLogs: UploadLogEntry[]
   uploadLogs: UploadLogEntry[]
+  /** Как завершить сессию: панель шлёт сообщение logout, фон чистит токен сам. */
+  expireSession?: () => Promise<void>
 }): Promise<UploadLogEntry[]> => {
   const t = createTranslator(getNativeLocaleSnapshot())
-  await browser.runtime.sendMessage({ action: 'logout', locale: getNativeLocaleSnapshot() })
+  if (expireSession) {
+    await expireSession()
+  } else {
+    await browser.runtime.sendMessage({ action: 'logout', locale: getNativeLocaleSnapshot() })
+  }
   return [...priorLogs, ...uploadLogs, createUploadLog('error', t('upload.sessionExpired'))]
 }

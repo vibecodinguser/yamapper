@@ -13,6 +13,7 @@ import { loadPreviewConversion } from '@/lib/upload_preview_cache'
 import { buildExpiredSessionLogs, hasUploadAuthError } from './auth_flow'
 import { createUploadLog, deriveUploadStatus } from './logs'
 import { defaultEnsureAuth, defaultUploadProcessedFiles } from './pipeline_adapters'
+import { UPLOAD_PROGRESS } from './progress'
 import type {
   ProcessedFileInput,
   UploadAuthResult,
@@ -22,17 +23,7 @@ import type {
 } from './types'
 
 export * from './pipeline_adapters'
-
-export const UPLOAD_PROGRESS = {
-  reset: 0,
-  authStart: 3,
-  conversionStart: 8,
-  conversionEnd: 55,
-  uploadStart: 60,
-  uploadTickCeiling: 95,
-  uploadTickIntervalMs: 350,
-  complete: 100,
-} as const
+export { UPLOAD_PROGRESS } from './progress'
 
 export type UploadPipelineDependencies = {
   ensureAuth: (input: { onAuthenticated?: () => void }) => Promise<UploadAuthResult>
@@ -43,6 +34,8 @@ export type UploadPipelineDependencies = {
   invalidateCache: () => void
   triggerReload: (input: { reloadAfterUpload: boolean; uploadOk?: boolean }) => Promise<void>
   getReloadPreference: () => Promise<boolean>
+  /** Завершение протухшей сессии; по умолчанию — сообщение logout в фон. */
+  expireSession?: () => Promise<void>
   t: TranslateFn
 }
 
@@ -125,6 +118,9 @@ function buildFinalUploadStatus({
   }
 }
 
+const isAbortError = (error: unknown): boolean =>
+  error instanceof Error && (error.name === 'AbortError' || error.message === 'Aborted')
+
 export const executeUploadPipeline = async ({
   files,
   crsByFile,
@@ -205,7 +201,13 @@ export const executeUploadPipeline = async ({
     )
     logs.push(createUploadLog('info', t('upload.processing', { file: file.name })))
 
-    const convertResult = await loadPreviewConversion(file, crsByFile?.get(file))
+    let convertResult: Awaited<ReturnType<typeof loadPreviewConversion>>
+    try {
+      convertResult = await loadPreviewConversion(file, crsByFile?.get(file), signal)
+    } catch (error: unknown) {
+      if (isCancelled() || isAbortError(error)) return cancelled()
+      throw error
+    }
     if (isCancelled()) return cancelled()
 
     if (!convertResult.ok) {
@@ -267,6 +269,7 @@ export const executeUploadPipeline = async ({
     mergedLogs = await buildExpiredSessionLogs({
       priorLogs: logs,
       uploadLogs,
+      expireSession: deps?.expireSession,
     })
   } else {
     mergedLogs = [...logs, ...uploadLogs]

@@ -3,6 +3,7 @@ const DISK_API_HOST = 'cloud-api.yandex.net/v1/disk'
 const LOGIN_INFO_HOST = 'login.yandex.ru/info'
 const MOCK_INDEX_DOWNLOADER_HOST = 'downloader.disk.yandex.ru/mock-index'
 const MOCK_INDEX_UPLOADER_HOST = 'uploader.disk.yandex.ru/mock-index'
+const MOCK_INDEX_TEMP_UPLOADER_HOST = 'uploader.disk.yandex.ru/mock-index-temp'
 const MOCK_BACKUP_UPLOADER_HOST = 'uploader.disk.yandex.ru/mock-backup'
 const AVATAR_API_HOST = 'avatars.yandex.net/get-yapic/*'
 
@@ -14,6 +15,8 @@ export const LOGIN_INFO = URI_SCHEME + '://' + LOGIN_INFO_HOST
 export const MOCK_INDEX_DOWNLOADER = URI_SCHEME + '://' + MOCK_INDEX_DOWNLOADER_HOST
 // biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
 export const MOCK_INDEX_UPLOADER = URI_SCHEME + '://' + MOCK_INDEX_UPLOADER_HOST
+// biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
+export const MOCK_INDEX_TEMP_UPLOADER = URI_SCHEME + '://' + MOCK_INDEX_TEMP_UPLOADER_HOST
 // biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
 export const MOCK_BACKUP_UPLOADER = URI_SCHEME + '://' + MOCK_BACKUP_UPLOADER_HOST
 // biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
@@ -38,6 +41,7 @@ const createdPaths = new Set<string>()
 const putFailureCounts = new Map<string, number>()
 let indexJsonBody: Record<string, unknown> | null = null
 let indexJsonRevision = 0
+let pendingTempIndexBody: Record<string, unknown> | null = null
 const backupUploads: string[] = []
 
 export const getTokenFromAuth = (request: Request): string => {
@@ -71,6 +75,7 @@ export const resetYandexMockState = () => {
   putFailureCounts.clear()
   indexJsonBody = null
   indexJsonRevision = 0
+  pendingTempIndexBody = null
   backupUploads.length = 0
 }
 
@@ -119,6 +124,16 @@ export const seedIndexJson = (data: Record<string, unknown>) => {
 
 export const addBackupUpload = (body: string): void => {
   backupUploads.push(body)
+}
+
+export const setPendingTempIndexBody = (body: Record<string, unknown>): void => {
+  pendingTempIndexBody = body
+}
+
+export const takePendingTempIndexBody = (): Record<string, unknown> | null => {
+  const body = pendingTempIndexBody
+  pendingTempIndexBody = null
+  return body
 }
 
 export const getBackupUploads = (): string[] => [...backupUploads]

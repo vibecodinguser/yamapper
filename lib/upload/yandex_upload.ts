@@ -26,6 +26,8 @@ export type UploadYandexDeps = {
   saveUploadBatch?: typeof saveUploadBatch
   newBatchId?: () => string
   now?: () => number
+  /** Сколько раз перечитать index.json при конфликте ревизии. */
+  maxConflictRetries?: number
 }
 
 const collectNewObjectIds = ({
@@ -99,71 +101,79 @@ export const uploadProcessedFilesToYandexDisk = async ({
     return { ok: false, logs, processedCount: 0, skippedCount: 0 }
   }
 
-  let currentIndex = createNmapOutputTemplate()
-  let currentRevision: string | null = null
-  try {
-    pushLog('info', t('upload.loadingIndex'))
-    const state = await (deps.readIndexJson ?? readIndexJson)({ token, targetDate })
-    currentRevision = state.revision
-    currentIndex = state.data ?? createNmapOutputTemplate()
-    pushLog('success', state.data ? t('upload.indexLoaded') : t('upload.indexCreated'))
-  } catch (error: unknown) {
-    pushError(error, t('upload.indexLoadError'))
-    return { ok: false, logs, processedCount: 0, skippedCount: 0 }
-  }
-
   let newData = createNmapOutputTemplate()
   for (const file of files) {
     newData = mergeNmapOutputTemplate(newData, file.result)
   }
-  const finalIndex = mergeNmapOutputTemplate(currentIndex, newData)
   const batchId = (deps.newBatchId ?? (() => crypto.randomUUID()))()
-  const addedIds = collectNewObjectIds({
-    currentPaths: Object.keys(currentIndex.paths ?? {}),
-    currentPoints: Object.keys(currentIndex.points ?? {}),
-    newPaths: Object.keys(newData.paths ?? {}),
-    newPoints: Object.keys(newData.points ?? {}),
-  })
+  const maxConflictRetries = deps.maxConflictRetries ?? 2
+  const readIndex = deps.readIndexJson ?? readIndexJson
+  const getRevision = deps.getIndexJsonRevision ?? getIndexJsonRevision
+  const saveBackup = deps.saveUploadBackup ?? saveUploadBackup
+  const writeIndex = deps.uploadIndexJson ?? uploadIndexJson
 
-  let latestRevision: string | null
-  try {
-    latestRevision = await (deps.getIndexJsonRevision ?? getIndexJsonRevision)({
-      token,
-      targetDate,
-    })
-  } catch (error: unknown) {
-    pushError(error, t('upload.indexLoadError'))
-    return { ok: false, logs, processedCount: 0, skippedCount: 0 }
-  }
-  if (latestRevision !== currentRevision) {
-    pushLog('error', t('upload.indexChanged'), 'INDEX_CONFLICT')
-    return { ok: false, logs, processedCount: 0, skippedCount: 0 }
-  }
-
+  let currentIndex = createNmapOutputTemplate()
+  let addedIds: string[] = []
   let backupPath = ''
-  try {
-    backupPath = await (deps.saveUploadBackup ?? saveUploadBackup)({
-      token,
-      targetDate,
-      batchId,
-      data: currentIndex,
-    })
-  } catch (error: unknown) {
-    pushLog('error', t('upload.backupError'), getErrorCode(error))
-    return { ok: false, logs, processedCount: files.length, skippedCount: 0 }
-  }
 
-  try {
-    pushLog('info', t('upload.uploadingToNotebook'))
-    await (deps.uploadIndexJson ?? uploadIndexJson)({
-      data: finalIndex,
-      token,
-      targetDate,
-    })
-    pushLog('success', t('upload.indexUploaded'))
-  } catch (error: unknown) {
-    pushError(error, t('upload.saveError'))
-    return { ok: false, logs, processedCount: files.length, skippedCount: 0 }
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      pushLog('info', t('upload.loadingIndex'))
+      const state = await readIndex({ token, targetDate })
+      currentIndex = state.data ?? createNmapOutputTemplate()
+      pushLog('success', state.data ? t('upload.indexLoaded') : t('upload.indexCreated'))
+
+      let latestRevision: string | null
+      try {
+        latestRevision = await getRevision({ token, targetDate })
+      } catch (error: unknown) {
+        pushError(error, t('upload.indexLoadError'))
+        return { ok: false, logs, processedCount: 0, skippedCount: 0 }
+      }
+
+      if (latestRevision !== state.revision) {
+        if (attempt < maxConflictRetries) continue
+        pushLog('error', t('upload.indexChanged'), 'INDEX_CONFLICT')
+        return { ok: false, logs, processedCount: 0, skippedCount: 0 }
+      }
+
+      const finalIndex = mergeNmapOutputTemplate(currentIndex, newData)
+      addedIds = collectNewObjectIds({
+        currentPaths: Object.keys(currentIndex.paths ?? {}),
+        currentPoints: Object.keys(currentIndex.points ?? {}),
+        newPaths: Object.keys(newData.paths ?? {}),
+        newPoints: Object.keys(newData.points ?? {}),
+      })
+
+      try {
+        backupPath = await saveBackup({
+          token,
+          targetDate,
+          batchId,
+          data: currentIndex,
+        })
+      } catch (error: unknown) {
+        pushLog('error', t('upload.backupError'), getErrorCode(error))
+        return { ok: false, logs, processedCount: files.length, skippedCount: 0 }
+      }
+
+      try {
+        pushLog('info', t('upload.uploadingToNotebook'))
+        await writeIndex({
+          data: finalIndex,
+          token,
+          targetDate,
+        })
+        pushLog('success', t('upload.indexUploaded'))
+        break
+      } catch (error: unknown) {
+        pushError(error, t('upload.saveError'))
+        return { ok: false, logs, processedCount: files.length, skippedCount: 0 }
+      }
+    } catch (error: unknown) {
+      pushError(error, t('upload.indexLoadError'))
+      return { ok: false, logs, processedCount: 0, skippedCount: 0 }
+    }
   }
 
   const record = {

@@ -7,6 +7,7 @@ type UploadActionsProps = {
   hasInvalidFiles: boolean
   isDateValid: boolean
   uploadButtonText: string
+  canCancel?: boolean
   chooseFileButtonRef: RefObject<HTMLButtonElement | null>
   onOpenFilePicker: () => void
   onCancelUpload: () => void
@@ -19,6 +20,7 @@ export const UploadActions = ({
   hasInvalidFiles,
   isDateValid,
   uploadButtonText,
+  canCancel = true,
   chooseFileButtonRef,
   onOpenFilePicker,
   onCancelUpload,
@@ -32,6 +34,7 @@ export const UploadActions = ({
         <button
           type="button"
           className="submit-btn--outline upload-cancel-btn"
+          disabled={!canCancel}
           onClick={onCancelUpload}
         >
           {t('upload.cancelUpload')}

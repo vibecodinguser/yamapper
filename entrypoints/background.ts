@@ -4,15 +4,20 @@ import {
   CLOSE_CURRENT_TAB_ACTION,
   createMessageRouter,
   getToolbarActionApi,
+  handleAcknowledgeUploadJob,
   handleApplyStrokeColor,
   handleCancelPointPicking,
+  handleCancelUploadJob,
   handleCenterMap,
   handleCloseCurrentTab,
   handleDownloadNotebookIndex,
+  handleEnqueueUploadJob,
   handleEnsureAuth,
   handleGetAuth,
   handleGetLastUploadBatch,
   handleGetNspdPermissions,
+  handleGetUploadJob,
+  handleGetUploadQueueState,
   handleGetYandexPermissions,
   handleGoToRefresh,
   handleListOccupiedDates,
@@ -88,6 +93,14 @@ import {
   POINT_PICKED_ACTION,
   START_POINT_PICKING_ACTION,
 } from '@/lib/pick_point_action'
+import {
+  ACKNOWLEDGE_UPLOAD_JOB_ACTION,
+  CANCEL_UPLOAD_JOB_ACTION,
+  ENQUEUE_UPLOAD_JOB_ACTION,
+  GET_UPLOAD_JOB_ACTION,
+  GET_UPLOAD_QUEUE_STATE_ACTION,
+} from '@/lib/upload/queue_protocol'
+import { uploadQueueService } from '@/lib/upload/queue_service'
 import { GET_LAST_UPLOAD_BATCH_ACTION, UNDO_LAST_UPLOAD_ACTION } from '@/lib/upload_history'
 import { installWxtDevLogFilter } from '@/lib/wxt_dev_log_filter'
 
@@ -114,6 +127,11 @@ const messageHandlers: Record<string, MessageHandler> = {
   [GET_NSPD_PERMISSIONS_ACTION]: handleGetNspdPermissions,
   listOccupiedDates: handleListOccupiedDates,
   uploadProcessedFiles: handleUpload,
+  [ENQUEUE_UPLOAD_JOB_ACTION]: handleEnqueueUploadJob,
+  [GET_UPLOAD_JOB_ACTION]: handleGetUploadJob,
+  [GET_UPLOAD_QUEUE_STATE_ACTION]: handleGetUploadQueueState,
+  [CANCEL_UPLOAD_JOB_ACTION]: handleCancelUploadJob,
+  [ACKNOWLEDGE_UPLOAD_JOB_ACTION]: handleAcknowledgeUploadJob,
   [NOTEBOOK_EXPORT_ACTION]: handleDownloadNotebookIndex,
   [GET_LAST_UPLOAD_BATCH_ACTION]: handleGetLastUploadBatch,
   [UNDO_LAST_UPLOAD_ACTION]: handleUndoLastUpload,
@@ -167,6 +185,7 @@ const initBackground = (): void => {
   // пока папка `notes` лежит внутри Блокнота, трекер редактора падает на её
   // манифесте, который принимает за данные трека.
   runBackgroundTask(migrateLegacyNotesFolderOnStartup(), 'notes migration')
+  runBackgroundTask(uploadQueueService.init(), 'upload queue init')
 
   initNspdContentScriptSync()
   initNspdPermissionsBroadcast()

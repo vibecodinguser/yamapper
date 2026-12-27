@@ -1,6 +1,7 @@
 import { type CrsSelection, crsSelectionKey } from '@/lib/crs'
-import { type GeoConvertResult, processGeoFile } from '@/lib/geo_converters'
+import type { GeoConvertResult } from '@/lib/geo_converters'
 import type { ProcessResult } from '@/lib/nmap_index'
+import { convertGeoFile } from '@/lib/upload_conversion'
 
 /**
  * Результаты локальной конвертации для предпросмотра и загрузки.
@@ -55,6 +56,7 @@ export const setPreviewConversion = (
 export const loadPreviewConversion = (
   file: File,
   crs?: CrsSelection,
+  signal?: AbortSignal,
 ): Promise<GeoConvertResult> => {
   const key = crsSelectionKey(crs)
   const cached = getMapValue(previewConversions, file, key)
@@ -66,8 +68,7 @@ export const loadPreviewConversion = (
   if (pending) return pending
 
   const promise = (async (): Promise<GeoConvertResult> => {
-    const buffer = await file.arrayBuffer()
-    const result = await processGeoFile({ buffer, fileName: file.name, crs })
+    const result = await convertGeoFile({ file, crs, signal })
     if (result.ok) {
       setPreviewConversion(file, result.value, crs)
     }
@@ -82,5 +83,21 @@ export const loadPreviewConversion = (
     })
 
   setMapValue(pendingConversions, file, key, promise)
+  if (signal) {
+    // Отменённый промис не должен оставаться в кэше ожидающих: иначе
+    // повторный запуск с тем же файлом и CRS получит уже отклонённый промис.
+    const onAbort = (): void => {
+      deleteMapValue(pendingConversions, file, key)
+    }
+    if (signal.aborted) {
+      onAbort()
+    } else {
+      signal.addEventListener('abort', onAbort, { once: true })
+      const removeListener = (): void => {
+        signal.removeEventListener('abort', onAbort)
+      }
+      void promise.then(removeListener, removeListener)
+    }
+  }
   return promise
 }

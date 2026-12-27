@@ -108,6 +108,40 @@ describe('uploadProcessedFilesToYandexDisk: ревизия, бэкап и ист
     expect(saveUploadBatch).not.toHaveBeenCalled()
   })
 
+  it('перечитывает index.json и повторяет запись после конфликта ревизии', async () => {
+    const readIndexJson = vi
+      .fn()
+      .mockResolvedValueOnce({ data: null, revision: 'revision:1' })
+      .mockResolvedValueOnce({ data: createNmapOutputTemplate(), revision: 'revision:2' })
+    const getIndexJsonRevision = vi
+      .fn()
+      .mockResolvedValueOnce('revision:2')
+      .mockResolvedValueOnce('revision:2')
+    const uploadIndexJson = vi.fn(async () => {})
+    const saveUploadBackup = vi.fn(async () => 'backup')
+
+    const result = await uploadProcessedFilesToYandexDisk({
+      files: [{ name: 'first.geojson', result: makeResult('new-1') }],
+      targetDate: '2026-12-26',
+      locale: 'ru',
+      deps: {
+        resolveDiskAccess: baseAccess,
+        verifyDiskAccess: vi.fn(async () => {}),
+        ensureUploadFolder: vi.fn(async () => {}),
+        readIndexJson,
+        getIndexJsonRevision,
+        uploadIndexJson,
+        saveUploadBackup,
+        saveUploadBatch: vi.fn(async () => {}),
+      },
+    })
+
+    expect(result.ok).toBe(true)
+    expect(readIndexJson).toHaveBeenCalledTimes(2)
+    expect(saveUploadBackup).toHaveBeenCalledTimes(1)
+    expect(uploadIndexJson).toHaveBeenCalledTimes(1)
+  })
+
   it('не пишет index.json, если не удалось сохранить резервную копию', async () => {
     const uploadIndexJson = vi.fn(async () => {})
     const result = await uploadProcessedFilesToYandexDisk({

@@ -3,13 +3,26 @@ import { browser } from 'wxt/browser'
 import { useLocale } from '@/hooks/useLocale'
 import { useSmoothProgress } from '@/hooks/useSmoothProgress'
 import type { CrsSelection } from '@/lib/crs'
+import { normalizeDisplayTargetDate } from '@/lib/date_format'
+import { invalidateOccupiedDatesCache } from '@/lib/occupied_dates_cache'
+import { ensureUploadAuth } from '@/lib/upload/auth_flow'
+import {
+  buildUploadDedupeKey,
+  discardUploadJobFiles,
+  requestAcknowledgeUploadJob,
+  requestCancelUploadJob,
+  requestEnqueueUploadJob,
+  requestUploadQueueState,
+  saveFilesForUploadJob,
+  UPLOAD_QUEUE_POLL_INTERVAL_MS,
+} from '@/lib/upload/queue_client'
+import type { UploadJobSnapshot } from '@/lib/upload/queue_protocol'
 import type { UndoUploadResult, UploadStatus } from '@/lib/upload/types'
 import {
   GET_LAST_UPLOAD_BATCH_ACTION,
   UNDO_LAST_UPLOAD_ACTION,
   type UploadBatchSummary,
 } from '@/lib/upload_history'
-import { executeUploadPipeline } from '@/lib/upload_pipeline_service'
 import { beginUploadSession, endUploadSession } from '@/lib/upload_session'
 
 export type { UploadStatus } from '@/lib/upload/types'
@@ -32,7 +45,10 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
   const [lastBatch, setLastBatch] = useState<UploadBatchSummary | null>(null)
   const [isUndoing, setIsUndoing] = useState(false)
   const isUploadingRef = useRef(false)
-  const abortControllerRef = useRef<AbortController | null>(null)
+  const activeJobIdRef = useRef<string | null>(null)
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const mountedRef = useRef(true)
+  const cancelBeforeEnqueueRef = useRef(false)
   const { progress, setProgressTarget, resetProgress } = useSmoothProgress()
 
   const loadLastBatch = useCallback(async function loadLastBatch(): Promise<void> {
@@ -48,17 +64,121 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
     }
   }, [])
 
-  useEffect(
-    function loadUploadHistoryOnOpen() {
-      void loadLastBatch()
+  const stopPolling = useCallback(function stopPolling(): void {
+    if (pollTimerRef.current !== null) {
+      clearInterval(pollTimerRef.current)
+      pollTimerRef.current = null
+    }
+  }, [])
+
+  const finishUploadSession = useCallback(
+    function finishUploadSession(status: UploadStatus): void {
+      setCurrentFileName(null)
+      setProgressTarget(100)
+      setUploadStatus(status)
+      activeJobIdRef.current = null
+      stopPolling()
+      if (!mountedRef.current) {
+        isUploadingRef.current = false
+        return
+      }
+      endUploadSession({ isUploadingRef, onEnd: () => setIsUploading(false) })
     },
-    [loadLastBatch],
+    [setProgressTarget, stopPolling],
+  )
+
+  const applyTerminalJob = useCallback(
+    function applyTerminalJob(job: UploadJobSnapshot): void {
+      const result = job.result
+      if (result) {
+        const status = result.batch ? { ...result.status, batch: result.batch } : result.status
+        if (result.ok) {
+          invalidateOccupiedDatesCache()
+          if (result.batch) setLastBatch(result.batch)
+        }
+        finishUploadSession(status)
+      } else {
+        finishUploadSession({
+          level: job.status === 'done' ? 'success' : 'error',
+          message: job.status === 'done' ? t('upload.uploadComplete') : t('upload.uploadError'),
+        })
+      }
+      void requestAcknowledgeUploadJob(job.id)
+    },
+    [finishUploadSession, t],
+  )
+
+  const pollActiveQueue = useCallback(
+    async function pollActiveQueue(): Promise<void> {
+      if (!mountedRef.current) return
+      const state = await requestUploadQueueState()
+      if (!mountedRef.current || !state) return
+
+      if (state.active) {
+        activeJobIdRef.current = state.active.id
+        setCurrentFileName(state.active.currentFileName)
+        setProgressTarget(state.active.progress)
+        return
+      }
+
+      if (state.lastResult) {
+        applyTerminalJob(state.lastResult)
+        return
+      }
+
+      if (activeJobIdRef.current) {
+        finishUploadSession({ level: 'info', message: t('upload.cancelled') })
+      }
+    },
+    [applyTerminalJob, finishUploadSession, setProgressTarget, t],
+  )
+
+  const startPolling = useCallback(
+    function startPolling(): void {
+      if (pollTimerRef.current !== null) return
+      pollTimerRef.current = setInterval(() => {
+        void pollActiveQueue()
+      }, UPLOAD_QUEUE_POLL_INTERVAL_MS)
+    },
+    [pollActiveQueue],
+  )
+
+  useEffect(
+    function loadUploadHistoryAndRestoreQueueOnOpen() {
+      mountedRef.current = true
+      void loadLastBatch()
+
+      const restoreQueue = async (): Promise<void> => {
+        const state = await requestUploadQueueState()
+        if (!mountedRef.current || !state) return
+        if (state.active) {
+          isUploadingRef.current = true
+          setIsUploading(true)
+          resetProgress()
+          setUploadStatus(null)
+          activeJobIdRef.current = state.active.id
+          setCurrentFileName(state.active.currentFileName)
+          setProgressTarget(state.active.progress)
+          startPolling()
+          return
+        }
+        if (state.lastResult) {
+          applyTerminalJob(state.lastResult)
+        }
+      }
+      void restoreQueue()
+
+      return () => {
+        mountedRef.current = false
+        stopPolling()
+      }
+    },
+    [applyTerminalJob, loadLastBatch, resetProgress, setProgressTarget, startPolling, stopPolling],
   )
 
   const performUpload = useCallback(
     async ({ files, date, crsByFile }: PerformUploadInput) => {
-      const controller = new AbortController()
-      abortControllerRef.current = controller
+      if (isUploadingRef.current) return
 
       const onBegin = () => {
         resetProgress()
@@ -70,42 +190,107 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
       const started = await beginUploadSession({ isUploadingRef, onBegin })
       if (!started) return
 
+      cancelBeforeEnqueueRef.current = false
+      let targetDate: string | undefined
       try {
-        const result = await executeUploadPipeline({
-          files,
-          crsByFile,
-          rawDate: date,
-          onProgress: setProgressTarget,
-          onCurrentFileChange: setCurrentFileName,
-          signal: controller.signal,
-          onAuthenticated,
-          deps: { t },
+        targetDate = normalizeDisplayTargetDate(date)
+      } catch {
+        finishUploadSession({
+          level: 'error',
+          message: t('common.invalidDateFormat'),
         })
-        if (result.batch) {
-          setUploadStatus({ ...result.status, batch: result.batch })
-          setLastBatch(result.batch)
-        } else {
-          setUploadStatus(result.status)
-        }
-      } catch (error) {
-        setProgressTarget(100)
-        const message = error instanceof Error ? error.message : t('upload.uploadError')
-        setUploadStatus({ level: 'error', message })
-      } finally {
-        setCurrentFileName(null)
-        if (abortControllerRef.current === controller) {
-          abortControllerRef.current = null
-        }
-        const onEnd = () => setIsUploading(false)
-        endUploadSession({ isUploadingRef, onEnd })
+        return
       }
+
+      const auth = await ensureUploadAuth({ onAuthenticated })
+      if (!auth.ok) {
+        finishUploadSession({
+          level: 'error',
+          message: auth.message,
+          fileResults: files.map((file) => ({ name: file.name, ok: false, message: auth.message })),
+        })
+        return
+      }
+
+      if (cancelBeforeEnqueueRef.current) {
+        finishUploadSession({ level: 'info', message: t('upload.cancelled') })
+        return
+      }
+
+      const jobId = crypto.randomUUID()
+      const rawDate = targetDate ?? date
+      try {
+        await saveFilesForUploadJob(
+          jobId,
+          files.map((file) => ({
+            name: file.name,
+            file,
+            crs: crsByFile?.get(file),
+          })),
+        )
+      } catch {
+        finishUploadSession({ level: 'error', message: t('upload.uploadError') })
+        return
+      }
+
+      if (cancelBeforeEnqueueRef.current) {
+        await discardUploadJobFiles(jobId)
+        finishUploadSession({ level: 'info', message: t('upload.cancelled') })
+        return
+      }
+
+      const response = await requestEnqueueUploadJob({
+        jobId,
+        rawDate,
+        dedupeKey: buildUploadDedupeKey(rawDate, files),
+        fileNames: files.map((file) => file.name),
+        locale,
+      })
+      if (!response.ok) {
+        await discardUploadJobFiles(jobId)
+        finishUploadSession({ level: 'error', message: t('upload.uploadError') })
+        return
+      }
+
+      const job = response.job
+      if (job.status === 'queued' || job.status === 'running') {
+        activeJobIdRef.current = job.id
+        setCurrentFileName(job.currentFileName)
+        setProgressTarget(job.progress)
+        startPolling()
+        return
+      }
+      applyTerminalJob(job)
     },
-    [onAuthenticated, resetProgress, setProgressTarget, t],
+    [
+      applyTerminalJob,
+      finishUploadSession,
+      locale,
+      onAuthenticated,
+      resetProgress,
+      setProgressTarget,
+      startPolling,
+      t,
+    ],
   )
 
-  const cancelUpload = useCallback(function cancelUpload(): void {
-    abortControllerRef.current?.abort()
-  }, [])
+  const cancelUpload = useCallback(
+    function cancelUpload(): void {
+      if (!isUploadingRef.current) return
+      const jobId = activeJobIdRef.current
+      if (!jobId) {
+        cancelBeforeEnqueueRef.current = true
+        return
+      }
+      void requestCancelUploadJob(jobId).then((response) => {
+        if (!mountedRef.current) return
+        if (response.ok && response.job && response.job.status === 'cancelled') {
+          applyTerminalJob(response.job)
+        }
+      })
+    },
+    [applyTerminalJob],
+  )
 
   const undoLastUpload = useCallback(
     async function undoLastUpload(): Promise<void> {

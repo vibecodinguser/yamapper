@@ -23,6 +23,7 @@ export type FilePreviewState =
 type PreviewTask = {
   key: string
   cancelled: boolean
+  controller: AbortController
 }
 
 const EMPTY_CRS_SELECTIONS: Record<string, CrsSelection> = {}
@@ -37,14 +38,18 @@ const buildReadyState = (result: ProcessResult): FilePreviewState => {
   }
 }
 
-const loadFilePreview = async (file: File, crs?: CrsSelection): Promise<FilePreviewState> => {
+const loadFilePreview = async (
+  file: File,
+  crs?: CrsSelection,
+  signal?: AbortSignal,
+): Promise<FilePreviewState> => {
   const cached = getPreviewConversion(file, crs)
   if (cached) {
     return buildReadyState(cached)
   }
 
   try {
-    const convertResult = await loadPreviewConversion(file, crs)
+    const convertResult = await loadPreviewConversion(file, crs, signal)
     if (!convertResult.ok) {
       return { status: 'error', message: convertResult.error.message }
     }
@@ -91,6 +96,7 @@ export function useUploadPreview(
         const target = desired.get(id)
         if (!target || target.key !== task.key) {
           task.cancelled = true
+          task.controller.abort()
           tasksRef.current.delete(id)
         }
       }
@@ -125,13 +131,19 @@ export function useUploadPreview(
 
       for (const [id, target] of desired) {
         if (tasksRef.current.has(id)) continue
-        const task: PreviewTask = { key: target.key, cancelled: false }
+        const task: PreviewTask = {
+          key: target.key,
+          cancelled: false,
+          controller: new AbortController(),
+        }
         tasksRef.current.set(id, task)
-        void loadFilePreview(target.entry.file, target.crs).then((state) => {
-          if (task.cancelled || tasksRef.current.get(id) !== task) return
-          previewKeysRef.current.set(id, target.key)
-          setPreviews((current) => ({ ...current, [id]: state }))
-        })
+        void loadFilePreview(target.entry.file, target.crs, task.controller.signal).then(
+          (state) => {
+            if (task.cancelled || tasksRef.current.get(id) !== task) return
+            previewKeysRef.current.set(id, target.key)
+            setPreviews((current) => ({ ...current, [id]: state }))
+          },
+        )
       }
     },
     [selectedFiles, crsSelections],
@@ -143,6 +155,7 @@ export function useUploadPreview(
     return () => {
       for (const task of tasks.values()) {
         task.cancelled = true
+        task.controller.abort()
       }
       tasks.clear()
       previewKeys.clear()
