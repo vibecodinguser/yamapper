@@ -61,8 +61,6 @@ export const ruMessages = {
     previewLoading: 'Расчёт предпросмотра…',
     previewError: 'Не удалось разобрать файл',
     previewSummary: 'Объектов: {objects}, вершин: {vertices} · {size}',
-    previewOverLimitFile: 'Объектов с числом вершин больше {limit}: {count}',
-    previewOverLimitItem: '{name} — вершин: {vertices}',
     selectedFilesAria: 'Выбранные файлы',
     indexChanged:
       'Файл index.json изменился во время операции. Повторите ещё раз — данные будут перечитаны',

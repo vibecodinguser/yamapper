@@ -23,7 +23,7 @@ const CRITICAL_SELECTORS = [
   '.upload-files-section',
   '.upload-files-add-btn',
   '.upload-file-preview',
-  '.upload-preview-warning',
+  '.upload-geometry-report',
   '.upload-undo-btn',
   '.coords-row--polygon',
   '.point-date-trigger',

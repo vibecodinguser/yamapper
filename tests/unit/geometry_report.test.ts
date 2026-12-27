@@ -67,7 +67,7 @@ describe('buildGeometryReportText', () => {
     expect(text).toContain('Файл: data.geojson')
     expect(text).toContain('Отчёт о проверке геометрии')
     expect(text).toContain('Объектов: 2, вершин до разбиения: 513, после: 502')
-    expect(text).toContain('Объектов с числом вершин больше 500: 1')
+    expect(text).not.toContain('Объектов с числом вершин больше 500')
     expect(text).toContain('Объектов с замечаниями: 2')
     expect(text).toContain('Объектов разбито на части: 1')
     expect(text).toContain('Объектов не будет загружено: 1')

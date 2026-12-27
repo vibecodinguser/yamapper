@@ -27,7 +27,7 @@ afterEach(() => {
 })
 
 describe('UploadGeometryReport', () => {
-  it('показывает предупреждение о лимите, отчёт и точное число вершин каждого объекта', () => {
+  it('показывает отчёт о проверке геометрии и точное число вершин каждого объекта', () => {
     const line = makeLine(501)
     renderReport({
       paths: { line },
@@ -35,8 +35,7 @@ describe('UploadGeometryReport', () => {
       metadata: [],
     })
 
-    expect(screen.getByText('Объектов с числом вершин больше 500: 1')).toBeDefined()
-    expect(screen.getByText('Длинная линия — вершин: 501')).toBeDefined()
+    expect(screen.queryByText(/Объектов с числом вершин больше 500/)).toBeNull()
     expect(screen.getByText('Отчёт о проверке геометрии')).toBeDefined()
     expect(screen.getByText('Объектов: 1, вершин до разбиения: 501, после: 502')).toBeDefined()
     expect(

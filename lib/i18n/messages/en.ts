@@ -62,8 +62,6 @@ export const enMessages = {
     previewLoading: 'Calculating preview…',
     previewError: 'Failed to parse file',
     previewSummary: 'Objects: {objects}, vertices: {vertices} · {size}',
-    previewOverLimitFile: 'Objects with more than {limit} vertices: {count}',
-    previewOverLimitItem: '{name} — vertices: {vertices}',
     selectedFilesAria: 'Selected files',
     indexChanged: 'index.json changed during the operation. Try again — the data will be reread',
     backupError: 'Failed to save the index.json backup',

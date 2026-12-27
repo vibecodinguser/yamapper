@@ -429,13 +429,16 @@ describe('PoligonTab: предпросмотр загрузки', () => {
     expect(container.querySelectorAll('.upload-files-section')).toHaveLength(1)
   })
 
-  it('предупреждает о лимите 500 вершин в карточке файла и не блокирует загрузку', async () => {
+  it('показывает отчёт о проверке геометрии для линии >500 вершин и не блокирует загрузку', async () => {
     const onUpload = vi.fn()
     const { container } = renderTab({ isLoggedIn: true, onUpload })
     selectFiles(container, [makeGeoJsonFile([longLineFeature])])
 
-    expect(await screen.findByText('Объектов с числом вершин больше 500: 1')).toBeDefined()
-    expect(screen.getByText('Длинная линия — вершин: 501')).toBeDefined()
+    expect(await screen.findByText('Отчёт о проверке геометрии')).toBeDefined()
+    expect(screen.queryByText(/Объектов с числом вершин больше 500/)).toBeNull()
+    expect(
+      screen.getByText(/Длинная линия — вершин: 501; замечания: .*разбит на части: 2 \(500, 2\)/),
+    ).toBeDefined()
 
     const uploadButton = screen.getByRole('button', { name: 'Загрузить' })
     expect(uploadButton.hasAttribute('disabled')).toBe(false)

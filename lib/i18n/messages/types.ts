@@ -65,8 +65,6 @@ export type Messages = {
     previewLoading: string
     previewError: string
     previewSummary: string
-    previewOverLimitFile: string
-    previewOverLimitItem: string
     selectedFilesAria: string
     indexChanged: string
     backupError: string

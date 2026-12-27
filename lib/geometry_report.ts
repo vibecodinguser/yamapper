@@ -71,10 +71,6 @@ export const buildGeometryReportText = (
       before: report.vertexCountBefore,
       after: report.vertexCountAfter,
     }),
-    t('upload.previewOverLimitFile', {
-      limit: MAX_POINTS_LIMIT,
-      count: report.overLimitObjectCount,
-    }),
     t('upload.geometryReportIssues', { count: report.issueObjectCount }),
     t('upload.geometryReportSplit', { count: report.splitObjectCount }),
     t('upload.geometryReportBlocked', { count: report.blockedObjectCount }),
