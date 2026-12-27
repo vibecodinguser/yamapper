@@ -21,10 +21,12 @@ const convertInWorker = ({
   file,
   crs,
   signal,
+  prepareForUpload,
 }: {
   file: File
   crs?: CrsSelection
   signal?: AbortSignal
+  prepareForUpload?: boolean
 }): Promise<GeoConvertResult> =>
   new Promise<GeoConvertResult>((resolve, reject) => {
     if (signal?.aborted) {
@@ -80,6 +82,7 @@ const convertInWorker = ({
           buffer,
           fileName: file.name,
           crs,
+          prepareForUpload,
         }
         worker.postMessage(request, [buffer])
       })
@@ -95,14 +98,16 @@ export const convertGeoFile = async ({
   file,
   crs,
   signal,
+  prepareForUpload,
 }: {
   file: File
   crs?: CrsSelection
   signal?: AbortSignal
+  prepareForUpload?: boolean
 }): Promise<GeoConvertResult> => {
   if (shouldUseConversionWorker(file)) {
     try {
-      return await convertInWorker({ file, crs, signal })
+      return await convertInWorker({ file, crs, signal, prepareForUpload })
     } catch (error) {
       if (signal?.aborted || isAbortError(error)) throw error
     }
@@ -112,5 +117,5 @@ export const convertGeoFile = async ({
     throw new DOMException('Aborted', 'AbortError')
   }
   const buffer = await file.arrayBuffer()
-  return processGeoFile({ buffer, fileName: file.name, crs })
+  return processGeoFile({ buffer, fileName: file.name, crs, prepareForUpload })
 }

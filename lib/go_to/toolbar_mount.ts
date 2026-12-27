@@ -13,6 +13,7 @@ import {
   GO_TO_SPLIT_BUTTON_ID,
 } from '@/lib/go_to_split_button'
 import { repairAllGoToToolbarIcons, type shouldRemountGoToToolbar } from '@/lib/go_to_toolbar'
+import { LAYERS_BUTTON_ICON_SVG, LAYERS_BUTTON_ID } from '@/lib/layers/button'
 import {
   NOTEBOOK_EXPORT_BUTTON_ICON_SVG,
   NOTEBOOK_EXPORT_BUTTON_ID,
@@ -75,6 +76,9 @@ export const getNspdButton = (): HTMLButtonElement | null =>
 
 export const getNotebookExportButton = (): HTMLButtonElement | null =>
   getOwnedElementById(NOTEBOOK_EXPORT_BUTTON_ID) as HTMLButtonElement | null
+
+export const getLayersButton = (): HTMLButtonElement | null =>
+  getOwnedElementById(LAYERS_BUTTON_ID) as HTMLButtonElement | null
 
 const isButtonMountedInToolbar = (button: HTMLElement, anchor: Element): boolean => {
   const goToServiceButton = getServiceButton()
@@ -144,6 +148,9 @@ export const getGoToToolbarMountState = (
   const splitButtons = queryOwnedElementsById(GO_TO_SPLIT_BUTTON_ID)
   const uploadButtons = queryOwnedElementsById(POLYGON_UPLOAD_BUTTON_ID)
   const notesButtons = queryOwnedElementsById(NOTES_BUTTON_ID)
+  const nspdButtons = queryOwnedElementsById(NSPD_BUTTON_ID)
+  const notebookExportButtons = queryOwnedElementsById(NOTEBOOK_EXPORT_BUTTON_ID)
+  const layersButtons = queryOwnedElementsById(LAYERS_BUTTON_ID)
   const goToServiceButton = goToServiceButtons[0] ?? null
 
   const isGoToMountedCorrectly = goToServiceButton
@@ -165,15 +172,30 @@ export const getGoToToolbarMountState = (
     ? uploadButtons[0] !== undefined && notesButtons[0].previousElementSibling === uploadButtons[0]
     : true
 
+  const expectedLayersPrevious =
+    notebookExportButtons[0] ??
+    nspdButtons[0] ??
+    notesButtons[0] ??
+    uploadButtons[0] ??
+    splitButtons[0] ??
+    goToServiceButton
+  const isLayersSiblingCorrect = layersButtons[0]
+    ? expectedLayersPrevious !== null &&
+      expectedLayersPrevious !== undefined &&
+      layersButtons[0].previousElementSibling === expectedLayersPrevious
+    : true
+
   return {
     goToCount: goToServiceButtons.length,
     splitCount: splitButtons.length,
     uploadCount: uploadButtons.length,
     notesCount: notesButtons.length,
+    layersCount: layersButtons.length,
     isGoToMountedCorrectly,
     isSplitSiblingCorrect,
     isUploadSiblingCorrect,
     isNotesSiblingCorrect,
+    isLayersSiblingCorrect,
   }
 }
 
@@ -185,5 +207,6 @@ export const repairToolbarIcons = (): void => {
     [NOTES_BUTTON_ID]: NOTES_BUTTON_ICON_SVG,
     [NSPD_BUTTON_ID]: NSPD_BUTTON_ICON_SVG,
     [NOTEBOOK_EXPORT_BUTTON_ID]: NOTEBOOK_EXPORT_BUTTON_ICON_SVG,
+    [LAYERS_BUTTON_ID]: LAYERS_BUTTON_ICON_SVG,
   })
 }

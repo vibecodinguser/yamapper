@@ -1,0 +1,13 @@
+/* Контейнер тайлового слоя поверх карты. Позиция и z-index задаются из JS. */
+.nmap-layers-tile-layer {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.nmap-layers-tile {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}

@@ -7,10 +7,12 @@ describe('shouldRemountGoToToolbar', () => {
     splitCount: 1,
     uploadCount: 1,
     notesCount: 1,
+    layersCount: 1,
     isGoToMountedCorrectly: true,
     isSplitSiblingCorrect: true,
     isUploadSiblingCorrect: true,
     isNotesSiblingCorrect: true,
+    isLayersSiblingCorrect: true,
   }
 
   it('не пересоздаёт корректно смонтированную пару кнопок', () => {
@@ -85,6 +87,24 @@ describe('shouldRemountGoToToolbar', () => {
       shouldRemountGoToToolbar({
         ...mountedCorrectly,
         isNotesSiblingCorrect: false,
+      }),
+    ).toBe(true)
+  })
+
+  it('пересоздаёт кнопки при дубликатах слоёв', () => {
+    expect(
+      shouldRemountGoToToolbar({
+        ...mountedCorrectly,
+        layersCount: 2,
+      }),
+    ).toBe(true)
+  })
+
+  it('пересоздаёт кнопки, если слои стоят не в конце тулбара', () => {
+    expect(
+      shouldRemountGoToToolbar({
+        ...mountedCorrectly,
+        isLayersSiblingCorrect: false,
       }),
     ).toBe(true)
   })

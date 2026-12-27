@@ -14,6 +14,7 @@ import type { useAreaMeasureButton } from '@/hooks/useAreaMeasureButton'
 import type { useColorVisionScheme } from '@/hooks/useColorVisionScheme'
 import type { useFeedsFilter } from '@/hooks/useFeedsFilter'
 import type { useGoToLinks } from '@/hooks/useGoToLinks'
+import type { useLayersButton } from '@/hooks/useLayersButton'
 import { useLocale } from '@/hooks/useLocale'
 import type { useNotebookExportButton } from '@/hooks/useNotebookExportButton'
 import type { useNotesButton } from '@/hooks/useNotesButton'
@@ -61,6 +62,11 @@ type NotebookExportButtonSettings = Pick<
   'isEnabled' | 'isLoaded' | 'setIsEnabled'
 >
 
+type LayersButtonSettings = Pick<
+  ReturnType<typeof useLayersButton>,
+  'isEnabled' | 'isLoaded' | 'setIsEnabled'
+>
+
 type FeedsFilterSettings = Pick<
   ReturnType<typeof useFeedsFilter>,
   'isEnabled' | 'isLoaded' | 'setIsEnabled'
@@ -95,6 +101,7 @@ type SettingsTabProps = {
   notesButton: NotesButtonSettings
   nspdButton: NspdButtonSettings
   notebookExportButton?: NotebookExportButtonSettings
+  layersButton?: LayersButtonSettings
   /** Подсветить строку «Разрешить доступ» к НСПД после рендера. */
   focusNspdAccess?: boolean
   feedsFilter?: FeedsFilterSettings
@@ -114,6 +121,7 @@ export const SettingsTab = ({
   notesButton,
   nspdButton,
   notebookExportButton,
+  layersButton,
   feedsFilter,
   pointCounter,
   areaMeasureButton,
@@ -235,10 +243,15 @@ export const SettingsTab = ({
   const isNotebookExportButtonLoaded = notebookExportButton?.isLoaded ?? true
   const setNotebookExportButtonEnabled = notebookExportButton?.setIsEnabled ?? (() => {})
 
+  const isLayersButtonEnabled = layersButton?.isEnabled ?? true
+  const isLayersButtonLoaded = layersButton?.isLoaded ?? true
+  const setLayersButtonEnabled = layersButton?.setIsEnabled ?? (() => {})
+
   const isSplitViewButtonDisabled = !isSplitViewButtonLoaded
   const isNotesButtonDisabled = !isNotesButtonLoaded
   const isNspdButtonDisabled = !isNspdButtonLoaded
   const isNotebookExportButtonDisabled = !isNotebookExportButtonLoaded
+  const isLayersButtonDisabled = !isLayersButtonLoaded
   const isReloadAfterUploadDisabled = !isReloadAfterUploadLoaded || !canChangeReloadAfterUpload
 
   const editingPanel = (
@@ -312,6 +325,16 @@ export const SettingsTab = ({
         checked={isNotebookExportButtonEnabled}
         disabled={isNotebookExportButtonDisabled}
         onChange={setNotebookExportButtonEnabled}
+      />
+
+      <SettingsToggleRow
+        id="settings-layers-button"
+        variant="plain"
+        title={t('settings.layersButton')}
+        ariaLabel={t('settings.layersButtonAria')}
+        checked={isLayersButtonEnabled}
+        disabled={isLayersButtonDisabled}
+        onChange={setLayersButtonEnabled}
       />
 
       <GoToLinksSettings {...goToLinks} variant="plain" />

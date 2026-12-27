@@ -6,6 +6,8 @@ export type ConversionWorkerRequest = {
   buffer: ArrayBuffer
   fileName: string
   crs?: CrsSelection
+  /** `false` — не разбивать длинные объекты (временные слои). */
+  prepareForUpload?: boolean
 }
 
 export type ConversionWorkerResponse = {

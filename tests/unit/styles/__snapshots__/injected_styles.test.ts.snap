@@ -185,6 +185,11 @@ html.yamapper-split-active .nk-search-view__suggest:has(+ .yamapper-split-banner
 .yamapper-split-banner--warning{background-color:rgba(220,38,38,0.85);box-shadow:0 3px 0 0 rgba(220,38,38,0.2);}"
 `;
 
+exports[`инжектируемые стили > layers-overlay: текст не менялся 1`] = `
+".nmap-layers-tile-layer{position:fixed;overflow:hidden;pointer-events:none;}
+.nmap-layers-tile{position:absolute;max-width:none;pointer-events:none;user-select:none;}"
+`;
+
 exports[`инжектируемые стили > nakarte-embed: текст не менялся 1`] = `"html.yamapper-nakarte-embed .leaflet-bottom.leaflet-left,html.yamapper-nakarte-embed .leaflet-bottom.leaflet-right,html.yamapper-nakarte-embed .leaflet-control-caption,html.yamapper-nakarte-embed .leaflet-control-scale,html.yamapper-nakarte-embed .leaflet-search-container,html.yamapper-nakarte-embed .leaflet-contol-panoramas,html.yamapper-nakarte-embed .leaflet-contol-coordinates,html.yamapper-nakarte-embed .leaflet-control-azimuth,html.yamapper-nakarte-embed .leaflet-control-single-button{display:none !important;}"`;
 
 exports[`инжектируемые стили > notes-panel: текст не менялся 1`] = `

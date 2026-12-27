@@ -2,6 +2,7 @@
  * Изолированные фабрики и обработчики вспомогательных кнопок тулбара (Сплит, Полигоны, Заметки).
  */
 import {
+  getLayersButton,
   getNotebookExportButton,
   getNotesButton,
   getNspdButton,
@@ -17,6 +18,8 @@ import { createSplitViewButton } from '@/lib/go_to_split_button'
 import { toggleSplitView } from '@/lib/go_to_split_view'
 import { GO_TO_BUTTON_HOVERED_CLASS } from '@/lib/go_to_styles'
 import type { TranslateFn } from '@/lib/i18n'
+import { createLayersButton } from '@/lib/layers/button'
+import { closeLayersPopup, toggleLayersPopup } from '@/lib/layers/popup'
 import { createNotebookExportButton } from '@/lib/notebook_export/button'
 import { syncNotebookExportPermissionOverlay } from '@/lib/notebook_export/permission_overlay'
 import { closeNotebookExportPopup, toggleNotebookExportPopup } from '@/lib/notebook_export/popup'
@@ -57,6 +60,7 @@ export const mountSplitButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
         onHideMenu()
         closePolygonUploadPopup()
         closeNotebookExportPopup()
+        closeLayersPopup()
         toggleSplitView()
       })
       created.addEventListener('mouseover', (e) => {
@@ -83,6 +87,7 @@ export const mountSplitButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
       onHideMenu()
       closePolygonUploadPopup()
       closeNotebookExportPopup()
+      closeLayersPopup()
       toggleSplitView()
     })
   }
@@ -115,6 +120,7 @@ export const mountPolygonUploadButtonView = ({
       e.stopImmediatePropagation()
       onHideMenu()
       closeNotebookExportPopup()
+      closeLayersPopup()
       togglePolygonUploadPopup(button)
     })
     button.addEventListener('mouseover', (e) => {
@@ -152,6 +158,7 @@ export const mountNotesButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
       onHideMenu()
       closePolygonUploadPopup()
       closeNotebookExportPopup()
+      closeLayersPopup()
       notifyToggleNotesPanel()
     })
     button.addEventListener('mouseover', (e) => {
@@ -198,6 +205,7 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
     onHideMenu()
     closePolygonUploadPopup()
     closeNotebookExportPopup()
+    closeLayersPopup()
 
     const nspdUrl =
       buildNspdMapUrl(window.location.href) ??
@@ -269,6 +277,7 @@ export const mountNotebookExportButtonView = ({
     if (!button) return
     onHideMenu()
     closePolygonUploadPopup()
+    closeLayersPopup()
     toggleNotebookExportPopup(button, { date: readNotebookTargetDateIso(document) })
   }
 
@@ -302,4 +311,58 @@ export const mountNotebookExportButtonView = ({
     getLabel: () => getTranslator()('map.exportNotebook'),
     onResolved: openExport,
   })
+}
+
+export const mountLayersButtonView = ({
+  getTranslator,
+  onHideMenu,
+}: ToolbarActionContext): void => {
+  const insertAfter =
+    getNotebookExportButton() ??
+    getNspdButton() ??
+    getNotesButton() ??
+    getPolygonUploadButton() ??
+    getSplitButton() ??
+    getServiceButton()
+  if (!insertAfter) return
+
+  const existingButton = getLayersButton()
+  if (existingButton && existingButton.previousElementSibling !== insertAfter) {
+    closeLayersPopup()
+    existingButton.remove()
+  }
+
+  const openLayers = (): void => {
+    const button = getLayersButton()
+    if (!button) return
+    onHideMenu()
+    closePolygonUploadPopup()
+    closeNotebookExportPopup()
+    toggleLayersPopup(button)
+  }
+
+  if (!getLayersButton()) {
+    const label = getTranslator()('map.layers')
+    const button = createLayersButton(label)
+    insertAfter.insertAdjacentElement('afterend', button)
+
+    button.addEventListener('click', (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      e.stopImmediatePropagation()
+      openLayers()
+    })
+    button.addEventListener('mouseover', (e) => {
+      if (isToolbarButtonHoverTarget(button, e.target)) {
+        button.classList.add(GO_TO_BUTTON_HOVERED_CLASS)
+        showGoToTooltip(getTranslator()('map.layersTooltip'), button, 'top')
+      }
+    })
+    button.addEventListener('mouseout', (e) => {
+      if (isToolbarButtonHoverTarget(button, e.target)) {
+        button.classList.remove(GO_TO_BUTTON_HOVERED_CLASS)
+        hideGoToTooltip()
+      }
+    })
+  }
 }

@@ -13,6 +13,7 @@ import { getOwnedElementById } from '@/lib/go_to/ownership'
 import {
   getButtonInsertParent,
   getGoToToolbarMountState,
+  getLayersButton,
   getNotebookExportButton,
   getNotesButton,
   getNspdButton,
@@ -31,6 +32,7 @@ import { GO_TO_BUTTON_HOVERED_CLASS } from '@/lib/go_to_styles'
 import { removeAllGoToToolbarButtons, shouldRemountGoToToolbar } from '@/lib/go_to_toolbar'
 import type { TranslateFn } from '@/lib/i18n'
 import type { Locale } from '@/lib/i18n/locale.types'
+import { closeLayersPopup, teardownLayersPopup } from '@/lib/layers/popup'
 import {
   destroyNotebookExportPermissionOverlay,
   syncNotebookExportPermissionOverlay,
@@ -46,6 +48,7 @@ import {
 } from '@/lib/nspd/permission_overlay'
 import { closePolygonUploadPopup, teardownPolygonUploadPopup } from '@/lib/polygon_upload_popup'
 import {
+  mountLayersButtonView,
   mountNotebookExportButtonView,
   mountNotesButtonView,
   mountNspdButtonView,
@@ -109,6 +112,7 @@ export class GoToToolbarController {
     teardownSplitView()
     teardownPolygonUploadPopup()
     closeNotebookExportPopup()
+    teardownLayersPopup()
     destroyNotebookExportPermissionOverlay()
     removeAllGoToToolbarButtons()
     destroyNotesPermissionOverlay()
@@ -128,6 +132,7 @@ export class GoToToolbarController {
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
     notebookExportButtonEnabled = false,
+    layersButtonEnabled = false,
   ): void {
     warnIfForeignGoToExtensionDetected()
 
@@ -155,6 +160,7 @@ export class GoToToolbarController {
         e.stopImmediatePropagation()
         closePolygonUploadPopup()
         closeNotebookExportPopup()
+        closeLayersPopup()
         this.onOpenMenu()
       })
       serviceButton.addEventListener('mouseover', (e) => {
@@ -205,6 +211,12 @@ export class GoToToolbarController {
       this.removeNotebookExportButton()
     }
 
+    if (layersButtonEnabled) {
+      this.mountLayersButton()
+    } else {
+      this.removeLayersButton()
+    }
+
     repairToolbarIcons()
   }
 
@@ -247,5 +259,17 @@ export class GoToToolbarController {
     closeNotebookExportPopup()
     syncNotebookExportPermissionOverlay(null)
     getNotebookExportButton()?.remove()
+  }
+
+  public mountLayersButton(): void {
+    mountLayersButtonView({
+      getTranslator: this.getTranslator,
+      onHideMenu: this.onHideMenu,
+    })
+  }
+
+  public removeLayersButton(): void {
+    closeLayersPopup()
+    getLayersButton()?.remove()
   }
 }

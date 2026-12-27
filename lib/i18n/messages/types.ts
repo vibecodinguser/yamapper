@@ -115,6 +115,8 @@ export type Messages = {
     nspdButtonAria: string
     notebookExportButton: string
     notebookExportButtonAria: string
+    layersButton: string
+    layersButtonAria: string
     grantNspdAccess: string
     grantYandexAccessAria: string
     yandexPermissionDenied: string
@@ -182,6 +184,8 @@ export type Messages = {
     uploadPolygonsTooltip: string
     exportNotebook: string
     exportNotebookTooltip: string
+    layers: string
+    layersTooltip: string
     notes: string
     openNspd: string
     externalGeoservices: string
@@ -402,6 +406,80 @@ export type Messages = {
     stopLoadingAria: string
     loadingStatus: string
     loadedStatus: string
+  }
+  layers: {
+    title: string
+    listTitle: string
+    empty: string
+    loading: string
+    addLocalTitle: string
+    chooseFile: string
+    fileHint: string
+    converting: string
+    addTileTitle: string
+    tileKindAria: string
+    kindXyz: string
+    kindWms: string
+    nameLabel: string
+    namePlaceholder: string
+    xyzUrlLabel: string
+    xyzUrlPlaceholder: string
+    wmsUrlLabel: string
+    wmsUrlPlaceholder: string
+    wmsLayersLabel: string
+    wmsLayersPlaceholder: string
+    wmsVersionLabel: string
+    wmsFormatLabel: string
+    wmsCrsLabel: string
+    addTile: string
+    localBadge: string
+    xyzBadge: string
+    wmsBadge: string
+    visibleAria: string
+    opacityLabel: string
+    opacityAria: string
+    styleColorLabel: string
+    styleColorAria: string
+    strokeWidthLabel: string
+    fillOpacityLabel: string
+    moveUpAria: string
+    moveDownAria: string
+    removeAria: string
+    featureCount: string
+    tileStatusOk: string
+    tileStatusError: string
+    tileStatusLoading: string
+    presetsTitle: string
+    presetNamePlaceholder: string
+    presetCount: string
+    savePreset: string
+    presetsEmpty: string
+    applyPreset: string
+    deletePreset: string
+    applyPresetAria: string
+    deletePresetAria: string
+    presetSaved: string
+    presetApplied: string
+    presetSkipped: string
+    defaultPresetName: string
+    errorEmptyUrl: string
+    errorInvalidUrl: string
+    errorNotHttps: string
+    errorCredentials: string
+    errorMissingXyz: string
+    errorMissingLayers: string
+    errorEmptyFormat: string
+    errorInvalidVersion: string
+    errorUnsupportedCrs: string
+    errorInvalidZoom: string
+    errorTooLarge: string
+    errorEmptyFile: string
+    errorConvert: string
+    errorStorageLimit: string
+    errorSaveGeometry: string
+    errorLoad: string
+    errorNameRequired: string
+    errorUnsupportedFile: string
   }
   objectTracker: {
     menuTrack: string

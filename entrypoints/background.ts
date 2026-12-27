@@ -15,6 +15,7 @@ import {
   handleEnsureAuth,
   handleGetAuth,
   handleGetLastUploadBatch,
+  handleGetLayerGeometry,
   handleGetNspdPermissions,
   handleGetUploadJob,
   handleGetUploadQueueState,
@@ -60,6 +61,7 @@ import {
 } from '@/lib/background'
 import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
 import { removeLegacyLocaleSetting } from '@/lib/i18n'
+import { GET_LAYER_GEOMETRY_ACTION } from '@/lib/layers/protocol'
 import type { RuntimeMessageSender } from '@/lib/message_auth'
 import { NOTEBOOK_EXPORT_ACTION } from '@/lib/notebook_export/protocol'
 import {
@@ -133,6 +135,7 @@ const messageHandlers: Record<string, MessageHandler> = {
   [CANCEL_UPLOAD_JOB_ACTION]: handleCancelUploadJob,
   [ACKNOWLEDGE_UPLOAD_JOB_ACTION]: handleAcknowledgeUploadJob,
   [NOTEBOOK_EXPORT_ACTION]: handleDownloadNotebookIndex,
+  [GET_LAYER_GEOMETRY_ACTION]: handleGetLayerGeometry,
   [GET_LAST_UPLOAD_BATCH_ACTION]: handleGetLastUploadBatch,
   [UNDO_LAST_UPLOAD_ACTION]: handleUndoLastUpload,
   [TRACKER_SET_BADGE_ACTION]: handleSetTrackerBadge,

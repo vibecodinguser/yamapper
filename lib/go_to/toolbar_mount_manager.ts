@@ -1,6 +1,7 @@
 import {
   BUTTON_ANCHOR_SELECTORS,
   type GoToToolbarController,
+  getLayersButton,
   getNotebookExportButton,
   getNotesButton,
   getPolygonUploadButton,
@@ -49,6 +50,11 @@ export class GoToToolbarMountManager {
       exportButton.setAttribute('aria-label', this.contentTranslator('map.exportNotebook'))
       exportButton.title = this.contentTranslator('map.exportNotebook')
     }
+    const layersButton = getLayersButton()
+    if (layersButton) {
+      layersButton.setAttribute('aria-label', this.contentTranslator('map.layers'))
+      layersButton.title = this.contentTranslator('map.layers')
+    }
   }
 
   public mountToolbarAtAnchor(
@@ -57,6 +63,7 @@ export class GoToToolbarMountManager {
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
     notebookExportButtonEnabled = false,
+    layersButtonEnabled = false,
   ): void {
     const anchor = resolveAnchor()
     if (anchor) {
@@ -67,6 +74,7 @@ export class GoToToolbarMountManager {
         notesButtonEnabled,
         nspdButtonEnabled,
         notebookExportButtonEnabled,
+        layersButtonEnabled,
       )
     }
   }
@@ -77,7 +85,14 @@ export class GoToToolbarMountManager {
       BUTTON_ANCHOR_SELECTORS,
       (anchor) => {
         void loadGoToToolbarSettings().then(
-          ([menuEnabled, splitEnabled, notesEnabled, nspdEnabled, notebookExportEnabled]) => {
+          ([
+            menuEnabled,
+            splitEnabled,
+            notesEnabled,
+            nspdEnabled,
+            notebookExportEnabled,
+            layersEnabled,
+          ]) => {
             this.controller.mountToolbar(
               anchor,
               menuEnabled,
@@ -85,6 +100,7 @@ export class GoToToolbarMountManager {
               notesEnabled,
               nspdEnabled,
               notebookExportEnabled,
+              layersEnabled,
             )
           },
         )
@@ -99,6 +115,7 @@ export class GoToToolbarMountManager {
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
     notebookExportButtonEnabled = false,
+    layersButtonEnabled = false,
   ): Promise<void> {
     const anchor = resolveAnchor()
     if (anchor) {
@@ -109,6 +126,7 @@ export class GoToToolbarMountManager {
         notesButtonEnabled,
         nspdButtonEnabled,
         notebookExportButtonEnabled,
+        layersButtonEnabled,
       )
     } else {
       this.waitForAnchorAndMount()

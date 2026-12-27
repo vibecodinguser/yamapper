@@ -34,6 +34,12 @@ type UploadFileInput = {
   name: string
   buffer: ArrayBuffer | BinaryPayload
   crs?: CrsSelection
+  /**
+   * Разбивать длинные объекты и считать отчёт проверки геометрии.
+   * Для временных референсных слоёв разбиение не нужно: геометрия
+   * показывается как есть.
+   */
+  prepareForUpload?: boolean
 }
 
 /** Универсальная точка входа: выбор обработчика по расширению. */
@@ -41,6 +47,7 @@ export const processFile = async ({
   name,
   buffer,
   crs,
+  prepareForUpload = true,
 }: UploadFileInput): Promise<ProcessResult> => {
   const normalizedBuffer = normalizeBinaryBuffer(buffer)
   const extension = getFileExtension(name)
@@ -51,5 +58,6 @@ export const processFile = async ({
     throw new ProcessingError(ERR_SHAPEFILE, `Неподдерживаемый тип файла: .${extension}`)
   }
 
-  return prepareUploadResult(await processor({ buffer: normalizedBuffer, fileDesc, crs }))
+  const result = await processor({ buffer: normalizedBuffer, fileDesc, crs })
+  return prepareForUpload ? prepareUploadResult(result) : result
 }

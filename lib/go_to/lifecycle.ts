@@ -16,6 +16,7 @@ import { GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/go_to_split_button
 import { ensureGoToStyles, removeGoToStyles } from '@/lib/go_to_styles'
 import { observeGoToTheme } from '@/lib/go_to_theme'
 import { observeNativeLocale } from '@/lib/i18n'
+import { LAYERS_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/layers/model'
 import { NOTEBOOK_EXPORT_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/notebook_export/button'
 import { NOTES_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/notes_button'
 import { NSPD_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/nspd/nspd_button'
@@ -122,6 +123,7 @@ export class GoToToolbarLifecycleManager {
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
     notebookExportButtonEnabled = false,
+    layersButtonEnabled = false,
   ): void {
     this.mountManager.mountToolbarAtAnchor(
       menuEnabled,
@@ -129,6 +131,7 @@ export class GoToToolbarLifecycleManager {
       notesButtonEnabled,
       nspdButtonEnabled,
       notebookExportButtonEnabled,
+      layersButtonEnabled,
     )
   }
 
@@ -142,6 +145,7 @@ export class GoToToolbarLifecycleManager {
     notesButtonEnabled: boolean,
     nspdButtonEnabled: boolean,
     notebookExportButtonEnabled = false,
+    layersButtonEnabled = false,
   ): Promise<void> {
     await this.mountManager.applyEnabledState(
       menuEnabled,
@@ -149,6 +153,7 @@ export class GoToToolbarLifecycleManager {
       notesButtonEnabled,
       nspdButtonEnabled,
       notebookExportButtonEnabled,
+      layersButtonEnabled,
     )
   }
 
@@ -159,6 +164,7 @@ export class GoToToolbarLifecycleManager {
       notesButtonEnabled,
       nspdButtonEnabled,
       notebookExportButtonEnabled,
+      layersButtonEnabled,
     ] = await loadGoToToolbarSettings()
     await this.applyEnabledState(
       enabled,
@@ -166,6 +172,7 @@ export class GoToToolbarLifecycleManager {
       notesButtonEnabled,
       nspdButtonEnabled,
       notebookExportButtonEnabled,
+      layersButtonEnabled,
     )
   }
 
@@ -205,13 +212,14 @@ export class GoToToolbarLifecycleManager {
       if (typeof next === 'boolean') {
         if (next) {
           void loadGoToToolbarSettings().then(
-            ([menuEnabled, , notesEnabled, nspdEnabled, notebookExportEnabled]) => {
+            ([menuEnabled, , notesEnabled, nspdEnabled, notebookExportEnabled, layersEnabled]) => {
               this.mountToolbarAtAnchor(
                 menuEnabled,
                 true,
                 notesEnabled,
                 nspdEnabled,
                 notebookExportEnabled,
+                layersEnabled,
               )
             },
           )
@@ -257,17 +265,30 @@ export class GoToToolbarLifecycleManager {
       }
     }
 
+    if (LAYERS_BUTTON_ENABLED_STORAGE_KEY in changes) {
+      const next = changes[LAYERS_BUTTON_ENABLED_STORAGE_KEY]?.newValue
+      if (typeof next === 'boolean') {
+        if (next) {
+          this.controller.mountLayersButton()
+          repairToolbarIcons()
+        } else {
+          this.controller.removeLayersButton()
+        }
+      }
+    }
+
     if (GO_TO_MENU_ENABLED_STORAGE_KEY in changes) {
       const next = changes[GO_TO_MENU_ENABLED_STORAGE_KEY]?.newValue
       if (typeof next === 'boolean') {
         void loadGoToToolbarSettings().then(
-          ([, splitEnabled, notesEnabled, nspdEnabled, notebookExportEnabled]) => {
+          ([, splitEnabled, notesEnabled, nspdEnabled, notebookExportEnabled, layersEnabled]) => {
             this.mountToolbarAtAnchor(
               next,
               splitEnabled,
               notesEnabled,
               nspdEnabled,
               notebookExportEnabled,
+              layersEnabled,
             )
           },
         )
@@ -290,13 +311,21 @@ export class GoToToolbarLifecycleManager {
   private handleRuntimeMessage = (message: { action?: string }): void => {
     if (message?.action === GO_TO_REFRESH_ACTION) {
       void loadGoToToolbarSettings().then(
-        ([menuEnabled, splitEnabled, notesEnabled, nspdEnabled, notebookExportEnabled]) => {
+        ([
+          menuEnabled,
+          splitEnabled,
+          notesEnabled,
+          nspdEnabled,
+          notebookExportEnabled,
+          layersEnabled,
+        ]) => {
           this.mountToolbarAtAnchor(
             menuEnabled,
             splitEnabled,
             notesEnabled,
             nspdEnabled,
             notebookExportEnabled,
+            layersEnabled,
           )
         },
       )

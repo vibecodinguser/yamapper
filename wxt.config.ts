@@ -69,6 +69,7 @@ const baseManifest = {
         'panel.html',
         'polygon-upload.html',
         'notebook-export.html',
+        'layers.html',
         'notes-panel.html',
         'notes-permission.html',
         'nspd-permission.html',

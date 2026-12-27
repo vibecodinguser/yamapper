@@ -1,6 +1,7 @@
 import { queryOwnedElementsById, removeOwnedElementsById } from '@/lib/go_to/ownership'
 import { GO_TO_SERVICE_BUTTON_ID } from '@/lib/go_to_service_button'
 import { GO_TO_SPLIT_BUTTON_ID } from '@/lib/go_to_split_button'
+import { LAYERS_BUTTON_ID } from '@/lib/layers/button'
 import { NOTEBOOK_EXPORT_BUTTON_ID } from '@/lib/notebook_export/button'
 import { NOTES_BUTTON_ID } from '@/lib/notes_button'
 import { NSPD_BUTTON_ID } from '@/lib/nspd/nspd_button'
@@ -14,10 +15,12 @@ type GoToToolbarMountState = {
   splitCount: number
   uploadCount: number
   notesCount: number
+  layersCount: number
   isGoToMountedCorrectly: boolean
   isSplitSiblingCorrect: boolean
   isUploadSiblingCorrect: boolean
   isNotesSiblingCorrect: boolean
+  isLayersSiblingCorrect: boolean
 }
 
 /** Определяет, нужно ли полностью пересоздать кнопки go-to на панели карты. */
@@ -27,14 +30,16 @@ export const shouldRemountGoToToolbar = (state: GoToToolbarMountState): boolean 
     splitCount,
     uploadCount,
     notesCount,
+    layersCount,
     isGoToMountedCorrectly,
     isSplitSiblingCorrect,
     isUploadSiblingCorrect,
     isNotesSiblingCorrect,
+    isLayersSiblingCorrect,
   } = state
   let needsRemount = false
 
-  if (goToCount > 1 || splitCount > 1 || uploadCount > 1 || notesCount > 1) {
+  if (goToCount > 1 || splitCount > 1 || uploadCount > 1 || notesCount > 1 || layersCount > 1) {
     needsRemount = true
   } else if (goToCount === 1 && !isGoToMountedCorrectly) {
     needsRemount = true
@@ -43,6 +48,8 @@ export const shouldRemountGoToToolbar = (state: GoToToolbarMountState): boolean 
   } else if (uploadCount === 1 && !isUploadSiblingCorrect) {
     needsRemount = true
   } else if (notesCount === 1 && !isNotesSiblingCorrect) {
+    needsRemount = true
+  } else if (layersCount === 1 && !isLayersSiblingCorrect) {
     needsRemount = true
   }
 
@@ -61,6 +68,7 @@ export const removeAllGoToToolbarButtons = (): void => {
     NOTES_BUTTON_ID,
     NSPD_BUTTON_ID,
     NOTEBOOK_EXPORT_BUTTON_ID,
+    LAYERS_BUTTON_ID,
   ]) {
     removeOwnedElementsById(id)
   }

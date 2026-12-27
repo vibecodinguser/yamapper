@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useColorVisionScheme } from '@/hooks/useColorVisionScheme'
 import { useFeedsFilter } from '@/hooks/useFeedsFilter'
 import { useGoToLinks } from '@/hooks/useGoToLinks'
+import { useLayersButton } from '@/hooks/useLayersButton'
 import { useNotebookExportButton } from '@/hooks/useNotebookExportButton'
 import { useNotesButton } from '@/hooks/useNotesButton'
 import { useNspdButton } from '@/hooks/useNspdButton'
@@ -34,6 +35,7 @@ export const App = () => {
   const notesButton = useNotesButton()
   const nspdButton = useNspdButton()
   const notebookExportButton = useNotebookExportButton()
+  const layersButton = useLayersButton()
   const feedsFilter = useFeedsFilter()
   const pointCounter = usePointCounter()
   const areaMeasureButton = useAreaMeasureButton()
@@ -60,6 +62,7 @@ export const App = () => {
           notesButton={notesButton}
           nspdButton={nspdButton}
           notebookExportButton={notebookExportButton}
+          layersButton={layersButton}
           focusNspdAccess={focusNspdAccess}
           feedsFilter={feedsFilter}
           pointCounter={pointCounter}

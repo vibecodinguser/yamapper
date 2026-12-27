@@ -15,4 +15,6 @@ export type ProcessGeoFileInput = {
   readonly buffer: ArrayBuffer
   readonly fileName: string
   readonly crs?: CrsSelection
+  /** Разбивать объекты длиннее лимита перед загрузкой в Блокнот. */
+  readonly prepareForUpload?: boolean
 }

@@ -12,9 +12,10 @@ export const processGeoFile = async ({
   buffer,
   fileName,
   crs,
+  prepareForUpload,
 }: ProcessGeoFileInput): Promise<GeoConvertResult> => {
   try {
-    const value = await processFile({ name: fileName, buffer, crs })
+    const value = await processFile({ name: fileName, buffer, crs, prepareForUpload })
     return { ok: true, value }
   } catch (error) {
     if (error instanceof ProcessingError) {

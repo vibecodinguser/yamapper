@@ -18,10 +18,10 @@ type ConversionWorkerScope = {
 const workerScope = self as unknown as ConversionWorkerScope
 
 workerScope.onmessage = (event) => {
-  const { id, buffer, fileName, crs } = event.data
+  const { id, buffer, fileName, crs, prepareForUpload } = event.data
   void (async () => {
     try {
-      const result = await processGeoFile({ buffer, fileName, crs })
+      const result = await processGeoFile({ buffer, fileName, crs, prepareForUpload })
       workerScope.postMessage({ id, result })
     } catch (error: unknown) {
       workerScope.postMessage({

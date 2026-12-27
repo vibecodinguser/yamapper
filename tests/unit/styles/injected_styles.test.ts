@@ -18,6 +18,7 @@ import {
 import { GO_TO_SPLIT_STYLES, GO_TO_STYLES } from '@/lib/go_to/styles_css'
 import { NAKARTE_HIDE_CONTROLS_STYLES } from '@/lib/go_to_split_view/nakarte_embed_styles'
 import { INJECTED_TOKENS_CSS } from '@/lib/injected_styles'
+import { LAYERS_OVERLAY_CSS } from '@/lib/layers/ui'
 import { NOTES_PANEL_STYLES } from '@/lib/notes_panel/styles'
 import { TRACKER_STYLES } from '@/lib/object_tracker/ui/styles'
 import { HIDER_CSS } from '@/lib/point_counter/banner_suppressor'
@@ -46,6 +47,7 @@ const SHEETS = {
   'stroke-recolor': buildRecolorStyleSheet('#00ff00'),
   'color-vision-editor': editorStatusCss,
   'area-measure': AREA_MEASURE_CSS,
+  'layers-overlay': LAYERS_OVERLAY_CSS,
 } as const
 
 /**
@@ -68,6 +70,7 @@ const IMPORTANT_BUDGET: Record<keyof typeof SHEETS, number> = {
   'stroke-recolor': 1,
   'color-vision-editor': 1,
   'area-measure': 0,
+  'layers-overlay': 0,
 }
 
 const countImportant = (css: string): number => css.match(/!important/g)?.length ?? 0
