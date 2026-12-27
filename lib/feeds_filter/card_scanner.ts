@@ -1,4 +1,4 @@
-import { getEventCardDayAge, parseEventCardDate } from './date_parser'
+import { getEventCardDateInfo, getEventCardDayAge, parseEventCardDate } from './date_parser'
 
 /**
  * Находит последнюю карточку с известной давностью в днях, сканируя список карточек с конца.
@@ -60,12 +60,11 @@ export const hasCardOlderThanPeriod = (
       continue
     }
 
-    const dayAge = getEventCardDayAge(card, referenceTimestamp)
+    const { date: parsedDate, dayAge } = getEventCardDateInfo(card, referenceTimestamp)
     if (dayAge !== null && dayAge >= targetDays) {
       return true
     }
 
-    const parsedDate = parseEventCardDate(card, referenceTimestamp)
     if (parsedDate && parsedDate.getTime() < thresholdMs) {
       return true
     }

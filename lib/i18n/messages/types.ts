@@ -320,6 +320,28 @@ export type Messages = {
     unitHa: string
     unitSqkm: string
   }
+  feedsFilter: {
+    statusFilterAria: string
+    actionFilterAria: string
+    allStatuses: string
+    allActions: string
+    statusPublished: string
+    statusGreen: string
+    statusYellow: string
+    statusRed: string
+    actionDelete: string
+    actionEdit: string
+    actionCreate: string
+    periodHistory: string
+    periodDays: string
+    periodDaysAria: string
+    periodDefault: string
+    periodLabel: string
+    stopLoading: string
+    stopLoadingAria: string
+    loadingStatus: string
+    loadedStatus: string
+  }
   objectTracker: {
     menuTrack: string
     menuUntrack: string

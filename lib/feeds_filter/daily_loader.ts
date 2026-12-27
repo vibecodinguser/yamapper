@@ -1,7 +1,7 @@
 import { hasCardOlderThanPeriod } from './card_scanner'
 import { waitForNewCards } from './card_waiter'
 import { findEventCards as getEventCards } from './page_adapter'
-import { hasFeedScrollTarget, triggerFeedScrollLoad } from './scroll_scanner'
+import { hasFeedScrollTarget, prepareFeedScroll, triggerFeedScrollLoad } from './scroll_scanner'
 
 export * from './card_scanner'
 export * from './card_waiter'
@@ -61,9 +61,9 @@ export const createFeedDailyLoader = (
   /** Устарел ли цикл: загрузчик снят или его вытеснил более новый вызов. */
   const isStale = (load: ActiveLoad): boolean => isTeardown || activeLoad !== load
 
-  const emitProgress = (isFinished: boolean): void => {
+  const emitProgress = (isFinished: boolean, knownCardsCount?: number): void => {
     options?.onProgress?.({
-      loadedCardsCount: getEventCards(feedContainer).length,
+      loadedCardsCount: knownCardsCount ?? getEventCards(feedContainer).length,
       targetDays: currentTargetDays,
       isFinished,
     })
@@ -105,6 +105,7 @@ export const createFeedDailyLoader = (
     try {
       let currentStep = 0
       let consecutiveStalls = 0
+      let lastKnownCardsCount: number | undefined
       const maxStalls = 3
 
       /**
@@ -113,20 +114,23 @@ export const createFeedDailyLoader = (
        * Если прокручивать нечего (фильтр скрыл карточки и контейнер схлопнулся),
        * временно раскрывает их; возвращённая функция восстанавливает вид.
        */
-      const scrollFeed = (): (() => void) | undefined => {
-        const restore = hasFeedScrollTarget(feedContainer)
+      const scrollFeed = (cards?: HTMLElement[]): (() => void) | undefined => {
+        const prepared = prepareFeedScroll(feedContainer, cards)
+        const restore = hasFeedScrollTarget(feedContainer, prepared)
           ? undefined
           : options?.revealHiddenCards?.()
-        triggerFeedScrollLoad(feedContainer)
+        triggerFeedScrollLoad(feedContainer, prepared)
         return restore
       }
 
       while (currentStep < maxSteps && !isStale(load)) {
         const cards = getEventCards(feedContainer)
+        lastKnownCardsCount = cards.length
 
         if (cards.length === 0) {
-          const restore = scrollFeed()
+          const restore = scrollFeed(cards)
           const newCount = await waitForNewCards(feedContainer, 0, 2500, signal)
+          lastKnownCardsCount = newCount
           restore?.()
           if (isStale(load)) {
             break
@@ -149,12 +153,13 @@ export const createFeedDailyLoader = (
         }
 
         currentStep += 1
-        emitProgress(false)
+        emitProgress(false, cards.length)
 
         const prevCardCount = cards.length
-        const restore = scrollFeed()
+        const restore = scrollFeed(cards)
 
         const nextCardCount = await waitForNewCards(feedContainer, prevCardCount, 3500, signal)
+        lastKnownCardsCount = nextCardCount
         restore?.()
         if (isStale(load)) {
           break
@@ -162,7 +167,7 @@ export const createFeedDailyLoader = (
 
         if (nextCardCount <= prevCardCount) {
           consecutiveStalls += 1
-          scrollFeed()?.()
+          scrollFeed(cards)?.()
 
           if (consecutiveStalls >= maxStalls) {
             break
@@ -182,7 +187,7 @@ export const createFeedDailyLoader = (
       }
 
       loadedDaysCount = Math.max(loadedDaysCount, currentTargetDays)
-      emitProgress(true)
+      emitProgress(true, lastKnownCardsCount)
       return true
     } finally {
       if (activeLoad === load) {

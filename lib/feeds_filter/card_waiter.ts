@@ -49,7 +49,19 @@ export const waitForNewCards = (
     }, timeoutMs)
 
     if (typeof MutationObserver !== 'undefined') {
-      observer = new MutationObserver(() => {
+      observer = new MutationObserver((mutations) => {
+        const mayHaveAddedCard = mutations.some((mutation) =>
+          Array.from(mutation.addedNodes).some(
+            (node) =>
+              node instanceof Element &&
+              (node.matches('.nk-event-view, [class*="event-view"]') ||
+                Boolean(node.querySelector('.nk-event-view, [class*="event-view"]'))),
+          ),
+        )
+        if (!mayHaveAddedCard) {
+          return
+        }
+
         const currentCards = getEventCards(container)
         if (currentCards.length > previousCount) {
           finish(currentCards.length)

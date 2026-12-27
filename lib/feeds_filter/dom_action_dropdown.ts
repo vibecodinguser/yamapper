@@ -1,3 +1,4 @@
+import type { TranslateFn } from '@/lib/i18n'
 import {
   ACTION_FILTER_OPTIONS,
   FEEDS_ACTION_FILTER_POPUP_ID,
@@ -6,6 +7,8 @@ import {
 import type { FeedActionId, FeedActionsStats } from './core'
 import { hidePopup, positionPopupFixed } from './dropdown_popup_position'
 import { syncFilterDropdownHeight } from './dropdown_theme'
+import { attachMenuKeyboardNavigation } from './menu_keyboard'
+import { getFeedsFilterTranslator } from './translator'
 
 export interface ActionFilterDropdownController {
   element: HTMLElement
@@ -19,7 +22,7 @@ export interface ActionFilterDropdownController {
 /**
  * Создает DOM-структуру селекта фильтра действий правок.
  */
-const createActionDropdownButtonElements = (selectId: string) => {
+const createActionDropdownButtonElements = (selectId: string, translate: TranslateFn) => {
   const selectHost = document.createElement('span')
   selectHost.id = selectId
   selectHost.className =
@@ -30,7 +33,7 @@ const createActionDropdownButtonElements = (selectId: string) => {
   button.className = 'nk-button nk-button_theme_islands nk-button_size_m nk-select__button'
   button.setAttribute('aria-haspopup', 'listbox')
   button.setAttribute('aria-expanded', 'false')
-  button.setAttribute('aria-label', 'Фильтр по действию правок')
+  button.setAttribute('aria-label', translate('feedsFilter.actionFilterAria'))
 
   const textSpan = document.createElement('span')
   textSpan.className = 'nk-button__text nk-select__text'
@@ -43,7 +46,7 @@ const createActionDropdownButtonElements = (selectId: string) => {
 
   const buttonLabel = document.createElement('span')
   buttonLabel.className = 'nmap-feeds-button-label'
-  buttonLabel.textContent = 'Все действия'
+  buttonLabel.textContent = translate('feedsFilter.allActions')
   textSpan.appendChild(buttonLabel)
 
   const buttonCount = document.createElement('span')
@@ -69,9 +72,11 @@ const createActionDropdownButtonElements = (selectId: string) => {
 const createActionDropdownMenu = ({
   initialFilter,
   onSelect,
+  translate,
 }: {
   initialFilter: FeedActionId
   onSelect: (action: FeedActionId) => void
+  translate: TranslateFn
 }) => {
   const popup = document.createElement('div')
   popup.id = FEEDS_ACTION_FILTER_POPUP_ID
@@ -114,7 +119,7 @@ const createActionDropdownMenu = ({
 
     const label = document.createElement('span')
     label.className = 'nk-menu__text'
-    label.textContent = opt.label
+    label.textContent = translate(opt.labelKey)
     item.appendChild(label)
 
     const badge = document.createElement('span')
@@ -146,8 +151,9 @@ export const createActionFilterDropdownElement = (
   onFilterChange: (action: FeedActionId) => void,
   initialFilter: FeedActionId = 'all',
 ): ActionFilterDropdownController => {
+  const translate = getFeedsFilterTranslator()
   const { selectHost, button, buttonLabel, buttonCount, buttonMarker } =
-    createActionDropdownButtonElements(FEEDS_ACTION_FILTER_SELECT_ID)
+    createActionDropdownButtonElements(FEEDS_ACTION_FILTER_SELECT_ID, translate)
 
   let isPopupOpen = false
   let currentSelectedAction = initialFilter
@@ -155,16 +161,21 @@ export const createActionFilterDropdownElement = (
 
   const handleSelectOption = (action: FeedActionId): void => {
     setActiveFilter(action)
-    closePopup()
+    closePopup(true)
     onFilterChange(action)
   }
 
-  const { popupElement: popup, itemMap } = createActionDropdownMenu({
+  const {
+    popupElement: popup,
+    menuElement: menu,
+    itemMap,
+  } = createActionDropdownMenu({
     initialFilter,
     onSelect: handleSelectOption,
+    translate,
   })
 
-  const openPopup = (): void => {
+  const openPopup = (focusMenu = false): void => {
     if (!popup.parentElement) {
       document.body.appendChild(popup)
     }
@@ -183,6 +194,10 @@ export const createActionFilterDropdownElement = (
     button.setAttribute('aria-expanded', 'true')
     isPopupOpen = true
 
+    if (focusMenu) {
+      menuKeyboard.focusSelected()
+    }
+
     window.setTimeout(() => {
       if (isPopupOpen) {
         document.addEventListener('pointerdown', handleDocumentPointerDown, true)
@@ -191,7 +206,7 @@ export const createActionFilterDropdownElement = (
     }, 50)
   }
 
-  const closePopup = (): void => {
+  const closePopup = (restoreFocus = false): void => {
     if (!isPopupOpen) {
       return
     }
@@ -203,7 +218,17 @@ export const createActionFilterDropdownElement = (
 
     document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
     window.removeEventListener('keydown', handleWindowKeyDown, true)
+
+    if (restoreFocus) {
+      button.focus()
+    }
   }
+
+  const menuKeyboard = attachMenuKeyboardNavigation({
+    menu,
+    trigger: button,
+    onEscape: () => closePopup(),
+  })
 
   const handleDocumentPointerDown = (event: MouseEvent | PointerEvent): void => {
     const target = event.target as Node | null
@@ -220,7 +245,7 @@ export const createActionFilterDropdownElement = (
 
   const handleWindowKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') {
-      closePopup()
+      closePopup(true)
     }
   }
 
@@ -231,7 +256,7 @@ export const createActionFilterDropdownElement = (
     if (isPopupOpen) {
       closePopup()
     } else {
-      openPopup()
+      openPopup(event.type === 'keydown')
     }
   }
 
@@ -243,8 +268,16 @@ export const createActionFilterDropdownElement = (
     event.stopPropagation()
   })
   button.addEventListener('keydown', (event: KeyboardEvent) => {
-    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+    if (event.key === 'Enter' || event.key === ' ') {
       handleToggleDropdown(event)
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      event.stopPropagation()
+      if (isPopupOpen) {
+        menuKeyboard.focusSelected()
+      } else {
+        openPopup(true)
+      }
     }
   })
 
@@ -254,7 +287,7 @@ export const createActionFilterDropdownElement = (
       return
     }
 
-    buttonLabel.textContent = option.label
+    buttonLabel.textContent = translate(option.labelKey)
 
     if (action !== 'all') {
       buttonMarker.dataset.action = action

@@ -188,21 +188,38 @@ export const getEventCardDateText = (card: HTMLElement): string => {
 }
 
 /**
- * Определяет давность правки в полных календарных днях (0 = сегодня, 1 = вчера, 2 = 2 дня назад и т.д.)
+ * Считает давность разобранной даты в полных календарных днях.
  */
-export const getEventCardDayAge = (
+export const calculateEventDateDayAge = (
+  parsedDate: Date,
+  referenceTimestamp = Date.now(),
+): number => {
+  const refDate = new Date(referenceTimestamp)
+  refDate.setHours(0, 0, 0, 0)
+  const cardDate = new Date(parsedDate.getTime())
+  cardDate.setHours(0, 0, 0, 0)
+  const diffDays = Math.round((refDate.getTime() - cardDate.getTime()) / (24 * 60 * 60 * 1000))
+  return Math.max(0, diffDays)
+}
+
+/**
+ * Возвращает разобранную дату и давность карточки за один разбор DOM.
+ *
+ * `parseEventCardDate` и `getEventCardDayAge` исторически вызывались друг за
+ * другом на одной карточке, из-за чего дата разбиралась дважды. Общая функция
+ * позволяет получить оба значения без повторного обхода карточки.
+ */
+export const getEventCardDateInfo = (
   card: HTMLElement,
   referenceTimestamp = Date.now(),
-): number | null => {
+): { date: Date | null; dayAge: number | null } => {
   // 1. Приоритетный расчет по точной дате события
   const parsedDate = parseEventCardDate(card, referenceTimestamp)
   if (parsedDate) {
-    const refDate = new Date(referenceTimestamp)
-    refDate.setHours(0, 0, 0, 0)
-    const cardDate = new Date(parsedDate.getTime())
-    cardDate.setHours(0, 0, 0, 0)
-    const diffDays = Math.round((refDate.getTime() - cardDate.getTime()) / (24 * 60 * 60 * 1000))
-    return Math.max(0, diffDays)
+    return {
+      date: parsedDate,
+      dayAge: calculateEventDateDayAge(parsedDate, referenceTimestamp),
+    }
   }
 
   // 2. Резервный расчет по строке текста даты элемента
@@ -210,7 +227,7 @@ export const getEventCardDayAge = (
   if (rawText) {
     const calculated = calculateDayAgeFromDateText(rawText, referenceTimestamp)
     if (calculated !== null) {
-      return calculated
+      return { date: null, dayAge: calculated }
     }
   }
 
@@ -219,9 +236,17 @@ export const getEventCardDayAge = (
   if (cardText) {
     const calculated = calculateDayAgeFromDateText(cardText, referenceTimestamp)
     if (calculated !== null) {
-      return calculated
+      return { date: null, dayAge: calculated }
     }
   }
 
-  return null
+  return { date: null, dayAge: null }
 }
+
+/**
+ * Определяет давность правки в полных календарных днях (0 = сегодня, 1 = вчера, 2 = 2 дня назад и т.д.)
+ */
+export const getEventCardDayAge = (
+  card: HTMLElement,
+  referenceTimestamp = Date.now(),
+): number | null => getEventCardDateInfo(card, referenceTimestamp).dayAge

@@ -4,10 +4,23 @@ import { findEventCards } from './page_adapter'
  * Поиск скроллируемых контейнеров и программная прокрутка для ленты правок.
  */
 
+const isKnownScrollable = (el: HTMLElement): boolean =>
+  el.classList.contains('nk-scrollable') || el.classList.contains('nk-scrollable__content')
+
+const getOverflowY = (el: HTMLElement): string | undefined => {
+  if (typeof window === 'undefined') {
+    return undefined
+  }
+  return window.getComputedStyle(el).overflowY
+}
+
 /**
  * Находит все потенциально скроллируемые контейнеры для ленты событий.
  */
-export const getAllScrollableContainers = (feedContainer: HTMLElement): HTMLElement[] => {
+export const getAllScrollableContainers = (
+  feedContainer: HTMLElement,
+  knownCards?: HTMLElement[],
+): HTMLElement[] => {
   const containers = new Set<HTMLElement>()
 
   // 1. Сам feedContainer и все его предки
@@ -27,29 +40,26 @@ export const getAllScrollableContainers = (feedContainer: HTMLElement): HTMLElem
     })
 
   // 3. Родители карточек
-  const cards = feedContainer.querySelectorAll<HTMLElement>('.nk-event-view, [class*="event-view"]')
-  if (cards.length > 0) {
-    const lastCard = cards[cards.length - 1]
-    if (lastCard.parentElement) {
-      containers.add(lastCard.parentElement)
-      if (lastCard.parentElement.parentElement) {
-        containers.add(lastCard.parentElement.parentElement)
-      }
+  const cards = knownCards ?? findEventCards(feedContainer)
+  const lastCard = cards.length > 0 ? cards[cards.length - 1] : null
+  if (lastCard?.parentElement) {
+    containers.add(lastCard.parentElement)
+    if (lastCard.parentElement.parentElement) {
+      containers.add(lastCard.parentElement.parentElement)
     }
   }
 
-  // Фильтруем элементы, которые могут скроллиться
+  // Фильтруем элементы, которые могут скроллиться. Для заведомо скроллируемых
+  // БЭМ-элементов не читаем computed style: это дорогая операция на кадр.
   const scrollable: HTMLElement[] = []
   for (const el of containers) {
-    const style = typeof window !== 'undefined' ? window.getComputedStyle(el) : null
-    const overflowY = style?.overflowY
-    if (
-      overflowY === 'auto' ||
-      overflowY === 'scroll' ||
-      el.scrollHeight > el.clientHeight ||
-      el.classList.contains('nk-scrollable') ||
-      el.classList.contains('nk-scrollable__content')
-    ) {
+    if (isKnownScrollable(el)) {
+      scrollable.push(el)
+      continue
+    }
+
+    const overflowY = getOverflowY(el)
+    if (overflowY === 'auto' || overflowY === 'scroll' || el.scrollHeight > el.clientHeight) {
       scrollable.push(el)
     }
   }
@@ -67,13 +77,13 @@ export const getAllScrollableContainers = (feedContainer: HTMLElement): HTMLElem
 export const findFeedScrollableContainer = (feedContainer: HTMLElement): HTMLElement => {
   // 1. Ищем элемент с явным scrollHeight > clientHeight и overflow auto/scroll
   const all = getAllScrollableContainers(feedContainer)
-  const activeScroll = all.find(
-    (el) =>
-      el.scrollHeight > el.clientHeight &&
-      typeof window !== 'undefined' &&
-      (window.getComputedStyle(el).overflowY === 'auto' ||
-        window.getComputedStyle(el).overflowY === 'scroll'),
-  )
+  const activeScroll = all.find((el) => {
+    if (el.scrollHeight <= el.clientHeight) {
+      return false
+    }
+    const overflowY = getOverflowY(el)
+    return overflowY === 'auto' || overflowY === 'scroll'
+  })
   if (activeScroll) {
     return activeScroll
   }
@@ -101,28 +111,58 @@ const findMoreButton = (feedContainer: HTMLElement): HTMLElement | null => {
   return moreButton
 }
 
+export interface FeedScrollPreparation {
+  cards: HTMLElement[]
+  targets: HTMLElement[]
+  moreButton: HTMLElement | null
+}
+
+/**
+ * Собирает карточки, скролл-контейнеры и кнопку дозагрузки за один обход.
+ *
+ * За шаг подгрузки эти данные нужны и для проверки цели, и для прокрутки;
+ * повторный обход всего документа на каждом вызове даёт лишние layout-чтения.
+ */
+export const prepareFeedScroll = (
+  feedContainer: HTMLElement,
+  knownCards?: HTMLElement[],
+): FeedScrollPreparation => {
+  const cards = knownCards ?? findEventCards(feedContainer)
+  return {
+    cards,
+    targets: getAllScrollableContainers(feedContainer, cards),
+    moreButton: findMoreButton(feedContainer),
+  }
+}
+
 /**
  * Есть ли чем запустить дозагрузку: кнопка «Показать ещё» или переполненный скролл-контейнер.
  *
  * Если карточки скрыты фильтром, контейнер может перестать переполняться — тогда
  * прокрутка ничего не даст и нужно временно раскрыть карточки.
  */
-export const hasFeedScrollTarget = (feedContainer: HTMLElement): boolean => {
-  if (findMoreButton(feedContainer)) {
+export const hasFeedScrollTarget = (
+  feedContainer: HTMLElement,
+  prepared?: FeedScrollPreparation,
+): boolean => {
+  const { targets, moreButton } = prepared ?? prepareFeedScroll(feedContainer)
+  if (moreButton) {
     return true
   }
 
-  return getAllScrollableContainers(feedContainer).some(
-    (target) => target.scrollHeight - target.clientHeight > 0,
-  )
+  return targets.some((target) => target.scrollHeight - target.clientHeight > 0)
 }
 
 /**
  * Программно триггерит дозагрузку следующей порции событий ленты через прокрутку.
  */
-export const triggerFeedScrollLoad = (feedContainer: HTMLElement): void => {
+export const triggerFeedScrollLoad = (
+  feedContainer: HTMLElement,
+  prepared?: FeedScrollPreparation,
+): void => {
+  const { cards, targets, moreButton } = prepared ?? prepareFeedScroll(feedContainer)
+
   // 1. Нативный скролл последней карточки в видимую зону
-  const cards = findEventCards(feedContainer)
   if (cards.length > 0) {
     const lastCard = cards[cards.length - 1]
     try {
@@ -135,7 +175,6 @@ export const triggerFeedScrollLoad = (feedContainer: HTMLElement): void => {
   }
 
   // 2. Прокрутка всех найденных скролл-контейнеров
-  const targets = getAllScrollableContainers(feedContainer)
   for (const target of targets) {
     const maxScroll = Math.max(0, target.scrollHeight - target.clientHeight)
     if (maxScroll > 0) {
@@ -163,7 +202,7 @@ export const triggerFeedScrollLoad = (feedContainer: HTMLElement): void => {
   }
 
   // 3. Клик по кнопке "Показать еще" / "Загрузить еще" (если есть)
-  findMoreButton(feedContainer)?.click()
+  moreButton?.click()
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('scroll'))

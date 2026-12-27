@@ -1,8 +1,6 @@
-import { extractCardAction, extractCardStatus } from './card_status_detector'
+import { extractCardStatusAndAction } from './card_status_detector'
 import { FEED_HIDDEN_CLASS } from './constants'
 import {
-  calculateFeedActionsStats,
-  calculateFeedStats,
   type FeedActionId,
   type FeedActionsStats,
   type FeedEventItem,
@@ -15,6 +13,17 @@ export * from './card_status_detector'
 export { FEED_HIDDEN_CLASS }
 
 /**
+ * Проверяет, является ли элемент карточкой события, а не её БЭМ-потомком.
+ */
+export const isEventCardElement = (element: Element): boolean => {
+  if (element.matches('.nk-event-view')) {
+    return true
+  }
+  const className = typeof element.className === 'string' ? element.className : ''
+  return className.includes('event-view') && !/[a-z0-9_-]+__/.test(className)
+}
+
+/**
  * Находит карточки событий в контейнере.
  */
 export const findEventCards = (container: HTMLElement): HTMLElement[] => {
@@ -24,7 +33,7 @@ export const findEventCards = (container: HTMLElement): HTMLElement[] => {
   }
 
   return Array.from(container.querySelectorAll<HTMLElement>('[class*="event-view"]')).filter(
-    (el) => !/[a-z0-9_-]+__/.test(el.className),
+    (element) => isEventCardElement(element),
   )
 }
 
@@ -44,8 +53,25 @@ type ApplyCombinedFeedFilterInput = {
   actionFilter?: FeedActionId
 }
 
+const createEmptyStatusStats = (): FeedStats => ({
+  total: 0,
+  published: 0,
+  green: 0,
+  yellow: 0,
+  red: 0,
+})
+
+const createEmptyActionStats = (): FeedActionsStats => ({
+  total: 0,
+  delete: 0,
+  edit: 0,
+  create: 0,
+})
+
 /**
  * Применяет комбинацию фильтра статуса и фильтра действия к карточкам в DOM и взаимно рассчитывает счетчики.
+ *
+ * Статус, действие, видимость и оба набора счётчиков считаются за один проход по карточкам.
  */
 export const applyCombinedFeedFilterToDom = ({
   container,
@@ -53,36 +79,38 @@ export const applyCombinedFeedFilterToDom = ({
   actionFilter = 'all',
 }: ApplyCombinedFeedFilterInput): CombinedFeedStats => {
   const cards = findEventCards(container)
+  const statusStats = createEmptyStatusStats()
+  const actionStats = createEmptyActionStats()
 
-  const eventItems: FeedEventItem[] = cards.map((card, index) => ({
-    id: card.id || `card-${index}`,
-    status: extractCardStatus(card),
-    action: extractCardAction(card),
-  }))
-
-  for (let i = 0; i < cards.length; i++) {
-    const card = cards[i]
-    const item = eventItems[i]
-    if (!card || !item) continue
+  for (const card of cards) {
+    const item: FeedEventItem = {
+      id: card.id || `card-${card}`,
+      ...extractCardStatusAndAction(card),
+    }
 
     const isVisible = isCardVisibleByCombinedFilter(item, statusFilter, actionFilter)
-
-    if (isVisible) {
+    const isHidden = card.classList.contains(FEED_HIDDEN_CLASS)
+    if (isVisible && isHidden) {
       card.classList.remove(FEED_HIDDEN_CLASS)
-    } else {
+    } else if (!isVisible && !isHidden) {
       card.classList.add(FEED_HIDDEN_CLASS)
     }
+
+    if (actionFilter === 'all' || item.action === actionFilter) {
+      statusStats.total += 1
+      if (item.status === 'published') statusStats.published += 1
+      else if (item.status === 'green') statusStats.green += 1
+      else if (item.status === 'yellow') statusStats.yellow += 1
+      else if (item.status === 'red') statusStats.red += 1
+    }
+
+    if (statusFilter === 'all' || item.status === statusFilter) {
+      actionStats.total += 1
+      if (item.action === 'delete') actionStats.delete += 1
+      else if (item.action === 'create') actionStats.create += 1
+      else if (item.action === 'edit') actionStats.edit += 1
+    }
   }
-
-  // Счетчики статусов среди карточек, соответствующих выбранному действию
-  const itemsForStatusStats =
-    actionFilter === 'all' ? eventItems : eventItems.filter((item) => item.action === actionFilter)
-  const statusStats = calculateFeedStats(itemsForStatusStats)
-
-  // Счетчики действий среди карточек, соответствующих выбранному статусу
-  const itemsForActionStats =
-    statusFilter === 'all' ? eventItems : eventItems.filter((item) => item.status === statusFilter)
-  const actionStats = calculateFeedActionsStats(itemsForActionStats)
 
   return { statusStats, actionStats }
 }

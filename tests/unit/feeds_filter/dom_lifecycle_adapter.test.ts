@@ -217,6 +217,70 @@ describe('FeedFilterDomAdapter', () => {
     adapter.removeFilterDropdown()
   })
 
+  it('объединяет обновления карточек от наблюдателя в один пересчёт на кадр', async () => {
+    const container = buildFeedDom()
+    const adapter = new FeedFilterDomAdapter()
+    adapter.attachFilterToContainer(container, true)
+    findStatusItem(adapter, 'published').click()
+
+    const frames: FrameRequestCallback[] = []
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback)
+      return frames.length
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+
+    const newCard = (text: string): HTMLElement => {
+      const card = document.createElement('div')
+      card.className = 'nk-event-view'
+      card.innerHTML = `<span class="nk-event-view__badge">${text}</span>`
+      return card
+    }
+
+    const firstCard = newCard('На рассмотрении')
+    container.appendChild(firstCard)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(frames).toHaveLength(1)
+
+    const secondCard = newCard('На рассмотрении')
+    container.appendChild(secondCard)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(frames).toHaveLength(1)
+
+    frames[0]?.(0)
+    expect(firstCard.classList.contains(FEED_HIDDEN_CLASS)).toBe(true)
+    expect(secondCard.classList.contains(FEED_HIDDEN_CLASS)).toBe(true)
+
+    rafSpy.mockRestore()
+    adapter.removeFilterDropdown()
+  })
+
+  it('возвращает селект действий на место, если хост удалил его из секции фильтров', async () => {
+    const container = buildFeedDom()
+    const filtersSection = document.createElement('div')
+    filtersSection.className = 'nk-user-events-view__filters'
+    container.appendChild(filtersSection)
+
+    const adapter = new FeedFilterDomAdapter()
+    adapter.attachFilterToContainer(container, true)
+
+    const actionSelect = adapter.getActionDropdownController()?.element
+    expect(actionSelect?.parentElement).toBe(filtersSection)
+
+    actionSelect?.remove()
+    expect(actionSelect?.isConnected).toBe(false)
+
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(actionSelect?.isConnected).toBe(true)
+    expect(actionSelect?.parentElement).toBe(filtersSection)
+
+    adapter.removeFilterDropdown()
+  })
+
   it('сбрасывает фильтры при снятии и повторном монтировании дропдауна', () => {
     const adapter = new FeedFilterDomAdapter()
     const firstPanel = buildFeedDom()

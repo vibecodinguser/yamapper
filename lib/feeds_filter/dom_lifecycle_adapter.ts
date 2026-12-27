@@ -1,4 +1,5 @@
 import { analyzeFeedMutations, isFeedContainerReadyForFilter } from './feed_mutation_scanner'
+import { scheduleFrame } from './frame_scheduler'
 import {
   type ActionFilterDropdownController,
   applyCombinedFeedFilterToDom,
@@ -16,6 +17,7 @@ import {
   type FeedDailyLoaderController,
   type FeedStatusId,
   type FilterDropdownController,
+  findActionFilterContainer,
   findFeedContainer,
   findTargetSelect,
   isEditsModeSelected,
@@ -32,6 +34,7 @@ export class FeedFilterDomAdapter {
   private currentDailyLoader: FeedDailyLoaderController | null = null
   /** Идёт подгрузка периода: фильтр сносить нельзя, она оборвётся. */
   private isFeedLoading = false
+  private cancelScheduledRefresh: (() => void) | null = null
 
   public getActiveContainer(): HTMLElement | null {
     return this.activeFeedContainer
@@ -49,19 +52,28 @@ export class FeedFilterDomAdapter {
     return this.isFeedLoading
   }
 
+  public isFilterAttached(): boolean {
+    const container = this.activeFeedContainer
+    const select = document.getElementById(FEEDS_FILTER_SELECT_ID)
+    if (!container?.isConnected || !select?.isConnected || !container.contains(select)) {
+      return false
+    }
+    return isElementVisible(container)
+  }
+
   public checkAndAttach(isFeatureEnabled: boolean): void {
     if (!isFeatureEnabled) {
       return
     }
 
     const container = findFeedContainer()
-    const { ready } = isFeedContainerReadyForFilter(container)
-    if (!ready || !container) {
+    const { ready, targetSelect } = isFeedContainerReadyForFilter(container)
+    if (!ready || !container || !targetSelect) {
       this.removeFilterDropdownUnlessLoading()
       return
     }
 
-    this.attachFilterToContainer(container, isFeatureEnabled)
+    this.attachFilterToContainer(container, isFeatureEnabled, targetSelect)
   }
 
   /**
@@ -89,9 +101,26 @@ export class FeedFilterDomAdapter {
   }
 
   private refreshFilters(): void {
+    this.cancelScheduledRefresh?.()
+    this.cancelScheduledRefresh = null
     if (this.activeFeedContainer) {
       this.applyFilters(this.activeFeedContainer)
     }
+  }
+
+  /**
+   * Объединяет обновления от MutationObserver в один пересчёт на кадр.
+   * Во время дозагрузки карточки приходят пачками; пересчитывать все на каждую
+   * пачку дорого и не нужно до отрисовки.
+   */
+  private scheduleRefresh(): void {
+    if (this.cancelScheduledRefresh) {
+      return
+    }
+    this.cancelScheduledRefresh = scheduleFrame(() => {
+      this.cancelScheduledRefresh = null
+      this.refreshFilters()
+    })
   }
 
   private resetFilterState(): void {
@@ -124,6 +153,8 @@ export class FeedFilterDomAdapter {
   }
 
   public removeFilterDropdown = (): void => {
+    this.cancelScheduledRefresh?.()
+    this.cancelScheduledRefresh = null
     this.disconnectFeedObserver()
 
     // Снимаем фильтр целиком: подгрузка больше не продолжится.
@@ -167,6 +198,8 @@ export class FeedFilterDomAdapter {
   }
 
   public disconnectFeedObserver(): void {
+    this.cancelScheduledRefresh?.()
+    this.cancelScheduledRefresh = null
     if (this.currentObserver) {
       this.currentObserver.disconnect()
       this.currentObserver = null
@@ -178,7 +211,11 @@ export class FeedFilterDomAdapter {
     this.activeFeedContainer = null
   }
 
-  public attachFilterToContainer(feedContainer: HTMLElement, isFeatureEnabled: boolean): void {
+  public attachFilterToContainer(
+    feedContainer: HTMLElement,
+    isFeatureEnabled: boolean,
+    knownTargetSelect?: HTMLElement | null,
+  ): void {
     if (!isFeatureEnabled) {
       return
     }
@@ -197,7 +234,12 @@ export class FeedFilterDomAdapter {
       this.resetFilterState()
     }
 
-    const { ready, targetSelect } = isFeedContainerReadyForFilter(feedContainer)
+    const { ready, targetSelect } =
+      knownTargetSelect?.isConnected &&
+      feedContainer.contains(knownTargetSelect) &&
+      isEditsModeSelected(knownTargetSelect)
+        ? { ready: true, targetSelect: knownTargetSelect }
+        : isFeedContainerReadyForFilter(feedContainer)
     if (!ready || !targetSelect) {
       this.removeFilterDropdownUnlessLoading()
       return
@@ -210,6 +252,15 @@ export class FeedFilterDomAdapter {
       this.currentDropdownController?.element.isConnected &&
       targetSelect.nextElementSibling === this.currentDropdownController.element
     ) {
+      // Секции фильтров действий может не быть в этой ленте; если она есть,
+      // а селект пропал из DOM, возвращаем его на место.
+      if (
+        this.currentActionDropdownController &&
+        !this.currentActionDropdownController.element.isConnected &&
+        findActionFilterContainer(feedContainer)
+      ) {
+        attachActionFilterDropdownToDom(this.currentActionDropdownController.element, feedContainer)
+      }
       return
     }
 
@@ -283,7 +334,8 @@ export class FeedFilterDomAdapter {
       })
 
       this.currentObserver = new MutationObserver((mutations) => {
-        const { hasNewEventCards, shouldCheckPlacement } = analyzeFeedMutations(mutations)
+        const { hasNewEventCards, hasCardUpdates, hasRemovedEventCards, shouldCheckPlacement } =
+          analyzeFeedMutations(mutations)
 
         if (shouldCheckPlacement && this.activeFeedContainer) {
           const currentTarget = findTargetSelect(this.activeFeedContainer)
@@ -305,8 +357,8 @@ export class FeedFilterDomAdapter {
           }
         }
 
-        if (hasNewEventCards) {
-          this.refreshFilters()
+        if (hasNewEventCards || hasCardUpdates || hasRemovedEventCards) {
+          this.scheduleRefresh()
         }
       })
 

@@ -1,6 +1,8 @@
+import type { TranslateFn } from '@/lib/i18n'
 import { parseStaticSvg } from '@/lib/parse_static_svg'
 import { STATUS_FILTER_OPTIONS } from './constants'
 import type { FeedStats, FeedStatusId } from './core'
+import { getFeedsFilterTranslator } from './translator'
 
 interface DropdownButtonElements {
   selectHost: HTMLSpanElement
@@ -14,7 +16,10 @@ interface DropdownButtonElements {
 /**
  * Создает DOM структуру селекта фильтра статусов Народной карты (кнопка, иконка, лейбл, счетчик, спиннер).
  */
-export const createDropdownButtonElements = (selectId: string): DropdownButtonElements => {
+export const createDropdownButtonElements = (
+  selectId: string,
+  translate: TranslateFn = getFeedsFilterTranslator(),
+): DropdownButtonElements => {
   const selectHost = document.createElement('span')
   selectHost.id = selectId
   selectHost.className =
@@ -25,7 +30,7 @@ export const createDropdownButtonElements = (selectId: string): DropdownButtonEl
   button.className = 'nk-button nk-button_theme_islands nk-button_size_m nk-select__button'
   button.setAttribute('aria-haspopup', 'listbox')
   button.setAttribute('aria-expanded', 'false')
-  button.setAttribute('aria-label', 'Фильтр по статусу правок')
+  button.setAttribute('aria-label', translate('feedsFilter.statusFilterAria'))
 
   const textSpan = document.createElement('span')
   textSpan.className = 'nk-button__text nk-select__text'
@@ -46,7 +51,7 @@ export const createDropdownButtonElements = (selectId: string): DropdownButtonEl
 
   const buttonLabel = document.createElement('span')
   buttonLabel.className = 'nmap-feeds-button-label'
-  buttonLabel.textContent = 'Все статусы'
+  buttonLabel.textContent = translate('feedsFilter.allStatuses')
   textSpan.appendChild(buttonLabel)
 
   const buttonCount = document.createElement('span')
@@ -98,25 +103,33 @@ export const updateDropdownButtonDisplay = (
   elements: Pick<DropdownButtonElements, 'buttonLabel' | 'buttonCount' | 'buttonIcon'>,
   status: FeedStatusId,
   latestStats: FeedStats,
+  translate: TranslateFn = getFeedsFilterTranslator(),
 ): void => {
   const option = STATUS_FILTER_OPTIONS.find((opt) => opt.id === status)
   if (!option) {
     return
   }
 
-  elements.buttonLabel.textContent = option.label
+  const label = translate(option.labelKey)
+  if (elements.buttonLabel.textContent !== label) {
+    elements.buttonLabel.textContent = label
+  }
 
-  if (option.iconClass && option.svgMarkup) {
-    elements.buttonIcon.className = option.iconClass
-    elements.buttonIcon.replaceChildren(parseStaticSvg(option.svgMarkup))
-    elements.buttonIcon.classList.remove('nmap-hidden')
-    elements.buttonIcon.removeAttribute('hidden')
-    elements.buttonIcon.style.display = 'inline-flex'
-  } else {
-    elements.buttonIcon.className = 'nk-icon nmap-hidden'
-    elements.buttonIcon.replaceChildren()
-    elements.buttonIcon.setAttribute('hidden', 'true')
-    elements.buttonIcon.style.display = 'none'
+  const iconKey = `${option.iconClass ?? ''}|${option.svgMarkup ?? ''}`
+  if (elements.buttonIcon.dataset.filterIconKey !== iconKey) {
+    elements.buttonIcon.dataset.filterIconKey = iconKey
+    if (option.iconClass && option.svgMarkup) {
+      elements.buttonIcon.className = option.iconClass
+      elements.buttonIcon.replaceChildren(parseStaticSvg(option.svgMarkup))
+      elements.buttonIcon.classList.remove('nmap-hidden')
+      elements.buttonIcon.removeAttribute('hidden')
+      elements.buttonIcon.style.display = 'inline-flex'
+    } else {
+      elements.buttonIcon.className = 'nk-icon nmap-hidden'
+      elements.buttonIcon.replaceChildren()
+      elements.buttonIcon.setAttribute('hidden', 'true')
+      elements.buttonIcon.style.display = 'none'
+    }
   }
 
   let countValue = latestStats.total
@@ -125,5 +138,8 @@ export const updateDropdownButtonDisplay = (
   else if (status === 'yellow') countValue = latestStats.yellow
   else if (status === 'red') countValue = latestStats.red
 
-  elements.buttonCount.textContent = String(countValue)
+  const countText = String(countValue)
+  if (elements.buttonCount.textContent !== countText) {
+    elements.buttonCount.textContent = countText
+  }
 }

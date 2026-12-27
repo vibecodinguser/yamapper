@@ -1,6 +1,8 @@
+import type { TranslateFn } from '@/lib/i18n'
 import { parseStaticSvg } from '@/lib/parse_static_svg'
 import { FEEDS_FILTER_POPUP_ID, HISTORY_PERIOD_OPTIONS, STATUS_FILTER_OPTIONS } from './constants'
 import type { FeedStatusId } from './core'
+import { getFeedsFilterTranslator } from './translator'
 
 interface DropdownMenuItemState {
   itemElement: HTMLElement
@@ -27,6 +29,7 @@ interface DropdownMenuOptions {
   onSelect: (status: FeedStatusId) => void
   onSelectPeriod?: (days: number) => void
   onStopLoading?: () => void
+  translate?: TranslateFn
 }
 
 export const createDropdownMenu = ({
@@ -35,6 +38,7 @@ export const createDropdownMenu = ({
   onSelect,
   onSelectPeriod,
   onStopLoading,
+  translate = getFeedsFilterTranslator(),
 }: DropdownMenuOptions): DropdownMenuComponent => {
   const popup = document.createElement('div')
   popup.id = FEEDS_FILTER_POPUP_ID
@@ -77,7 +81,7 @@ export const createDropdownMenu = ({
 
     const label = document.createElement('span')
     label.className = 'nk-menu__text'
-    label.textContent = opt.label
+    label.textContent = translate(opt.labelKey)
     item.appendChild(label)
 
     const badge = document.createElement('span')
@@ -105,7 +109,7 @@ export const createDropdownMenu = ({
 
   const periodHeader = document.createElement('div')
   periodHeader.className = 'nmap-feeds-period-header'
-  periodHeader.textContent = 'Период истории'
+  periodHeader.textContent = translate('feedsFilter.periodHistory')
   periodSection.appendChild(periodHeader)
 
   const periodButtonsContainer = document.createElement('div')
@@ -118,8 +122,8 @@ export const createDropdownMenu = ({
     btn.type = 'button'
     const isInitiallyActive = initialDays !== undefined && days === initialDays
     btn.className = `nmap-feeds-period-btn ${isInitiallyActive ? 'nmap-feeds-period-btn_active' : ''}`
-    btn.textContent = `${days} дн.`
-    btn.setAttribute('aria-label', `Загрузить историю за ${days} дн.`)
+    btn.textContent = translate('feedsFilter.periodDays', { days })
+    btn.setAttribute('aria-label', translate('feedsFilter.periodDaysAria', { days }))
     btn.setAttribute('aria-pressed', isInitiallyActive ? 'true' : 'false')
 
     btn.addEventListener('click', (event) => {
@@ -138,15 +142,17 @@ export const createDropdownMenu = ({
 
   const statusText = document.createElement('span')
   statusText.className = 'nmap-feeds-period-status-text'
-  statusText.textContent = initialDays ? `Период: ${initialDays} дн.` : 'По умолчанию'
+  statusText.textContent = initialDays
+    ? translate('feedsFilter.periodLabel', { days: initialDays })
+    : translate('feedsFilter.periodDefault')
   statusRow.appendChild(statusText)
 
   const stopBtn = document.createElement('button')
   stopBtn.type = 'button'
   stopBtn.className = 'nmap-feeds-period-stop-btn'
-  stopBtn.textContent = 'Остановить'
+  stopBtn.textContent = translate('feedsFilter.stopLoading')
   stopBtn.style.display = 'none'
-  stopBtn.setAttribute('aria-label', 'Остановить загрузку истории')
+  stopBtn.setAttribute('aria-label', translate('feedsFilter.stopLoadingAria'))
 
   stopBtn.addEventListener('click', (event) => {
     event.preventDefault()
@@ -167,13 +173,19 @@ export const createDropdownMenu = ({
 
     if (state.isLoading) {
       const targetDays = state.targetDays ?? state.activeDays
-      statusText.textContent = `Загрузка (${targetDays} дн.): ${state.loadedCardsCount} шт.`
+      statusText.textContent = translate('feedsFilter.loadingStatus', {
+        days: targetDays,
+        count: state.loadedCardsCount,
+      })
       stopBtn.style.display = 'inline-block'
     } else if (state.activeDays) {
-      statusText.textContent = `Загружено за ${state.activeDays} дн. (${state.loadedCardsCount} шт.)`
+      statusText.textContent = translate('feedsFilter.loadedStatus', {
+        days: state.activeDays,
+        count: state.loadedCardsCount,
+      })
       stopBtn.style.display = 'none'
     } else {
-      statusText.textContent = 'По умолчанию'
+      statusText.textContent = translate('feedsFilter.periodDefault')
       stopBtn.style.display = 'none'
     }
   }

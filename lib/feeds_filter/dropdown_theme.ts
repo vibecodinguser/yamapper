@@ -12,25 +12,32 @@ export const syncFilterDropdownHeight = (
   referenceSelect?: HTMLElement | null,
   popupElement?: HTMLElement | null,
 ): number => {
-  const target = referenceSelect
-  let measuredHeight = 0
-
-  if (target) {
-    const targetButton =
-      target.querySelector<HTMLElement>(
+  const target = referenceSelect ?? null
+  const targetButton = target
+    ? (target.querySelector<HTMLElement>(
         'button.nk-select__button, button.nk-button, .nk-select__button',
-      ) || target
+      ) ?? target)
+    : null
+
+  // Сначала читаем все размеры и стили цели, затем пишем свои: иначе чтение
+  // computed style после записи высоты заставляет браузер пересчитывать layout.
+  let measuredHeight = 0
+  const targetComputed =
+    targetButton && typeof window !== 'undefined' ? window.getComputedStyle(targetButton) : null
+
+  if (targetButton) {
     const rect = targetButton.getBoundingClientRect()
     if (rect.height > 0) {
       measuredHeight = Math.round(rect.height)
-    } else {
-      const computed = window.getComputedStyle(targetButton)
-      const parsed = Number.parseFloat(computed.height)
+    } else if (targetComputed) {
+      const parsed = Number.parseFloat(targetComputed.height)
       if (!Number.isNaN(parsed) && parsed > 0) {
         measuredHeight = Math.round(parsed)
       } else if (targetButton.offsetHeight > 0) {
         measuredHeight = targetButton.offsetHeight
       }
+    } else if (targetButton.offsetHeight > 0) {
+      measuredHeight = targetButton.offsetHeight
     }
   }
 
@@ -53,13 +60,7 @@ export const syncFilterDropdownHeight = (
     popupElement?.style.setProperty(name, value)
   }
 
-  if (target && typeof window !== 'undefined') {
-    const targetButton =
-      target.querySelector<HTMLElement>(
-        'button.nk-select__button, button.nk-button, .nk-select__button',
-      ) || target
-    const targetComputed = window.getComputedStyle(targetButton)
-
+  if (targetComputed) {
     const color = targetComputed.color
     if (color) {
       dropdownElement.style.setProperty('--nmap-feeds-select-color', color)

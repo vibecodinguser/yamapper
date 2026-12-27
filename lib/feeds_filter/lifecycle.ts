@@ -1,13 +1,15 @@
 import { FeedFilterDomAdapter } from './dom_lifecycle_adapter'
-import { isFeedContainerReadyForFilter } from './feed_mutation_scanner'
+import { hasRelevantFeedMutation, isFeedContainerReadyForFilter } from './feed_mutation_scanner'
 import { attachFeedFilterDomListeners } from './feeds_filter_listeners'
 import {
   attachFilterDropdownToDom,
   ensureFeedFilterStyles,
   FEEDS_FILTER_ENABLED_STORAGE_KEY,
   FEEDS_FILTER_SELECT_ID,
+  findActionFilterContainer,
   findFeedContainer,
   getStoredFeedsFilterEnabled,
+  isElementVisible,
   removeFeedFilterStyles,
 } from './index'
 import type { FeedFilterLifecycleOptions, StorageChangeEmitter } from './lifecycle_config'
@@ -97,8 +99,12 @@ export class FeedFilterLifecycleManager {
       return
     }
 
-    this.bodyObserver = new MutationObserver(() => {
+    this.bodyObserver = new MutationObserver((mutations) => {
       if (!this.isFeatureEnabled) {
+        return
+      }
+
+      if (!hasRelevantFeedMutation(mutations, this.domAdapter.getActiveContainer())) {
         return
       }
 
@@ -119,8 +125,16 @@ export class FeedFilterLifecycleManager {
       }
 
       const existingSelect = document.getElementById(FEEDS_FILTER_SELECT_ID)
-      if (!existingSelect?.isConnected || container !== this.domAdapter.getActiveContainer()) {
-        this.domAdapter.attachFilterToContainer(container, this.isFeatureEnabled)
+      const actionSelect = this.domAdapter.getActionDropdownController()?.element
+      const actionMissing = Boolean(
+        actionSelect && !actionSelect.isConnected && findActionFilterContainer(container),
+      )
+      if (
+        !existingSelect?.isConnected ||
+        container !== this.domAdapter.getActiveContainer() ||
+        actionMissing
+      ) {
+        this.domAdapter.attachFilterToContainer(container, this.isFeatureEnabled, targetSelect)
       } else if (targetSelect.nextElementSibling !== existingSelect) {
         attachFilterDropdownToDom(existingSelect, container)
       }
@@ -138,22 +152,48 @@ export class FeedFilterLifecycleManager {
       return
     }
 
+    // Быстрый путь: в стабильном состоянии не сканируем документ каждую секунду.
+    const activeContainer = this.domAdapter.getActiveContainer()
+    const existingSelect = document.getElementById(FEEDS_FILTER_SELECT_ID)
+    const actionSelect = this.domAdapter.getActionDropdownController()?.element
+    const actionMissingInSection = Boolean(
+      activeContainer &&
+        actionSelect &&
+        !actionSelect.isConnected &&
+        findActionFilterContainer(activeContainer),
+    )
+    if (
+      activeContainer?.isConnected &&
+      isElementVisible(activeContainer) &&
+      existingSelect?.isConnected &&
+      activeContainer.contains(existingSelect) &&
+      !actionMissingInSection
+    ) {
+      return
+    }
+
     const container = findFeedContainer()
-    const { ready } = isFeedContainerReadyForFilter(container)
-    if (!ready || !container) {
+    const { ready, targetSelect } = isFeedContainerReadyForFilter(container)
+    if (!ready || !container || !targetSelect) {
       // Heartbeat не должен обрывать активную подгрузку из-за транзиентного состояния DOM.
       if (this.domAdapter.isFeedLoadingNow()) {
         return
       }
-      if (this.domAdapter.getActiveContainer() || document.getElementById(FEEDS_FILTER_SELECT_ID)) {
+      if (this.domAdapter.getActiveContainer() || existingSelect) {
         this.removeFilterDropdown()
       }
       return
     }
 
-    const existingSelect = document.getElementById(FEEDS_FILTER_SELECT_ID)
-    if (!existingSelect?.isConnected || container !== this.domAdapter.getActiveContainer()) {
-      this.domAdapter.attachFilterToContainer(container, this.isFeatureEnabled)
+    const missingActionInFoundContainer = Boolean(
+      actionSelect && !actionSelect.isConnected && findActionFilterContainer(container),
+    )
+    if (
+      !existingSelect?.isConnected ||
+      container !== this.domAdapter.getActiveContainer() ||
+      missingActionInFoundContainer
+    ) {
+      this.domAdapter.attachFilterToContainer(container, this.isFeatureEnabled, targetSelect)
     }
   }
 
@@ -179,6 +219,7 @@ export class FeedFilterLifecycleManager {
       isFeatureEnabled: () => this.isFeatureEnabled,
       checkAndAttachFilter: this.checkAndAttachFilter,
       syncHeight: () => this.domAdapter.syncHeight(),
+      isFilterAttached: () => this.domAdapter.isFilterAttached(),
     })
   }
 

@@ -8,6 +8,8 @@ import {
 import { createDropdownMenu, type DropdownPeriodDisplayState } from './dropdown_menu_builder'
 import { hidePopup, positionPopupFixed } from './dropdown_popup_position'
 import { syncFilterDropdownHeight } from './dropdown_theme'
+import { attachMenuKeyboardNavigation } from './menu_keyboard'
+import { getFeedsFilterTranslator } from './translator'
 
 export * from './dropdown_button_builder'
 export * from './dropdown_menu_builder'
@@ -37,8 +39,9 @@ export const createFilterDropdownElement = (
   initialFilter: FeedStatusId = 'all',
   options?: FilterDropdownOptions,
 ): FilterDropdownController => {
+  const translate = getFeedsFilterTranslator()
   const { selectHost, button, buttonLabel, buttonCount, buttonIcon, buttonSpinner } =
-    createDropdownButtonElements(FEEDS_FILTER_SELECT_ID)
+    createDropdownButtonElements(FEEDS_FILTER_SELECT_ID, translate)
 
   let isPopupOpen = false
   let currentSelectedStatus = initialFilter
@@ -52,6 +55,7 @@ export const createFilterDropdownElement = (
 
   const {
     popupElement: popup,
+    menuElement: menu,
     itemMap,
     updatePeriodDisplay,
   } = createDropdownMenu({
@@ -60,9 +64,10 @@ export const createFilterDropdownElement = (
     onSelect: handleSelectOption,
     onSelectPeriod: options?.onPeriodChange,
     onStopLoading: options?.onStopLoading,
+    translate,
   })
 
-  const openPopup = (): void => {
+  const openPopup = (focusMenu = false): void => {
     if (!popup.parentElement) {
       document.body.appendChild(popup)
     }
@@ -81,6 +86,10 @@ export const createFilterDropdownElement = (
     button.setAttribute('aria-expanded', 'true')
     isPopupOpen = true
 
+    if (focusMenu) {
+      menuKeyboard.focusSelected()
+    }
+
     window.setTimeout(() => {
       if (isPopupOpen) {
         document.addEventListener('pointerdown', handleDocumentPointerDown, true)
@@ -89,7 +98,7 @@ export const createFilterDropdownElement = (
     }, 50)
   }
 
-  const closePopup = (): void => {
+  const closePopup = (restoreFocus = false): void => {
     if (!isPopupOpen) {
       return
     }
@@ -101,7 +110,17 @@ export const createFilterDropdownElement = (
 
     document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
     window.removeEventListener('keydown', handleWindowKeyDown, true)
+
+    if (restoreFocus) {
+      button.focus()
+    }
   }
+
+  const menuKeyboard = attachMenuKeyboardNavigation({
+    menu,
+    trigger: button,
+    onEscape: () => closePopup(),
+  })
 
   const handleDocumentPointerDown = (event: MouseEvent | PointerEvent): void => {
     const target = event.target as Node | null
@@ -118,7 +137,7 @@ export const createFilterDropdownElement = (
 
   const handleWindowKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') {
-      closePopup()
+      closePopup(true)
     }
   }
 
@@ -129,7 +148,7 @@ export const createFilterDropdownElement = (
     if (isPopupOpen) {
       closePopup()
     } else {
-      openPopup()
+      openPopup(event.type === 'keydown')
     }
   }
 
@@ -141,13 +160,26 @@ export const createFilterDropdownElement = (
     event.stopPropagation()
   })
   button.addEventListener('keydown', (event: KeyboardEvent) => {
-    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+    if (event.key === 'Enter' || event.key === ' ') {
       handleToggleDropdown(event)
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      event.stopPropagation()
+      if (isPopupOpen) {
+        menuKeyboard.focusSelected()
+      } else {
+        openPopup(true)
+      }
     }
   })
 
   const syncButtonDisplay = (status: FeedStatusId): void => {
-    updateDropdownButtonDisplay({ buttonLabel, buttonCount, buttonIcon }, status, latestStats)
+    updateDropdownButtonDisplay(
+      { buttonLabel, buttonCount, buttonIcon },
+      status,
+      latestStats,
+      translate,
+    )
   }
 
   const setActiveFilter = (status: FeedStatusId): void => {
