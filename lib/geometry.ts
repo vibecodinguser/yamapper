@@ -1,5 +1,6 @@
 import type { Geometry, Position } from 'geojson'
-import type { NmapIndex } from './nmap_index'
+import type { GeometryIssue } from './geometry_validation'
+import type { ProcessResult } from './nmap_index'
 
 const MIN_POLYGON_POINTS = 3
 const AREA_TOLERANCE = 0.0000000001
@@ -8,29 +9,39 @@ const arePointsEqual = (p1: number[], p2: number[]): boolean => {
   return p1[0] === p2[0] && p1[1] === p2[1]
 }
 
-/** Удаляет последовательные дубликаты координат. */
-const validateDuplicate = (coords: Position[], closeRing = false): number[][] => {
-  let result: number[][] = []
+export type ExtractedPath = {
+  coords: number[][]
+  issues: GeometryIssue[]
+}
+
+/**
+ * Приводит координаты к числам и при необходимости замыкает кольцо.
+ *
+ * Исходные вершины не удаляются, в том числе последовательные дубли:
+ * замечания о них попадают в отчёт валидатора, а не исправляются молча.
+ * Незамкнутое кольцо замыкается существующей первой точкой и отмечается
+ * замечанием UNCLOSED_RING.
+ */
+const normalizeCoords = (coords: Position[], closeRing = false): ExtractedPath => {
+  const result: number[][] = []
+  const issues: GeometryIssue[] = []
   if (coords.length) {
-    const cleaned: number[][] = [[Number(coords[0][0]), Number(coords[0][1])]]
-    for (let i = 1; i < coords.length; i += 1) {
-      const current = [Number(coords[i][0]), Number(coords[i][1])]
-      const last = cleaned[cleaned.length - 1]
-      if (!arePointsEqual(current, last)) {
-        cleaned.push(current)
-      }
+    for (const coord of coords) {
+      result.push([Number(coord[0]), Number(coord[1])])
     }
 
-    if (closeRing && cleaned.length >= MIN_POLYGON_POINTS) {
-      const first = cleaned[0]
-      const last = cleaned[cleaned.length - 1]
+    if (closeRing) {
+      const first = result[0]
+      const last = result[result.length - 1]
       if (!arePointsEqual(first, last)) {
-        cleaned.push([...first])
+        issues.push({ code: 'UNCLOSED_RING', count: 1 })
+        if (result.length >= MIN_POLYGON_POINTS) {
+          result.push([...first])
+        }
       }
     }
-    result = cleaned
   }
-  return result
+  return { coords: result, issues }
 }
 
 const polygonCentroid = (coords: number[][]): [number, number] => {
@@ -80,19 +91,22 @@ export const getPointForGeometry = (
   return point
 }
 
-const validateLine = (line: Position[]) => validateDuplicate(line)
-const validateRing = (ring: Position[]) => validateDuplicate(ring, true)
-const validatePolygon = (polygon: Position[][]) => polygon.map(validateRing)
-const convertPointToPath = (point: Position) => [[point[0], point[1]]]
+const validateLine = (line: Position[]): ExtractedPath => normalizeCoords(line)
+const validateRing = (ring: Position[]): ExtractedPath => normalizeCoords(ring, true)
+const validatePolygon = (polygon: Position[][]): ExtractedPath[] => polygon.map(validateRing)
+const convertPointToPath = (point: Position): ExtractedPath => ({
+  coords: [[Number(point[0]), Number(point[1])]],
+  issues: [],
+})
 
-const extractPathsFromSingleGeom = (geom: Geometry): number[][][] => {
-  let paths: number[][][]
+const extractPathsFromSingleGeom = (geom: Geometry): ExtractedPath[] => {
+  let paths: ExtractedPath[]
   switch (geom.type) {
     case 'Point':
-      paths = [[[geom.coordinates[0], geom.coordinates[1]]]]
+      paths = [convertPointToPath(geom.coordinates)]
       break
     case 'LineString':
-      paths = [validateDuplicate(geom.coordinates)]
+      paths = [validateLine(geom.coordinates)]
       break
     case 'MultiLineString':
       paths = geom.coordinates.map(validateLine)
@@ -116,8 +130,12 @@ const extractPathsFromSingleGeom = (geom: Geometry): number[][][] => {
   return paths
 }
 
-export const extractPaths = (geom: Geometry): number[][][] => {
+export const extractPathsWithMeta = (geom: Geometry): ExtractedPath[] => {
   return extractPathsFromSingleGeom(geom)
+}
+
+export const extractPaths = (geom: Geometry): number[][][] => {
+  return extractPathsWithMeta(geom).map((entry) => entry.coords)
 }
 
 export const addFeatureToOutput = ({
@@ -125,24 +143,34 @@ export const addFeatureToOutput = ({
   geom,
   featurePaths,
   description,
+  pathIssues,
 }: {
-  output: NmapIndex
+  output: ProcessResult
   geom: Geometry
   featurePaths: number[][][]
   description: string
-}): void => {
-  for (const pathCoords of featurePaths) {
-    if (pathCoords.length) {
-      const sharedUuid = crypto.randomUUID()
-      output.paths[sharedUuid] = pathCoords
+  pathIssues?: GeometryIssue[][]
+}): string[] => {
+  const createdIds: string[] = []
+  featurePaths.forEach((pathCoords, index) => {
+    if (!pathCoords.length) return
+    const sharedUuid = crypto.randomUUID()
+    output.paths[sharedUuid] = pathCoords
 
-      const pointCoords = getPointForGeometry(geom.type, pathCoords)
-      if (pointCoords) {
-        output.points[sharedUuid] = {
-          coords: pointCoords,
-          desc: description,
-        }
+    const pointCoords = getPointForGeometry(geom.type, pathCoords)
+    if (pointCoords) {
+      output.points[sharedUuid] = {
+        coords: pointCoords,
+        desc: description,
       }
     }
-  }
+
+    const issues = pathIssues?.[index]
+    if (issues && issues.length > 0) {
+      output.geometryIssues = output.geometryIssues ?? {}
+      output.geometryIssues[sharedUuid] = issues
+    }
+    createdIds.push(sharedUuid)
+  })
+  return createdIds
 }

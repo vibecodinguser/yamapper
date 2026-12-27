@@ -1,3 +1,4 @@
+import type { GeometryValidationReport } from '@/lib/geometry_validation'
 import type { ProcessResult } from '@/lib/nmap_index'
 import { MAX_POINTS_LIMIT } from '@/lib/point_counter/core'
 
@@ -27,6 +28,8 @@ export type UploadFilePreview = {
   maxVertexCount: number
   overLimitObjects: UploadPreviewOverLimitObject[]
   ignoredAttributes: UploadPreviewAttribute[]
+  /** Отчёт проверки геометрии и разбиения объектов >500 вершин. */
+  validation?: GeometryValidationReport
 }
 
 export type UploadPreviewPoint = {
@@ -94,6 +97,7 @@ export const summarizeProcessResult = (result: ProcessResult): UploadFilePreview
   let bounds: UploadPreviewBounds | null = null
   const overLimitObjects: UploadPreviewOverLimitObject[] = []
   const paths = Object.entries(result.paths ?? {})
+  const validation = result.validation
 
   for (const [id, coords] of paths) {
     const pathVertexCount = Array.isArray(coords) ? coords.length : 0
@@ -101,7 +105,7 @@ export const summarizeProcessResult = (result: ProcessResult): UploadFilePreview
     if (pathVertexCount > maxVertexCount) {
       maxVertexCount = pathVertexCount
     }
-    if (pathVertexCount > MAX_POINTS_LIMIT) {
+    if (!validation && pathVertexCount > MAX_POINTS_LIMIT) {
       const description = result.points?.[id]?.desc
       const label =
         typeof description === 'string' && description.trim().length > 0 ? description.trim() : id
@@ -112,6 +116,18 @@ export const summarizeProcessResult = (result: ProcessResult): UploadFilePreview
         if (Array.isArray(point) && point.length >= 2) {
           bounds = extendBounds(bounds, Number(point[0]), Number(point[1]))
         }
+      }
+    }
+  }
+
+  if (validation) {
+    for (const object of validation.objects) {
+      if (object.vertexCount > MAX_POINTS_LIMIT) {
+        overLimitObjects.push({
+          id: object.id,
+          label: object.label,
+          vertexCount: object.vertexCount,
+        })
       }
     }
   }
@@ -132,6 +148,7 @@ export const summarizeProcessResult = (result: ProcessResult): UploadFilePreview
     ignoredAttributes: sortAttributes(
       Object.entries(result.ignoredAttributes ?? {}).map(([key, count]) => ({ key, count })),
     ),
+    ...(validation ? { validation } : {}),
   }
 }
 

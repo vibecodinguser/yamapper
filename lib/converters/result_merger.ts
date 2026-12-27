@@ -1,6 +1,6 @@
 import type { Geometry } from 'geojson'
 import type { CrsSelection } from '@/lib/crs'
-import { extractPaths, getPointForGeometry } from '@/lib/geometry'
+import { addFeatureToOutput, extractPathsWithMeta } from '@/lib/geometry'
 import type { ProcessResult } from '@/lib/nmap_index'
 import { createNmapOutputTemplate } from '@/lib/nmap_index'
 
@@ -41,6 +41,9 @@ export const mergePartIntoResult = (merged: ProcessResult, part: ProcessResult):
   merged.points = { ...merged.points, ...part.points }
   appendUniqueMetadata(merged.metadata, part.metadata)
   mergeIgnoredAttributes(merged, part)
+  if (part.geometryIssues && Object.keys(part.geometryIssues).length > 0) {
+    merged.geometryIssues = { ...merged.geometryIssues, ...part.geometryIssues }
+  }
 }
 
 export const mergeProcessResults = (parts: ProcessResult[]): ProcessResult => {
@@ -56,14 +59,12 @@ export const addWktGeometryToOutput = (
   geom: Geometry,
   fileDesc: string,
 ): void => {
-  const paths = extractPaths(geom)
-
-  for (const pathCoords of paths) {
-    const sharedUuid = crypto.randomUUID()
-    output.paths[sharedUuid] = pathCoords
-    const pointCoords = getPointForGeometry(geom.type, pathCoords)
-    if (pointCoords) {
-      output.points[sharedUuid] = { coords: pointCoords, desc: fileDesc }
-    }
-  }
+  const entries = extractPathsWithMeta(geom)
+  addFeatureToOutput({
+    output,
+    geom,
+    featurePaths: entries.map((entry) => entry.coords),
+    pathIssues: entries.map((entry) => entry.issues),
+    description: fileDesc,
+  })
 }

@@ -251,4 +251,54 @@ describe('UploadPipelineService (TDD)', () => {
     expect(result.status.message).toBe('Нужна авторизация')
     expect(mockDeps.uploadProcessedFiles).not.toHaveBeenCalled()
   })
+
+  it('не отправляет на загрузку файл, все объекты которого нельзя разбить без новых точек', async () => {
+    const ring: number[][] = []
+    for (let index = 0; index < 600; index += 1) {
+      const angle = (2 * Math.PI * index) / 600
+      ring.push([
+        Number((37.6 + Math.cos(angle) * 0.1).toFixed(8)),
+        Number((55.7 + Math.sin(angle) * 0.1).toFixed(8)),
+      ])
+    }
+    ring.push([...ring[0]])
+    ring[10] = [...(ring[300] ?? ring[10])]
+    const blockedFile = {
+      name: 'broken.geojson',
+      arrayBuffer: async () =>
+        new TextEncoder().encode(
+          JSON.stringify({
+            type: 'FeatureCollection',
+            features: [
+              {
+                type: 'Feature',
+                geometry: { type: 'Polygon', coordinates: [ring] },
+                properties: { name: 'Битый контур' },
+              },
+            ],
+          }),
+        ).buffer,
+    } as unknown as File
+    const uploadProcessedFiles = vi.fn().mockResolvedValue({ ok: true, logs: [] })
+    const mockDeps: UploadPipelineDependencies = {
+      ensureAuth: vi.fn().mockResolvedValue({ ok: true }),
+      uploadProcessedFiles,
+      invalidateCache: vi.fn(),
+      triggerReload: vi.fn().mockResolvedValue(undefined),
+      getReloadPreference: vi.fn().mockResolvedValue(false),
+      t: mockTranslate,
+    }
+
+    const result = await executeUploadPipeline({
+      files: [blockedFile],
+      rawDate: '20-10-2026',
+      deps: mockDeps,
+    })
+
+    expect(result.ok).toBe(false)
+    expect(uploadProcessedFiles).not.toHaveBeenCalled()
+    expect(result.status.fileResults?.[0]?.message).toBe(
+      'broken.geojson: upload.geometryBlockedAll',
+    )
+  })
 })

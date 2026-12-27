@@ -8,7 +8,7 @@ import { processReloadEditor } from '@/lib/background/relay_sender'
 import { openSettingsPopupOnTab } from '@/lib/background/settings_popup_injector'
 import { runBackgroundTask } from '@/lib/background/tasks'
 import { processGeoJsonData } from '@/lib/converters/geojson'
-import { getBackgroundLocale } from '@/lib/i18n'
+import { createTranslator, getBackgroundLocale } from '@/lib/i18n'
 import {
   isTrustedNmapsContentSender,
   isTrustedNspdSender,
@@ -18,6 +18,7 @@ import {
 import { hasNspdHostAccess } from '@/lib/nspd/content_scripts'
 import { resolveReloadAfterUploadPreference } from '@/lib/reload_after_upload'
 import { uploadProcessedFilesToYandexDisk } from '@/lib/upload/yandex_upload'
+import { hasUploadableObjects, prepareUploadResult } from '@/lib/upload_geometry'
 import { resolveDiskAccess } from './disk_access'
 
 export const UPLOAD_NSPD_GEOJSON_ACTION = 'UPLOAD_NSPD_GEOJSON'
@@ -41,11 +42,19 @@ export const processUploadNspdGeoJson = async (
     }
 
     const name = typeof message.name === 'string' && message.name ? message.name : 'nspd_object'
-    const result = processGeoJsonData({ data: geojson, fileDesc: name })
+    const locale = getBackgroundLocale(message)
+    const result = prepareUploadResult(processGeoJsonData({ data: geojson, fileDesc: name }))
+    if (!hasUploadableObjects(result)) {
+      sendResponse({
+        ok: false,
+        error: createTranslator(locale)('upload.geometryBlockedAll'),
+      })
+      return
+    }
 
     const uploadResult = await uploadProcessedFilesToYandexDisk({
       files: [{ name, result }],
-      locale: getBackgroundLocale(message),
+      locale,
     })
 
     if (!uploadResult.ok) {

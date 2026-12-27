@@ -2,12 +2,12 @@ import { X } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { UploadFileCrs } from '@/components/UploadFileCrs'
 import { UploadFilePreview } from '@/components/UploadFilePreview'
+import { UploadGeometryReport } from '@/components/UploadGeometryReport'
 import { useTranslate } from '@/hooks/useLocale'
 import type { SelectedFileEntry } from '@/hooks/usePolygonSelection'
 import type { FilePreviewState } from '@/hooks/useUploadPreview'
 import { AUTO_CRS, type CrsSelection, isCrsSelectableFile } from '@/lib/crs'
 import { formatFileSize } from '@/lib/file_size'
-import { MAX_POINTS_LIMIT } from '@/lib/point_counter/core'
 import type { UploadStatus } from '@/lib/upload_logs'
 
 type UploadSelectedFilesProps = {
@@ -95,27 +95,8 @@ export const UploadSelectedFiles = ({
                   {fileError}
                 </span>
               ) : null}
-              {!entry.error &&
-              preview?.status === 'ready' &&
-              preview.summary.overLimitObjects.length > 0 ? (
-                <div className="upload-preview-warning">
-                  <p className="upload-preview-warning-title">
-                    {t('upload.previewOverLimitFile', {
-                      limit: MAX_POINTS_LIMIT,
-                      count: preview.summary.overLimitObjects.length,
-                    })}
-                  </p>
-                  <ul className="upload-preview-warning-list">
-                    {preview.summary.overLimitObjects.map((object) => (
-                      <li key={object.id}>
-                        {t('upload.previewOverLimitItem', {
-                          name: object.label,
-                          vertices: object.vertexCount,
-                        })}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              {!entry.error && preview?.status === 'ready' ? (
+                <UploadGeometryReport fileName={entry.file.name} summary={preview.summary} />
               ) : null}
             </div>
             <button

@@ -1,3 +1,5 @@
+import type { GeometryIssue, GeometryValidationReport } from './geometry_validation'
+
 export type NmapPoint = {
   coords: [number, number]
   desc: string
@@ -23,6 +25,10 @@ export type ProcessResult = NmapIndex & {
     label: string
     warning?: 'MISSING_PRJ' | 'UNRECOGNIZED_PRJ' | 'AMBIGUOUS_PRJ'
   }
+  /** Замечания, собранные при извлечении путей (до проверки и разбиения). */
+  geometryIssues?: Record<string, GeometryIssue[]>
+  /** Отчёт проверки геометрии и разбиения объектов >500 вершин. */
+  validation?: GeometryValidationReport
 }
 
 export const createNmapOutputTemplate = (): NmapIndex => ({

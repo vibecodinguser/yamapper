@@ -7,6 +7,7 @@ import {
   resolveReloadAfterUploadPreference,
   triggerEditorReloadIfNeeded,
 } from '@/lib/reload_after_upload'
+import { hasUploadableObjects } from '@/lib/upload_geometry'
 import type { UploadBatchSummary } from '@/lib/upload_history'
 import { loadPreviewConversion } from '@/lib/upload_preview_cache'
 import { buildExpiredSessionLogs, hasUploadAuthError } from './auth_flow'
@@ -215,6 +216,14 @@ export const executeUploadPipeline = async ({
     }
 
     logs.push(createUploadLog('success', `✓ ${t('upload.converted', { file: file.name })}`))
+    if (!hasUploadableObjects(convertResult.value)) {
+      const blockedCount = convertResult.value.validation?.blockedObjectCount ?? 0
+      const reason = blockedCount > 0 ? t('upload.geometryBlockedAll') : t('upload.noDataToUpload')
+      const message = `${file.name}: ${reason}`
+      logs.push(createUploadLog('error', `✗ ${message}`))
+      fileResults[index].message = message
+      continue
+    }
     processedFiles.push({
       name: file.name,
       result: convertResult.value,

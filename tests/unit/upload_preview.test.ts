@@ -76,6 +76,44 @@ describe('summarizeProcessResult', () => {
     ])
   })
 
+  it('берёт объекты сверх лимита из отчёта валидации, даже если они уже разбиты', () => {
+    const result: ProcessResult = {
+      paths: {
+        part1: Array.from({ length: 500 }, () => [37, 55]),
+        part2: Array.from({ length: 2 }, () => [37, 55]),
+      },
+      points: {},
+      metadata: [],
+      validation: {
+        objects: [
+          {
+            id: 'line',
+            label: 'Длинная линия',
+            vertexCount: 501,
+            maxPartVertexCount: 500,
+            closed: false,
+            issues: [{ code: 'OVER_LIMIT', count: 1 }],
+            split: { partCount: 2, partVertexCounts: [500, 2] },
+          },
+        ],
+        issueObjectCount: 1,
+        splitObjectCount: 1,
+        blockedObjectCount: 0,
+        overLimitObjectCount: 1,
+        vertexCountBefore: 501,
+        vertexCountAfter: 502,
+      },
+    }
+
+    const summary = summarizeProcessResult(result)
+
+    expect(summary.objectCount).toBe(2)
+    expect(summary.overLimitObjects).toEqual([
+      { id: 'line', label: 'Длинная линия', vertexCount: 501 },
+    ])
+    expect(summary.validation).toBe(result.validation)
+  })
+
   it('возвращает пустую сводку для пустого результата', () => {
     expect(summarizeProcessResult(emptyResult())).toEqual({
       objectCount: 0,

@@ -3,6 +3,7 @@ import type { CrsSelection } from '@/lib/crs'
 import { ERR_SHAPEFILE, ProcessingError } from '@/lib/errors'
 import { getFileExtension } from '@/lib/formats'
 import type { ProcessResult } from '@/lib/nmap_index'
+import { prepareUploadResult } from '@/lib/upload_geometry'
 import {
   type ConverterInput,
   processGeoJsonFile,
@@ -50,5 +51,5 @@ export const processFile = async ({
     throw new ProcessingError(ERR_SHAPEFILE, `Неподдерживаемый тип файла: .${extension}`)
   }
 
-  return processor({ buffer: normalizedBuffer, fileDesc, crs })
+  return prepareUploadResult(await processor({ buffer: normalizedBuffer, fileDesc, crs }))
 }

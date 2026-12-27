@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import { collectIgnoredAttributeKeys, extractFeatureName } from '@/lib/geo_converters/feature_names'
-import { addFeatureToOutput, extractPaths } from '@/lib/geometry'
+import { addFeatureToOutput, extractPathsWithMeta } from '@/lib/geometry'
 import type { ProcessResult } from '@/lib/nmap_index'
 import { createNmapOutputTemplate } from '@/lib/nmap_index'
 
@@ -20,8 +20,8 @@ const processGeometry = ({
   ignoredAttributeKeys: string[]
 }): void => {
   if (geom) {
-    const paths = extractPaths(geom)
-    if (paths.length > 0) {
+    const entries = extractPathsWithMeta(geom)
+    if (entries.length > 0) {
       if (featureName !== undefined) {
         if (!metadata.includes(featureName)) {
           metadata.push(featureName)
@@ -38,7 +38,8 @@ const processGeometry = ({
       addFeatureToOutput({
         output,
         geom,
-        featurePaths: paths,
+        featurePaths: entries.map((entry) => entry.coords),
+        pathIssues: entries.map((entry) => entry.issues),
         description: descriptionForFeature,
       })
     }
