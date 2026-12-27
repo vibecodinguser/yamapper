@@ -145,9 +145,9 @@ to{opacity:1;}
 .yamapper-goto-layer .yamapper-goto-layer__item[aria-checked='true'] .yamapper-goto-layer__preview{filter:none;opacity:1;}
 .yamapper-goto-layer__preview > svg{display:block;width:20px;height:20px;}
 .yamapper-goto-layer__label{min-width:0;max-width:250px;overflow:hidden;font-size:13px;line-height:32px;text-overflow:ellipsis;white-space:nowrap;}
-.yamapper-polygon-popup.yamapper-popup,.yamapper-notebook-export-popup.yamapper-popup{z-index:11000;display:block;box-sizing:border-box;width:min(500px,calc(100vw - 24px));overflow:hidden;border-radius:var(--nmap-radius-sm);background:var(--yamapper-popup-bg,#fff);box-shadow:0 0 0 1px rgba(0,0,0,0.1),0 10px 20px -5px rgba(0,0,0,0.4);}
-.yamapper-polygon-popup__content,.yamapper-notebook-export-popup__content{width:100%;height:100%;max-height:inherit;overflow:hidden;}
-.yamapper-polygon-popup__iframe,.yamapper-notebook-export-popup__iframe{display:block;width:100%;height:100%;border:0;}
+.yamapper-polygon-popup.yamapper-popup,.yamapper-notebook-export-popup.yamapper-popup,.yamapper-layers-popup.yamapper-popup{z-index:11000;display:block;box-sizing:border-box;width:min(500px,calc(100vw - 24px));overflow:hidden;border-radius:var(--nmap-radius-sm);background:var(--yamapper-popup-bg,#fff);box-shadow:0 0 0 1px rgba(0,0,0,0.1),0 10px 20px -5px rgba(0,0,0,0.4);}
+.yamapper-polygon-popup__content,.yamapper-notebook-export-popup__content,.yamapper-layers-popup__content{width:100%;height:100%;max-height:inherit;overflow:hidden;}
+.yamapper-polygon-popup__iframe,.yamapper-notebook-export-popup__iframe,.yamapper-layers-popup__iframe{display:block;width:100%;height:100%;border:0;}
 .yamapper-split-btn--active .yamapper-goto-icon{opacity:1;color:#4d8eff;}
 html.yamapper-split-active,html.yamapper-split-active body{width:50vw !important;max-width:50vw !important;overflow:hidden !important;}
 html.yamapper-split-active .nk-app-view,html.yamapper-split-active .nk-layout-view,html.yamapper-split-active .nk-map-editor-view,html.yamapper-split-active .nk-map-view,html.yamapper-split-active .nk-map,html.yamapper-split-active [class*="ymaps-2"][class*="-map"],html.yamapper-split-active .ymaps-2-1-map{width:50vw !important;max-width:50vw !important;}
