@@ -8,7 +8,13 @@ import {
 } from '@/lib/layers/protocol'
 import { LayersMapController } from '@/lib/layers/render/controller'
 import { ensureLayersOverlayStyles, removeLayersOverlayStyles } from '@/lib/layers/ui'
-import { findActiveMap } from '@/lib/nmaps/map_discovery'
+import {
+  findActiveMap,
+  getSharedActiveMap,
+  hookYmapsModuleMap,
+  setSharedActiveMap,
+  type YmapsMapLike,
+} from '@/lib/nmaps/map_discovery'
 
 const MAP_POLL_INTERVAL_MS = 500
 
@@ -26,14 +32,28 @@ export default defineContentScript({
 
   main() {
     ensureLayersOverlayStyles()
-    const controller = new LayersMapController(findActiveMap, (layerId, status) => {
+    const getActiveMap = (): YmapsMapLike | null => getSharedActiveMap() ?? findActiveMap()
+    const controller = new LayersMapController(getActiveMap, (layerId, status) => {
       postLayersTileStatus({ layerId, status })
     })
 
     let cleanupDone = false
-    const pollTimer = setInterval(() => {
+    let ymapsHooked = false
+    const syncMap = (): void => {
+      const found = findActiveMap()
+      if (found && !getSharedActiveMap()) {
+        setSharedActiveMap(found)
+      }
+      if (!ymapsHooked) {
+        const candidate = (globalThis as unknown as Record<string, unknown>).ymaps
+        ymapsHooked = hookYmapsModuleMap(candidate, (map) => {
+          setSharedActiveMap(map)
+        })
+      }
       controller.syncMap()
-    }, MAP_POLL_INTERVAL_MS)
+    }
+    syncMap()
+    const pollTimer = setInterval(syncMap, MAP_POLL_INTERVAL_MS)
 
     function onMessage(event: MessageEvent): void {
       if (event.source !== window || !isNmapsOrigin(event.origin)) return

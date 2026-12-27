@@ -33,11 +33,17 @@ export type YmapsMapWithContainer = {
 }
 
 const HOOKED_MAP_PROTO_KEY = '__nmaps_proto_hooked__'
+const MAP_LISTENERS_KEY = '__nmaps_map_listeners__'
+const SHARED_ACTIVE_MAP_KEY = '__nmapActiveMapInstance__'
 
-export const hookYmapsModuleMap = (
-  ymaps: unknown,
-  onInstance: (map: YmapsMapLike) => void,
-): boolean => {
+type MapInstanceListener = (map: YmapsMapLike) => void
+
+/**
+ * Прототип карты общий для всех MAIN-скриптов страницы, поэтому слушателей
+ * может быть несколько. Первый вызов навешивает перехват, остальные просто
+ * добавляются в общий список.
+ */
+export const hookYmapsModuleMap = (ymaps: unknown, onInstance: MapInstanceListener): boolean => {
   if (!isNonNullObject(ymaps)) return false
   const candidate = ymaps as YmapsGlobal
   const modules = candidate.modules
@@ -47,12 +53,22 @@ export const hookYmapsModuleMap = (
     modules.require(['Map'], (MapConstructor: unknown) => {
       if (!MapConstructor || typeof MapConstructor !== 'function') return
       const proto = (MapConstructor as { prototype?: Record<string, unknown> }).prototype
-      if (!proto || proto[HOOKED_MAP_PROTO_KEY]) return
+      if (!proto) return
+
+      const existing = proto[MAP_LISTENERS_KEY] as Set<MapInstanceListener> | undefined
+      if (proto[HOOKED_MAP_PROTO_KEY] && existing) {
+        existing.add(onInstance)
+        return
+      }
+
+      const listeners = new Set<MapInstanceListener>([onInstance])
       proto[HOOKED_MAP_PROTO_KEY] = true
+      proto[MAP_LISTENERS_KEY] = listeners
 
       const handleInstance = (instance: unknown): void => {
-        if (isYmapsMapLike(instance)) {
-          onInstance(instance)
+        if (!isYmapsMapLike(instance)) return
+        for (const listener of listeners) {
+          listener(instance)
         }
       }
 
@@ -72,6 +88,29 @@ export const hookYmapsModuleMap = (
     return true
   } catch {
     return false
+  }
+}
+
+/**
+ * Активный экземпляр карты, найденный любым MAIN-скриптом расширения.
+ *
+ * Народная карта создаёт карту внутри своих модулей, и перехват конструктора
+ * в одном скрипте не виден остальным. Общий слот на `globalThis` избавляет
+ * каждый MAIN-скрипт от собственного перехвата.
+ */
+export const getSharedActiveMap = (): YmapsMapLike | null => {
+  if (typeof globalThis === 'undefined') return null
+  const candidate = (globalThis as unknown as Record<string, unknown>)[SHARED_ACTIVE_MAP_KEY]
+  return isYmapsMapLike(candidate) ? candidate : null
+}
+
+export const setSharedActiveMap = (map: YmapsMapLike | null): void => {
+  if (typeof globalThis === 'undefined') return
+  const record = globalThis as unknown as Record<string, unknown>
+  if (map) {
+    record[SHARED_ACTIVE_MAP_KEY] = map
+  } else {
+    delete record[SHARED_ACTIVE_MAP_KEY]
   }
 }
 

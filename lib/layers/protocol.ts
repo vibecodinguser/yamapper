@@ -19,6 +19,10 @@ export const LAYERS_TILE_STATUS_MESSAGE = 'nmap:layers-tile-status' as const
 
 /** Действие фонового скрипта: отдать геометрию локального слоя. */
 export const GET_LAYER_GEOMETRY_ACTION = 'layersGetGeometry' as const
+/** Действия фонового скрипта: сохранить, удалить и перечислить геометрию. */
+export const SAVE_LAYER_GEOMETRY_ACTION = 'layersSaveGeometry' as const
+export const DELETE_LAYER_GEOMETRY_ACTION = 'layersDeleteGeometry' as const
+export const LIST_LAYER_GEOMETRY_ACTION = 'layersListGeometry' as const
 /** Сообщение попапу о состоянии загрузки тайлов (через iframe). */
 export const LAYERS_TILE_STATUS_ACTION = 'layersTileStatus' as const
 /** Запрос попапа: пришли текущие статусы тайлов. */

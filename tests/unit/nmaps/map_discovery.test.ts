@@ -2,10 +2,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   findMapInElement,
+  getSharedActiveMap,
   hasYmapsEventsAdd,
   hookYmapsModuleMap,
   isNonNullObject,
   isYmapsMapLike,
+  setSharedActiveMap,
 } from '@/lib/nmaps/map_discovery'
 
 describe('nmaps/map_discovery', () => {
@@ -90,5 +92,56 @@ describe('nmaps/map_discovery', () => {
     mapInstance.getZoom()
 
     expect(capturedMap).toBe(mapInstance)
+  })
+
+  it('hookYmapsModuleMap уведомляет всех подписчиков общего прототипа карты', () => {
+    const first: unknown[] = []
+    const second: unknown[] = []
+
+    class FakeMap {
+      events = { add: () => {}, remove: () => {} }
+      getCenter() {
+        return [55.75, 37.61]
+      }
+      getZoom() {
+        return 16
+      }
+    }
+
+    const fakeYmaps = {
+      modules: {
+        require: (modules: string[], callback: (MapConstructor: unknown) => void) => {
+          if (modules.includes('Map')) {
+            callback(FakeMap)
+          }
+        },
+      },
+    }
+
+    hookYmapsModuleMap(fakeYmaps, (map) => first.push(map))
+    hookYmapsModuleMap(fakeYmaps, (map) => second.push(map))
+
+    const mapInstance = new FakeMap()
+    mapInstance.getZoom()
+
+    expect(first).toEqual([mapInstance])
+    expect(second).toEqual([mapInstance])
+  })
+
+  it('общий активный экземпляр карты читается и сбрасывается', () => {
+    const fakeMap = {
+      getCenter: () => [55.75, 37.61],
+      getZoom: () => 15,
+      events: {
+        add: () => {},
+        remove: () => {},
+      },
+    }
+
+    expect(getSharedActiveMap()).toBeNull()
+    setSharedActiveMap(fakeMap)
+    expect(getSharedActiveMap()).toBe(fakeMap)
+    setSharedActiveMap(null)
+    expect(getSharedActiveMap()).toBeNull()
   })
 })

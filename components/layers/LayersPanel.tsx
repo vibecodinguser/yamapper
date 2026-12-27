@@ -5,11 +5,10 @@ import { isAllowedFile } from '@/lib/formats'
 import { convertFileToLayerGeometry } from '@/lib/layers/convert'
 import { convertErrorKey } from '@/lib/layers/errors'
 import {
-  deleteLayerGeometry,
-  getStoredLocalLayerIds,
-  getTotalLayerGeometryBytes,
-  saveLayerGeometry,
-} from '@/lib/layers/geometry_store'
+  deleteLayerGeometryThroughBackground,
+  listLayerGeometryInfoThroughBackground,
+  saveLayerGeometryThroughBackground,
+} from '@/lib/layers/geometry_bridge'
 import {
   addLayerToState,
   addPresetToState,
@@ -123,10 +122,10 @@ export const LayersPanel = () => {
   ): Promise<void> {
     const referenced = collectReferencedLocalLayerIds(nextState)
     try {
-      const storedIds = await getStoredLocalLayerIds()
-      for (const layerId of storedIds) {
-        if (!referenced.has(layerId)) {
-          await deleteLayerGeometry(layerId)
+      const storedIds = await listLayerGeometryInfoThroughBackground()
+      for (const entry of storedIds) {
+        if (!referenced.has(entry.id)) {
+          await deleteLayerGeometryThroughBackground(entry.id)
         }
       }
     } catch (error: unknown) {
@@ -156,21 +155,22 @@ export const LayersPanel = () => {
           )
           return
         }
-        const totalBytes = await getTotalLayerGeometryBytes()
+        const geometryInfo = await listLayerGeometryInfoThroughBackground()
+        const totalBytes = geometryInfo.reduce((sum, entry) => sum + entry.byteSize, 0)
         if (totalBytes + result.byteSize > LAYERS_TOTAL_MAX_BYTES) {
           setLocalError(`${t('layers.errorStorageLimit')} (${formatFileSize(result.byteSize)})`)
           return
         }
         const layerId = createLayerId('local')
         try {
-          await saveLayerGeometry(layerId, result.geometry)
+          await saveLayerGeometryThroughBackground(layerId, result.geometry)
         } catch (error: unknown) {
           console.warn('[yamapper] save layer geometry failed:', error)
           if (!controller.signal.aborted) setLocalError(t('layers.errorSaveGeometry'))
           return
         }
         if (controller.signal.aborted) {
-          await deleteLayerGeometry(layerId)
+          await deleteLayerGeometryThroughBackground(layerId)
           return
         }
         const layer = createLocalLayer({
@@ -242,7 +242,8 @@ export const LayersPanel = () => {
   const handleApplyPreset = useCallback(
     async function handleApplyPreset(presetId: string): Promise<void> {
       try {
-        const availableLocalIds = await getStoredLocalLayerIds()
+        const geometryInfo = await listLayerGeometryInfoThroughBackground()
+        const availableLocalIds = new Set(geometryInfo.map((entry) => entry.id))
         const result = applyPresetToState(stateRef.current, presetId, availableLocalIds)
         if (result.state === stateRef.current) return
         const next = commit(() => result.state)

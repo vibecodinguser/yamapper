@@ -7,6 +7,7 @@ import {
   PointPickerOverlay,
   requestFullMapRepaint,
   requestMapRepaint,
+  setSharedActiveMap,
   subscribeToMapEvents,
   type YmapsMapLike,
 } from '@/lib/nmaps'
@@ -35,6 +36,7 @@ import type { PolygonSnapTarget } from '@/lib/tracing/types'
 let globalActiveMapInstance: YmapsMapLike | null = null
 
 const handleMapInstanceFound = (instance: YmapsMapLike): void => {
+  setSharedActiveMap(instance)
   if (globalActiveMapInstance !== instance) {
     globalActiveMapInstance = instance
     subscribeToMapEvents(instance)

@@ -10,6 +10,7 @@ import {
   handleCancelUploadJob,
   handleCenterMap,
   handleCloseCurrentTab,
+  handleDeleteLayerGeometry,
   handleDownloadNotebookIndex,
   handleEnqueueUploadJob,
   handleEnsureAuth,
@@ -21,6 +22,7 @@ import {
   handleGetUploadQueueState,
   handleGetYandexPermissions,
   handleGoToRefresh,
+  handleListLayerGeometry,
   handleListOccupiedDates,
   handleLogin,
   handleLogout,
@@ -42,6 +44,7 @@ import {
   handleOpenNspdTarget,
   handlePointPicked,
   handleReloadEditor,
+  handleSaveLayerGeometry,
   handleSetTrackerBadge,
   handleSetTrackerDate,
   handleStartPointPicking,
@@ -61,7 +64,12 @@ import {
 } from '@/lib/background'
 import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
 import { removeLegacyLocaleSetting } from '@/lib/i18n'
-import { GET_LAYER_GEOMETRY_ACTION } from '@/lib/layers/protocol'
+import {
+  DELETE_LAYER_GEOMETRY_ACTION,
+  GET_LAYER_GEOMETRY_ACTION,
+  LIST_LAYER_GEOMETRY_ACTION,
+  SAVE_LAYER_GEOMETRY_ACTION,
+} from '@/lib/layers/protocol'
 import type { RuntimeMessageSender } from '@/lib/message_auth'
 import { NOTEBOOK_EXPORT_ACTION } from '@/lib/notebook_export/protocol'
 import {
@@ -136,6 +144,9 @@ const messageHandlers: Record<string, MessageHandler> = {
   [ACKNOWLEDGE_UPLOAD_JOB_ACTION]: handleAcknowledgeUploadJob,
   [NOTEBOOK_EXPORT_ACTION]: handleDownloadNotebookIndex,
   [GET_LAYER_GEOMETRY_ACTION]: handleGetLayerGeometry,
+  [SAVE_LAYER_GEOMETRY_ACTION]: handleSaveLayerGeometry,
+  [DELETE_LAYER_GEOMETRY_ACTION]: handleDeleteLayerGeometry,
+  [LIST_LAYER_GEOMETRY_ACTION]: handleListLayerGeometry,
   [GET_LAST_UPLOAD_BATCH_ACTION]: handleGetLastUploadBatch,
   [UNDO_LAST_UPLOAD_ACTION]: handleUndoLastUpload,
   [TRACKER_SET_BADGE_ACTION]: handleSetTrackerBadge,
