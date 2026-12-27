@@ -3,13 +3,14 @@
  * `storage.local` в снимок для MAIN-мира и пересылает статусы тайлов попапу.
  */
 
-import { createEmptyLayersState, type LayerGeometry, type LayersState } from './model'
+import { createEmptyLayersState, type Layer, type LayerGeometry, type LayersState } from './model'
 import {
   type LayersRenderSnapshot,
   type LayersTileStatus,
   postLayersTileStatusToFrame,
 } from './protocol'
 import { buildLayersSnapshot } from './snapshot'
+import { isTileUrlAllowedByLayers } from './tile_url'
 
 export type LayersContentControllerOptions = {
   getState: () => Promise<LayersState>
@@ -25,9 +26,15 @@ export class LayersContentController {
   private revision = 0
   private refreshToken = 0
   private disposed = false
+  private layers: readonly Layer[] = []
   private currentSnapshot: LayersRenderSnapshot = { revision: 0, layers: [] }
 
   constructor(private readonly options: LayersContentControllerOptions) {}
+
+  /** Разрешён ли запрос тайла текущими слоями (защита от чужих URL из MAIN-мира). */
+  public isTileUrlAllowed(url: string): boolean {
+    return isTileUrlAllowedByLayers(url, this.layers)
+  }
 
   /** Перечитывает состояние и публикует свежий снимок в MAIN-мир. */
   public async refresh(): Promise<void> {
@@ -70,6 +77,7 @@ export class LayersContentController {
       }
     }
 
+    this.layers = state.layers
     this.revision += 1
     this.currentSnapshot = buildLayersSnapshot(state, this.geometryCache, this.revision)
     this.options.postSnapshot(this.currentSnapshot)
@@ -102,6 +110,7 @@ export class LayersContentController {
 
   public dispose(): void {
     this.disposed = true
+    this.layers = []
     this.geometryCache.clear()
     this.statuses.clear()
   }

@@ -113,6 +113,16 @@ describe('LayersContentController', () => {
     })
   })
 
+  it('проверяет URL тайла по текущим слоям', async () => {
+    const stateRef = { current: { layers: [tileLayer], presets: [] } as LayersState }
+    const { controller } = createController(stateRef)
+
+    expect(controller.isTileUrlAllowed('https://tiles.example.com/1/0/0.png')).toBe(false)
+    await controller.refresh()
+    expect(controller.isTileUrlAllowed('https://tiles.example.com/1/0/0.png')).toBe(true)
+    expect(controller.isTileUrlAllowed('https://evil.example.com/1/0/0.png')).toBe(false)
+  })
+
   it('не публикует снимок после dispose', async () => {
     const stateRef = { current: { layers: [tileLayer], presets: [] } as LayersState }
     const { controller, postSnapshot } = createController(stateRef)

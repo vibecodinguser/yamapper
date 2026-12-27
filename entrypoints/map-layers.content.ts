@@ -17,6 +17,7 @@ import {
   postLayersTileData,
 } from '@/lib/layers/protocol'
 import { getStoredLayersState } from '@/lib/layers/storage'
+import { fetchTileAsDataUrl } from '@/lib/layers/tile_fetch'
 
 const isGeometry = (value: unknown): value is LayerGeometry => {
   if (!value || typeof value !== 'object') return false
@@ -70,6 +71,25 @@ export default defineContentScript({
     browser.storage.onChanged.addListener(handleStorageChange)
 
     const fetchTile = async (request: { requestId: string; url: string }): Promise<void> => {
+      if (!controller.isTileUrlAllowed(request.url)) {
+        postLayersTileData({ requestId: request.requestId, ok: false })
+        return
+      }
+      try {
+        // Запрос из изолированного мира уходит с Referer страницы редактора:
+        // это нужно серверам вроде tile.openstreetmap.org, которые отклоняют
+        // запросы без Referer.
+        const dataUrl = await fetchTileAsDataUrl(request.url)
+        postLayersTileData({
+          requestId: request.requestId,
+          ok: true,
+          dataUrl,
+        })
+        return
+      } catch {
+        // Запасной путь через background — для серверов без CORS, когда
+        // пользователь выдал доступ к хосту тайлов.
+      }
       try {
         const response = (await browser.runtime.sendMessage({
           action: FETCH_LAYER_TILE_ACTION,
