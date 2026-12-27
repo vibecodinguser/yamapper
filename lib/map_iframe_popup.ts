@@ -10,6 +10,7 @@ const VIEWPORT_MARGIN = 12
 const BUTTON_GAP = 10
 const MIN_USABLE_HEIGHT = 160
 const DEFAULT_POPUP_HEIGHT = 580
+const DEFAULT_POPUP_WIDTH = 500
 
 type MapIframePopupOptions = {
   popupId: string
@@ -83,7 +84,8 @@ export const createMapIframePopup = (options: MapIframePopupOptions): MapIframeP
     const openBelow = spaceBelow >= spaceAbove || spaceAbove < MIN_USABLE_HEIGHT
     const availableHeight = openBelow ? spaceBelow : spaceAbove
     const measuredWidth = popup.getBoundingClientRect().width
-    const popupWidth = measuredWidth || Math.min(425, document.documentElement.clientWidth - 24)
+    const popupWidth =
+      measuredWidth || Math.min(DEFAULT_POPUP_WIDTH, document.documentElement.clientWidth - 24)
     const maxLeft = Math.max(document.documentElement.clientWidth - popupWidth - VIEWPORT_MARGIN, 0)
 
     const baseHeight = Math.min(DEFAULT_POPUP_HEIGHT, availableHeight)

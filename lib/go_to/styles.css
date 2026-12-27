@@ -378,7 +378,7 @@
   z-index: 11000;
   display: block;
   box-sizing: border-box;
-  width: min(425px, calc(100vw - 24px));
+  width: min(500px, calc(100vw - 24px));
   overflow: hidden;
   border-radius: var(--nmap-radius-sm);
   background: var(--yamapper-popup-bg, #fff);
