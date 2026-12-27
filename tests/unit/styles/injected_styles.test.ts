@@ -57,9 +57,7 @@ const SHEETS = {
 const IMPORTANT_BUDGET: Record<keyof typeof SHEETS, number> = {
   tokens: 0,
   'object-tracker': 0,
-  // +1: flex-wrap обёртки ряда фильтров, чтобы панель расширенных фильтров
-  // переносилась на вторую строку поверх стилей хоста.
-  'feeds-select': 191,
+  'feeds-select': 190,
   'feeds-popup': 147,
   'feeds-card-hidden': 1,
   'go-to': 15,

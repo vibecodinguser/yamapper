@@ -1,18 +1,8 @@
-import { createTranslator, type TranslateFn } from '@/lib/i18n'
-import { readCurrentUserIdentity } from './card_metadata'
-import {
-  createDefaultFeedExtraFilters,
-  type FeedExtraFilters,
-  type FeedFilterState,
-  normalizeFeedFilterState,
-} from './core'
-import { createExtraFiltersController, type ExtraFiltersController } from './extra_filter_controls'
 import { analyzeFeedMutations, isFeedContainerReadyForFilter } from './feed_mutation_scanner'
 import {
   type ActionFilterDropdownController,
   applyCombinedFeedFilterToDom,
   attachActionFilterDropdownToDom,
-  attachExtraFiltersToDom,
   attachFilterDropdownToDom,
   createActionFilterDropdownElement,
   createFeedDailyLoader,
@@ -26,36 +16,22 @@ import {
   type FeedDailyLoaderController,
   type FeedStatusId,
   type FilterDropdownController,
-  findActionFilterContainer,
   findFeedContainer,
   findTargetSelect,
   isEditsModeSelected,
   isElementVisible,
 } from './index'
-import type { FeedFilterPreset } from './presets'
-
-export interface FeedFilterDomAdapterOptions {
-  getTranslator?: () => TranslateFn
-}
 
 export class FeedFilterDomAdapter {
   private currentFilter: FeedStatusId = 'all'
   private currentActionFilter: FeedActionId = 'all'
-  private currentExtraFilters: FeedExtraFilters = createDefaultFeedExtraFilters()
   private currentObserver: MutationObserver | null = null
   private activeFeedContainer: HTMLElement | null = null
   private currentDropdownController: FilterDropdownController | null = null
   private currentActionDropdownController: ActionFilterDropdownController | null = null
-  private currentExtraFiltersController: ExtraFiltersController | null = null
   private currentDailyLoader: FeedDailyLoaderController | null = null
-  private readonly getTranslator: () => TranslateFn
   /** Идёт подгрузка периода: фильтр сносить нельзя, она оборвётся. */
   private isFeedLoading = false
-
-  constructor(options?: FeedFilterDomAdapterOptions) {
-    const fallback = createTranslator('ru')
-    this.getTranslator = options?.getTranslator ?? (() => fallback)
-  }
 
   public getActiveContainer(): HTMLElement | null {
     return this.activeFeedContainer
@@ -101,48 +77,15 @@ export class FeedFilterDomAdapter {
     this.removeFilterDropdown()
   }
 
-  private getCurrentFilterState(): FeedFilterState {
-    return {
-      status: this.currentFilter,
-      action: this.currentActionFilter,
-      ...this.currentExtraFilters,
-    }
-  }
-
-  private isAnyFilterActive(): boolean {
-    const state = this.getCurrentFilterState()
-    return (
-      state.status !== 'all' ||
-      state.action !== 'all' ||
-      state.author !== 'all' ||
-      state.category !== 'all' ||
-      state.query.trim() !== '' ||
-      state.onlyNotMine
-    )
-  }
-
   /** Применяет текущие фильтры к DOM. */
   private applyFilters(container: HTMLElement): void {
-    const { statusStats, actionStats, authorOptions, categoryOptions, visibleCount, totalCount } =
-      applyCombinedFeedFilterToDom({
-        container,
-        statusFilter: this.currentFilter,
-        actionFilter: this.currentActionFilter,
-        extraFilters: this.currentExtraFilters,
-        currentUser: readCurrentUserIdentity(document),
-      })
+    const { statusStats, actionStats } = applyCombinedFeedFilterToDom({
+      container,
+      statusFilter: this.currentFilter,
+      actionFilter: this.currentActionFilter,
+    })
     this.currentDropdownController?.updateCounters(statusStats)
     this.currentActionDropdownController?.updateCounters(actionStats)
-    this.currentExtraFiltersController?.updateFacets({
-      authors: authorOptions,
-      categories: categoryOptions,
-    })
-    this.currentExtraFiltersController?.setState(this.getCurrentFilterState())
-    this.currentExtraFiltersController?.setActiveState({
-      active: this.isAnyFilterActive(),
-      visible: visibleCount,
-      total: totalCount,
-    })
   }
 
   private refreshFilters(): void {
@@ -154,34 +97,6 @@ export class FeedFilterDomAdapter {
   private resetFilterState(): void {
     this.currentFilter = 'all'
     this.currentActionFilter = 'all'
-    this.currentExtraFilters = createDefaultFeedExtraFilters()
-  }
-
-  private resetAllFilters(): void {
-    this.resetFilterState()
-    this.currentDropdownController?.setActiveFilter('all')
-    this.currentActionDropdownController?.setActiveFilter('all')
-    this.currentExtraFiltersController?.setState(this.getCurrentFilterState())
-    this.refreshFilters()
-  }
-
-  private applyPreset(preset: FeedFilterPreset): void {
-    const state = normalizeFeedFilterState(preset)
-    this.currentFilter = state.status
-    this.currentActionFilter = state.action
-    this.currentExtraFilters = {
-      author: state.author,
-      category: state.category,
-      query: state.query,
-      onlyNotMine: state.onlyNotMine,
-    }
-    this.currentDropdownController?.setActiveFilter(state.status)
-    this.currentActionDropdownController?.setActiveFilter(state.action)
-    this.currentExtraFiltersController?.setState(this.getCurrentFilterState(), {
-      authorLabel: preset.authorLabel,
-      categoryLabel: preset.categoryLabel,
-    })
-    this.refreshFilters()
   }
 
   /**
@@ -224,18 +139,6 @@ export class FeedFilterDomAdapter {
       this.currentActionDropdownController.teardown()
       this.currentActionDropdownController = null
     }
-
-    if (this.currentExtraFiltersController) {
-      this.currentExtraFiltersController.teardown()
-      this.currentExtraFiltersController = null
-    }
-
-    document.querySelectorAll('.nmap-feeds-extra-filters').forEach((element) => {
-      element.remove()
-    })
-    document.querySelectorAll('.nmap-feeds-extra-popup').forEach((element) => {
-      element.remove()
-    })
 
     const existingSelect = document.getElementById(FEEDS_FILTER_SELECT_ID)
     if (existingSelect) {
@@ -288,8 +191,6 @@ export class FeedFilterDomAdapter {
       this.currentDropdownController = null
       this.currentActionDropdownController?.teardown()
       this.currentActionDropdownController = null
-      this.currentExtraFiltersController?.teardown()
-      this.currentExtraFiltersController = null
       previousContainer.querySelectorAll<HTMLElement>(`.${FEED_HIDDEN_CLASS}`).forEach((card) => {
         card.classList.remove(FEED_HIDDEN_CLASS)
       })
@@ -307,9 +208,6 @@ export class FeedFilterDomAdapter {
       isElementVisible(feedContainer) &&
       this.currentDailyLoader &&
       this.currentDropdownController?.element.isConnected &&
-      (!this.currentExtraFiltersController ||
-        this.currentExtraFiltersController.element.isConnected ||
-        !findActionFilterContainer(feedContainer)) &&
       targetSelect.nextElementSibling === this.currentDropdownController.element
     ) {
       return
@@ -343,19 +241,6 @@ export class FeedFilterDomAdapter {
       }, this.currentActionFilter)
     }
 
-    if (!this.currentExtraFiltersController) {
-      this.currentExtraFiltersController = createExtraFiltersController({
-        getTranslator: () => this.getTranslator(),
-        getCurrentState: () => this.getCurrentFilterState(),
-        onChangeExtra: (patch) => {
-          this.currentExtraFilters = { ...this.currentExtraFilters, ...patch }
-          this.refreshFilters()
-        },
-        onReset: () => this.resetAllFilters(),
-        onApplyPreset: (preset) => this.applyPreset(preset),
-      })
-    }
-
     const isAttached = attachFilterDropdownToDom(
       this.currentDropdownController.element,
       feedContainer,
@@ -368,8 +253,6 @@ export class FeedFilterDomAdapter {
 
     // Прикрепляем фильтр действий к секции nk-user-events-view__filters при ее наличии
     attachActionFilterDropdownToDom(this.currentActionDropdownController.element, feedContainer)
-    attachExtraFiltersToDom(this.currentExtraFiltersController.element, feedContainer)
-    this.currentExtraFiltersController.syncHeight(findTargetSelect(feedContainer))
 
     this.refreshFilters()
 
@@ -420,12 +303,6 @@ export class FeedFilterDomAdapter {
               this.activeFeedContainer,
             )
           }
-          if (this.currentExtraFiltersController) {
-            attachExtraFiltersToDom(
-              this.currentExtraFiltersController.element,
-              this.activeFeedContainer,
-            )
-          }
         }
 
         if (hasNewEventCards) {
@@ -444,6 +321,5 @@ export class FeedFilterDomAdapter {
   public syncHeight(): void {
     this.currentDropdownController?.syncHeight()
     this.currentActionDropdownController?.syncHeight()
-    this.currentExtraFiltersController?.syncHeight()
   }
 }

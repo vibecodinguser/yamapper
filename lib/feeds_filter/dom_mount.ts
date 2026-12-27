@@ -222,36 +222,3 @@ export const attachActionFilterDropdownToDom = (
   }
   return true
 }
-
-/**
- * Размещает панель расширенных фильтров (автор, категория, поиск, пресеты)
- * внутри секции nk-user-events-view__filters под основным рядом.
- */
-export const attachExtraFiltersToDom = (
-  extraFiltersElement: HTMLElement,
-  container: HTMLElement,
-): boolean => {
-  if (!container || !extraFiltersElement) {
-    return false
-  }
-
-  const filtersSection = findActionFilterContainer(container)
-  if (!filtersSection) {
-    extraFiltersElement.style.display = 'none'
-    return false
-  }
-
-  extraFiltersElement.style.display = ''
-  if (extraFiltersElement.parentElement !== filtersSection) {
-    try {
-      filtersSection.appendChild(extraFiltersElement)
-    } catch (error) {
-      console.warn(
-        '[yamapper] Ошибка при размещении панели расширенных фильтров в filtersSection:',
-        error,
-      )
-      return false
-    }
-  }
-  return true
-}
