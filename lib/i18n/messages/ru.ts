@@ -383,10 +383,12 @@ export const ruMessages = {
   areaMeasure: {
     button: 'Измерение площади',
     hint: 'Выберите объект или область на карте',
-    result: 'Площадь: {area}',
+    result: 'Площадь: {area} · Периметр: {perimeter}',
     unitSqm: 'м²',
     unitHa: 'га',
     unitSqkm: 'км²',
+    unitMeter: 'м',
+    unitKilometer: 'км',
   },
   feedsFilter: {
     statusFilterAria: 'Фильтр по статусу правок',

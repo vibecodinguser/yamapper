@@ -4,8 +4,11 @@ import {
   collectAreaPolygons,
   drawnAreaM2,
   polygonAreaM2,
+  polygonPerimeterM,
   ringAreaM2,
+  ringPerimeterM,
   totalAreaM2,
+  totalPerimeterM,
 } from '@/lib/area_measure/geometry'
 
 const square = (lon: number, lat: number, size: number): number[][] => [
@@ -84,5 +87,27 @@ describe('area_measure: разбор геометрии редактора', () 
     const polygons = collectAreaPolygons([root])
     expect(polygons).toHaveLength(1)
     ratioClose(totalAreaM2(polygons), ringAreaM2(square(37, 55, 0.01)))
+  })
+})
+
+describe('area_measure: периметр', () => {
+  it('считает длину кольца на сфере в метрах', () => {
+    // Квадрат 1°×1° у экватора: примерно 4 × 111,2 км.
+    const perimeter = ringPerimeterM(square(0, 0, 1))
+    ratioClose(perimeter, 444_780)
+  })
+
+  it('складывает внешний контур и границы отверстий', () => {
+    const outer = square(37, 55, 0.01)
+    const hole = square(37.002, 55.002, 0.004)
+    const polygon: AreaPolygon = { outer, holes: [hole] }
+    const expected = ringPerimeterM(outer) + ringPerimeterM(hole)
+    expect(polygonPerimeterM(polygon)).toBeCloseTo(expected, 5)
+    ratioClose(totalPerimeterM([polygon, polygon]), expected * 2)
+  })
+
+  it('возвращает ноль для вырожденного кольца', () => {
+    expect(ringPerimeterM([[37, 55]])).toBe(0)
+    expect(polygonPerimeterM({ outer: [[37, 55]], holes: [] })).toBe(0)
   })
 })

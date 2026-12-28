@@ -384,6 +384,8 @@ export type Messages = {
     unitSqm: string
     unitHa: string
     unitSqkm: string
+    unitMeter: string
+    unitKilometer: string
   }
   feedsFilter: {
     statusFilterAria: string

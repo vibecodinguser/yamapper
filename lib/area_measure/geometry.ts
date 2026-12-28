@@ -104,6 +104,41 @@ export const ringAreaM2 = (ring: LineCoordinates): number => {
   return (Math.abs(sum) * EARTH_RADIUS_METERS * EARTH_RADIUS_METERS) / 2
 }
 
+/**
+ * Длина кольца на сфере в метрах: сумма расстояний между соседними точками.
+ *
+ * Кольцо должно быть замкнуто (как после `normalizeRing`): замыкающий отрезок
+ * уже входит в список точек.
+ */
+export const ringPerimeterM = (ring: LineCoordinates): number => {
+  if (!Array.isArray(ring) || ring.length < 2) return 0
+  let total = 0
+  for (let index = 0; index < ring.length - 1; index += 1) {
+    const current = ring[index]
+    const next = ring[index + 1]
+    const lon1 = Number(current[0])
+    const lat1 = Number(current[1])
+    const lon2 = Number(next[0])
+    const lat2 = Number(next[1])
+    if (
+      !Number.isFinite(lon1) ||
+      !Number.isFinite(lat1) ||
+      !Number.isFinite(lon2) ||
+      !Number.isFinite(lat2)
+    ) {
+      return 0
+    }
+    const phi1 = toRadians(lat1)
+    const phi2 = toRadians(lat2)
+    const dPhi = phi2 - phi1
+    const dLambda = toRadians(lon2 - lon1)
+    const haversine =
+      Math.sin(dPhi / 2) ** 2 + Math.cos(phi1) * Math.cos(phi2) * Math.sin(dLambda / 2) ** 2
+    total += 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(haversine)))
+  }
+  return total
+}
+
 /** Площадь полигона: внешнее кольцо минус отверстия. */
 export const polygonAreaM2 = (polygon: AreaPolygon): number => {
   const outer = normalizeRing(polygon.outer)
@@ -118,6 +153,21 @@ export const polygonAreaM2 = (polygon: AreaPolygon): number => {
 
 export const totalAreaM2 = (polygons: readonly AreaPolygon[]): number =>
   polygons.reduce((sum, polygon) => sum + polygonAreaM2(polygon), 0)
+
+/** Периметр полигона: внешний контур плюс границы всех отверстий. */
+export const polygonPerimeterM = (polygon: AreaPolygon): number => {
+  const outer = normalizeRing(polygon.outer)
+  if (!outer) return 0
+  let perimeter = ringPerimeterM(outer)
+  for (const hole of polygon.holes) {
+    const normalized = normalizeRing(hole)
+    if (normalized) perimeter += ringPerimeterM(normalized)
+  }
+  return perimeter
+}
+
+export const totalPerimeterM = (polygons: readonly AreaPolygon[]): number =>
+  polygons.reduce((sum, polygon) => sum + polygonPerimeterM(polygon), 0)
 
 /** Площадь свободно отмеченной области по её точкам. */
 export const drawnAreaM2 = (points: LineCoordinates): number => {

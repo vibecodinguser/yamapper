@@ -383,10 +383,12 @@ export const enMessages = {
   areaMeasure: {
     button: 'Measure area',
     hint: 'Select an object or area on the map',
-    result: 'Area: {area}',
+    result: 'Area: {area} · Perimeter: {perimeter}',
     unitSqm: 'm²',
     unitHa: 'ha',
     unitSqkm: 'km²',
+    unitMeter: 'm',
+    unitKilometer: 'km',
   },
   feedsFilter: {
     statusFilterAria: 'Filter edits by status',

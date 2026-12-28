@@ -120,8 +120,9 @@ describe('AreaMeasureController', () => {
     controller.attachActivity(activity)
 
     const result = document.getElementById(AREA_MEASURE_RESULT_ID)
-    expect(result?.textContent).toMatch(/^Площадь: /)
+    expect(result?.textContent).toMatch(/^Площадь: .+ · Периметр: .+/)
     expect(result?.textContent).toContain('га')
+    expect(result?.textContent).toContain('км')
     expect(controller.isActive()).toBe(true)
 
     controller.detachActivity(activity)

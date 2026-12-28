@@ -16,13 +16,14 @@ import {
   removeAreaMeasureButton,
   setAreaMeasureButtonActive,
 } from './button'
-import { formatAreaValue } from './format'
+import { formatAreaValue, formatPerimeterValue } from './format'
 import {
   type AreaMapLike,
   type AreaPolygon,
   collectAreaPolygons,
   readAreaRoots,
   totalAreaM2,
+  totalPerimeterM,
   unwrapAreaMap,
 } from './geometry'
 import { createAreaMeasureOverlay } from './overlay'
@@ -413,20 +414,22 @@ export class AreaMeasureController {
     this.overlay.show(this.lastMap, { polygons: this.polygons })
 
     const area = totalAreaM2(this.polygons)
-    if (area > 0) {
-      showAreaMeasureMessage(this.formatResult(area))
+    const perimeter = totalPerimeterM(this.polygons)
+    if (area > 0 || perimeter > 0) {
+      showAreaMeasureMessage(this.formatResult(area, perimeter))
     } else {
       showAreaMeasureMessage(this.options.getTranslator()('areaMeasure.hint'))
     }
   }
 
-  private formatResult(areaM2: number): string {
+  private formatResult(areaM2: number, perimeterM: number): string {
     const translate = this.options.getTranslator()
     const locale = this.options.getLocale?.() ?? 'ru'
-    const formatted = formatAreaValue(areaM2, locale)
-    const unit = translate(formatted.unitKey)
+    const formattedArea = formatAreaValue(areaM2, locale)
+    const formattedPerimeter = formatPerimeterValue(perimeterM, locale)
     return translate('areaMeasure.result', {
-      area: `${formatted.value} ${unit}`,
+      area: `${formattedArea.value} ${translate(formattedArea.unitKey)}`,
+      perimeter: `${formattedPerimeter.value} ${translate(formattedPerimeter.unitKey)}`,
     })
   }
 
