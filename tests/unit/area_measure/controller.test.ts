@@ -175,6 +175,61 @@ describe('AreaMeasureController', () => {
     controller.stop()
   })
 
+  it('догружает всю топологию большого контура, а не только видимые части', async () => {
+    mountRuler()
+    const lineModel = (coordinates: number[][]) => ({
+      getGeometry: () => ({
+        getType: () => 'LineString',
+        getCoordinates: () => coordinates,
+      }),
+    })
+    const partA = lineModel([
+      [37, 55],
+      [37.01, 55],
+      [37.01, 55.005],
+    ])
+    const partB = lineModel([
+      [37.01, 55.005],
+      [37, 55.005],
+      [37, 55],
+    ])
+    const contour = {
+      getId: () => 'contour-1',
+      getBounds: () => [37, 55, 37.01, 55.01],
+      getGeometry: () => null,
+    }
+    const getContourTopologyByBounds = vi.fn(async () => ({
+      linearElements: { getGeoObjects: () => [partA, partB] },
+      isComplete: true,
+    }))
+    const getGeoObject = vi.fn()
+    const activity = {
+      service: { getContourTopologyByBounds, getGeoObject },
+      onViewAttrsRequest: () => ({
+        geoObject: contour,
+        elementRoleId: 'part',
+        elements: [partA],
+        junctions: [],
+      }),
+    }
+    const controller = createController()
+    controller.start()
+    controller.toggle()
+    controller.attachActivity(activity)
+
+    const result = document.getElementById(AREA_MEASURE_RESULT_ID)
+    expect(result?.textContent).toContain('Выберите объект')
+    await vi.waitFor(() => {
+      expect(getContourTopologyByBounds).toHaveBeenCalledWith({
+        id: 'contour-1',
+        bbox: expect.any(Array),
+      })
+      expect(result?.textContent).toMatch(/^Площадь: .+ · Периметр: .+/)
+    })
+    expect(getGeoObject).not.toHaveBeenCalled()
+    controller.stop()
+  })
+
   it('не перехватывает клики по карте, чтобы можно было выбрать полигон', () => {
     mountRuler()
     const { activity, surface } = createActivity()

@@ -308,9 +308,20 @@ export const assembleClosedRings = (lines: readonly LineCoordinates[]): LineCoor
   const rings: LineCoordinates[] = []
   const rawEdges: { a: number; b: number; points: LineCoordinates }[] = []
   const endpoints = createEndpointIndex()
+  const seenLines = new Set<string>()
 
   for (const line of lines) {
     if (!isLineCoordinates(line)) continue
+    // Одни и те же части могут прийти из коллекции активности и из
+    // топологии контура — повторный отрезок ломает обход графа.
+    const forwardKey = line.map((point) => `${point[0]},${point[1]}`).join(';')
+    const reverseKey = [...line]
+      .reverse()
+      .map((point) => `${point[0]},${point[1]}`)
+      .join(';')
+    const lineKey = forwardKey <= reverseKey ? forwardKey : reverseKey
+    if (seenLines.has(lineKey)) continue
+    seenLines.add(lineKey)
     if (isClosedRing(line)) {
       rings.push(line)
       continue

@@ -180,6 +180,37 @@ describe('selection fill geometry', () => {
     ])
   })
 
+  it('не ломает сборку контура повторяющимися линейными частями', () => {
+    const partA = [
+      [0, 0],
+      [10, 0],
+    ]
+    const partB = [
+      [10, 0],
+      [10, 10],
+      [0, 10],
+      [0, 0],
+    ]
+    const root = makeObject({
+      category: 'vegetation_fc',
+      slaves: linkedSlider([
+        makeObject({ geometry: geometry('LineString', partA) }),
+        makeObject({ geometry: geometry('LineString', partA) }),
+        makeObject({ geometry: geometry('LineString', partB) }),
+      ]),
+    })
+
+    expect(collectClosedRings([root])).toEqual([
+      [
+        [0, 0],
+        [10, 0],
+        [10, 10],
+        [0, 10],
+        [0, 0],
+      ],
+    ])
+  })
+
   it('не замыкает открытую цепочку линейных частей', () => {
     const root = makeObject({
       category: 'vegetation_fc',

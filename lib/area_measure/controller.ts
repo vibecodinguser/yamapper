@@ -9,7 +9,7 @@
 import { installActivityHook } from '@/lib/cut/editor_access'
 import type { Locale, TranslateFn } from '@/lib/i18n'
 import { observeWebpackModules } from '@/lib/nmaps_webpack_module_observer'
-import { readSlaveObjectsByRole } from '@/lib/selection_fill/geometry'
+import { readCollectionItems, readSlaveObjectsByRole } from '@/lib/selection_fill/geometry'
 import {
   ensureAreaMeasureButton,
   getAreaMeasureButton,
@@ -65,9 +65,67 @@ const readAttrs = (activity: unknown): Record<string, unknown> | null => {
 
 type GeoObjectServiceLike = {
   getGeoObject?: (params: { id: string | number }) => unknown
+  getContourTopologyByBounds?: (params: { id: string | number; bbox: number[] }) => unknown
 }
 
 type GeoObjectId = string | number
+
+const toFiniteNumber = (value: unknown): number | null => {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+/** Приводит границы объекта к плоскому виду `[minX, minY, maxX, maxY]`. */
+const normalizeBounds = (value: unknown): number[] | null => {
+  if (!Array.isArray(value)) return null
+
+  let flat: unknown[] | null = null
+  if (value.length === 4 && value.every((item) => !Array.isArray(item))) {
+    flat = value
+  } else if (value.length === 2 && Array.isArray(value[0]) && Array.isArray(value[1])) {
+    flat = [value[0][0], value[0][1], value[1][0], value[1][1]]
+  }
+  if (!flat) return null
+
+  const minX = toFiniteNumber(flat[0])
+  const minY = toFiniteNumber(flat[1])
+  const maxX = toFiniteNumber(flat[2])
+  const maxY = toFiniteNumber(flat[3])
+  if (minX === null || minY === null || maxX === null || maxY === null) return null
+  if (minX > maxX || minY > maxY) return null
+
+  // Небольшой запас, чтобы элементы на самой границе объекта тоже попали в выборку.
+  const margin = 1e-7
+  return [minX - margin, minY - margin, maxX + margin, maxY + margin]
+}
+
+const readGeoObjectBounds = (node: unknown): number[] | null => {
+  if (!isRecord(node)) return null
+  try {
+    const getter = node.getBounds
+    if (typeof getter !== 'function') return null
+    return normalizeBounds(getter.call(node))
+  } catch {
+    return null
+  }
+}
+
+/** Активность редактора топологии контура: у неё есть элементы и узлы. */
+const hasContourElements = (attrs: Record<string, unknown>): boolean => {
+  if (!attrs.elements) return false
+  if (!Array.isArray(attrs.elements) && !isRecord(attrs.elements)) return false
+  return (
+    isRecord(attrs.junctions) ||
+    (typeof attrs.elementRoleId === 'string' && attrs.elementRoleId !== '') ||
+    (typeof attrs.elementCategoryId === 'string' && attrs.elementCategoryId !== '')
+  )
+}
+
+const readTopologyElements = (result: unknown): unknown[] => {
+  if (Array.isArray(result)) return result
+  if (!isRecord(result)) return []
+  return readCollectionItems(result.linearElements)
+}
 
 const readGeoObject = (
   activity: Record<string, unknown>,
@@ -137,6 +195,7 @@ export class AreaMeasureController {
   private stopped = false
   private geoObjectService: GeoObjectServiceLike | null = null
   private readonly loadedContours = new Map<string, unknown>()
+  private readonly loadedTopologies = new Map<string, unknown[]>()
   private readonly requestedContours = new Set<string>()
   private readonly patchedUpdateViews = new Map<
     object,
@@ -189,6 +248,7 @@ export class AreaMeasureController {
     this.lastMap = null
     this.geoObjectService = null
     this.loadedContours.clear()
+    this.loadedTopologies.clear()
     this.requestedContours.clear()
     removeAreaMeasureButton()
     removeAreaMeasureMessage()
@@ -294,21 +354,44 @@ export class AreaMeasureController {
       roots.push(...activityRoots)
 
       const roleId = readContourRoleId(activity, attrs)
+      const root = readGeoObject(activity, attrs)
       if (roleId) {
-        const root = readGeoObject(activity, attrs)
         for (const contour of readSlaveObjectsByRole(root, roleId)) {
           const id = readGeoObjectId(contour)
           if (id !== null) {
-            const loaded = this.loadedContours.get(String(id))
+            const key = String(id)
+            const topology = this.loadedTopologies.get(key)
+            if (topology) {
+              roots.push(...topology)
+              continue
+            }
+            const loaded = this.loadedContours.get(key)
             if (loaded) {
               roots.push(loaded)
               continue
             }
             if (collectAreaPolygons([contour]).length === 0) {
-              this.requestContour(id)
+              this.requestContour(id, contour, root)
             }
           }
           roots.push(contour)
+        }
+      }
+
+      // Редактор топологии подгружает линейные части только в пределах
+      // видимой области карты. У большого контура с пересечениями часть
+      // элементов не попадает в экран, и кольцо не замыкается. Догружаем
+      // топологию целиком по границам объекта.
+      if (attrs && hasContourElements(attrs) && isRecord(root)) {
+        const id = readGeoObjectId(root)
+        if (id !== null) {
+          const key = String(id)
+          const topology = this.loadedTopologies.get(key)
+          if (topology) {
+            roots.push(...topology)
+          } else if (collectAreaPolygons([root]).length === 0) {
+            this.requestContour(id, root, root)
+          }
         }
       }
     }
@@ -318,15 +401,50 @@ export class AreaMeasureController {
 
   /**
    * Догружает контур части, если редактор отдал её без геометрии.
+   *
    * У составного контура (несколько прилегающих участков) части приходят
-   * лениво: без этого площадь считалась бы только по первой части или не
-   * считалась вовсе.
+   * лениво. Редактор топологии к тому же отдаёт только элементы в пределах
+   * видимой области карты, поэтому для большого контура с пересечениями
+   * запрашиваем всю топологию по границам объекта. Если сервис не умеет
+   * отдавать топологию, остаётся прежняя догрузка объекта по id.
    */
-  private requestContour(contourId: GeoObjectId): void {
+  private requestContour(contourId: GeoObjectId, contour?: unknown, parent?: unknown): void {
     const key = String(contourId)
     if (this.stopped || this.requestedContours.has(key)) return
     const service = this.geoObjectService
-    if (!service || typeof service.getGeoObject !== 'function') return
+    if (!service) return
+
+    const topologyMethod = service.getContourTopologyByBounds
+    const bounds = readGeoObjectBounds(contour) ?? readGeoObjectBounds(parent)
+    if (typeof topologyMethod === 'function' && bounds) {
+      this.requestedContours.add(key)
+      let request: unknown
+      try {
+        request = topologyMethod.call(service, { id: contourId, bbox: bounds })
+      } catch {
+        this.requestedContours.delete(key)
+        return
+      }
+
+      Promise.resolve(request).then(
+        (result) => {
+          if (this.stopped) return
+          const elements = readTopologyElements(result)
+          if (elements.length > 0) {
+            this.loadedTopologies.set(key, elements)
+            this.scheduleRefresh()
+          } else {
+            this.requestedContours.delete(key)
+          }
+        },
+        () => {
+          this.requestedContours.delete(key)
+        },
+      )
+      return
+    }
+
+    if (typeof service.getGeoObject !== 'function') return
 
     this.requestedContours.add(key)
     let request: unknown
