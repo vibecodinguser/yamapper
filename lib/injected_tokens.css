@@ -49,6 +49,22 @@
   --nmap-popup-checked-bg: #444444;
   --nmap-popup-border: rgb(255 255 255 / 10%);
   --nmap-popup-separator: rgb(255 255 255 / 10%);
+
+  /*
+   * Контролы нативного редактора (`nk-button_theme_islands`, `nk-select`):
+   * по умолчанию тёмная тема, светлая переопределяет значения ниже.
+   */
+  --nmap-control-bg: #333333;
+  --nmap-control-border: rgb(255 255 255 / 50%);
+  --nmap-control-hover-border: rgb(255 255 255 / 70%);
+  --nmap-control-pressed-bg: #4d4d4d;
+  --nmap-control-checked-bg: #ffe680;
+  --nmap-control-checked-border: rgb(0 0 0 / 40%);
+  --nmap-control-checked-text: #000000;
+  --nmap-control-disabled-bg: rgb(0 0 0 / 20%);
+  --nmap-control-disabled-border: #666666;
+  --nmap-control-disabled-text: #999999;
+  --nmap-control-link: var(--nmap-link-dark);
 }
 
 /*
@@ -65,6 +81,17 @@
   --nmap-popup-checked-bg: #e6e6e6;
   --nmap-popup-border: rgb(0 0 0 / 15%);
   --nmap-popup-separator: #e6e6e6;
+  --nmap-control-bg: #ffffff;
+  --nmap-control-border: rgb(0 0 0 / 20%);
+  --nmap-control-hover-border: rgb(0 0 0 / 30%);
+  --nmap-control-pressed-bg: #f2f2f2;
+  --nmap-control-checked-bg: #ffeb99;
+  --nmap-control-checked-border: rgb(0 0 0 / 20%);
+  --nmap-control-checked-text: #000000;
+  --nmap-control-disabled-bg: rgb(0 0 0 / 5%);
+  --nmap-control-disabled-border: rgb(0 0 0 / 5%);
+  --nmap-control-disabled-text: rgb(0 0 0 / 40%);
+  --nmap-control-link: var(--nmap-link);
 }
 
 /*
@@ -83,6 +110,17 @@
     --nmap-popup-checked-bg: #e6e6e6;
     --nmap-popup-border: rgb(0 0 0 / 15%);
     --nmap-popup-separator: #e6e6e6;
+    --nmap-control-bg: #ffffff;
+    --nmap-control-border: rgb(0 0 0 / 20%);
+    --nmap-control-hover-border: rgb(0 0 0 / 30%);
+    --nmap-control-pressed-bg: #f2f2f2;
+    --nmap-control-checked-bg: #ffeb99;
+    --nmap-control-checked-border: rgb(0 0 0 / 20%);
+    --nmap-control-checked-text: #000000;
+    --nmap-control-disabled-bg: rgb(0 0 0 / 5%);
+    --nmap-control-disabled-border: rgb(0 0 0 / 5%);
+    --nmap-control-disabled-text: rgb(0 0 0 / 40%);
+    --nmap-control-link: var(--nmap-link);
   }
 }
 

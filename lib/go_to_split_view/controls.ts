@@ -132,6 +132,9 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
     const presetId = presetSelect.value
     if (presetId) void applyPreset(presetId)
   })
+  const presetSelectWrap = document.createElement('span')
+  presetSelectWrap.className = 'yamapper-split__select-wrap'
+  presetSelectWrap.appendChild(presetSelect)
 
   const savePresetButton = createButton('yamapper-split__control-btn', t('splitView.savePreset'))
   savePresetButton.dataset.splitAction = 'save-preset'
@@ -149,7 +152,7 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
     void deleteActivePreset()
   })
 
-  presetRow.appendChild(presetSelect)
+  presetRow.appendChild(presetSelectWrap)
   presetRow.appendChild(savePresetButton)
   presetRow.appendChild(deletePresetButton)
 
