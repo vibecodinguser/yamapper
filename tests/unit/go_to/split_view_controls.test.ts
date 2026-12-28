@@ -8,7 +8,10 @@ import {
   NAKARTE_SPLIT_VIEW_SETTINGS_STORAGE_KEY,
   saveNakarteViewSettings,
 } from '@/lib/go_to_split_view/nakarte_settings'
-import { NAKARTE_PRESETS_STORAGE_KEY } from '@/lib/go_to_split_view/preferences'
+import {
+  NAKARTE_PRESETS_STORAGE_KEY,
+  saveStoredNakartePresetsState,
+} from '@/lib/go_to_split_view/preferences'
 import { resetBrowserMocks } from '@/tests/setup/browser_mock'
 
 const flush = async (): Promise<void> => {
@@ -222,6 +225,65 @@ describe('панель управления раздельным видом', ()
     expect(afterDelete[NAKARTE_PRESETS_STORAGE_KEY]).toEqual([])
     expect(deleteButton?.disabled).toBe(true)
 
+    controls.dispose()
+  })
+
+  it('удаляет два пресета из шести и обновляет файл на Диске', async () => {
+    const six = ['u0', 'u1', 'u2', 'u3', 'u4', 'u5'].map((id) => ({
+      id,
+      name: id,
+      settings: 'l=Otm/Y',
+    }))
+    await saveStoredNakartePresetsState({ presets: six, updatedAt: 100 })
+    let disk = { version: 1, updatedAt: 100, presets: six }
+    vi.spyOn(browser.runtime, 'sendMessage').mockImplementation((async (message: unknown) => {
+      const record = message as Record<string, unknown>
+      if (record.action === 'SPLIT_PRESETS_LOAD') {
+        return { ok: true, file: JSON.parse(JSON.stringify(disk)) }
+      }
+      if (record.action === 'SPLIT_PRESETS_SAVE') {
+        disk = {
+          version: 1,
+          updatedAt: record.updatedAt as number,
+          presets: record.presets as typeof six,
+        }
+        return { ok: true }
+      }
+      return undefined
+    }) as never)
+
+    const dom = mountSplitDomElements('https://nakarte.me')
+    const controls = mountSplitControls({
+      root: dom.splitRoot,
+      iframe: dom.iframe,
+      initialSyncMode: 'full',
+      initialLayout: 'split',
+      onSyncModeChange: vi.fn(),
+      onLayoutChange: vi.fn(),
+    })
+    const select = document.querySelector<HTMLSelectElement>('[data-split-preset-select]')
+    const deleteButton = document.querySelector<HTMLButtonElement>(
+      '[data-split-action="delete-preset"]',
+    )
+    if (!select || !deleteButton) throw new Error('панель пресетов не отрисована')
+    const optionValues = (): string[] => Array.from(select.options).map((option) => option.value)
+
+    await vi.waitFor(() => expect(optionValues()).toContain('u0'))
+    select.value = 'u0'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    await vi.waitFor(() => expect(deleteButton.disabled).toBe(false))
+    deleteButton.click()
+    await vi.waitFor(() => expect(optionValues()).not.toContain('u0'))
+
+    select.value = 'u1'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    await vi.waitFor(() => expect(deleteButton.disabled).toBe(false))
+    deleteButton.click()
+
+    await vi.waitFor(() => {
+      expect(disk.presets.map((preset) => preset.id)).toEqual(['u2', 'u3', 'u4', 'u5'])
+    })
+    expect(optionValues()).not.toContain('u1')
     controls.dispose()
   })
 })

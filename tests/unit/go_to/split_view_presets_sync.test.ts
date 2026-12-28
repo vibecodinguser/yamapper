@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 import {
   BUILTIN_NAKARTE_PRESETS,
+  getStoredNakartePresetsDirty,
   getStoredNakartePresetsState,
+  saveStoredNakartePresets,
   saveStoredNakartePresetsState,
 } from '@/lib/go_to_split_view/preferences'
 import {
@@ -171,5 +173,78 @@ describe('синхронизация пресетов раздельного в�
     expect(userIds(result)).toEqual(['local'])
     expect(saves()).toHaveLength(1)
     expect(saves()[0]?.updatedAt).toBeGreaterThan(100)
+  })
+
+  it('отправляет на Диск удаление двух пресетов из шести', async () => {
+    const six = ['u0', 'u1', 'u2', 'u3', 'u4', 'u5'].map((id) => preset(id))
+    await saveStoredNakartePresetsState({ presets: six, updatedAt: 100 })
+    let disk = diskFile(six, 100)
+    vi.spyOn(browser.runtime, 'sendMessage').mockImplementation((async (message: unknown) => {
+      const record = message as Record<string, unknown>
+      if (record.action === SPLIT_PRESETS_LOAD_ACTION) return { ok: true, file: disk }
+      if (record.action === SPLIT_PRESETS_SAVE_ACTION) {
+        disk = diskFile(record.presets as NakarteLayerPreset[], record.updatedAt as number)
+        return { ok: true }
+      }
+      return undefined
+    }) as never)
+
+    await saveStoredNakartePresets(six.slice(1))
+    await syncNakartePresetsWithDisk()
+    await saveStoredNakartePresets(six.slice(2))
+    await syncNakartePresetsWithDisk()
+
+    expect(disk.presets.map((item) => item.id)).toEqual(['u2', 'u3', 'u4', 'u5'])
+    expect(disk.updatedAt).toBeGreaterThan(100)
+    expect(await getStoredNakartePresetsDirty()).toBe(false)
+  })
+
+  it('не затирает локальное удаление файлом с меткой из будущего', async () => {
+    const six = ['u0', 'u1', 'u2', 'u3', 'u4', 'u5'].map((id) => preset(id))
+    const future = Date.now() + 3_600_000
+    await saveStoredNakartePresetsState({ presets: six, updatedAt: 100 })
+    await saveStoredNakartePresets(six.slice(2))
+    const { saves } = mockDisk({ ok: true, file: diskFile(six, future) })
+
+    const result = await syncNakartePresetsWithDisk()
+
+    expect(userIds(result)).toEqual(['u2', 'u3', 'u4', 'u5'])
+    expect(saves()).toHaveLength(1)
+    expect(saves()[0]?.updatedAt).toBeGreaterThan(future)
+    expect(await getStoredNakartePresetsDirty()).toBe(false)
+  })
+
+  it('повторяет выгрузку после ошибки сохранения на Диск', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const six = ['u0', 'u1', 'u2', 'u3', 'u4', 'u5'].map((id) => preset(id))
+    await saveStoredNakartePresetsState({ presets: six, updatedAt: 100 })
+    await saveStoredNakartePresets(six.slice(2))
+
+    let failSave = true
+    const saves: Array<Record<string, unknown>> = []
+    vi.spyOn(browser.runtime, 'sendMessage').mockImplementation((async (message: unknown) => {
+      const record = message as Record<string, unknown>
+      if (record.action === SPLIT_PRESETS_LOAD_ACTION) {
+        return { ok: true, file: diskFile(six, 100) }
+      }
+      if (record.action === SPLIT_PRESETS_SAVE_ACTION) {
+        saves.push(record)
+        return failSave ? { ok: false, error: 'AUTH_REQUIRED' } : { ok: true }
+      }
+      return undefined
+    }) as never)
+
+    const first = await syncNakartePresetsWithDisk()
+    expect(userIds(first)).toEqual(['u2', 'u3', 'u4', 'u5'])
+    expect(saves).toHaveLength(1)
+    expect(await getStoredNakartePresetsDirty()).toBe(true)
+    expect(console.warn).toHaveBeenCalled()
+
+    failSave = false
+    const second = await syncNakartePresetsWithDisk()
+    expect(userIds(second)).toEqual(['u2', 'u3', 'u4', 'u5'])
+    expect(saves).toHaveLength(2)
+    expect(saves[1]?.presets).toEqual(six.slice(2))
+    expect(await getStoredNakartePresetsDirty()).toBe(false)
   })
 })

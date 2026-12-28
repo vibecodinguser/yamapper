@@ -159,6 +159,7 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
 
   let presets: NakarteLayerPreset[] = []
   let activePresetId = ''
+  let refreshGeneration = 0
 
   const renderPresetOptions = (): void => {
     presetSelect.replaceChildren()
@@ -182,11 +183,15 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
   }
 
   const refreshPresets = async (): Promise<void> => {
+    const generation = ++refreshGeneration
     const [nextPresets, settings, storedActiveId] = await Promise.all([
       getStoredNakartePresets(),
       getStoredNakarteViewSettings(),
       getStoredActivePresetId(),
     ])
+    // Пока читали хранилище, пользователь мог сохранить или удалить пресет:
+    // устаревший снимок не должен вернуть его в список на панели.
+    if (generation !== refreshGeneration) return
     presets = nextPresets
     const storedActive = presets.find((preset) => preset.id === storedActiveId)
     const matched =
@@ -204,6 +209,7 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
   const applyPreset = async (presetId: string): Promise<void> => {
     const preset = presets.find((item) => item.id === presetId)
     if (!preset) return
+    refreshGeneration += 1
     activePresetId = preset.id
     await saveStoredActivePresetId(preset.id)
     await saveNakarteViewSettings(preset.settings)
@@ -222,6 +228,7 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
     }
     const preset = createUserNakartePreset(presets, t('splitView.presetName', { n }), settings)
     if (!preset) return
+    refreshGeneration += 1
     presets = [...presets, preset]
     activePresetId = preset.id
     await saveStoredNakartePresets(presets)
@@ -233,6 +240,7 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
   const deleteActivePreset = async (): Promise<void> => {
     const preset = presets.find((item) => item.id === activePresetId)
     if (!preset || preset.builtIn) return
+    refreshGeneration += 1
     presets = presets.filter((item) => item.id !== preset.id)
     activePresetId = ''
     await saveStoredNakartePresets(presets)

@@ -25,6 +25,7 @@ export const SPLIT_LAYOUT_STORAGE_KEY = 'go_to_split_layout'
 export const SPLIT_POSITION_STORAGE_KEY = 'go_to_split_position'
 export const NAKARTE_PRESETS_STORAGE_KEY = 'nakarte_split_view_presets'
 export const NAKARTE_PRESETS_UPDATED_AT_STORAGE_KEY = 'nakarte_split_view_presets_updated_at'
+export const NAKARTE_PRESETS_DIRTY_STORAGE_KEY = 'nakarte_split_view_presets_dirty'
 export const NAKARTE_ACTIVE_PRESET_STORAGE_KEY = 'nakarte_split_view_active_preset'
 
 export type SplitViewPreferences = {
@@ -126,14 +127,26 @@ export const getStoredNakartePresetsState = async (): Promise<StoredNakartePrese
   }
 }
 
+export const getStoredNakartePresetsDirty = async (): Promise<boolean> => {
+  const value = await readStored(NAKARTE_PRESETS_DIRTY_STORAGE_KEY)
+  return value === true
+}
+
+export const setStoredNakartePresetsDirty = async (dirty: boolean): Promise<void> => {
+  await writeStored(NAKARTE_PRESETS_DIRTY_STORAGE_KEY, dirty)
+}
+
 export const saveStoredNakartePresetsState = async (
   state: StoredNakartePresetsState,
+  dirty?: boolean,
 ): Promise<void> => {
   try {
-    await browser.storage.local.set({
+    const payload: Record<string, unknown> = {
       [NAKARTE_PRESETS_STORAGE_KEY]: sanitizeUserPresets(state.presets),
       [NAKARTE_PRESETS_UPDATED_AT_STORAGE_KEY]: normalizePresetsUpdatedAt(state.updatedAt),
-    })
+    }
+    if (dirty !== undefined) payload[NAKARTE_PRESETS_DIRTY_STORAGE_KEY] = dirty
+    await browser.storage.local.set(payload)
   } catch (error) {
     console.warn('[yamapper] split view presets save failed:', error)
   }
@@ -144,9 +157,26 @@ export const getStoredNakartePresets = async (): Promise<NakarteLayerPreset[]> =
   return [...BUILTIN_NAKARTE_PRESETS, ...state.presets]
 }
 
-export const saveStoredNakartePresets = async (presets: NakarteLayerPreset[]): Promise<void> => {
+let userPresetWriteQueue: Promise<void> = Promise.resolve()
+
+export const saveStoredNakartePresets = (presets: NakarteLayerPreset[]): Promise<void> => {
   const userPresets = presets.filter((preset) => !preset.builtIn)
-  await saveStoredNakartePresetsState({ presets: userPresets, updatedAt: Date.now() })
+  const run = userPresetWriteQueue.then(async () => {
+    // Метка должна строго расти даже при сдвиге часов или двух правках в одну
+    // миллисекунду: иначе синхронизация примет локальную копию за старую и
+    // вернёт удалённые пресеты с Диска.
+    const current = await getStoredNakartePresetsState()
+    const updatedAt = Math.max(Date.now(), current.updatedAt + 1)
+    // Флаг «есть неподтверждённая правка» не даёт более «свежей» метке с
+    // другого устройства (или из-за сбитых часов) затереть действие
+    // пользователя до того, как оно дойдёт до Диска.
+    await saveStoredNakartePresetsState({ presets: userPresets, updatedAt }, true)
+  })
+  userPresetWriteQueue = run.then(
+    () => undefined,
+    () => undefined,
+  )
+  return run
 }
 
 /** Ищет пресет с тем же набором слоёв, что и сохранённые настройки Nakarte. */

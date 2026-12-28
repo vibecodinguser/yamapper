@@ -5,9 +5,12 @@ import {
   createUserNakartePreset,
   findMatchingNakartePreset,
   getStoredNakartePresets,
+  getStoredNakartePresetsDirty,
+  getStoredNakartePresetsState,
   getStoredSplitViewPreferences,
   saveStoredLayoutMode,
   saveStoredNakartePresets,
+  saveStoredNakartePresetsState,
   saveStoredSplitPosition,
   saveStoredSyncMode,
 } from '@/lib/go_to_split_view/preferences'
@@ -76,5 +79,15 @@ describe('настройки раздельного вида', () => {
     const presets = [...BUILTIN_NAKARTE_PRESETS, ...(first ? [first] : [])]
     expect(findMatchingNakartePreset(presets, 'l=Otm/Y')?.id).toBe(first?.id)
     expect(findMatchingNakartePreset(presets, 'l=Q')).toBeNull()
+  })
+
+  it('поднимает метку выше прежней и помечает локальные пресеты несинхронизированными', async () => {
+    const future = Date.now() + 10_000
+    await saveStoredNakartePresetsState({ presets: [], updatedAt: future })
+    await saveStoredNakartePresets([{ id: 'user-1', name: 'Набор', settings: 'l=Y' }])
+
+    const state = await getStoredNakartePresetsState()
+    expect(state.updatedAt).toBeGreaterThan(future)
+    expect(await getStoredNakartePresetsDirty()).toBe(true)
   })
 })

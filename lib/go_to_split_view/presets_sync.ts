@@ -9,9 +9,11 @@
 import { browser } from 'wxt/browser'
 import {
   BUILTIN_NAKARTE_PRESETS,
+  getStoredNakartePresetsDirty,
   getStoredNakartePresetsState,
   type StoredNakartePresetsState,
   saveStoredNakartePresetsState,
+  setStoredNakartePresetsDirty,
 } from '@/lib/go_to_split_view/preferences'
 import {
   createSplitPresetsFile,
@@ -46,60 +48,118 @@ const requestDisk = async <T extends { ok: boolean }>(
   }
 }
 
-const pushToDisk = async (state: StoredNakartePresetsState): Promise<void> => {
+const pushToDisk = async (state: StoredNakartePresetsState): Promise<boolean> => {
   const file = createSplitPresetsFile({ presets: state.presets, updatedAt: state.updatedAt })
-  if (!file) return
-  await requestDisk<SplitPresetsSaveResponse>({
+  if (!file) return false
+  const response = await requestDisk<SplitPresetsSaveResponse>({
     action: SPLIT_PRESETS_SAVE_ACTION,
     presets: file.presets,
     updatedAt: file.updatedAt,
   })
+  if (!response?.ok) {
+    console.warn('[yamapper] split presets save failed:', response?.error ?? 'нет ответа')
+    return false
+  }
+  return true
+}
+
+const markSynced = async (pushed: StoredNakartePresetsState, ok: boolean): Promise<void> => {
+  if (!ok) {
+    await setStoredNakartePresetsDirty(true)
+    return
+  }
+  // Пока шла загрузка, пользователь мог изменить пресеты ещё раз: тогда флаг
+  // остаётся поднятым, и следующий вызов очереди отправит свежую копию.
+  const latest = await getStoredNakartePresetsState()
+  if (latest.updatedAt === pushed.updatedAt && presetsEqual(latest.presets, pushed.presets)) {
+    await setStoredNakartePresetsDirty(false)
+  }
 }
 
 const syncOnce = async (): Promise<NakarteLayerPreset[]> => {
-  const localBefore = await getStoredNakartePresetsState()
   const response = await requestDisk<SplitPresetsLoadResponse>({
     action: SPLIT_PRESETS_LOAD_ACTION,
   })
-  if (!response?.ok) return toAllPresets(localBefore.presets)
+  if (!response?.ok) {
+    const latest = await getStoredNakartePresetsState()
+    return toAllPresets(latest.presets)
+  }
 
   // Пока шёл запрос к Диску, пользователь мог сохранить или удалить пресет:
   // читаем локальное состояние заново, чтобы не затереть свежую правку.
   const local = await getStoredNakartePresetsState()
+  const dirty = await getStoredNakartePresetsDirty()
   const disk = response.file
 
   if (!disk) {
-    if (local.presets.length === 0) return toAllPresets([])
+    if (!dirty && local.presets.length === 0) return toAllPresets([])
     const next: StoredNakartePresetsState = {
       presets: local.presets,
       updatedAt: local.updatedAt || Date.now(),
     }
-    if (next.updatedAt !== local.updatedAt) await saveStoredNakartePresetsState(next)
-    await pushToDisk(next)
+    if (next.updatedAt !== local.updatedAt) {
+      await saveStoredNakartePresetsState(next, true)
+    }
+    const ok = await pushToDisk(next)
+    await markSynced(next, ok)
+    return toAllPresets(next.presets)
+  }
+
+  if (dirty) {
+    // Неподтверждённая локальная правка (сохранение или удаление) важнее
+    // метки с Диска: часы устройств могут расходиться, а пользователь уже
+    // видел результат. Метку поднимаем выше дискового файла, чтобы его не
+    // вернула синхронизация на другом устройстве.
+    if (presetsEqual(local.presets, disk.presets)) {
+      await setStoredNakartePresetsDirty(false)
+      return toAllPresets(local.presets)
+    }
+    const next: StoredNakartePresetsState = {
+      presets: local.presets,
+      updatedAt: Math.max(Date.now(), local.updatedAt, disk.updatedAt + 1),
+    }
+    if (next.updatedAt !== local.updatedAt) {
+      await saveStoredNakartePresetsState(next, true)
+    }
+    const ok = await pushToDisk(next)
+    await markSynced(next, ok)
     return toAllPresets(next.presets)
   }
 
   if (disk.updatedAt > local.updatedAt) {
+    // Пока шёл запрос, локальные пресеты могли изменить ещё раз: не затираем
+    // свежую правку старой копией с Диска, следующий вызов очереди сведёт их.
+    const latest = await getStoredNakartePresetsState()
+    const latestDirty = await getStoredNakartePresetsDirty()
+    if (
+      latestDirty ||
+      latest.updatedAt !== local.updatedAt ||
+      !presetsEqual(latest.presets, local.presets)
+    ) {
+      return toAllPresets(latest.presets)
+    }
     const next: StoredNakartePresetsState = {
       presets: disk.presets,
       updatedAt: disk.updatedAt,
     }
-    await saveStoredNakartePresetsState(next)
+    await saveStoredNakartePresetsState(next, false)
     return toAllPresets(next.presets)
   }
 
   if (local.updatedAt > disk.updatedAt) {
-    await pushToDisk(local)
+    const ok = await pushToDisk(local)
+    await markSynced(local, ok)
     return toAllPresets(local.presets)
   }
 
   if (!presetsEqual(local.presets, disk.presets)) {
     const next: StoredNakartePresetsState = {
       presets: local.presets,
-      updatedAt: Date.now(),
+      updatedAt: Math.max(Date.now(), local.updatedAt + 1, disk.updatedAt + 1),
     }
-    await saveStoredNakartePresetsState(next)
-    await pushToDisk(next)
+    await saveStoredNakartePresetsState(next, true)
+    const ok = await pushToDisk(next)
+    await markSynced(next, ok)
     return toAllPresets(next.presets)
   }
 
