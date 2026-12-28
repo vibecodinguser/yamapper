@@ -12,11 +12,19 @@ import {
   type SplitLayoutMode,
   type SplitSyncMode,
 } from '@/lib/go_to_split_view/core'
+import {
+  type NakarteLayerPreset,
+  normalizePresetsUpdatedAt,
+  sanitizeUserPresets,
+} from '@/lib/go_to_split_view/presets_file'
+
+export type { NakarteLayerPreset } from '@/lib/go_to_split_view/presets_file'
 
 export const SPLIT_SYNC_MODE_STORAGE_KEY = 'go_to_split_sync_mode'
 export const SPLIT_LAYOUT_STORAGE_KEY = 'go_to_split_layout'
 export const SPLIT_POSITION_STORAGE_KEY = 'go_to_split_position'
 export const NAKARTE_PRESETS_STORAGE_KEY = 'nakarte_split_view_presets'
+export const NAKARTE_PRESETS_UPDATED_AT_STORAGE_KEY = 'nakarte_split_view_presets_updated_at'
 export const NAKARTE_ACTIVE_PRESET_STORAGE_KEY = 'nakarte_split_view_active_preset'
 
 export type SplitViewPreferences = {
@@ -29,13 +37,6 @@ export const DEFAULT_SPLIT_VIEW_PREFERENCES: SplitViewPreferences = {
   syncMode: 'full',
   layout: 'split',
   splitPosition: SPLIT_DEFAULT_POSITION,
-}
-
-export type NakarteLayerPreset = {
-  id: string
-  name: string
-  settings: string
-  builtIn?: boolean
 }
 
 /** Встроенные наборы подложек Nakarte. Их нельзя удалить. */
@@ -102,35 +103,50 @@ export const saveStoredActivePresetId = async (id: string): Promise<void> => {
   await writeStored(NAKARTE_ACTIVE_PRESET_STORAGE_KEY, id)
 }
 
-const parseStoredPreset = (value: unknown): NakarteLayerPreset | null => {
-  if (!value || typeof value !== 'object') return null
-  const candidate = value as Partial<NakarteLayerPreset>
-  if (typeof candidate.id !== 'string' || !candidate.id) return null
-  if (typeof candidate.name !== 'string' || !candidate.name.trim()) return null
-  const settings = sanitizeNakarteSettings(candidate.settings)
-  if (!settings) return null
+export type StoredNakartePresetsState = {
+  /** Только пользовательские пресеты: встроенные зашиты в коде. */
+  presets: NakarteLayerPreset[]
+  /** Метка последнего изменения; 0 — пресеты сохранены до синхронизации с Диском. */
+  updatedAt: number
+}
 
-  return {
-    id: candidate.id,
-    name: candidate.name.trim(),
-    settings,
+export const getStoredNakartePresetsState = async (): Promise<StoredNakartePresetsState> => {
+  try {
+    const stored = await browser.storage.local.get([
+      NAKARTE_PRESETS_STORAGE_KEY,
+      NAKARTE_PRESETS_UPDATED_AT_STORAGE_KEY,
+    ])
+    return {
+      presets: sanitizeUserPresets(stored[NAKARTE_PRESETS_STORAGE_KEY]),
+      updatedAt: normalizePresetsUpdatedAt(stored[NAKARTE_PRESETS_UPDATED_AT_STORAGE_KEY]),
+    }
+  } catch (error) {
+    console.warn('[yamapper] split view presets read failed:', error)
+    return { presets: [], updatedAt: 0 }
+  }
+}
+
+export const saveStoredNakartePresetsState = async (
+  state: StoredNakartePresetsState,
+): Promise<void> => {
+  try {
+    await browser.storage.local.set({
+      [NAKARTE_PRESETS_STORAGE_KEY]: sanitizeUserPresets(state.presets),
+      [NAKARTE_PRESETS_UPDATED_AT_STORAGE_KEY]: normalizePresetsUpdatedAt(state.updatedAt),
+    })
+  } catch (error) {
+    console.warn('[yamapper] split view presets save failed:', error)
   }
 }
 
 export const getStoredNakartePresets = async (): Promise<NakarteLayerPreset[]> => {
-  const value = await readStored(NAKARTE_PRESETS_STORAGE_KEY)
-  const userPresets = Array.isArray(value)
-    ? value.map(parseStoredPreset).filter((preset): preset is NakarteLayerPreset => preset !== null)
-    : []
-  return [...BUILTIN_NAKARTE_PRESETS, ...userPresets]
+  const state = await getStoredNakartePresetsState()
+  return [...BUILTIN_NAKARTE_PRESETS, ...state.presets]
 }
 
 export const saveStoredNakartePresets = async (presets: NakarteLayerPreset[]): Promise<void> => {
-  const userPresets = presets
-    .filter((preset) => !preset.builtIn)
-    .map(parseStoredPreset)
-    .filter((preset): preset is NakarteLayerPreset => preset !== null)
-  await writeStored(NAKARTE_PRESETS_STORAGE_KEY, userPresets)
+  const userPresets = presets.filter((preset) => !preset.builtIn)
+  await saveStoredNakartePresetsState({ presets: userPresets, updatedAt: Date.now() })
 }
 
 /** Ищет пресет с тем же набором слоёв, что и сохранённые настройки Nakarte. */

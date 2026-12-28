@@ -17,6 +17,7 @@ describe('go_to_split_view facade state machine', () => {
     document.body.innerHTML = ''
     window.location.hash = '#!/?z=16&ll=37.6176,55.7558'
     vi.restoreAllMocks()
+    vi.spyOn(console, 'debug').mockImplementation(() => {})
   })
 
   it('по умолчанию находится в статусе closed', () => {

@@ -24,6 +24,7 @@ describe('панель управления раздельным видом', ()
     document.documentElement.lang = 'ru'
     await resetBrowserMocks()
     vi.restoreAllMocks()
+    vi.spyOn(console, 'debug').mockImplementation(() => {})
   })
 
   it('показывает режимы, пресеты и ссылки по текущему центру', async () => {
@@ -141,6 +142,47 @@ describe('панель управления раздельным видом', ()
 
     controls.dispose()
     document.documentElement.lang = 'ru'
+  })
+
+  it('подтягивает пользовательские пресеты с Диска при открытии панели', async () => {
+    vi.spyOn(browser.runtime, 'sendMessage').mockImplementation((async (message: unknown) => {
+      const action = (message as { action?: string }).action
+      if (action === 'SPLIT_PRESETS_LOAD') {
+        return {
+          ok: true,
+          file: {
+            version: 1,
+            updatedAt: 500,
+            presets: [{ id: 'disk-1', name: 'С Диска', settings: 'l=Otm/Y' }],
+          },
+        }
+      }
+      return { ok: true }
+    }) as never)
+
+    const dom = mountSplitDomElements('https://nakarte.me')
+    const controls = mountSplitControls({
+      root: dom.splitRoot,
+      iframe: dom.iframe,
+      initialSyncMode: 'full',
+      initialLayout: 'split',
+      onSyncModeChange: vi.fn(),
+      onLayoutChange: vi.fn(),
+    })
+
+    await vi.waitFor(async () => {
+      const stored = await browser.storage.local.get(NAKARTE_PRESETS_STORAGE_KEY)
+      expect(stored[NAKARTE_PRESETS_STORAGE_KEY]).toEqual([
+        { id: 'disk-1', name: 'С Диска', settings: 'l=Otm/Y' },
+      ])
+    })
+    await flush()
+
+    const select = document.querySelector<HTMLSelectElement>('[data-split-preset-select]')
+    const values = Array.from(select?.options ?? []).map((option) => option.value)
+    expect(values).toContain('disk-1')
+
+    controls.dispose()
   })
 
   it('сохраняет текущие слои как пресет и удаляет пользовательский пресет', async () => {

@@ -48,6 +48,8 @@ import {
   handleSaveLayerGeometry,
   handleSetTrackerBadge,
   handleSetTrackerDate,
+  handleSplitPresetsLoad,
+  handleSplitPresetsSave,
   handleStartPointPicking,
   handleUndoLastUpload,
   handleUpload,
@@ -64,6 +66,10 @@ import {
   UPLOAD_NSPD_GEOJSON_ACTION,
 } from '@/lib/background'
 import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
+import {
+  SPLIT_PRESETS_LOAD_ACTION,
+  SPLIT_PRESETS_SAVE_ACTION,
+} from '@/lib/go_to_split_view/presets_protocol'
 import { removeLegacyLocaleSetting } from '@/lib/i18n'
 import {
   DELETE_LAYER_GEOMETRY_ACTION,
@@ -168,6 +174,8 @@ const messageHandlers: Record<string, MessageHandler> = {
   [NOTES_START_DRAW_ACTION]: handleNotesStartDraw,
   [NOTES_DRAW_FINISHED_ACTION]: handleNotesDrawFinished,
   [NOTES_HIDDEN_CHANGED_ACTION]: handleNotesHiddenChanged,
+  [SPLIT_PRESETS_LOAD_ACTION]: handleSplitPresetsLoad,
+  [SPLIT_PRESETS_SAVE_ACTION]: handleSplitPresetsSave,
   reloadEditorPage: handleReloadEditor,
   [GO_TO_REFRESH_ACTION]: handleGoToRefresh,
   [START_POINT_PICKING_ACTION]: handleStartPointPicking,

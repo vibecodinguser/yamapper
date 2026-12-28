@@ -1,6 +1,6 @@
 /**
- * Панель управления раздельным видом: режим синхронизации, шторка,
- * пресеты слоёв Nakarte и быстрые ссылки НСПД/ПКК.
+ * Панель управления раздельным видом: режим синхронизации, шторка
+ * и пресеты слоёв Nakarte.
  */
 import { browser } from 'wxt/browser'
 import { getOwnedElementById } from '@/lib/go_to/ownership'
@@ -27,6 +27,7 @@ import {
   saveStoredActivePresetId,
   saveStoredNakartePresets,
 } from '@/lib/go_to_split_view/preferences'
+import { syncNakartePresetsWithDisk } from '@/lib/go_to_split_view/presets_sync'
 import { postSettingsToIframe } from '@/lib/go_to_split_view/split_bridge'
 import {
   createTranslator,
@@ -195,6 +196,11 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
     renderPresetOptions()
   }
 
+  const syncPresetsWithDisk = async (): Promise<void> => {
+    await syncNakartePresetsWithDisk()
+    await refreshPresets()
+  }
+
   const applyPreset = async (presetId: string): Promise<void> => {
     const preset = presets.find((item) => item.id === presetId)
     if (!preset) return
@@ -221,6 +227,7 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
     await saveStoredNakartePresets(presets)
     await saveStoredActivePresetId(preset.id)
     renderPresetOptions()
+    void syncPresetsWithDisk()
   }
 
   const deleteActivePreset = async (): Promise<void> => {
@@ -231,6 +238,7 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
     await saveStoredNakartePresets(presets)
     await saveStoredActivePresetId('')
     renderPresetOptions()
+    void syncPresetsWithDisk()
   }
 
   const handleStorageChange = (
@@ -278,6 +286,7 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
   })
 
   void refreshPresets()
+  void syncPresetsWithDisk()
 
   return {
     setSyncMode,
