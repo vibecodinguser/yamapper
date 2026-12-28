@@ -5,8 +5,9 @@ export const NAKARTE_SYNC_MSG_SOURCE = 'nakarte_sync' as const
 
 export type SplitLocationMessage = {
   source: typeof YAMAPPER_MSG_SOURCE | typeof NAKARTE_SYNC_MSG_SOURCE
-  type: 'set_location' | 'location' | 'cursor'
-  location: MapLocation | null
+  type: 'set_location' | 'location' | 'cursor' | 'apply_settings'
+  location?: MapLocation | null
+  settings?: string
 }
 
 const NAKARTE_HASH_RE = /[#&]m=(\d+(?:\.\d+)?)\/([-\d.]+)\/([-\d.]+)/u
@@ -126,4 +127,42 @@ export const getNakarteSettingsFromHash = (hash: string): string => {
     .map((part) => part.trim())
     .filter((part) => part.length > 0 && !part.startsWith('m='))
     .join('&')
+}
+
+const NAKARTE_SETTINGS_PART_RE = /^[A-Za-z0-9_.~%+,:/=@!$'()*;?-]+$/u
+
+/**
+ * Проверяет и нормализует настройки Nakarte для hash.
+ *
+ * Настройки приходят из хранилища и из `postMessage`, поэтому здесь
+ * отбрасываются всё, что не похоже на параметры hash: `m=`, URL-схемы,
+ * управляющие символы и параметры без `=`.
+ */
+export const sanitizeNakarteSettings = (value: unknown): string => {
+  if (typeof value !== 'string') return ''
+  const clean = value.trim().replace(/^#+/u, '')
+  if (!clean) return ''
+
+  const parts = clean
+    .split('&')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0 && !part.startsWith('m='))
+    .filter((part) => part.includes('=') && !/^[a-z][a-z0-9+.-]*:/iu.test(part))
+    .filter((part) => NAKARTE_SETTINGS_PART_RE.test(part))
+
+  return parts.join('&')
+}
+
+/** Заменяет настройки в hash Nakarte, сохраняя текущее положение карты (`m=`). */
+export const replaceNakarteSettingsInHash = (currentHash: string, settings: string): string => {
+  const sanitized = sanitizeNakarteSettings(settings)
+  if (!sanitized) return currentHash.replace(/^#+/u, '')
+
+  const parts = currentHash
+    .replace(/^#+/u, '')
+    .split('&')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+  const mapParts = parts.filter((part) => part.startsWith('m='))
+  return [...mapParts, ...sanitized.split('&')].join('&')
 }

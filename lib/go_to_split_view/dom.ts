@@ -7,6 +7,7 @@ import {
   CURSOR_MARKER_CLASS,
   CURSOR_MARKER_REMOTE_CLASS,
   CURSOR_MARKER_VISIBLE_CLASS,
+  clampSplitPosition,
   NAK_ROOT_SELECTORS,
   type PanelDimensions,
   type PixelPosition,
@@ -15,17 +16,37 @@ import {
   SPLIT_BANNER_FLOATING_CLASS,
   SPLIT_BANNER_ID,
   SPLIT_BANNER_WARNING_CLASS,
+  SPLIT_DEFAULT_POSITION,
+  SPLIT_HANDLE_CLASS,
+  SPLIT_HANDLE_ID,
   SPLIT_MAX_RECOMMENDED_ZOOM,
+  SPLIT_OVERLAY_ACTIVE_CLASS,
+  SPLIT_OVERLAY_CLASS,
+  SPLIT_POSITION_CSS_VAR,
   SPLIT_RESIZED_ATTR,
   SPLIT_ROOT_ID,
+  type SplitLayoutMode,
 } from '@/lib/go_to_split_view/core'
 import { GO_TO_SPLIT_ACTIVE_CLASS } from '@/lib/go_to_styles'
 import { applyGoToTheme, syncGoToTheme } from '@/lib/go_to_theme'
+import { createTranslator, readNativeLocale } from '@/lib/i18n'
 
-const getSplitPanelSize = (): PanelDimensions => ({
-  width: Math.max(1, Math.round(window.innerWidth / 2)),
-  height: Math.max(1, window.innerHeight),
-})
+const isOverlayLayout = (): boolean =>
+  typeof document !== 'undefined' &&
+  document.documentElement.classList.contains(SPLIT_OVERLAY_ACTIVE_CLASS)
+
+const getSplitPanelSize = (): PanelDimensions => {
+  if (isOverlayLayout()) {
+    return {
+      width: Math.max(1, Math.round(window.innerWidth)),
+      height: Math.max(1, window.innerHeight),
+    }
+  }
+  return {
+    width: Math.max(1, Math.round(window.innerWidth / 2)),
+    height: Math.max(1, window.innerHeight),
+  }
+}
 
 export const getLeftPanelSize = (): PanelDimensions => getSplitPanelSize()
 export const getRightPanelSize = (): PanelDimensions => getSplitPanelSize()
@@ -203,27 +224,64 @@ export const clearNakRootResize = (targetResizedElements: ResizedElementStyle[])
 export type SplitLayoutState = {
   savedHtmlOverflow: string
   savedBodyOverflow: string
+  layout: SplitLayoutMode
   resizedElements: ResizedElementStyle[]
 }
 
-export const applySplitLayout = (): SplitLayoutState => {
+export const applySplitLayout = (layout: SplitLayoutMode = 'split'): SplitLayoutState => {
   const state: SplitLayoutState = {
     savedHtmlOverflow: document.documentElement.style.overflow,
     savedBodyOverflow: document.body.style.overflow,
+    layout,
     resizedElements: [],
   }
 
   document.documentElement.style.overflow = 'hidden'
   document.body.style.overflow = 'hidden'
   document.documentElement.classList.add(GO_TO_SPLIT_ACTIVE_CLASS)
-  applyNakRootResize(state.resizedElements)
+  setSplitLayoutModeClasses(layout)
+  if (layout === 'split') {
+    applyNakRootResize(state.resizedElements)
+  }
 
   return state
+}
+
+/** Переключает раскладку без пересоздания iframe и сброса слоёв Nakarte. */
+export const applySplitLayoutMode = (
+  state: SplitLayoutState | null,
+  layout: SplitLayoutMode,
+): void => {
+  if (!state) {
+    setSplitLayoutModeClasses(layout)
+    return
+  }
+
+  if (state.layout === layout) return
+  state.layout = layout
+
+  if (layout === 'overlay') {
+    clearNakRootResize(state.resizedElements)
+    state.resizedElements = []
+  } else {
+    applyNakRootResize(state.resizedElements)
+  }
+  setSplitLayoutModeClasses(layout)
+}
+
+const setSplitLayoutModeClasses = (layout: SplitLayoutMode): void => {
+  const isOverlay = layout === 'overlay'
+  document.documentElement.classList.toggle(SPLIT_OVERLAY_ACTIVE_CLASS, isOverlay)
+  document.body.classList.toggle(SPLIT_OVERLAY_ACTIVE_CLASS, isOverlay)
+  const root = getOwnedElementById(SPLIT_ROOT_ID)
+  if (root) root.classList.toggle(SPLIT_OVERLAY_CLASS, isOverlay)
 }
 
 export const clearSplitLayout = (state?: SplitLayoutState | null): void => {
   document.documentElement.classList.remove(GO_TO_SPLIT_ACTIVE_CLASS)
   document.body.classList.remove(GO_TO_SPLIT_ACTIVE_CLASS)
+  document.documentElement.classList.remove(SPLIT_OVERLAY_ACTIVE_CLASS)
+  document.body.classList.remove(SPLIT_OVERLAY_ACTIVE_CLASS)
 
   if (state) {
     document.documentElement.style.overflow = state.savedHtmlOverflow
@@ -241,6 +299,7 @@ export const clearSplitLayout = (state?: SplitLayoutState | null): void => {
   // Гарантированно восстанавливаем ширину html и body
   document.documentElement.style.width = ''
   document.documentElement.style.maxWidth = ''
+  document.documentElement.style.removeProperty(SPLIT_POSITION_CSS_VAR)
   document.body.style.width = ''
   document.body.style.maxWidth = ''
 
@@ -253,9 +312,37 @@ export const clearSplitLayout = (state?: SplitLayoutState | null): void => {
 export type SplitDomElements = {
   splitRoot: HTMLElement
   iframe: HTMLIFrameElement
+  handle: HTMLButtonElement
   leftCursorMarker: HTMLElement
   rightCursorMarker: HTMLElement
   leftOverlay: HTMLElement
+}
+
+const createSplitHandle = (): HTMLButtonElement => {
+  const translator = createTranslator(readNativeLocale())
+  const handle = document.createElement('button')
+  handle.type = 'button'
+  handle.id = SPLIT_HANDLE_ID
+  handle.className = SPLIT_HANDLE_CLASS
+  handle.setAttribute('role', 'slider')
+  handle.setAttribute('aria-orientation', 'vertical')
+  handle.setAttribute('aria-valuemin', '0')
+  handle.setAttribute('aria-valuemax', '100')
+  handle.setAttribute('aria-valuenow', String(SPLIT_DEFAULT_POSITION))
+  handle.setAttribute('aria-label', translator('splitView.swipeHandle'))
+  markNmapOwned(handle)
+  return handle
+}
+
+/** Обновляет визуальную позицию шторки и её значение для скринридера. */
+export const applySplitPosition = (position: number): number => {
+  const clamped = clampSplitPosition(position)
+  document.documentElement.style.setProperty(SPLIT_POSITION_CSS_VAR, `${clamped}%`)
+  const handle = getOwnedElementById(SPLIT_HANDLE_ID)
+  if (handle) {
+    handle.setAttribute('aria-valuenow', String(clamped))
+  }
+  return clamped
 }
 
 export const mountSplitDomElements = (
@@ -265,6 +352,7 @@ export const mountSplitDomElements = (
   const root = document.createElement('div')
   root.id = SPLIT_ROOT_ID
   root.className = 'yamapper-split'
+  if (isOverlayLayout()) root.classList.add(SPLIT_OVERLAY_CLASS)
   markNmapOwned(root)
 
   const iframeWrap = document.createElement('div')
@@ -280,6 +368,7 @@ export const mountSplitDomElements = (
   }
 
   iframeWrap.appendChild(frame)
+  const handle = createSplitHandle()
 
   const rightOverlay = createCursorOverlay('yamapper-split__cursor-overlay', false)
   const rightCursorMarker = rightOverlay.firstElementChild as HTMLElement
@@ -288,6 +377,7 @@ export const mountSplitDomElements = (
   const leftCursorMarker = leftOverlay.firstElementChild as HTMLElement
 
   root.appendChild(iframeWrap)
+  root.appendChild(handle)
   root.appendChild(rightOverlay)
   document.body.appendChild(root)
   document.body.appendChild(leftOverlay)
@@ -298,6 +388,7 @@ export const mountSplitDomElements = (
   return {
     splitRoot: root,
     iframe: frame,
+    handle,
     leftCursorMarker,
     rightCursorMarker,
     leftOverlay,
@@ -347,14 +438,18 @@ const isBannerPlaced = (banner: HTMLElement): boolean => {
 }
 
 /** Текст и зум последнего баннера: нужны, чтобы восстановить его после перерисовки шапки. */
-let bannerState: { text: string; zoom?: number } | null = null
+let bannerState: { text: string; zoom?: number; warn?: boolean } | null = null
 
-const createBannerElement = (text: string, initialZoom?: number): HTMLElement => {
+const createBannerElement = (
+  text: string,
+  initialZoom?: number,
+  showWarning = true,
+): HTMLElement => {
   const banner = document.createElement('div')
   banner.id = SPLIT_BANNER_ID
   banner.className = 'yamapper-split-banner'
   markNmapOwned(banner)
-  if (typeof initialZoom === 'number' && initialZoom > SPLIT_MAX_RECOMMENDED_ZOOM) {
+  if (showWarning && typeof initialZoom === 'number' && initialZoom > SPLIT_MAX_RECOMMENDED_ZOOM) {
     banner.classList.add(SPLIT_BANNER_WARNING_CLASS)
   }
   banner.textContent = text
@@ -370,11 +465,14 @@ const createBannerElement = (text: string, initialZoom?: number): HTMLElement =>
  */
 const restoreSplitNoticeBanner = (): void => {
   if (!bannerState) return
-  attachBanner(createBannerElement(bannerState.text, bannerState.zoom))
+  attachBanner(createBannerElement(bannerState.text, bannerState.zoom, bannerState.warn))
 }
 
-export const updateSplitNoticeBannerZoom = (zoom: number): void => {
-  if (bannerState) bannerState.zoom = zoom
+export const updateSplitNoticeBannerZoom = (zoom: number, showWarning = true): void => {
+  if (bannerState) {
+    bannerState.zoom = zoom
+    bannerState.warn = showWarning
+  }
 
   const banner = getOwnedElementById(SPLIT_BANNER_ID)
   if (!banner) {
@@ -382,7 +480,10 @@ export const updateSplitNoticeBannerZoom = (zoom: number): void => {
     return
   }
 
-  banner.classList.toggle(SPLIT_BANNER_WARNING_CLASS, zoom > SPLIT_MAX_RECOMMENDED_ZOOM)
+  banner.classList.toggle(
+    SPLIT_BANNER_WARNING_CLASS,
+    showWarning && zoom > SPLIT_MAX_RECOMMENDED_ZOOM,
+  )
 
   // Синк-менеджер зовёт нас на каждом тике опроса: здесь же баннер
   // возвращается на место, если React выбросил узел при перерисовке шапки.
@@ -391,11 +492,15 @@ export const updateSplitNoticeBannerZoom = (zoom: number): void => {
   }
 }
 
-export const mountSplitNoticeBanner = (text: string, initialZoom?: number): HTMLElement => {
+export const mountSplitNoticeBanner = (
+  text: string,
+  initialZoom?: number,
+  showWarning = true,
+): HTMLElement => {
   unmountSplitNoticeBanner()
 
-  bannerState = { text, zoom: initialZoom }
-  const banner = createBannerElement(text, initialZoom)
+  bannerState = { text, zoom: initialZoom, warn: showWarning }
+  const banner = createBannerElement(text, initialZoom, showWarning)
   attachBanner(banner)
   return banner
 }

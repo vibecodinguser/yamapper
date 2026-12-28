@@ -23,6 +23,92 @@ export const CURSOR_MARKER_CLASS = 'yamapper-split__cursor-marker'
 export const CURSOR_MARKER_VISIBLE_CLASS = 'yamapper-split__cursor-marker--visible'
 export const CURSOR_MARKER_REMOTE_CLASS = 'yamapper-split__cursor-marker--remote'
 
+export const SPLIT_OVERLAY_CLASS = 'yamapper-split--overlay'
+export const SPLIT_OVERLAY_ACTIVE_CLASS = 'yamapper-split-overlay-active'
+export const SPLIT_HANDLE_ID = 'nmapUploaderSplitHandle'
+export const SPLIT_HANDLE_CLASS = 'yamapper-split__handle'
+export const SPLIT_CONTROLS_ID = 'nmapUploaderSplitControls'
+export const SPLIT_CONTROLS_CLASS = 'yamapper-split__controls'
+export const SPLIT_POSITION_CSS_VAR = '--yamapper-split-position'
+export const SPLIT_DEFAULT_POSITION = 50
+export const SPLIT_KEYBOARD_STEP = 5
+
+export type SplitSyncMode = 'full' | 'center' | 'independent'
+export type SplitLayoutMode = 'split' | 'overlay'
+
+export const SPLIT_SYNC_MODES: readonly SplitSyncMode[] = ['full', 'center', 'independent']
+export const SPLIT_LAYOUT_MODES: readonly SplitLayoutMode[] = ['split', 'overlay']
+
+export const normalizeSplitSyncMode = (value: unknown): SplitSyncMode =>
+  value === 'center' || value === 'independent' ? value : 'full'
+
+export const normalizeSplitLayoutMode = (value: unknown): SplitLayoutMode =>
+  value === 'overlay' ? 'overlay' : 'split'
+
+/** Ограничивает позицию шторки диапазоном 0–100%. */
+export const clampSplitPosition = (value: unknown): number => {
+  const numeric = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(numeric)) return SPLIT_DEFAULT_POSITION
+  return Math.min(100, Math.max(0, numeric))
+}
+
+/** Позиция шторки в процентах по координате указателя. */
+export const splitPositionFromClientX = (clientX: number, viewportWidth: number): number => {
+  if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return SPLIT_DEFAULT_POSITION
+  return clampSplitPosition((clientX / viewportWidth) * 100)
+}
+
+/** Новая позиция шторки по клавише слайдера. */
+export const stepSplitPosition = (current: number, key: string): number => {
+  const base = clampSplitPosition(current)
+  if (key === 'Home') return 0
+  if (key === 'End') return 100
+  if (key === 'ArrowLeft') return clampSplitPosition(base - SPLIT_KEYBOARD_STEP)
+  if (key === 'ArrowRight') return clampSplitPosition(base + SPLIT_KEYBOARD_STEP)
+  return base
+}
+
+const centersEqual = (a: MapLocation, b: MapLocation, epsilon = 1.1e-5): boolean =>
+  Math.abs(a.latitude - b.latitude) < epsilon && Math.abs(a.longitude - b.longitude) < epsilon
+
+/**
+ * Вид, который нужно отправить второй карте при изменении исходной.
+ *
+ * - `full` — центр и зум как есть;
+ * - `center` — только центр, зум получателя сохраняется;
+ * - `independent` — ничего не отправляется.
+ */
+export const resolveOutgoingLocation = (
+  source: MapLocation,
+  target: MapLocation | null,
+  mode: SplitSyncMode,
+): MapLocation | null => {
+  if (mode === 'independent') return null
+  if (mode === 'center') {
+    return { ...source, zoom: target?.zoom ?? source.zoom }
+  }
+  return source
+}
+
+/**
+ * Вид, который нужно применить к первой карте по входящему виду второй.
+ *
+ * В `center` зум первой карты не меняется, даже если Nakarte его прислал.
+ */
+export const resolveIncomingLocation = (
+  incoming: MapLocation,
+  current: MapLocation | null,
+  mode: SplitSyncMode,
+): MapLocation | null => {
+  if (mode === 'independent') return null
+  if (mode === 'center') {
+    return { ...incoming, zoom: current?.zoom ?? incoming.zoom }
+  }
+  return incoming
+}
+
+export const splitCentersEqual = centersEqual
+
 /**
  * Куда встаёт баннер: сразу после поля поиска в шапке.
  *

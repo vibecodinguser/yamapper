@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser'
-import { getNakarteSettingsFromHash } from '@/lib/go_to_map_sync'
+import { getNakarteSettingsFromHash, sanitizeNakarteSettings } from '@/lib/go_to_map_sync'
 
 export const NAKARTE_SPLIT_VIEW_SETTINGS_STORAGE_KEY = 'nakarte_split_view_settings'
 
@@ -8,7 +8,9 @@ export const getStoredNakarteViewSettings = async (): Promise<string> => {
   try {
     const stored = await browser.storage.local.get(NAKARTE_SPLIT_VIEW_SETTINGS_STORAGE_KEY)
     const value = stored[NAKARTE_SPLIT_VIEW_SETTINGS_STORAGE_KEY]
-    return typeof value === 'string' ? getNakarteSettingsFromHash(value) : ''
+    return typeof value === 'string'
+      ? sanitizeNakarteSettings(getNakarteSettingsFromHash(value))
+      : ''
   } catch (error) {
     console.warn('[yamapper] nakarte settings read failed:', error)
     return ''
@@ -17,7 +19,7 @@ export const getStoredNakarteViewSettings = async (): Promise<string> => {
 
 /** Сохраняет настройки Nakarte из hash, отбрасывая положение карты. */
 export const saveNakarteViewSettings = async (hash: string): Promise<void> => {
-  const settings = getNakarteSettingsFromHash(hash)
+  const settings = sanitizeNakarteSettings(getNakarteSettingsFromHash(hash))
   try {
     await browser.storage.local.set({ [NAKARTE_SPLIT_VIEW_SETTINGS_STORAGE_KEY]: settings })
   } catch (error) {

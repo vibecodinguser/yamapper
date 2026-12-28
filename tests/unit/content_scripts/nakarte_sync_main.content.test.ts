@@ -87,6 +87,56 @@ describe('nakarte-sync-main.content', () => {
     expect(window.location.hash).toBe('#m=14/55.7123456/37.6123456&l=Otm&n=myTrack&q=pinLocation')
   })
 
+  it('применяет apply_settings от родителя, сохраняя положение карты', () => {
+    restoreIframe = mockIframeWindow()
+    Object.defineProperty(window, 'parent', {
+      configurable: true,
+      value: window,
+    })
+    window.location.hash = '#m=10/55.0/37.0&l=S/K'
+
+    nakarteSyncMainScript.main?.(ctx)
+
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: {
+          source: YAMAPPER_MSG_SOURCE,
+          type: 'apply_settings',
+          settings: 'l=Otm/Y&nktp=55.7/37.6',
+        },
+        origin: NMAPS_ORIGIN,
+        source: window.parent,
+      }),
+    )
+
+    expect(window.location.hash).toBe('#m=10/55.0/37.0&l=Otm/Y&nktp=55.7/37.6')
+  })
+
+  it('отбрасывает m= и опасные значения в apply_settings', () => {
+    restoreIframe = mockIframeWindow()
+    Object.defineProperty(window, 'parent', {
+      configurable: true,
+      value: window,
+    })
+    window.location.hash = '#m=10/55.0/37.0&l=S/K'
+
+    nakarteSyncMainScript.main?.(ctx)
+
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: {
+          source: YAMAPPER_MSG_SOURCE,
+          type: 'apply_settings',
+          settings: 'm=1/2/3&javascript:alert(1)&l=Y',
+        },
+        origin: NMAPS_ORIGIN,
+        source: window.parent,
+      }),
+    )
+
+    expect(window.location.hash).toBe('#m=10/55.0/37.0&l=Y')
+  })
+
   it('игнорирует сообщения с чужим origin', () => {
     restoreIframe = mockIframeWindow()
     Object.defineProperty(window, 'parent', {

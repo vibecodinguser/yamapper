@@ -8,6 +8,8 @@ import {
   locationsEqual,
   normalizeMapLocation,
   normalizeMapZoom,
+  replaceNakarteSettingsInHash,
+  sanitizeNakarteSettings,
 } from '@/lib/go_to_map_sync'
 
 describe('getMapLocationFromNakarteUrl', () => {
@@ -118,5 +120,18 @@ describe('locationsEqual', () => {
 
   it('возвращает false при null', () => {
     expect(locationsEqual(null, { longitude: 1, latitude: 2, zoom: 3 })).toBe(false)
+  })
+})
+
+describe('sanitizeNakarteSettings и replaceNakarteSettingsInHash', () => {
+  it('оставляет только безопасные параметры hash без m=', () => {
+    expect(sanitizeNakarteSettings('#m=10/55/37&l=Otm/Y&n=track')).toBe('l=Otm/Y&n=track')
+    expect(sanitizeNakarteSettings('m=10/55/37&javascript:alert(1)&l=Y')).toBe('l=Y')
+  })
+
+  it('заменяет слои в hash, сохраняя положение карты', () => {
+    expect(replaceNakarteSettingsInHash('#m=12/55.7/37.6&l=S/K&n=old', 'l=Y')).toBe(
+      'm=12/55.7/37.6&l=Y',
+    )
   })
 })

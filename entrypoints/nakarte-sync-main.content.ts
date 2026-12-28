@@ -1,13 +1,24 @@
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { isNmapsOrigin } from '@/lib/extension_origins'
-import { applyNakarteLocationToPage, parseSetLocationMessage } from '@/lib/nakarte_location_apply'
+import {
+  applyNakarteLocationToPage,
+  applyNakarteSettingsToPage,
+  parseApplySettingsMessage,
+  parseSetLocationMessage,
+} from '@/lib/nakarte_location_apply'
 
 const handleParentMessage = (event: MessageEvent): void => {
-  if (event.source === window.parent && isNmapsOrigin(event.origin)) {
-    const location = parseSetLocationMessage(event.data)
-    if (location) {
-      applyNakarteLocationToPage(location)
-    }
+  if (event.source !== window.parent || !isNmapsOrigin(event.origin)) return
+
+  const location = parseSetLocationMessage(event.data)
+  if (location) {
+    applyNakarteLocationToPage(location)
+    return
+  }
+
+  const settings = parseApplySettingsMessage(event.data)
+  if (settings) {
+    applyNakarteSettingsToPage(settings)
   }
 }
 

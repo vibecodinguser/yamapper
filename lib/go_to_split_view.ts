@@ -8,19 +8,31 @@ import type { MapLocation } from '@/lib/go_to_link'
 import { buildNakarteUrl } from '@/lib/go_to_map_sync'
 import {
   applySplitLayout,
+  applySplitLayoutMode,
+  applySplitPosition,
+  attachSplitSwipeController,
   clearSplitLayout,
   getStoredNakarteViewSettings,
+  getStoredSplitViewPreferences,
   LEFT_CURSOR_OVERLAY_CLASS,
+  mountSplitControls,
   mountSplitDomElements,
   mountSplitNoticeBanner,
   RIGHT_CURSOR_OVERLAY_CLASS,
   readNmapsLocation,
   SPLIT_BANNER_ID,
   SPLIT_ROOT_ID,
+  type SplitControlsController,
   type SplitDomElements,
+  type SplitLayoutMode,
   type SplitLayoutState,
+  type SplitSwipeController,
   SplitSyncManager,
+  type SplitSyncMode,
   type SplitViewStatus,
+  saveStoredLayoutMode,
+  saveStoredSplitPosition,
+  saveStoredSyncMode,
   unmountSplitNoticeBanner,
   updateSplitButtonState,
 } from '@/lib/go_to_split_view/index'
@@ -33,6 +45,8 @@ let status: SplitViewStatus = 'closed'
 let layoutState: SplitLayoutState | null = null
 let domElements: SplitDomElements | null = null
 let syncManager: SplitSyncManager | null = null
+let swipeController: SplitSwipeController | null = null
+let controlsController: SplitControlsController | null = null
 
 /** Даёт браузеру применить layout, затем просит ymaps пересчитать тайлы с явным указанием координат. */
 const scheduleNmapsMapResize = (location?: MapLocation): void => {
@@ -43,6 +57,10 @@ const scheduleNmapsMapResize = (location?: MapLocation): void => {
 }
 
 const cleanupDomAndSync = (): void => {
+  swipeController?.dispose()
+  swipeController = null
+  controlsController?.dispose()
+  controlsController = null
   syncManager?.dispose()
   syncManager = null
 
@@ -66,6 +84,21 @@ const cleanupDomAndSync = (): void => {
   layoutState = null
 }
 
+const handleSplitSyncModeChange = (mode: SplitSyncMode): void => {
+  syncManager?.setSyncMode(mode)
+  controlsController?.setSyncMode(mode)
+  void saveStoredSyncMode(mode)
+}
+
+const handleSplitLayoutChange = (layout: SplitLayoutMode): void => {
+  if (status !== 'open') return
+  applySplitLayoutMode(layoutState, layout)
+  controlsController?.setLayout(layout)
+  void saveStoredLayoutMode(layout)
+  const location = syncManager?.getNmapsLocation() ?? readNmapsLocation() ?? undefined
+  scheduleNmapsMapResize(location)
+}
+
 const mountSplitView = async (): Promise<boolean> => {
   if (status !== 'closed') return false
   status = 'opening'
@@ -77,25 +110,51 @@ const mountSplitView = async (): Promise<boolean> => {
   }
 
   try {
-    const savedSettings = await getStoredNakarteViewSettings()
+    const [savedSettings, preferences] = await Promise.all([
+      getStoredNakarteViewSettings(),
+      getStoredSplitViewPreferences(),
+    ])
     if (status !== 'opening') return false
 
     // Попап настроек закрывается: split view занимает правую половину экрана,
     // и попап поверх неё — это два конкурирующих слоя.
     removeSettingsPopupFromDom()
 
-    layoutState = applySplitLayout()
+    layoutState = applySplitLayout(preferences.layout)
+    applySplitPosition(preferences.splitPosition)
     domElements = mountSplitDomElements(buildNakarteUrl(location, savedSettings), () => {
       syncManager?.postInitialLocation()
     })
 
-    syncManager = new SplitSyncManager(domElements, location)
+    syncManager = new SplitSyncManager(domElements, location, preferences.syncMode)
     syncManager.initListeners()
+
+    swipeController = attachSplitSwipeController(
+      domElements.handle,
+      preferences.splitPosition,
+      (position) => {
+        void saveStoredSplitPosition(position)
+      },
+    )
+
+    controlsController = mountSplitControls({
+      root: domElements.splitRoot,
+      iframe: domElements.iframe,
+      initialSyncMode: preferences.syncMode,
+      initialLayout: preferences.layout,
+      initialLocation: location,
+      onSyncModeChange: handleSplitSyncModeChange,
+      onLayoutChange: handleSplitLayoutChange,
+    })
+    syncManager.setLocationListener((nextLocation) => {
+      controlsController?.updateLocation(nextLocation)
+    })
 
     // Показываем сообщение по центру хедера Народной карты
     mountSplitNoticeBanner(
       'Корректно работает с зумом от 0 до 18 (ограничение Nakarte)',
       location.zoom,
+      preferences.syncMode === 'full',
     )
 
     // Передаем точные координаты для пересчета тайлов и фиксации центра без сдвига

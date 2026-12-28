@@ -5,12 +5,18 @@ import {
   CURSOR_MARKER_REMOTE_CLASS,
   CURSOR_MARKER_VISIBLE_CLASS,
   SPLIT_BANNER_FLOATING_CLASS,
+  SPLIT_HANDLE_ID,
+  SPLIT_OVERLAY_ACTIVE_CLASS,
+  SPLIT_OVERLAY_CLASS,
+  SPLIT_POSITION_CSS_VAR,
   SPLIT_RESIZED_ATTR,
   SPLIT_ROOT_ID,
 } from '@/lib/go_to_split_view/core'
 import {
   applyNakRootResize,
   applySplitLayout,
+  applySplitLayoutMode,
+  applySplitPosition,
   clearNakRootResize,
   clearSplitLayout,
   createCursorOverlay,
@@ -87,12 +93,84 @@ describe('go_to_split_view/dom', () => {
     expect(document.documentElement.classList.contains(GO_TO_SPLIT_ACTIVE_CLASS)).toBe(false)
   })
 
-  it('mountSplitDomElements монтирует iframe и оверлеи в DOM', () => {
+  it('mountSplitDomElements монтирует iframe, ручку шторки и оверлеи в DOM', () => {
     const dom = mountSplitDomElements('https://nakarte.me/#test')
     expect(document.getElementById(SPLIT_ROOT_ID)).toBe(dom.splitRoot)
     expect(dom.iframe.src).toBe('https://nakarte.me/#test')
     expect(dom.leftOverlay.isConnected).toBe(true)
     expect(dom.splitRoot.isConnected).toBe(true)
+    expect(dom.handle.id).toBe(SPLIT_HANDLE_ID)
+    expect(dom.handle.getAttribute('role')).toBe('slider')
+    expect(dom.handle.getAttribute('aria-orientation')).toBe('vertical')
+    expect(dom.handle.getAttribute('aria-valuemin')).toBe('0')
+    expect(dom.handle.getAttribute('aria-valuemax')).toBe('100')
+  })
+
+  it('раскладка overlay не сжимает НЯК и переключается без пересоздания iframe', () => {
+    const root = document.createElement('div')
+    root.className = 'nk-app-view'
+    root.style.width = '1000px'
+    document.body.appendChild(root)
+
+    const state = applySplitLayout('overlay')
+    expect(document.documentElement.classList.contains(SPLIT_OVERLAY_ACTIVE_CLASS)).toBe(true)
+    expect(root.style.width).toBe('1000px')
+    expect(root.hasAttribute(SPLIT_RESIZED_ATTR)).toBe(false)
+
+    const dom = mountSplitDomElements('https://nakarte.me/#test')
+    expect(dom.splitRoot.classList.contains(SPLIT_OVERLAY_CLASS)).toBe(true)
+
+    applySplitLayoutMode(state, 'split')
+    expect(document.documentElement.classList.contains(SPLIT_OVERLAY_ACTIVE_CLASS)).toBe(false)
+    expect(dom.splitRoot.classList.contains(SPLIT_OVERLAY_CLASS)).toBe(false)
+    expect(root.style.width).toBe('50vw')
+    expect(dom.iframe.isConnected).toBe(true)
+
+    applySplitLayoutMode(state, 'overlay')
+    expect(root.style.width).toBe('1000px')
+    expect(dom.splitRoot.classList.contains(SPLIT_OVERLAY_CLASS)).toBe(true)
+
+    clearSplitLayout(state)
+    expect(document.documentElement.classList.contains(SPLIT_OVERLAY_ACTIVE_CLASS)).toBe(false)
+    expect(root.style.width).toBe('1000px')
+  })
+
+  it('applySplitPosition выставляет CSS-переменную и aria-valuenow', () => {
+    const dom = mountSplitDomElements('https://nakarte.me')
+    applySplitPosition(35)
+    expect(document.documentElement.style.getPropertyValue(SPLIT_POSITION_CSS_VAR)).toBe('35%')
+    expect(dom.handle.getAttribute('aria-valuenow')).toBe('35')
+
+    applySplitPosition(150)
+    expect(dom.handle.getAttribute('aria-valuenow')).toBe('100')
+  })
+
+  it('getNmapsMapViewportBounds в шторке считает панель на весь экран', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1200 })
+    Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 800 })
+    document.documentElement.classList.add(SPLIT_OVERLAY_ACTIVE_CLASS)
+    try {
+      const map = document.createElement('div')
+      map.className = 'nk-map'
+      map.getBoundingClientRect = () => ({
+        left: 0,
+        top: 0,
+        width: 1200,
+        height: 800,
+        right: 1200,
+        bottom: 800,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      })
+      document.body.appendChild(map)
+
+      const bounds = getNmapsMapViewportBounds()
+      expect(bounds.cx).toBe(600)
+      expect(bounds.width).toBe(1200)
+    } finally {
+      document.documentElement.classList.remove(SPLIT_OVERLAY_ACTIVE_CLASS)
+    }
   })
 
   it('getNmapsMapViewportBounds возвращает реальный центр контейнера карты', () => {

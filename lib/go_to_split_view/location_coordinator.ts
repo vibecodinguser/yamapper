@@ -7,8 +7,11 @@ import {
 import {
   isStaleNakarteZoomEcho,
   NAKARTE_ZOOM_PUSH_GRACE_MS,
+  resolveIncomingLocation,
+  resolveOutgoingLocation,
   SPLIT_MAX_RECOMMENDED_ZOOM,
   SPLIT_OPENING_GRACE_MS,
+  type SplitSyncMode,
   SYNC_DEBOUNCE_MS,
 } from '@/lib/go_to_split_view/core'
 import { postLocationToIframe } from './split_bridge'
@@ -20,6 +23,7 @@ export class SplitLocationCoordinator {
   private pendingNakarteZoomPush: MapLocation | null = null
   private nmapsLocation: MapLocation | null = null
   private nakarteLocation: MapLocation | null = null
+  private syncMode: SplitSyncMode = 'full'
   private readonly initialLocation: MapLocation
   private openingGraceEndTime: number
 
@@ -37,6 +41,19 @@ export class SplitLocationCoordinator {
 
   public isOpeningGracePeriod(): boolean {
     return Date.now() < this.openingGraceEndTime
+  }
+
+  public getSyncMode(): SplitSyncMode {
+    return this.syncMode
+  }
+
+  public setSyncMode(mode: SplitSyncMode): void {
+    if (this.syncMode === mode) return
+    this.syncMode = mode
+    clearTimeout(this.syncTimer)
+    this.syncTimer = undefined
+    this.clearPendingNakarteZoomPush()
+    this.lastPushedZoom = null
   }
 
   public getNmapsLocation(): MapLocation | null {
@@ -62,26 +79,31 @@ export class SplitLocationCoordinator {
     }
 
     const normalized = normalizeMapLocation(location)
-    if (locationsEqual(normalized, this.nakarteLocation)) return
-
     this.nmapsLocation = normalized
+
+    const outgoing = resolveOutgoingLocation(normalized, this.nakarteLocation, this.syncMode)
+    if (!outgoing) return
+    if (locationsEqual(outgoing, this.nakarteLocation)) return
 
     const isPanOnlyChange =
       this.nakarteLocation !== null &&
-      normalized.zoom === this.nakarteLocation.zoom &&
-      !locationsEqual(normalized, this.nakarteLocation)
+      outgoing.zoom === this.nakarteLocation.zoom &&
+      !locationsEqual(outgoing, this.nakarteLocation)
     const shouldSendImmediately = immediate || isPanOnlyChange
 
     const send = (): void => {
-      const zoomChanged = this.lastPushedZoom !== null && this.lastPushedZoom !== normalized.zoom
-      this.lastPushedZoom = normalized.zoom
+      const zoomChanged =
+        this.syncMode === 'full' &&
+        this.lastPushedZoom !== null &&
+        this.lastPushedZoom !== outgoing.zoom
+      this.lastPushedZoom = this.syncMode === 'full' ? outgoing.zoom : null
 
       if (zoomChanged) {
-        this.markPendingNakarteZoomPush(normalized)
+        this.markPendingNakarteZoomPush(outgoing)
       }
 
-      postLocationToIframe(this.iframe, normalized)
-      this.nakarteLocation = normalized
+      postLocationToIframe(this.iframe, outgoing)
+      this.nakarteLocation = outgoing
     }
 
     clearTimeout(this.syncTimer)
@@ -98,26 +120,42 @@ export class SplitLocationCoordinator {
       return
     }
 
+    const normalized = normalizeMapLocation(location)
+
+    if (this.syncMode === 'independent') {
+      this.nakarteLocation = normalized
+      return
+    }
+
+    if (this.syncMode === 'center') {
+      this.nakarteLocation = normalized
+      const resolved = resolveIncomingLocation(normalized, this.nmapsLocation, this.syncMode)
+      if (!resolved || !this.nmapsLocation) return
+      if (locationsEqual(resolved, this.nmapsLocation)) return
+      this.scheduleSyncFromNakarte(resolved, normalized)
+      return
+    }
+
     if (
       this.pendingNakarteZoomPush &&
-      isStaleNakarteZoomEcho(location, this.pendingNakarteZoomPush)
+      isStaleNakarteZoomEcho(normalized, this.pendingNakarteZoomPush)
     ) {
       return
     }
 
-    if (this.pendingNakarteZoomPush && location.zoom === this.pendingNakarteZoomPush.zoom) {
+    if (this.pendingNakarteZoomPush && normalized.zoom === this.pendingNakarteZoomPush.zoom) {
       this.clearPendingNakarteZoomPush()
     }
 
     const targetZoom =
       this.nmapsLocation &&
       this.nmapsLocation.zoom > SPLIT_MAX_RECOMMENDED_ZOOM &&
-      location.zoom <= SPLIT_MAX_RECOMMENDED_ZOOM
+      normalized.zoom <= SPLIT_MAX_RECOMMENDED_ZOOM
         ? this.nmapsLocation.zoom
-        : location.zoom
+        : normalized.zoom
 
     const resolvedLocation: MapLocation = {
-      ...location,
+      ...normalized,
       zoom: targetZoom,
     }
 
@@ -155,11 +193,14 @@ export class SplitLocationCoordinator {
     this.pendingNakarteZoomPushTimer = undefined
   }
 
-  private scheduleSyncFromNakarte(location: MapLocation): void {
+  private scheduleSyncFromNakarte(
+    location: MapLocation,
+    nextNakarteLocation: MapLocation = location,
+  ): void {
     const normalized = normalizeMapLocation(location)
     if (locationsEqual(normalized, this.nmapsLocation)) return
 
-    this.nakarteLocation = normalized
+    this.nakarteLocation = normalizeMapLocation(nextNakarteLocation)
     clearTimeout(this.syncTimer)
 
     const applyToNmaps = (): void => {

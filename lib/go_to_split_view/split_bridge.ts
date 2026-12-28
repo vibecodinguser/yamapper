@@ -39,6 +39,18 @@ export const postLocationToIframe = (
   )
 }
 
+/** Меняет набор слоёв Nakarte без перезагрузки iframe. */
+export const postSettingsToIframe = (iframe: HTMLIFrameElement | null, settings: string): void => {
+  iframe?.contentWindow?.postMessage(
+    {
+      source: YAMAPPER_MSG_SOURCE,
+      type: 'apply_settings',
+      settings,
+    },
+    NAKARTE_ORIGIN,
+  )
+}
+
 export const wrapHistoryMethod = (
   method: 'pushState' | 'replaceState',
   onChange: () => void,

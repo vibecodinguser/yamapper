@@ -506,6 +506,25 @@ export type Messages = {
     notificationActionDeleted: string
     notificationUnknownAuthor: string
   }
+  splitView: {
+    controls: string
+    syncMode: string
+    syncFull: string
+    syncCenter: string
+    syncIndependent: string
+    swipe: string
+    swipeHandle: string
+    presets: string
+    currentLayers: string
+    savePreset: string
+    deletePreset: string
+    presetName: string
+    presetSatellite: string
+    presetMap: string
+    presetOsm: string
+    quickNspd: string
+    quickPkk: string
+  }
 }
 
 export type MessageKey = {

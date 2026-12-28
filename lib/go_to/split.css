@@ -3,20 +3,20 @@
   color: #4d8eff;
 }
 
-html.yamapper-split-active,
-html.yamapper-split-active body {
+html.yamapper-split-active:not(.yamapper-split-overlay-active),
+html.yamapper-split-active:not(.yamapper-split-overlay-active) body {
   width: 50vw !important;
   max-width: 50vw !important;
   overflow: hidden !important;
 }
 
-html.yamapper-split-active .nk-app-view,
-html.yamapper-split-active .nk-layout-view,
-html.yamapper-split-active .nk-map-editor-view,
-html.yamapper-split-active .nk-map-view,
-html.yamapper-split-active .nk-map,
-html.yamapper-split-active [class*="ymaps-2"][class*="-map"],
-html.yamapper-split-active .ymaps-2-1-map {
+html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-app-view,
+html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-layout-view,
+html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-map-editor-view,
+html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-map-view,
+html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-map,
+html.yamapper-split-active:not(.yamapper-split-overlay-active) [class*="ymaps-2"][class*="-map"],
+html.yamapper-split-active:not(.yamapper-split-overlay-active) .ymaps-2-1-map {
   width: 50vw !important;
   max-width: 50vw !important;
 }
@@ -46,6 +46,167 @@ html.yamapper-split-active .ymaps-2-1-map {
   display: block;
 }
 
+/* Шторка: НЯК остаётся на 100vw, Nakarte лежит поверх и обрезается слева. */
+.yamapper-split.yamapper-split--overlay {
+  left: 0;
+  right: auto;
+  width: 100vw;
+  border-left: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.yamapper-split--overlay .yamapper-split__iframe-wrap {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--yamapper-split-position, 50%));
+  pointer-events: auto;
+}
+
+.yamapper-split--overlay .yamapper-split__iframe {
+  width: 100vw;
+  height: 100vh;
+}
+
+.yamapper-split__handle {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--yamapper-split-position, 50%);
+  width: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 2147483642;
+}
+
+.yamapper-split--overlay .yamapper-split__handle {
+  display: block;
+  pointer-events: auto;
+}
+
+.yamapper-split__handle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: rgb(0 0 0 / 45%);
+}
+
+.yamapper-split__handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(0 0 0 / 20%);
+  border-radius: 6px;
+  background: var(--nmap-surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+}
+
+.yamapper-split__handle:focus-visible {
+  outline: none;
+}
+
+.yamapper-split__handle:focus-visible::after {
+  outline: var(--nmap-focus-outline);
+  outline-offset: 2px;
+}
+
+.yamapper-split__controls {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2147483642;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--nmap-popup-border);
+  border-radius: var(--nmap-radius-sm);
+  background: var(--nmap-popup-bg);
+  color: var(--nmap-popup-text);
+  font-family: var(--nmap-font-stack);
+  font-size: 12px;
+  line-height: 1.25;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+  pointer-events: auto;
+}
+
+.yamapper-split__controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.yamapper-split__mode-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.yamapper-split__control-btn {
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 1px solid var(--nmap-popup-border);
+  border-radius: var(--nmap-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.yamapper-split__control-btn:hover:not(:disabled) {
+  background: var(--nmap-popup-hover-bg);
+}
+
+.yamapper-split__control-btn:focus-visible,
+.yamapper-split__select:focus-visible,
+.yamapper-split__quick-link:focus-visible {
+  outline: var(--nmap-focus-outline);
+  outline-offset: 1px;
+}
+
+.yamapper-split__control-btn[aria-pressed="true"] {
+  background: var(--nmap-popup-checked-bg);
+  color: var(--nmap-popup-text-strong);
+}
+
+.yamapper-split__control-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.yamapper-split__select {
+  min-height: 26px;
+  max-width: 180px;
+  padding: 2px 6px;
+  border: 1px solid var(--nmap-popup-border);
+  border-radius: var(--nmap-radius-sm);
+  background: var(--nmap-popup-bg);
+  color: var(--nmap-popup-text-strong);
+  font: inherit;
+}
+
+.yamapper-split__quick-link {
+  color: var(--nmap-link);
+  text-decoration: underline;
+}
+
 .yamapper-split__cursor-overlay,
 .yamapper-split__left-cursor-overlay {
   position: fixed;
@@ -66,6 +227,21 @@ html.yamapper-split-active .ymaps-2-1-map {
 .yamapper-split__left-cursor-overlay {
   width: 50vw;
   height: 100vh;
+}
+
+html.yamapper-split-overlay-active .yamapper-split__cursor-overlay,
+html.yamapper-split-overlay-active .yamapper-split__left-cursor-overlay {
+  width: 100vw;
+  height: 100vh;
+}
+
+html.yamapper-split-overlay-active .yamapper-split__cursor-overlay {
+  left: 0;
+  clip-path: inset(0 0 0 var(--yamapper-split-position, 50%));
+}
+
+html.yamapper-split-overlay-active .yamapper-split__left-cursor-overlay {
+  clip-path: inset(0 calc(100% - var(--yamapper-split-position, 50%)) 0 0);
 }
 
 .yamapper-split__cursor-marker {

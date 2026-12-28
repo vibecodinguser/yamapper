@@ -3,7 +3,16 @@ import {
   CURSOR_MARKER_RADIUS,
   calculateWheelZoomSteps,
   clampMarkerPosition,
+  clampSplitPosition,
   isStaleNakarteZoomEcho,
+  normalizeSplitLayoutMode,
+  normalizeSplitSyncMode,
+  resolveIncomingLocation,
+  resolveOutgoingLocation,
+  SPLIT_DEFAULT_POSITION,
+  SPLIT_KEYBOARD_STEP,
+  splitPositionFromClientX,
+  stepSplitPosition,
   WHEEL_ZOOM_STEP_THRESHOLD,
 } from '@/lib/go_to_split_view/core'
 
@@ -73,6 +82,64 @@ describe('go_to_split_view/core', () => {
     it('корректно обрабатывает отрицательную дельту', () => {
       const result = calculateWheelZoomSteps(-60, 0, WHEEL_ZOOM_STEP_THRESHOLD)
       expect(result).toEqual({ steps: -1, newAccumulator: -10 })
+    })
+  })
+
+  describe('режимы и раскладка', () => {
+    it('нормализует неизвестные значения к умолчаниям', () => {
+      expect(normalizeSplitSyncMode(undefined)).toBe('full')
+      expect(normalizeSplitSyncMode('center')).toBe('center')
+      expect(normalizeSplitSyncMode('independent')).toBe('independent')
+      expect(normalizeSplitLayoutMode(undefined)).toBe('split')
+      expect(normalizeSplitLayoutMode('overlay')).toBe('overlay')
+    })
+
+    it('clampSplitPosition ограничивает диапазон 0–100', () => {
+      expect(clampSplitPosition(-20)).toBe(0)
+      expect(clampSplitPosition(140)).toBe(100)
+      expect(clampSplitPosition('35')).toBe(35)
+      expect(clampSplitPosition(Number.NaN)).toBe(SPLIT_DEFAULT_POSITION)
+    })
+
+    it('переводит координату указателя в процент позиции шторки', () => {
+      expect(splitPositionFromClientX(400, 1000)).toBe(40)
+      expect(splitPositionFromClientX(-10, 1000)).toBe(0)
+      expect(splitPositionFromClientX(1200, 1000)).toBe(100)
+      expect(splitPositionFromClientX(100, 0)).toBe(SPLIT_DEFAULT_POSITION)
+    })
+
+    it('шагает по клавишам стрелок, Home и End', () => {
+      expect(stepSplitPosition(50, 'ArrowLeft')).toBe(50 - SPLIT_KEYBOARD_STEP)
+      expect(stepSplitPosition(50, 'ArrowRight')).toBe(50 + SPLIT_KEYBOARD_STEP)
+      expect(stepSplitPosition(50, 'Home')).toBe(0)
+      expect(stepSplitPosition(50, 'End')).toBe(100)
+      expect(stepSplitPosition(50, 'Enter')).toBe(50)
+    })
+  })
+
+  describe('матрица синхронизации', () => {
+    const source = { longitude: 37.61, latitude: 55.75, zoom: 16 }
+    const target = { longitude: 30, latitude: 50, zoom: 12 }
+
+    it('full отправляет центр и зум', () => {
+      expect(resolveOutgoingLocation(source, target, 'full')).toEqual(source)
+      expect(resolveIncomingLocation(source, target, 'full')).toEqual(source)
+    })
+
+    it('center отправляет только центр и сохраняет зум получателя', () => {
+      expect(resolveOutgoingLocation(source, target, 'center')).toEqual({
+        ...source,
+        zoom: target.zoom,
+      })
+      expect(resolveIncomingLocation(source, target, 'center')).toEqual({
+        ...source,
+        zoom: target.zoom,
+      })
+    })
+
+    it('independent ничего не отправляет', () => {
+      expect(resolveOutgoingLocation(source, target, 'independent')).toBeNull()
+      expect(resolveIncomingLocation(source, target, 'independent')).toBeNull()
     })
   })
 })
