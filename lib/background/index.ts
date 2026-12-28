@@ -2,7 +2,6 @@
  * Фоновые службы и модули расширения (Background Service).
  */
 export * from '@/lib/background/auth_handlers'
-export * from '@/lib/background/geometry_clipboard_handlers'
 export * from '@/lib/background/layers_handlers'
 export * from '@/lib/background/message_router'
 export * from '@/lib/background/notebook_export_service'

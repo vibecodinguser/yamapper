@@ -28,7 +28,7 @@ afterEach(() => {
 describe('native_tooltip', () => {
   it('показывает подсказку по наведению в разметке нативной плашки', () => {
     const button = mountButton()
-    attachNativeTooltip(button, 'Копировать геометрию')
+    attachNativeTooltip(button, 'Показать объект')
 
     button.dispatchEvent(new MouseEvent('mouseenter'))
     const tooltip = getTooltip()
@@ -36,7 +36,7 @@ describe('native_tooltip', () => {
     expect(tooltip?.classList.contains('nk-popup_view_tooltip')).toBe(true)
     expect(tooltip?.classList.contains('nk-popup_theme_islands')).toBe(true)
     expect(tooltip?.classList.contains('nk-popup_visible')).toBe(true)
-    expect(tooltip?.querySelector('.nk-popup__content')?.textContent).toBe('Копировать геометрию')
+    expect(tooltip?.querySelector('.nk-popup__content')?.textContent).toBe('Показать объект')
   })
 
   it('прячет подсказку по уходу мыши и нажатию', () => {

@@ -15,7 +15,6 @@ import {
   FEED_POPUP_MENU_STYLES,
   FEED_SELECT_BUTTON_STYLES,
 } from '@/lib/feeds_filter/dropdown_styles'
-import { CLIPBOARD_PANEL_CSS } from '@/lib/geometry_clipboard/panel'
 import { GO_TO_SPLIT_STYLES, GO_TO_STYLES } from '@/lib/go_to/styles_css'
 import { NAKARTE_HIDE_CONTROLS_STYLES } from '@/lib/go_to_split_view/nakarte_embed_styles'
 import { INJECTED_TOKENS_CSS } from '@/lib/injected_styles'
@@ -49,7 +48,6 @@ const SHEETS = {
   'color-vision-editor': editorStatusCss,
   'area-measure': AREA_MEASURE_CSS,
   'layers-overlay': LAYERS_OVERLAY_CSS,
-  'clipboard-panel': CLIPBOARD_PANEL_CSS,
 } as const
 
 /**
@@ -73,7 +71,6 @@ const IMPORTANT_BUDGET: Record<keyof typeof SHEETS, number> = {
   'color-vision-editor': 1,
   'area-measure': 0,
   'layers-overlay': 0,
-  'clipboard-panel': 0,
 }
 
 const countImportant = (css: string): number => css.match(/!important/g)?.length ?? 0

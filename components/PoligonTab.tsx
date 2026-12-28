@@ -1,6 +1,5 @@
 import type { FormEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { MassOperationsSection } from '@/components/MassOperationsSection'
 import { PointDateField } from '@/components/PointDateField'
 import { PolygonUploadDropzone } from '@/components/PolygonUploadDropzone'
 import { UploadActions } from '@/components/UploadActions'
@@ -8,7 +7,6 @@ import { UploadProgressRing } from '@/components/UploadProgressRing'
 import { UploadReport } from '@/components/UploadReport'
 import type { UploadStatus } from '@/hooks/useFileUpload'
 import { useTranslate } from '@/hooks/useLocale'
-import { useMassOperations } from '@/hooks/useMassOperations'
 import { usePolygonSelection } from '@/hooks/usePolygonSelection'
 import { useUploadPreview } from '@/hooks/useUploadPreview'
 import { AUTO_CRS, type CrsSelection } from '@/lib/crs'
@@ -67,7 +65,6 @@ export const PoligonTab = ({
   onUndoLastUpload = () => {},
 }: PoligonTabProps) => {
   const t = useTranslate()
-  const massOperations = useMassOperations(lastBatch?.batchId ?? null)
   const inputRef = useRef<HTMLInputElement>(null)
   const chooseFileButtonRef = useRef<HTMLButtonElement>(null)
   const [polygonDate, setPolygonDate] = useState(() => formatDateDisplay(new Date()))
@@ -297,9 +294,6 @@ export const PoligonTab = ({
                   {isUndoing ? t('upload.undoing') : t('upload.undoLast')}
                 </button>
               </div>
-            ) : null}
-            {!isUploading && lastBatch ? (
-              <MassOperationsSection operations={massOperations} />
             ) : null}
           </div>
         )}

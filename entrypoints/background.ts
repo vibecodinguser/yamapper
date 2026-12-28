@@ -16,7 +16,6 @@ import {
   handleEnsureAuth,
   handleFetchLayerTile,
   handleGetAuth,
-  handleGetLastMassOperation,
   handleGetLastUploadBatch,
   handleGetLayerGeometry,
   handleGetNspdPermissions,
@@ -28,9 +27,6 @@ import {
   handleListOccupiedDates,
   handleLogin,
   handleLogout,
-  handleMassDuplicateBatch,
-  handleMassPasteBatch,
-  handleMassShiftBatch,
   handleNotesDeleteGroup,
   handleNotesDeleteNote,
   handleNotesDeleteNotes,
@@ -54,7 +50,6 @@ import {
   handleSetTrackerDate,
   handleStartPointPicking,
   handleUndoLastUpload,
-  handleUndoMassOperation,
   handleUpload,
   handleUploadNspdGeoJson,
   initNspdPermissionsBroadcast,
@@ -68,13 +63,6 @@ import {
   runBackgroundTask,
   UPLOAD_NSPD_GEOJSON_ACTION,
 } from '@/lib/background'
-import {
-  GET_LAST_MASS_OPERATION_ACTION,
-  MASS_DUPLICATE_BATCH_ACTION,
-  MASS_PASTE_BATCH_ACTION,
-  MASS_SHIFT_BATCH_ACTION,
-  UNDO_MASS_OPERATION_ACTION,
-} from '@/lib/geometry_clipboard'
 import { GO_TO_REFRESH_ACTION } from '@/lib/go_to_notify'
 import { removeLegacyLocaleSetting } from '@/lib/i18n'
 import {
@@ -164,11 +152,6 @@ const messageHandlers: Record<string, MessageHandler> = {
   [FETCH_LAYER_TILE_ACTION]: handleFetchLayerTile,
   [GET_LAST_UPLOAD_BATCH_ACTION]: handleGetLastUploadBatch,
   [UNDO_LAST_UPLOAD_ACTION]: handleUndoLastUpload,
-  [GET_LAST_MASS_OPERATION_ACTION]: handleGetLastMassOperation,
-  [MASS_SHIFT_BATCH_ACTION]: handleMassShiftBatch,
-  [MASS_DUPLICATE_BATCH_ACTION]: handleMassDuplicateBatch,
-  [MASS_PASTE_BATCH_ACTION]: handleMassPasteBatch,
-  [UNDO_MASS_OPERATION_ACTION]: handleUndoMassOperation,
   [TRACKER_SET_BADGE_ACTION]: handleSetTrackerBadge,
   [TRACKER_NOTIFY_COMMITS_ACTION]: handleNotifyTrackerCommits,
   [NOTES_LOAD_ACTION]: handleNotesLoad,
