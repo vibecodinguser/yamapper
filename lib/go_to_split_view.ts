@@ -142,12 +142,8 @@ const mountSplitView = async (): Promise<boolean> => {
       iframe: domElements.iframe,
       initialSyncMode: preferences.syncMode,
       initialLayout: preferences.layout,
-      initialLocation: location,
       onSyncModeChange: handleSplitSyncModeChange,
       onLayoutChange: handleSplitLayoutChange,
-    })
-    syncManager.setLocationListener((nextLocation) => {
-      controlsController?.updateLocation(nextLocation)
     })
 
     // Показываем сообщение по центру хедера Народной карты

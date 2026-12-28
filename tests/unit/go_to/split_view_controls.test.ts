@@ -33,7 +33,6 @@ describe('панель управления раздельным видом', ()
       iframe: dom.iframe,
       initialSyncMode: 'full',
       initialLayout: 'split',
-      initialLocation: { longitude: 37.61, latitude: 55.75, zoom: 16 },
       onSyncModeChange: vi.fn(),
       onLayoutChange: vi.fn(),
     })
@@ -52,14 +51,7 @@ describe('панель управления раздельным видом', ()
     expect(values).toContain('builtin-map')
 
     const nspd = panel?.querySelector<HTMLAnchorElement>('[data-split-link="nspd"]')
-    const pkk = panel?.querySelector<HTMLAnchorElement>('[data-split-link="pkk"]')
-    expect(nspd?.href).toContain('nspd.gov.ru')
-    expect(pkk?.href).toContain('pkk.rosreestr.ru/#/search/16/55.75/37.61/11')
-    expect(pkk?.target).toBe('_blank')
-    expect(pkk?.rel).toBe('noopener noreferrer')
-
-    controls.updateLocation({ longitude: 39.18, latitude: 44.97, zoom: 12 })
-    expect(pkk?.href).toContain('/12/44.97/39.18/11')
+    expect(nspd).toBeNull()
 
     controls.dispose()
     expect(document.getElementById(SPLIT_CONTROLS_ID)).toBeNull()
@@ -74,7 +66,6 @@ describe('панель управления раздельным видом', ()
       iframe: dom.iframe,
       initialSyncMode: 'full',
       initialLayout: 'split',
-      initialLocation: null,
       onSyncModeChange,
       onLayoutChange,
     })
@@ -106,7 +97,6 @@ describe('панель управления раздельным видом', ()
       iframe: dom.iframe,
       initialSyncMode: 'full',
       initialLayout: 'split',
-      initialLocation: null,
       onSyncModeChange: vi.fn(),
       onLayoutChange: vi.fn(),
     })
@@ -137,7 +127,6 @@ describe('панель управления раздельным видом', ()
       iframe: dom.iframe,
       initialSyncMode: 'full',
       initialLayout: 'split',
-      initialLocation: null,
       onSyncModeChange: vi.fn(),
       onLayoutChange: vi.fn(),
     })
@@ -148,7 +137,6 @@ describe('панель управления раздельным видом', ()
     await flush()
 
     expect(document.querySelector('[data-split-sync-mode="full"]')?.textContent).toBe('Full')
-    expect(document.querySelector('[data-split-link="nspd"]')?.textContent).toBe('NSPD')
     expect(dom.handle.getAttribute('aria-label')).toBe('Swipe divider')
 
     controls.dispose()
@@ -163,7 +151,6 @@ describe('панель управления раздельным видом', ()
       iframe: dom.iframe,
       initialSyncMode: 'full',
       initialLayout: 'split',
-      initialLocation: null,
       onSyncModeChange: vi.fn(),
       onLayoutChange: vi.fn(),
     })

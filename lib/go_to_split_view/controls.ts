@@ -4,7 +4,6 @@
  */
 import { browser } from 'wxt/browser'
 import { getOwnedElementById } from '@/lib/go_to/ownership'
-import type { MapLocation } from '@/lib/go_to_link'
 import {
   SPLIT_CONTROLS_CLASS,
   SPLIT_CONTROLS_ID,
@@ -28,7 +27,6 @@ import {
   saveStoredActivePresetId,
   saveStoredNakartePresets,
 } from '@/lib/go_to_split_view/preferences'
-import { buildSplitQuickLinks } from '@/lib/go_to_split_view/quick_links'
 import { postSettingsToIframe } from '@/lib/go_to_split_view/split_bridge'
 import {
   createTranslator,
@@ -43,7 +41,6 @@ export type SplitControlsOptions = {
   iframe: HTMLIFrameElement
   initialSyncMode: SplitSyncMode
   initialLayout: SplitLayoutMode
-  initialLocation: MapLocation | null
   onSyncModeChange: (mode: SplitSyncMode) => void
   onLayoutChange: (layout: SplitLayoutMode) => void
 }
@@ -51,7 +48,6 @@ export type SplitControlsOptions = {
 export type SplitControlsController = {
   setSyncMode: (mode: SplitSyncMode) => void
   setLayout: (layout: SplitLayoutMode) => void
-  updateLocation: (location: MapLocation) => void
   dispose: () => void
 }
 
@@ -156,26 +152,8 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
   presetRow.appendChild(savePresetButton)
   presetRow.appendChild(deletePresetButton)
 
-  const linksRow = document.createElement('div')
-  linksRow.className = 'yamapper-split__controls-row'
-  const nspdLink = document.createElement('a')
-  nspdLink.className = 'yamapper-split__quick-link'
-  nspdLink.dataset.splitLink = 'nspd'
-  nspdLink.target = '_blank'
-  nspdLink.rel = 'noopener noreferrer'
-  nspdLink.textContent = t('splitView.quickNspd')
-  const pkkLink = document.createElement('a')
-  pkkLink.className = 'yamapper-split__quick-link'
-  pkkLink.dataset.splitLink = 'pkk'
-  pkkLink.target = '_blank'
-  pkkLink.rel = 'noopener noreferrer'
-  pkkLink.textContent = t('splitView.quickPkk')
-  linksRow.appendChild(nspdLink)
-  linksRow.appendChild(pkkLink)
-
   panel.appendChild(modeRow)
   panel.appendChild(presetRow)
-  panel.appendChild(linksRow)
   root.appendChild(panel)
 
   let presets: NakarteLayerPreset[] = []
@@ -270,13 +248,6 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
   }
   browser.storage.onChanged.addListener(handleStorageChange)
 
-  const updateLocation = (location: MapLocation): void => {
-    const links = buildSplitQuickLinks(location)
-    nspdLink.href = links.nspd
-    pkkLink.href = links.pkk
-  }
-  if (options.initialLocation) updateLocation(options.initialLocation)
-
   const setSyncMode = (mode: SplitSyncMode): void => {
     for (const [buttonMode, button] of modeButtons) {
       button.setAttribute('aria-pressed', String(buttonMode === mode))
@@ -297,8 +268,6 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
     presetSelect.setAttribute('aria-label', t('splitView.presets'))
     savePresetButton.textContent = t('splitView.savePreset')
     deletePresetButton.textContent = t('splitView.deletePreset')
-    nspdLink.textContent = t('splitView.quickNspd')
-    pkkLink.textContent = t('splitView.quickPkk')
     getOwnedElementById(SPLIT_HANDLE_ID)?.setAttribute('aria-label', t('splitView.swipeHandle'))
   }
 
@@ -313,7 +282,6 @@ export const mountSplitControls = (options: SplitControlsOptions): SplitControls
   return {
     setSyncMode,
     setLayout,
-    updateLocation,
     dispose: () => {
       stopLocaleObserver()
       browser.storage.onChanged.removeListener(handleStorageChange)

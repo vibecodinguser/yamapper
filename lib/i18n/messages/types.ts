@@ -522,8 +522,6 @@ export type Messages = {
     presetSatellite: string
     presetMap: string
     presetOsm: string
-    quickNspd: string
-    quickPkk: string
   }
 }
 

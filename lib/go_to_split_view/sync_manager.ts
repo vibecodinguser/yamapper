@@ -29,7 +29,6 @@ export class SplitSyncManager {
   private urlPollTimer: ReturnType<typeof setInterval> | undefined
   private wheelZoomAccumulator = 0
   private cleanupFns: Array<() => void> = []
-  private locationListener: ((location: MapLocation) => void) | null = null
   private readonly cursorTracker: SplitCursorTracker
   private readonly locationCoordinator: SplitLocationCoordinator
 
@@ -98,13 +97,6 @@ export class SplitSyncManager {
     this.locationCoordinator.postInitialLocation()
   }
 
-  public setLocationListener(listener: ((location: MapLocation) => void) | null): void {
-    this.locationListener = listener
-    if (!listener) return
-    const current = this.locationCoordinator.getNmapsLocation()
-    if (current) listener(current)
-  }
-
   public getSyncMode(): SplitSyncMode {
     return this.locationCoordinator.getSyncMode()
   }
@@ -116,7 +108,6 @@ export class SplitSyncManager {
       const location = this.locationCoordinator.getNmapsLocation() ?? readNmapsLocation()
       if (location) {
         this.locationCoordinator.pushLocationToNakarte(location, true)
-        this.notifyLocation(location)
       }
     }
 
@@ -155,16 +146,11 @@ export class SplitSyncManager {
     updateSplitNoticeBannerZoom(zoom, this.locationCoordinator.getSyncMode() === 'full')
   }
 
-  private notifyLocation(location: MapLocation): void {
-    this.locationListener?.(location)
-  }
-
   private syncNmapsLocationToNakarte(): void {
     if (this.locationCoordinator.isOpeningGracePeriod()) return
     const location = readNmapsLocation()
     if (!location) return
     this.updateBannerZoom(location.zoom)
-    this.notifyLocation(location)
     const resolved = this.locationCoordinator.resolveLocationForNakarteSync(location)
     this.locationCoordinator.pushLocationToNakarte(resolved)
   }
@@ -174,7 +160,6 @@ export class SplitSyncManager {
     const location = parseBoundsChangeEvent(event)
     if (!location) return
     this.updateBannerZoom(location.zoom)
-    this.notifyLocation(location)
     this.locationCoordinator.pushLocationToNakarte(location, true)
   }
 
@@ -195,7 +180,6 @@ export class SplitSyncManager {
 
     const nextLocation = { ...nmapsLoc, zoom: nextZoom }
     this.updateBannerZoom(nextZoom)
-    this.notifyLocation(nextLocation)
     this.locationCoordinator.pushLocationToNakarte(nextLocation, true)
   }
 

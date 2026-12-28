@@ -525,7 +525,5 @@ export const ruMessages = {
     presetSatellite: 'Спутник',
     presetMap: 'Карта',
     presetOsm: 'OSM',
-    quickNspd: 'НСПД',
-    quickPkk: 'Росреестр',
   },
 }

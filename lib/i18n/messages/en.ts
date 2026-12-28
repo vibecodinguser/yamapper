@@ -526,7 +526,5 @@ export const enMessages = {
     presetSatellite: 'Satellite',
     presetMap: 'Map',
     presetOsm: 'OSM',
-    quickNspd: 'NSPD',
-    quickPkk: 'Rosreestr',
   },
 }
