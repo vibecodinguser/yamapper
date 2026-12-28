@@ -119,16 +119,22 @@ describe('go_to_split_view/dom', () => {
 
     const dom = mountSplitDomElements('https://nakarte.me/#test')
     expect(dom.splitRoot.classList.contains(SPLIT_OVERLAY_CLASS)).toBe(true)
+    // Корень шторки не должен закрывать левую часть НЯК своим фоном.
+    expect(dom.splitRoot.style.backgroundColor).toBe('transparent')
+    expect(dom.splitRoot.style.boxShadow).toBe('none')
 
     applySplitLayoutMode(state, 'split')
     expect(document.documentElement.classList.contains(SPLIT_OVERLAY_ACTIVE_CLASS)).toBe(false)
     expect(dom.splitRoot.classList.contains(SPLIT_OVERLAY_CLASS)).toBe(false)
+    expect(dom.splitRoot.style.backgroundColor).not.toBe('transparent')
+    expect(dom.splitRoot.style.boxShadow).not.toBe('none')
     expect(root.style.width).toBe('50vw')
     expect(dom.iframe.isConnected).toBe(true)
 
     applySplitLayoutMode(state, 'overlay')
     expect(root.style.width).toBe('1000px')
     expect(dom.splitRoot.classList.contains(SPLIT_OVERLAY_CLASS)).toBe(true)
+    expect(dom.splitRoot.style.backgroundColor).toBe('transparent')
 
     clearSplitLayout(state)
     expect(document.documentElement.classList.contains(SPLIT_OVERLAY_ACTIVE_CLASS)).toBe(false)

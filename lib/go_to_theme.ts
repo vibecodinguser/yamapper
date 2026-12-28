@@ -51,10 +51,20 @@ const readGoToThemeColors = (): GoToThemeColors => {
   return resolveGoToThemeColors(readNativeTheme())
 }
 
+const isOverlaySplitRoot = (element: HTMLElement): boolean =>
+  element.classList.contains('yamapper-split--overlay')
+
 const applyThemeColors = (element: HTMLElement, colors: GoToThemeColors): void => {
-  element.style.setProperty('background-color', colors.background, 'important')
+  // Шторка лежит поверх НЯК на весь экран: непрозрачный фон и тень корня
+  // закрыли бы левую часть с Народной картой.
+  if (isOverlaySplitRoot(element)) {
+    element.style.setProperty('background-color', 'transparent', 'important')
+    element.style.setProperty('box-shadow', 'none', 'important')
+  } else {
+    element.style.setProperty('background-color', colors.background, 'important')
+    element.style.setProperty('box-shadow', colors.boxShadow, 'important')
+  }
   element.style.setProperty('color', colors.color, 'important')
-  element.style.setProperty('box-shadow', colors.boxShadow, 'important')
   element.style.setProperty(GO_TO_MENU_ITEM_HOVER_VAR, colors.hoverBackground)
   element.style.setProperty(GO_TO_MENU_ITEM_ACTIVE_VAR, colors.activeBackground)
   element.style.setProperty(GO_TO_MENU_ITEM_MUTED_VAR, colors.mutedColor)

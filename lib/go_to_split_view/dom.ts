@@ -274,7 +274,12 @@ const setSplitLayoutModeClasses = (layout: SplitLayoutMode): void => {
   document.documentElement.classList.toggle(SPLIT_OVERLAY_ACTIVE_CLASS, isOverlay)
   document.body.classList.toggle(SPLIT_OVERLAY_ACTIVE_CLASS, isOverlay)
   const root = getOwnedElementById(SPLIT_ROOT_ID)
-  if (root) root.classList.toggle(SPLIT_OVERLAY_CLASS, isOverlay)
+  if (root) {
+    root.classList.toggle(SPLIT_OVERLAY_CLASS, isOverlay)
+    // Тема корня зависит от раскладки: в шторке фон и тень должны быть
+    // прозрачными, в обычном раздельном виде — цветными как у попапа.
+    applyGoToTheme(root)
+  }
 }
 
 export const clearSplitLayout = (state?: SplitLayoutState | null): void => {
