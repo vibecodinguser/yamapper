@@ -71,6 +71,38 @@ describe('selection fill geometry', () => {
     expect(polygons).toEqual([{ outer, holes: [hole] }])
   })
 
+  it('не считает соседние части объекта отверстиями друг друга', () => {
+    // Части одного объекта, разрезанного другим объектом: они касаются по
+    // общей границе, но не вложены. Первая вершина меньшей части лежит на
+    // нижней границе большей — раньше она принималась за точку внутри неё.
+    const big = square(0, 0, 10)
+    const small = [
+      [2, 0],
+      [4, 0],
+      [4, -2],
+      [2, -2],
+      [2, 0],
+    ]
+    const polygons = buildFillPolygons([big, small])
+
+    expect(polygons).toHaveLength(2)
+    expect(polygons.every((polygon) => polygon.holes.length === 0)).toBe(true)
+  })
+
+  it('вычитает отверстие, которое касается границы внешнего контура', () => {
+    const outer = square(0, 0, 10)
+    const hole = [
+      [2, 10],
+      [6, 10],
+      [6, 6],
+      [2, 6],
+      [2, 10],
+    ]
+    const polygons = buildFillPolygons([outer, hole])
+
+    expect(polygons).toEqual([{ outer, holes: [hole] }])
+  })
+
   it('делает остров внутри отверстия отдельным внешним контуром', () => {
     const outer = square(0, 0, 20)
     const hole = square(2, 2, 16)

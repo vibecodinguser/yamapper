@@ -89,6 +89,56 @@ const isPointInRing = (point: number[], ring: LineCoordinates): boolean => {
   return inside
 }
 
+/**
+ * Точка строго внутри кольца, не на его границе.
+ *
+ * Первая вершина не годится для проверки вложенности: у контуров, которые
+ * касаются друг друга (например, после пересечения с другим объектом), она
+ * может лежать на границе соседнего кольца, и точка попадания считается
+ * неоднозначно. Поэтому берём середину самого широкого интервала на
+ * горизонтальном скане между соседними уровнями вершин.
+ */
+const findRingInteriorPoint = (ring: LineCoordinates): number[] | null => {
+  const vertexCount = ring.length - 1
+  if (vertexCount < 3) return null
+  const yLevels: number[] = []
+  for (let index = 0; index < vertexCount; index += 1) {
+    const y = Number(ring[index][1])
+    if (Number.isFinite(y)) yLevels.push(y)
+  }
+  if (yLevels.length < 3) return null
+  const uniqueY = Array.from(new Set(yLevels)).sort((left, right) => left - right)
+  for (let level = 0; level < uniqueY.length - 1; level += 1) {
+    const low = uniqueY[level]
+    const high = uniqueY[level + 1]
+    if (high - low <= SAME_POINT_EPS) continue
+    const y = (low + high) / 2
+    const intersections: number[] = []
+    for (let index = 0; index < vertexCount; index += 1) {
+      const start = ring[index]
+      const end = ring[(index + 1) % vertexCount]
+      const startY = Number(start[1])
+      const endY = Number(end[1])
+      if (startY > y === endY > y) continue
+      const startX = Number(start[0])
+      const endX = Number(end[0])
+      intersections.push(startX + ((endX - startX) * (y - startY)) / (endY - startY))
+    }
+    intersections.sort((left, right) => left - right)
+    let best: number[] | null = null
+    let bestWidth = 0
+    for (let index = 0; index + 1 < intersections.length; index += 2) {
+      const width = intersections[index + 1] - intersections[index]
+      if (width > bestWidth) {
+        bestWidth = width
+        best = [(intersections[index] + intersections[index + 1]) / 2, y]
+      }
+    }
+    if (best) return best
+  }
+  return null
+}
+
 /** Оставляет только корректные замкнутые кольца и убирает их дубли. */
 export const uniqueClosedRings = (rings: readonly LineCoordinates[]): LineCoordinates[] => {
   const seen = new Set<string>()
@@ -118,10 +168,11 @@ export const buildFillPolygons = (inputRings: readonly LineCoordinates[]): FillP
   if (rings.length === 0) return []
 
   const areas = rings.map(ringArea)
+  const probes = rings.map(findRingInteriorPoint)
   const parents = rings.map((ring, ringIndex) => {
     let parentIndex = -1
     let parentArea = Number.POSITIVE_INFINITY
-    const probe = ring[0]
+    const probe = probes[ringIndex] ?? ring[0]
 
     for (let candidateIndex = 0; candidateIndex < rings.length; candidateIndex += 1) {
       if (candidateIndex === ringIndex) continue

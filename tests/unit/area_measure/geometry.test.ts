@@ -70,6 +70,47 @@ describe('area_measure: разбор геометрии редактора', () 
     ratioClose(totalAreaM2(polygons), expected)
   })
 
+  it('суммирует площадь соприкасающихся частей объекта с пересечениями', () => {
+    // Объект, разрезанный другим объектом на прилегающие части: их общая
+    // граница не должна превращать одну часть в отверстие другой.
+    const top = [
+      [0, 5],
+      [10, 5],
+      [10, 11],
+      [0, 11],
+      [0, 5],
+    ]
+    const bottom = [
+      [0, 5],
+      [10, 5],
+      [10, 0],
+      [0, 0],
+      [0, 5],
+    ]
+    const polygon = geoObject('MultiPolygon', [[top], [bottom]])
+    const polygons = collectAreaPolygons([polygon])
+
+    expect(polygons).toHaveLength(2)
+    ratioClose(totalAreaM2(polygons), ringAreaM2(top) + ringAreaM2(bottom), 0.0001)
+  })
+
+  it('вычитает отверстие, касающееся внешнего контура в нескольких точках', () => {
+    const outer = square(0, 0, 10)
+    const hole = [
+      [2, 10],
+      [6, 10],
+      [6, 6],
+      [2, 6],
+      [2, 10],
+    ]
+    const polygon = geoObject('Polygon', [outer, hole])
+    const polygons = collectAreaPolygons([polygon])
+
+    expect(polygons).toHaveLength(1)
+    expect(polygons[0].holes).toHaveLength(1)
+    ratioClose(totalAreaM2(polygons), ringAreaM2(outer) - ringAreaM2(hole), 0.0001)
+  })
+
   it('обходит части объекта и собирает кольца из отрезков', () => {
     const partA = geoObject('LineString', [
       [37, 55],
