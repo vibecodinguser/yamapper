@@ -4,7 +4,7 @@ import { getErrorMessage } from '@/lib/errors'
 import { applyPatch, currentSnapshot, rememberSnapshot } from '@/lib/notes/application/load'
 import type { Parsed } from '@/lib/notes/application/requests'
 import type { NotesPatch } from '@/lib/notes/protocol'
-import type { NotesPorts } from '@/lib/notes/storage/repository'
+import { loadCachedSnapshot, type NotesPorts } from '@/lib/notes/storage/repository'
 import {
   broadcastSnapshot,
   createPorts,
@@ -48,7 +48,11 @@ export const mutationHandler = <T>({
 
       try {
         const patch = await run(ports, parsed.value)
-        const data = applyPatch(currentSnapshot(), patch)
+        // После сна service worker `currentSnapshot()` пуст: без подгрузки
+        // кэша `applyPatch` потерял бы шарды других месяцев, и их заметки
+        // исчезли бы с карты до следующей полной загрузки.
+        const base = currentSnapshot() ?? (await loadCachedSnapshot(ports))
+        const data = applyPatch(base, patch)
         rememberSnapshot(data)
         // Удалённая заметка не должна остаться в локально скрытых.
         await pruneStoredHiddenIds(data)

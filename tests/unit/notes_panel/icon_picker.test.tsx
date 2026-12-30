@@ -74,7 +74,7 @@ describe('выбор иконки', () => {
   it('пишет выбранную иконку в заметку', () => {
     const onPatch = renderProperties()
 
-    fireEvent.click(screen.getByRole('button', { name: 'flag' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Флаг' }))
 
     const expected: NoteIcon = { kind: 'builtin', value: 'flag' }
     expect(onPatch).toHaveBeenCalledWith({ icon: expected })
@@ -91,10 +91,10 @@ describe('выбор иконки', () => {
   it('подсвечивает выбранную иконку', () => {
     renderProperties({ icon: { kind: 'builtin', value: 'hospital' } })
 
-    expect(screen.getByRole('button', { name: 'hospital' }).getAttribute('aria-pressed')).toBe(
+    expect(screen.getByRole('button', { name: 'Больница' }).getAttribute('aria-pressed')).toBe(
       'true',
     )
-    expect(screen.getByRole('button', { name: 'flag' }).getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByRole('button', { name: 'Флаг' }).getAttribute('aria-pressed')).toBe('false')
   })
 
   it('без иконки активна плитка «без иконки»', () => {
@@ -108,7 +108,7 @@ describe('выбор иконки', () => {
   it('выбор доступен и у площадных фигур', () => {
     const onPatch = renderProperties({ kind: 'Polygon' })
 
-    fireEvent.click(screen.getByRole('button', { name: 'trees' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Деревья' }))
 
     expect(onPatch).toHaveBeenCalledWith({ icon: { kind: 'builtin', value: 'trees' } })
   })

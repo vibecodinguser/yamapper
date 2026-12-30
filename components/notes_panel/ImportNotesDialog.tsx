@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
+import { useDialogFocusTrap } from '@/hooks/notes_panel/useDialogFocusTrap'
 import { useLocale } from '@/hooks/useLocale'
 import { kindLabelKey } from '@/lib/notes/panel/labels'
 import {
@@ -36,18 +37,12 @@ export const ImportNotesDialog = ({
   onConfirm: () => void
 }) => {
   const { t } = useLocale()
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const cancelRef = useRef<HTMLButtonElement | null>(null)
   const selectedSet = useMemo(() => new Set(selectedKeys), [selectedKeys])
 
-  useEffect(() => {
-    cancelRef.current?.focus()
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onCancel()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onCancel])
+  useDialogFocusTrap({ dialogRef, initialFocusRef: cancelRef, onCancel })
 
   const total = parsed?.items.length ?? 0
   const selectedCount = selectedKeys.length
@@ -63,6 +58,7 @@ export const ImportNotesDialog = ({
       }}
     >
       <div
+        ref={dialogRef}
         className="notes-panel__dialog notes-panel__dialog--transfer"
         role="dialog"
         aria-modal="true"

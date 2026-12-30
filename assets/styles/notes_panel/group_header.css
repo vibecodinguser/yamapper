@@ -134,6 +134,15 @@
   cursor: pointer;
 }
 
+.notes-panel__group-toggle--editing {
+  cursor: default;
+}
+
+.notes-panel__group-color:has(input:focus-visible) {
+  outline: 2px solid var(--notes-accent, #ffdb4d);
+  outline-offset: 2px;
+}
+
 /* Частично скрытая группа: глаз приглушён, но не перечёркнут. */
 .notes-panel__row-action .nk-icon[data-mixed='true'] {
   opacity: 0.45;

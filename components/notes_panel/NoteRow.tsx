@@ -1,4 +1,5 @@
 import { useLocale } from '@/hooks/useLocale'
+import { resolveNoteStyle } from '@/lib/notes/model/style_resolution'
 import type { Note } from '@/lib/notes/model/types'
 import { NOTES_PANEL_BUTTON_IDS, rowButtonId } from './ids'
 import { NoteRowIcon } from './NoteKindIcon'
@@ -28,6 +29,7 @@ export const NoteRow = ({
   note,
   isHidden,
   isSelected,
+  isDragging = false,
   checked,
   active,
   onCheck,
@@ -42,6 +44,8 @@ export const NoteRow = ({
   note: Note
   isHidden: boolean
   isSelected: boolean
+  /** Строка сейчас перетаскивается. */
+  isDragging?: boolean
   /** Отмечена для массового действия. */
   checked: boolean
   /** Курсор клавиатуры стоит на этой строке. */
@@ -57,6 +61,8 @@ export const NoteRow = ({
 }) => {
   const { t } = useLocale()
   const ids = noteRowIds(note.id)
+  const resolvedStyle = resolveNoteStyle(note)
+  const displayDate = note.date.replaceAll('-', '.')
 
   return (
     // HTML5 drag&drop работает только с указателем и не имеет клавиатурного
@@ -69,6 +75,7 @@ export const NoteRow = ({
       data-note-id={note.id}
       data-note-kind={note.kind}
       data-selected={isSelected}
+      data-dragging={isDragging}
       data-active={active === true}
       data-hidden={isHidden}
       draggable
@@ -99,12 +106,16 @@ export const NoteRow = ({
       </span>
 
       <button type="button" id={ids.main} className="notes-panel__row-main" onClick={onSelect}>
-        <span className="notes-panel__row-icon" aria-hidden="true">
+        <span
+          className="notes-panel__row-icon"
+          style={{ color: resolvedStyle.color }}
+          aria-hidden="true"
+        >
           <NoteRowIcon kind={note.kind} />
         </span>
         <span className="notes-panel__row-text">
           <span className="notes-panel__row-name">{note.name}</span>
-          <span className="notes-panel__row-meta">{note.date}</span>
+          <span className="notes-panel__row-meta">{displayDate}</span>
         </span>
       </button>
 

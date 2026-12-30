@@ -315,9 +315,11 @@ export type Messages = {
     iconNone: string
     groupStroke: string
     filterKind: string
+    filterKindLabel: string
     filterGroup: string
     filterAllGroups: string
     filterVisibility: string
+    filterVisibilityLabel: string
     filterVisibilityAll: string
     filterVisible: string
     filterHidden: string
@@ -368,6 +370,13 @@ export type Messages = {
     importWarnings: string
     importAction: string
     importNothingSelected: string
+    moreActions: string
+    filtersToggle: string
+    filteredCount: string
+    resetAllFilters: string
+    saving: string
+    saved: string
+    customColor: string
   }
   mapPointCounter: {
     points: string

@@ -137,6 +137,7 @@ export const NoteList = ({
         note={note}
         isHidden={hiddenIds.includes(note.id)}
         isSelected={note.id === selectedId}
+        isDragging={draggedNoteId === note.id}
         checked={checkedIds.includes(note.id)}
         active={keyboard.activeId === note.id}
         onCheck={(checked) => onCheck(note.id, checked)}

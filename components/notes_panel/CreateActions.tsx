@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLocale } from '@/hooks/useLocale'
 import type { DrawableNoteKind } from '@/lib/notes/protocol'
 import { NOTES_PANEL_BUTTON_IDS } from './ids'
@@ -22,11 +22,13 @@ export const CreateActions = ({
 }) => {
   const { t } = useLocale()
   const [shapeOpen, setShapeOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
 
   return (
     <div className="notes-panel__create-actions">
       <div className="notes-panel__create">
         <button
+          ref={triggerRef}
           type="button"
           className="notes-panel__button notes-panel__button--primary"
           aria-haspopup="menu"
@@ -40,6 +42,7 @@ export const CreateActions = ({
         {shapeOpen && (
           <ShapePicker
             busy={drawing}
+            anchorRef={triggerRef}
             onCancel={() => setShapeOpen(false)}
             onPick={(kind) => {
               setShapeOpen(false)

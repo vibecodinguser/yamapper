@@ -51,16 +51,17 @@ export const useVirtualRows = ({
     return () => observer.disconnect()
   }, [])
 
-  // При смене фильтра или сворачивании список может стать короче — тогда
-  // прокрутка за пределами контента оставила бы пустой экран.
+  // При удалении, смене фильтра или сворачивании список может стать короче —
+  // синхронизируем прокрутку, иначе окно виртуализации останется за пределами строк.
   useEffect(() => {
     const element = viewportRef.current
     if (!element) return
-    if (element.scrollTop > height) {
-      element.scrollTop = 0
-      setScrollTop(0)
+    const maxScroll = Math.max(0, height - viewportHeight)
+    if (scrollTop > maxScroll || element.scrollTop > maxScroll) {
+      element.scrollTop = maxScroll
+      setScrollTop(maxScroll)
     }
-  }, [height])
+  }, [height, scrollTop, viewportHeight])
 
   const { items } = visibleSlice(positioned, scrollTop, viewportHeight)
 

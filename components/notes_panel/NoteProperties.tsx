@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import type { NoteSaveStatus } from '@/hooks/notes_panel/useNotesWrites'
 import { useLocale } from '@/hooks/useLocale'
 import { formatDateTimeDisplay } from '@/lib/date_format'
 import type { Note, NoteGroup } from '@/lib/notes/model/types'
@@ -5,6 +7,7 @@ import { kindLabelKey } from '@/lib/notes/panel/labels'
 import { NOTES_PANEL_BUTTON_IDS } from './ids'
 import { NoteAppearance } from './NoteAppearance'
 import { NotesSelect } from './NotesSelect'
+import { DeleteIcon, LocateIcon, VisibilityIcon } from './RowIcons'
 
 /** Свойства выбранной заметки. */
 export const NoteProperties = ({
@@ -14,6 +17,11 @@ export const NoteProperties = ({
   onBack,
   groups,
   onMoveToGroup,
+  isHidden = false,
+  saveStatus = 'idle',
+  onToggleHidden,
+  onLocate,
+  onDelete,
 }: {
   note: Note
   /** Автоимя «дд.мм.гггг + вид»: подставляется, если название стёрли. */
@@ -23,8 +31,27 @@ export const NoteProperties = ({
   /** Группы для выбора принадлежности: клавиатурная замена перетаскиванию. */
   groups: readonly NoteGroup[]
   onMoveToGroup: (groupId: string | null) => void
+  isHidden?: boolean
+  saveStatus?: NoteSaveStatus
+  onToggleHidden?: () => void
+  onLocate?: () => void
+  onDelete?: () => void
 }) => {
   const { t } = useLocale()
+
+  // Выход из карточки к списку по Escape, если его не перехватил селект или диалог.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="listbox"]')) return
+      event.preventDefault()
+      onBack()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onBack])
+
+  const hasQuickActions = Boolean(onToggleHidden || onLocate || onDelete)
 
   return (
     <div className="notes-panel__properties">
@@ -45,6 +72,56 @@ export const NoteProperties = ({
             {formatDateTimeDisplay(note.createdAt)}
           </time>
         </span>
+
+        {saveStatus !== 'idle' && (
+          <span
+            className="notes-panel__save-status"
+            data-status={saveStatus}
+            role="status"
+            aria-live="polite"
+          >
+            {saveStatus === 'saving' ? t('notesPanel.saving') : t('notesPanel.saved')}
+          </span>
+        )}
+
+        {hasQuickActions && (
+          <div className="notes-panel__properties-actions">
+            {onToggleHidden && (
+              <button
+                type="button"
+                className="notes-panel__row-action"
+                title={isHidden ? t('notesPanel.visible') : t('notesPanel.hidden')}
+                aria-label={isHidden ? t('notesPanel.visible') : t('notesPanel.hidden')}
+                aria-pressed={!isHidden}
+                onClick={onToggleHidden}
+              >
+                <VisibilityIcon hidden={isHidden} />
+              </button>
+            )}
+            {onLocate && (
+              <button
+                type="button"
+                className="notes-panel__row-action"
+                title={t('notesPanel.locate')}
+                aria-label={t('notesPanel.locate')}
+                onClick={onLocate}
+              >
+                <LocateIcon />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                className="notes-panel__row-action notes-panel__row-action--danger"
+                title={t('notesPanel.delete')}
+                aria-label={t('notesPanel.delete')}
+                onClick={onDelete}
+              >
+                <DeleteIcon />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/*

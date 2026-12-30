@@ -42,11 +42,17 @@ afterEach(() => {
 })
 
 describe('ListToolbar', () => {
-  it('без отметок показывает создание и фильтры', () => {
+  it('без отметок показывает создание и кнопку раскрытия фильтров', () => {
     wrap(<ListToolbar {...toolbarProps(0)} />)
 
     expect(screen.getByRole('button', { name: /Заметка/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Группа/ })).toBeTruthy()
+    const filtersButton = screen.getByRole('button', { name: /Фильтры/ })
+    expect(filtersButton.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('group', { name: 'Фильтр по виду' })).toBeNull()
+
+    fireEvent.click(filtersButton)
+    expect(filtersButton.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByRole('group', { name: 'Фильтр по виду' })).toBeTruthy()
     expect(document.querySelector('.notes-panel__selection')).toBeNull()
   })

@@ -43,10 +43,18 @@ body {
   white-space: nowrap;
 }
 
-.notes-panel__search {
+.notes-panel__search-wrap {
+  display: flex;
   flex: 1 1 160px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   max-width: 640px;
+}
+
+.notes-panel__search {
+  flex: 1 1 auto;
+  min-width: 0;
   height: var(--notes-control, 40px);
   padding: 0 12px;
   border: 1px solid var(--border, #e6e6e6);
@@ -55,6 +63,14 @@ body {
   color: inherit;
   font: inherit;
   box-sizing: border-box;
+}
+
+.notes-panel__search-count {
+  flex: 0 0 auto;
+  color: var(--muted-foreground, #6b6b6b);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .notes-panel__search:focus-visible {
@@ -251,58 +267,122 @@ body {
   background: var(--border, #e6e6e6);
 }
 
-/* Фильтры — элементы строки инструментов, отдельной коробки у них нет:
-   иначе перенос шёл бы целым блоком, а не по одному контролу. */
-.notes-panel__filters,
-.notes-panel__filter-selects {
-  display: contents;
-}
-
-/* Узкая панель: списки фильтров целиком уходят на вторую строку, а не
-   разрываются между строками по одному. */
-@media (width < 700px) {
-  /* Вход в режим выбора: без него «Отметить все» была недоступна до первой
-   отметки, и отметить всё разом было нечем. */
-.notes-panel__toolbar-select-all {
+.notes-panel__toolbar-wrap {
   flex: 0 0 auto;
-  margin-left: auto;
-  white-space: nowrap;
 }
 
-.notes-panel__toolbar-divider {
-    display: none;
-  }
-
-  .notes-panel__filter-selects {
-    display: flex;
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
+.notes-panel__filters-toggle {
+  gap: 8px;
 }
 
-.notes-panel__filter-kinds {
+.notes-panel__filters-toggle[data-active='true'] {
+  border-color: var(--notes-accent, #ffdb4d);
+  background: color-mix(in srgb, var(--notes-accent, #ffdb4d) 24%, transparent);
+}
+
+.notes-panel__filter-icon {
+  flex: 0 0 auto;
+  color: var(--muted-foreground, #6b6b6b);
+}
+
+.notes-panel__filters-toggle[data-active='true'] .notes-panel__filter-icon {
+  color: var(--foreground, #1f1f1f);
+}
+
+.notes-panel__filters-badge {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--notes-accent, #ffdb4d);
+  color: #1f1f1f;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+
+.notes-panel__more-button {
+  gap: 8px;
+}
+
+.notes-panel__more-menu {
+  min-width: 160px;
+}
+
+/* Отдельная раскрываемая панель фильтров с лёгкой подложкой и подписями полей. */
+.notes-panel__filters-drawer {
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--border, #e6e6e6);
+  background: color-mix(in srgb, var(--foreground, #1f1f1f) 3%, transparent);
+}
+
+.notes-panel__filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+}
+
+.notes-panel__filter-selects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+
+.notes-panel__filter-group {
+  display: flex;
+  flex-direction: column;
   gap: 4px;
   min-width: 0;
+}
+
+.notes-panel__filter-label {
+  color: var(--muted-foreground, #6b6b6b);
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+}
+
+.notes-panel__filter-reset {
+  align-self: flex-end;
+  min-height: var(--notes-control, 40px);
+}
+
+@media (width < 700px) {
+  .notes-panel__toolbar-divider {
+    display: none;
+  }
+}
+
+/* Сегментированный переключатель видов: общая рамка визуально отделяет
+   фильтр по виду от кнопок создания в тулбаре. */
+.notes-panel__filter-kinds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
+  padding: 2px;
+  border: 1px solid var(--border, #e6e6e6);
+  border-radius: var(--notes-radius-sm, 6px);
+  background: var(--background, #ffffff);
+  box-sizing: border-box;
 }
 
 .notes-panel__filter-kind {
   display: inline-flex;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   align-items: center;
   justify-content: center;
   padding: 0;
   color: var(--muted-foreground, #6b6b6b);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--notes-radius-sm, 6px);
+  border-radius: calc(var(--notes-radius-sm, 6px) - 2px);
   cursor: pointer;
 }
 
@@ -443,7 +523,8 @@ body {
   max-height: 280px;
   padding: 4px 0;
   margin: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
+  box-sizing: border-box;
   background: var(--background, #ffffff);
   border-radius: var(--notes-radius-sm, 6px);
   box-shadow:
@@ -487,19 +568,25 @@ body {
   /* Зазор 2 px: у нативного меню галочка стоит в жёлобе 13 px и текст
      начинается на 30-м — 13 + 15 + 2. */
   gap: 2px;
-  min-height: 36px;
+  min-height: 30px;
   padding: 0 13px;
   font-size: var(--font-size-sm);
   line-height: 20px;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
-/* Подсветка наведённого и активного с клавиатуры — один и тот же фон. */
+/* Подсветка наведённого и активного с клавиатуры — токен нативного меню. */
 .notes-panel__select-option[data-active="true"] {
-  background: var(--notes-hover, rgb(0 0 0 / 6%));
+  background: var(--menu-item-hovered-bg-color);
 }
 
+/* Выбранный пункт выделяется цветом как в нативном редакторе и остаётся
+   подсвеченным под курсором. Тёмный цвет текста сохраняет контраст в обеих
+   темах на фоне `--button-checked-bg-color`. */
 .notes-panel__select-option[data-selected="true"] {
+  background: var(--button-checked-bg-color);
+  color: #1f1f1f;
   font-weight: 500;
 }
 
@@ -515,7 +602,7 @@ body {
   flex: 0 0 auto;
   width: 15px;
   height: 16px;
-  background: var(--foreground, #000000);
+  background: currentcolor;
   mask-image: var(--notes-tick-mask);
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
@@ -705,30 +792,45 @@ body {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  z-index: 10;
+  z-index: 40;
   display: flex;
   min-width: 220px;
   flex-direction: column;
-  padding: 6px;
-  border: 1px solid var(--border, #e6e6e6);
-  border-radius: var(--notes-radius, 8px);
+  padding: 4px 0;
+  border-radius: var(--notes-radius-sm, 6px);
   background: var(--background, #ffffff);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 10%),
+    0 10px 20px -5px rgb(0 0 0 / 40%);
+  box-sizing: border-box;
+  animation: notesPanelSelectIn 0.1s ease-out;
+}
+
+.notes-panel__shape-picker--portal {
+  top: auto;
+  left: auto;
+  max-height: calc(100vh - 16px);
+  overflow: hidden auto;
 }
 
 .notes-panel__shape-item {
   display: flex;
-  min-height: var(--notes-tap, 44px);
+  min-height: 36px;
   align-items: center;
   gap: 10px;
-  padding: 0 12px;
+  padding: 0 13px;
   border: 0;
-  border-radius: var(--notes-radius-sm, 6px);
+  border-radius: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  box-sizing: border-box;
+}
+
+.notes-panel__more-menu .notes-panel__shape-item {
+  min-height: 32px;
 }
 
 .notes-panel__shape-item:disabled {
@@ -746,13 +848,17 @@ body {
   height: var(--notes-icon-size, 22px);
 }
 
-.notes-panel__shape-item:hover:not(:disabled) {
-  background: var(--notes-hover, rgb(0 0 0 / 6%));
+.notes-panel__shape-item:hover:not(:disabled),
+.notes-panel__shape-item:focus-visible:not(:disabled) {
+  background: var(--menu-item-hovered-bg-color);
+  outline: none;
 }
 
 .notes-panel__body {
   position: relative;
+  display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
   min-height: 0;
   overflow: hidden;
 }
@@ -764,8 +870,16 @@ body {
   text-align: center;
 }
 
+.notes-panel__empty p,
 .notes-panel__status p {
   margin: 0 0 14px;
+}
+
+.notes-panel__empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 .notes-panel__status--error {

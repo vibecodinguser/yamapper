@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { useDialogFocusTrap } from '@/hooks/notes_panel/useDialogFocusTrap'
 import { useLocale } from '@/hooks/useLocale'
 import { DeleteIcon } from './RowIcons'
 
@@ -26,17 +27,10 @@ export const DeleteGroupDialog = ({
   onConfirm: (mode: 'keepNotes' | 'cascade') => void
 }) => {
   const { t } = useLocale()
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const cancelRef = useRef<HTMLButtonElement | null>(null)
 
-  useEffect(() => {
-    cancelRef.current?.focus()
-
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onCancel()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onCancel])
+  useDialogFocusTrap({ dialogRef, initialFocusRef: cancelRef, onCancel })
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: клик по фону — привычное закрытие; Esc работает всегда
@@ -48,6 +42,7 @@ export const DeleteGroupDialog = ({
       }}
     >
       <div
+        ref={dialogRef}
         className="notes-panel__dialog"
         role="dialog"
         aria-modal="true"

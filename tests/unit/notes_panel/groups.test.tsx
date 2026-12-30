@@ -55,6 +55,16 @@ describe('заголовки групп', () => {
     expect(rootHeader?.textContent).toContain('1')
   })
 
+  it('пустые группы остаются видны в списке, даже когда заметок нет', () => {
+    renderList({
+      notes: [],
+      groups: [sampleGroup({ id: 'group-1', name: 'Мосты' })],
+    })
+
+    expect(screen.getByText('Мосты')).toBeTruthy()
+    expect(screen.queryByText('Заметок пока нет — создайте первую')).toBeNull()
+  })
+
   it('сворачивает группу по клику на заголовок', () => {
     const onToggleGroup = vi.fn()
     renderList({ notes: [], groups: [sampleGroup()], onToggleGroup })

@@ -13,6 +13,7 @@ import {
   selectGroups,
   selectHasNarrowing,
   selectHiddenIds,
+  selectNotes,
   selectSelectedNote,
 } from '@/lib/notes/panel/selectors'
 import { NOTES_HIDDEN_CHANGED_ACTION, NOTES_SELECT_ACTION } from '@/lib/notes/protocol'
@@ -109,6 +110,7 @@ export const useNotesView = ({ state, dispatch }: NotesPanelStore) => {
 
   return {
     notes,
+    totalCount: selectNotes(state).length,
     groups,
     hiddenIds,
     selectedNote,

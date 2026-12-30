@@ -85,6 +85,11 @@ export const NotesPanelApp = () => {
       <PanelHeader
         mode={panel.mode}
         search={{ value: panel.query, onChange: panel.setQuery }}
+        filteredSummary={
+          panel.status === 'ready' && panel.hasNarrowing
+            ? { shown: panel.notes.length, total: panel.totalCount }
+            : null
+        }
         layout={layout}
         onToggleLayout={setLayout}
       />
@@ -166,14 +171,51 @@ export const NotesPanelApp = () => {
             onBack={() => panel.selectNote(null)}
             groups={panel.groups}
             onMoveToGroup={(groupId) => panel.moveNoteToGroup(selectedId, groupId)}
+            isHidden={panel.hiddenIds.includes(selectedId)}
+            saveStatus={panel.saveStatus}
+            onToggleHidden={() => panel.toggleHidden(selectedId)}
+            onLocate={() => panel.locateNote(selectedId)}
+            onDelete={() => setPendingDelete({ kind: 'note', id: selectedId })}
           />
         )}
 
         {panel.status === 'ready' &&
           !showsProperties &&
-          (panel.notes.length === 0 ? (
+          (panel.notes.length === 0 && (panel.hasNarrowing || panel.groups.length === 0) ? (
             <div className="notes-panel__empty">
-              {panel.hasNarrowing ? t('notesPanel.emptySearch') : t('notesPanel.empty')}
+              <p>{panel.hasNarrowing ? t('notesPanel.emptySearch') : t('notesPanel.empty')}</p>
+              <div className="notes-panel__empty-actions">
+                {panel.hasNarrowing ? (
+                  <button
+                    type="button"
+                    className="notes-panel__button"
+                    onClick={() => {
+                      panel.setQuery('')
+                      panel.resetFilters()
+                    }}
+                  >
+                    {t('notesPanel.resetAllFilters')}
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="notes-panel__button notes-panel__button--primary"
+                      disabled={Boolean(panel.drawingKind)}
+                      onClick={() => panel.startDrawing('Point')}
+                    >
+                      + {t('notesPanel.createNote')}
+                    </button>
+                    <button
+                      type="button"
+                      className="notes-panel__button"
+                      onClick={panel.openImport}
+                    >
+                      {t('notesPanel.importButton')}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           ) : (
             <NoteList
@@ -257,7 +299,12 @@ export const NotesPanelApp = () => {
         />
       )}
 
-      <PanelToasts undo={panel.undo} error={panel.error} onUndo={panel.undoRemove} />
+      <PanelToasts
+        undo={panel.undo}
+        error={panel.error}
+        onUndo={panel.undoRemove}
+        onDismissError={panel.clearError}
+      />
     </div>
   )
 }

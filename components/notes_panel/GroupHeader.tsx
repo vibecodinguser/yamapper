@@ -84,38 +84,21 @@ export const GroupHeader = ({
         onDropNote?.(groupId)
       }}
     >
-      <button
-        type="button"
-        id={ids.toggle}
-        data-action="toggle-group"
-        className="notes-panel__group-toggle"
-        aria-expanded={!collapsed}
-        onClick={onToggle}
-      >
-        {/*
-         * Подпись действия — скрытым текстом внутри кнопки, а не `aria-label`:
-         * `aria-label` перекрывает содержимое, и тогда скринридер не называл бы
-         * ни группу, ни количество. Так в имени кнопки звучит всё:
-         * «Раскрыть группу, Мосты, Заметок в группе: 12».
-         */}
-        <span className="notes-panel__visually-hidden">
-          {collapsed ? t('notesPanel.expandGroup') : t('notesPanel.collapseGroup')}
-        </span>
-        <Chevron collapsed={collapsed} />
-        {color && (
-          <span
-            className="notes-panel__group-dot"
-            style={{ backgroundColor: color }}
-            aria-hidden="true"
-          />
-        )}
-        {editing.isEditing ? (
+      {editing.isEditing ? (
+        <div className="notes-panel__group-toggle notes-panel__group-toggle--editing">
+          <Chevron collapsed={collapsed} />
+          {color && (
+            <span
+              className="notes-panel__group-dot"
+              style={{ backgroundColor: color }}
+              aria-hidden="true"
+            />
+          )}
           <input
             ref={editing.inputRef}
             className="notes-panel__group-input"
             value={editing.draft}
             aria-label={t('notesPanel.renameGroup')}
-            onClick={(event) => event.stopPropagation()}
             onChange={(event) => editing.setDraft(event.target.value)}
             onBlur={editing.commit}
             onKeyDown={(event) => {
@@ -123,25 +106,58 @@ export const GroupHeader = ({
               if (event.key === 'Escape') editing.cancel()
             }}
           />
-        ) : (
-          <span className="notes-panel__group-name">{title}</span>
-        )}
-        {/*
-         * Число-бейдж: справа, на подложке, полужирное. Для скринридера рядом
-         * лежит подпись словами — голая цифра в потоке читалась бы как часть
-         * названия группы («Мосты 12»).
-         */}
-        <span
-          className="notes-panel__group-count"
-          title={t('notesPanel.groupNotesCount', { count: notesCount })}
-          aria-hidden="true"
+          <span
+            className="notes-panel__group-count"
+            title={t('notesPanel.groupNotesCount', { count: notesCount })}
+            aria-hidden="true"
+          >
+            {notesCount}
+          </span>
+        </div>
+      ) : (
+        <button
+          type="button"
+          id={ids.toggle}
+          data-action="toggle-group"
+          className="notes-panel__group-toggle"
+          aria-expanded={!collapsed}
+          onClick={onToggle}
         >
-          {notesCount}
-        </span>
-        <span className="notes-panel__visually-hidden">
-          {t('notesPanel.groupNotesCount', { count: notesCount })}
-        </span>
-      </button>
+          {/*
+           * Подпись действия — скрытым текстом внутри кнопки, а не `aria-label`:
+           * `aria-label` перекрывает содержимое, и тогда скринридер не называл бы
+           * ни группу, ни количество. Так в имени кнопки звучит всё:
+           * «Раскрыть группу, Мосты, Заметок в группе: 12».
+           */}
+          <span className="notes-panel__visually-hidden">
+            {collapsed ? t('notesPanel.expandGroup') : t('notesPanel.collapseGroup')}
+          </span>
+          <Chevron collapsed={collapsed} />
+          {color && (
+            <span
+              className="notes-panel__group-dot"
+              style={{ backgroundColor: color }}
+              aria-hidden="true"
+            />
+          )}
+          <span className="notes-panel__group-name">{title}</span>
+          {/*
+           * Число-бейдж: справа, на подложке, полужирное. Для скринридера рядом
+           * лежит подпись словами — голая цифра в потоке читалась бы как часть
+           * названия группы («Мосты 12»).
+           */}
+          <span
+            className="notes-panel__group-count"
+            title={t('notesPanel.groupNotesCount', { count: notesCount })}
+            aria-hidden="true"
+          >
+            {notesCount}
+          </span>
+          <span className="notes-panel__visually-hidden">
+            {t('notesPanel.groupNotesCount', { count: notesCount })}
+          </span>
+        </button>
+      )}
 
       <GroupActions
         ids={ids}

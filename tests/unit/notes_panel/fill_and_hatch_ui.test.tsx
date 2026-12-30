@@ -85,7 +85,7 @@ describe('заливка', () => {
     })
     const onPatch = renderProps(linked)
 
-    fireEvent.click(screen.getAllByLabelText('#5aa845')[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Зелёный' }))
 
     expect(onPatch).toHaveBeenCalledWith({
       style: expect.objectContaining({ color: '#5aa845', fillColor: '#5aa845' }),
@@ -98,7 +98,7 @@ describe('заливка', () => {
     })
     const onPatch = renderProps(noFill)
 
-    fireEvent.click(screen.getAllByLabelText('#5aa845')[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Зелёный' }))
 
     expect(onPatch).toHaveBeenCalledWith({
       style: expect.objectContaining({ color: '#5aa845', fillColor: null }),

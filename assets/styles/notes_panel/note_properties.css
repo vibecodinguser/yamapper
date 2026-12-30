@@ -14,9 +14,22 @@
 
 .notes-panel__properties-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   margin-bottom: 16px;
+}
+
+.notes-panel__save-status {
+  color: var(--muted-foreground, #6b6b6b);
+  font-size: var(--font-size-xs);
+}
+
+.notes-panel__properties-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
 }
 
 /*
@@ -397,6 +410,12 @@
   color: var(--muted-foreground, #6b6b6b);
 }
 
+.notes-panel__color:focus-visible,
+.notes-panel__color--custom:has(input:focus-visible) {
+  outline: 2px solid var(--notes-accent, #ffdb4d);
+  outline-offset: 2px;
+}
+
 .notes-panel__color--custom {
   position: relative;
   background: conic-gradient(#ff8c42, #ffdb4d, #5aa845, #1a8cff, #8a5cd6, #ff8c42);
@@ -453,10 +472,21 @@
   border-bottom: 1px solid var(--border, #e6e6e6);
 }
 
-.notes-panel__toast {
+.notes-panel__toasts {
   position: absolute;
   bottom: 12px;
   left: 50%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.notes-panel__toast {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -465,7 +495,7 @@
   background: #333333;
   color: #ffffff;
   box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
-  transform: translateX(-50%);
+  pointer-events: auto;
 }
 
 .notes-panel__toast .notes-panel__link-button {
@@ -474,4 +504,29 @@
 
 .notes-panel__toast--error {
   background: var(--notes-danger, #e00000);
+}
+
+.notes-panel__toast-dismiss {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--notes-radius-sm, 6px);
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.notes-panel__toast-dismiss:hover {
+  background: rgb(255 255 255 / 16%);
+}
+
+.notes-panel__toast-dismiss:focus-visible {
+  outline: 2px solid var(--notes-accent, #ffdb4d);
+  outline-offset: 1px;
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useDialogFocusTrap } from '@/hooks/notes_panel/useDialogFocusTrap'
 import { useLocale } from '@/hooks/useLocale'
 import type { MessageKey } from '@/lib/i18n'
 import type { NotesTransferFormat } from '@/lib/notes/transfer'
@@ -22,16 +23,10 @@ export const ExportNotesDialog = ({
 }) => {
   const { t } = useLocale()
   const [format, setFormat] = useState<NotesTransferFormat>('geojson')
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const cancelRef = useRef<HTMLButtonElement | null>(null)
 
-  useEffect(() => {
-    cancelRef.current?.focus()
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onCancel()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onCancel])
+  useDialogFocusTrap({ dialogRef, initialFocusRef: cancelRef, onCancel })
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: клик по фону — привычное закрытие; Esc работает всегда
@@ -43,6 +38,7 @@ export const ExportNotesDialog = ({
       }}
     >
       <div
+        ref={dialogRef}
         className="notes-panel__dialog notes-panel__dialog--transfer"
         role="dialog"
         aria-modal="true"

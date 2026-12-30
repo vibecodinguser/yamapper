@@ -44,80 +44,100 @@ export const FilterBar = ({
   }
 
   return (
-    <div className="notes-panel__filters">
-      <fieldset className="notes-panel__filter-kinds">
-        <legend className="notes-panel__visually-hidden">{t('notesPanel.filterKind')}</legend>
-        {NOTE_KINDS.map((kind) => {
-          const active = filter.kinds.includes(kind)
-          return (
-            <button
-              key={kind}
-              type="button"
-              id={rowButtonId(NOTES_PANEL_BUTTON_IDS.filterKind, kind)}
-              className="notes-panel__filter-kind"
-              data-active={active}
-              aria-pressed={active}
-              title={t(kindLabelKey(kind))}
-              aria-label={t(kindLabelKey(kind))}
-              onClick={() => toggleKind(kind)}
-            >
-              <NoteKindIcon kind={kind} />
-            </button>
-          )
-        })}
-      </fieldset>
+    <section className="notes-panel__filters" aria-label={t('notesPanel.filtersToggle')}>
+      <div className="notes-panel__filter-group">
+        <span className="notes-panel__filter-label" aria-hidden="true">
+          {t('notesPanel.filterKindLabel')}
+        </span>
+        <fieldset className="notes-panel__filter-kinds">
+          <legend className="notes-panel__visually-hidden">{t('notesPanel.filterKind')}</legend>
+          {NOTE_KINDS.map((kind) => {
+            const active = filter.kinds.includes(kind)
+            return (
+              <button
+                key={kind}
+                type="button"
+                id={rowButtonId(NOTES_PANEL_BUTTON_IDS.filterKind, kind)}
+                className="notes-panel__filter-kind"
+                data-active={active}
+                aria-pressed={active}
+                title={t(kindLabelKey(kind))}
+                aria-label={t(kindLabelKey(kind))}
+                onClick={() => toggleKind(kind)}
+              >
+                <NoteKindIcon kind={kind} />
+              </button>
+            )
+          })}
+        </fieldset>
+      </div>
 
       <div className="notes-panel__filter-selects">
         {groups.length > 0 && (
-          <NotesSelect
-            id={NOTES_PANEL_BUTTON_IDS.filterGroup}
-            label={t('notesPanel.filterGroup')}
-            value={filter.group}
-            options={[
-              { value: GROUP_FILTER_ALL, label: t('notesPanel.filterAllGroups') },
-              { value: GROUP_FILTER_NONE, label: t('notesPanel.ungrouped') },
-              ...groups.map((group) => ({ value: group.id, label: group.name })),
-            ]}
-            onChange={(group) => onChange({ group })}
-          />
+          <div className="notes-panel__filter-group">
+            <span className="notes-panel__filter-label" aria-hidden="true">
+              {t('notesPanel.group')}
+            </span>
+            <NotesSelect
+              id={NOTES_PANEL_BUTTON_IDS.filterGroup}
+              label={t('notesPanel.filterGroup')}
+              value={filter.group}
+              options={[
+                { value: GROUP_FILTER_ALL, label: t('notesPanel.filterAllGroups') },
+                { value: GROUP_FILTER_NONE, label: t('notesPanel.ungrouped') },
+                ...groups.map((group) => ({ value: group.id, label: group.name })),
+              ]}
+              onChange={(group) => onChange({ group })}
+            />
+          </div>
         )}
 
-        <NotesSelect
-          id={NOTES_PANEL_BUTTON_IDS.filterVisibility}
-          label={t('notesPanel.filterVisibility')}
-          value={filter.visibility}
-          options={[
-            { value: 'all', label: t('notesPanel.filterVisibilityAll') },
-            { value: 'visible', label: t('notesPanel.filterVisible') },
-            { value: 'hidden', label: t('notesPanel.filterHidden') },
-          ]}
-          onChange={(visibility) => onChange({ visibility: visibility as VisibilityFilter })}
-        />
+        <div className="notes-panel__filter-group">
+          <span className="notes-panel__filter-label" aria-hidden="true">
+            {t('notesPanel.filterVisibilityLabel')}
+          </span>
+          <NotesSelect
+            id={NOTES_PANEL_BUTTON_IDS.filterVisibility}
+            label={t('notesPanel.filterVisibility')}
+            value={filter.visibility}
+            options={[
+              { value: 'all', label: t('notesPanel.filterVisibilityAll') },
+              { value: 'visible', label: t('notesPanel.filterVisible') },
+              { value: 'hidden', label: t('notesPanel.filterHidden') },
+            ]}
+            onChange={(visibility) => onChange({ visibility: visibility as VisibilityFilter })}
+          />
+        </div>
 
-        <NotesSelect
-          id={NOTES_PANEL_BUTTON_IDS.filterSort}
-          label={t('notesPanel.sort')}
-          value={filter.sort}
-          options={[
-            { value: 'name', label: t('notesPanel.sortName') },
-            { value: 'nameDesc', label: t('notesPanel.sortNameDesc') },
-            { value: 'date', label: t('notesPanel.sortDate') },
-            { value: 'dateDesc', label: t('notesPanel.sortDateDesc') },
-          ]}
-          onChange={(sort) => onChange({ sort: sort as NoteSort })}
-        />
+        <div className="notes-panel__filter-group">
+          <span className="notes-panel__filter-label" aria-hidden="true">
+            {t('notesPanel.sort')}
+          </span>
+          <NotesSelect
+            id={NOTES_PANEL_BUTTON_IDS.filterSort}
+            label={t('notesPanel.sort')}
+            value={filter.sort}
+            options={[
+              { value: 'name', label: t('notesPanel.sortName') },
+              { value: 'nameDesc', label: t('notesPanel.sortNameDesc') },
+              { value: 'date', label: t('notesPanel.sortDate') },
+              { value: 'dateDesc', label: t('notesPanel.sortDateDesc') },
+            ]}
+            onChange={(sort) => onChange({ sort: sort as NoteSort })}
+          />
+        </div>
 
         {hasActiveFilters(filter) && (
           <button
             type="button"
             id={NOTES_PANEL_BUTTON_IDS.filterReset}
-            className="notes-panel__link-button"
+            className="notes-panel__link-button notes-panel__filter-reset"
             onClick={onReset}
           >
             {t('notesPanel.filterReset')}
           </button>
         )}
       </div>
-    </div>
+    </section>
   )
 }

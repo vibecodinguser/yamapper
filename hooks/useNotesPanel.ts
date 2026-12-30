@@ -42,6 +42,8 @@ export const useNotesPanel = () => {
     t,
     status: store.state.status,
     error: store.state.error,
+    clearError: () => store.dispatch({ type: 'errorChanged', error: null }),
+    saveStatus: writes.saveStatus,
     undo: store.state.undo,
     loadNotes: sync.loadNotes,
     login: sync.login,

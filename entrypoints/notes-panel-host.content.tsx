@@ -199,7 +199,7 @@ export default defineContentScript({
           if (next?.manifest && next.shards) {
             renderSnapshot({
               manifest: next.manifest,
-              shards: next.shards,
+              shards: { ...(snapshot?.shards ?? {}), ...next.shards },
               hiddenIds: Array.isArray(next.hiddenIds) ? next.hiddenIds : [],
             })
           }

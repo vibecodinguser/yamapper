@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { browser } from 'wxt/browser'
 import { useLocale } from '@/hooks/useLocale'
 import type { Note, NoteGeometry } from '@/lib/notes/model/types'
@@ -19,7 +19,10 @@ import type { NotesPanelStore } from './useNotesPanelState'
  * пользователь успевает усомниться, сохранилась ли она.
  */
 const SAVE_DEBOUNCE_MS = 350
+const SAVED_BADGE_MS = 2000
 export const UNDO_TIMEOUT_MS = 5000
+
+export type NoteSaveStatus = 'idle' | 'saving' | 'saved'
 
 type PendingSave = { note: Note; geometry: NoteGeometry }
 
@@ -35,7 +38,10 @@ type PendingSave = { note: Note; geometry: NoteGeometry }
  */
 export const useNotesWrites = ({ dispatch }: NotesPanelStore) => {
   const { t } = useLocale()
+  const [saveStatus, setSaveStatus] = useState<NoteSaveStatus>('idle')
   const saveTimer = useRef<number | null>(null)
+  const savedResetTimer = useRef<number | null>(null)
+  const inFlightSaves = useRef(0)
   const pendingNotes = useRef(new Map<string, PendingSave>())
   /**
    * Цепочка отправок.
@@ -45,6 +51,13 @@ export const useNotesWrites = ({ dispatch }: NotesPanelStore) => {
    * `423 LOCKED`, поэтому запросы идут строго по одному.
    */
   const saveChain = useRef<Promise<unknown>>(Promise.resolve())
+
+  const clearSavedTimer = useCallback(() => {
+    if (savedResetTimer.current !== null) {
+      window.clearTimeout(savedResetTimer.current)
+      savedResetTimer.current = null
+    }
+  }, [])
 
   /**
    * Показать состояние карте немедленно.
@@ -85,6 +98,24 @@ export const useNotesWrites = ({ dispatch }: NotesPanelStore) => {
     [],
   )
 
+  const finishSaveAttempt = useCallback(
+    (succeeded: boolean) => {
+      inFlightSaves.current = Math.max(0, inFlightSaves.current - 1)
+      if (inFlightSaves.current > 0 || pendingNotes.current.size > 0) return
+      clearSavedTimer()
+      if (!succeeded) {
+        setSaveStatus('idle')
+        return
+      }
+      setSaveStatus('saved')
+      savedResetTimer.current = window.setTimeout(() => {
+        savedResetTimer.current = null
+        setSaveStatus('idle')
+      }, SAVED_BADGE_MS)
+    },
+    [clearSavedTimer],
+  )
+
   const flushSave = useCallback(() => {
     if (saveTimer.current !== null) {
       window.clearTimeout(saveTimer.current)
@@ -94,32 +125,40 @@ export const useNotesWrites = ({ dispatch }: NotesPanelStore) => {
     pendingNotes.current.clear()
 
     for (const { note, geometry } of batch) {
+      inFlightSaves.current += 1
       enqueueSaveMessage(
         { action: NOTES_SAVE_NOTE_ACTION, note, geometry },
         {
           onSuccess: (response) => {
             if (!response.ok) {
               dispatch({ type: 'errorChanged', error: response.error })
+              finishSaveAttempt(false)
               return
             }
             dispatch({ type: 'patchApplied', patch: response.patch })
             dispatch({ type: 'errorChanged', error: null })
+            finishSaveAttempt(true)
           },
-          onError: () => dispatch({ type: 'errorChanged', error: t('notesPanel.saveError') }),
+          onError: () => {
+            dispatch({ type: 'errorChanged', error: t('notesPanel.saveError') })
+            finishSaveAttempt(false)
+          },
         },
       )
     }
-  }, [dispatch, enqueueSaveMessage, t])
+  }, [dispatch, enqueueSaveMessage, finishSaveAttempt, t])
 
   const scheduleSave = useCallback(
     (note: Note, geometry: NoteGeometry) => {
       // Для одной заметки побеждает последняя правка: более ранняя уже
       // неактуальна и отдельной записи не требует.
       pendingNotes.current.set(note.id, { note, geometry })
+      clearSavedTimer()
+      setSaveStatus('saving')
       if (saveTimer.current !== null) window.clearTimeout(saveTimer.current)
       saveTimer.current = window.setTimeout(flushSave, SAVE_DEBOUNCE_MS)
     },
-    [flushSave],
+    [clearSavedTimer, flushSave],
   )
 
   /**
@@ -140,12 +179,19 @@ export const useNotesWrites = ({ dispatch }: NotesPanelStore) => {
       window.clearTimeout(saveTimer.current)
       saveTimer.current = null
     }
+    if (inFlightSaves.current === 0) setSaveStatus('idle')
   }, [])
 
   // Незаписанные правки не должны потеряться при закрытии панели.
-  useEffect(() => () => flushSave(), [flushSave])
+  useEffect(
+    () => () => {
+      clearSavedTimer()
+      flushSave()
+    },
+    [clearSavedTimer, flushSave],
+  )
 
-  return { enqueueSaveMessage, scheduleSave, flushSave, cancelPending, postPreview }
+  return { enqueueSaveMessage, scheduleSave, flushSave, cancelPending, postPreview, saveStatus }
 }
 
 export type NotesWrites = ReturnType<typeof useNotesWrites>

@@ -1,6 +1,7 @@
 import { useLocale } from '@/hooks/useLocale'
 import { BUILTIN_ICON_VIEWBOX, BUILTIN_ICONS, type BuiltinIcon } from '@/lib/notes/icons'
 import type { NoteIcon } from '@/lib/notes/model/types'
+import { iconLabel } from '@/lib/notes/panel/labels'
 
 /**
  * Глиф встроенной иконки.
@@ -59,7 +60,7 @@ export const IconPicker = ({
   onChange: (icon: NoteIcon | null) => void
   label: string
 }) => {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
 
   return (
     <fieldset className="notes-panel__field-group notes-panel__field-group--icon">
@@ -79,6 +80,7 @@ export const IconPicker = ({
         {BUILTIN_ICONS.map((icon) => {
           const candidate: NoteIcon = { kind: 'builtin', value: icon.id }
           const active = isSameIcon(value, candidate)
+          const name = iconLabel(icon.id, locale)
           return (
             <button
               key={icon.id}
@@ -87,8 +89,8 @@ export const IconPicker = ({
               data-active={active}
               data-icon-id={icon.id}
               aria-pressed={active}
-              aria-label={icon.id}
-              title={icon.id}
+              aria-label={name}
+              title={name}
               onClick={() => onChange(candidate)}
             >
               <BuiltinIconGlyph icon={icon} />

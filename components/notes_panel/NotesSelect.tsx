@@ -41,6 +41,8 @@ interface Placement {
   side: 'top' | 'bottom'
   /** Левый край уже с поправкой на ширину содержимого. */
   left: number
+  /** Ограничение высоты, чтобы список не уходил за границу iframe. */
+  maxHeight: number
 }
 
 /**
@@ -136,13 +138,24 @@ export const NotesSelect = ({
       Math.min(anchor.left, window.innerWidth - width - VIEWPORT_MARGIN),
     )
 
-    if (side) return { anchor, side, left }
+    const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - POPUP_GAP - VIEWPORT_MARGIN)
+    const spaceAbove = Math.max(0, rect.top - POPUP_GAP - VIEWPORT_MARGIN)
+
+    if (side) {
+      const available = side === 'bottom' ? spaceBelow : spaceAbove
+      return { anchor, side, left, maxHeight: Math.min(POPUP_MAX_HEIGHT, available) }
+    }
 
     const height = Math.min(popup?.offsetHeight ?? 0, POPUP_MAX_HEIGHT)
-    const spaceBelow = window.innerHeight - rect.bottom - POPUP_GAP
-    const spaceAbove = rect.top - POPUP_GAP
     const fitsBelow = spaceBelow >= height
-    return { anchor, side: fitsBelow || spaceBelow >= spaceAbove ? 'bottom' : 'top', left }
+    const resolvedSide: 'top' | 'bottom' = fitsBelow || spaceBelow >= spaceAbove ? 'bottom' : 'top'
+    const available = resolvedSide === 'bottom' ? spaceBelow : spaceAbove
+    return {
+      anchor,
+      side: resolvedSide,
+      left,
+      maxHeight: Math.min(POPUP_MAX_HEIGHT, available),
+    }
   }, [])
 
   const openMenu = useCallback(
@@ -199,6 +212,7 @@ export const NotesSelect = ({
       previous &&
       previous.side === next.side &&
       previous.left === next.left &&
+      previous.maxHeight === next.maxHeight &&
       previous.anchor.top === next.anchor.top &&
       previous.anchor.left === next.anchor.left &&
       previous.anchor.width === next.anchor.width
@@ -221,7 +235,8 @@ export const NotesSelect = ({
           previous.anchor.top === next.anchor.top &&
           previous.anchor.left === next.anchor.left &&
           previous.anchor.width === next.anchor.width &&
-          previous.left === next.left
+          previous.left === next.left &&
+          previous.maxHeight === next.maxHeight
         ) {
           return previous
         }
@@ -327,7 +342,8 @@ export const NotesSelect = ({
   const popupStyle = placement
     ? {
         left: placement.left,
-        minWidth: placement.anchor.width,
+        minWidth: Math.ceil(placement.anchor.width),
+        ...(placement.maxHeight > 0 ? { maxHeight: placement.maxHeight } : {}),
         ...(placement.side === 'bottom'
           ? { top: placement.anchor.bottom + POPUP_GAP }
           : { bottom: window.innerHeight - placement.anchor.top + POPUP_GAP }),
