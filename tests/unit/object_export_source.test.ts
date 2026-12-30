@@ -75,7 +75,7 @@ describe('object_export: загрузка объекта редактора', ()
     ])
   })
 
-  it('догружает краткие ссылки на части и не экспортирует служебный центр', async () => {
+  it('догружает части, именует центр и внешние контуры, а внутренние оставляет без имени', async () => {
     const partLine = {
       type: 'LineString',
       coordinates: [
@@ -129,6 +129,7 @@ describe('object_export: загрузка объекта редактора', ()
             id,
             categoryId: 'vegetation_fc',
             title: '{{categories:vegetation_fc}}',
+            attrs: id === '4163077789' ? { 'vegetation_fc:is_interior': true } : undefined,
             slaves: {
               part: {
                 geoObjects: [
@@ -154,16 +155,19 @@ describe('object_export: загрузка объекта редактора', ()
     expect(transport).toHaveBeenCalledTimes(2)
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(result.object.features).toHaveLength(2)
+    expect(result.object.features).toHaveLength(3)
     expect(result.object.features.map((feature) => feature.geometry.type)).toEqual([
+      'Point',
       'LineString',
       'LineString',
     ])
     expect(result.object.features.map((feature) => feature.name)).toEqual([
       'Клочков лес',
       'Клочков лес',
+      null,
     ])
     expect(result.object.features.map((feature) => feature.categoryId)).toEqual([
+      'vegetation_cnt',
       'vegetation_el',
       'vegetation_el',
     ])

@@ -45,7 +45,6 @@ export type LoadExportObjectDeps = {
 
 const TOKEN_WAIT_TIMEOUT_MS = 2500
 const TEMPLATE_PLACEHOLDER_PATTERN = /\{\{[^{}]*\}\}/g
-const SERVICE_SLAVE_KEYS = new Set(['center'])
 const HYDRATE_BATCH_SIZE = 20
 const MAX_HYDRATE_ROUNDS = 4
 
@@ -109,10 +108,9 @@ const collectSlaveNodes = (
   value: unknown,
   output: Record<string, unknown>[],
   visited = new Set<object>(),
-  skipServiceSlaves = true,
 ): void => {
   if (Array.isArray(value)) {
-    for (const item of value) collectSlaveNodes(item, output, visited, skipServiceSlaves)
+    for (const item of value) collectSlaveNodes(item, output, visited)
     return
   }
   if (!value || typeof value !== 'object') return
@@ -129,8 +127,7 @@ const collectSlaveNodes = (
   }
   for (const [key, nested] of Object.entries(record)) {
     if (key === 'geometry' || key === 'attrs') continue
-    if (skipServiceSlaves && SERVICE_SLAVE_KEYS.has(key)) continue
-    collectSlaveNodes(nested, output, visited, skipServiceSlaves)
+    collectSlaveNodes(nested, output, visited)
   }
 }
 
@@ -140,14 +137,20 @@ const isStubNode = (node: Record<string, unknown>): boolean =>
   !isGeometry(node.geometry) &&
   node.slaves === undefined
 
-const collectStubNodes = (
-  root: Record<string, unknown>,
-  skipServiceSlaves = true,
-): Record<string, unknown>[] => {
+const collectStubNodes = (root: Record<string, unknown>): Record<string, unknown>[] => {
   if (root.slaves === undefined) return []
   const nodes: Record<string, unknown>[] = []
-  collectSlaveNodes(root.slaves, nodes, new Set(), skipServiceSlaves)
+  collectSlaveNodes(root.slaves, nodes)
   return nodes.filter(isStubNode)
+}
+
+/** Внутренний контур объекта: в НЯК это отдельная часть с флагом `*:is_interior`. */
+const isInteriorNode = (node: Record<string, unknown>): boolean => {
+  const attrs = node.attrs
+  if (!attrs || typeof attrs !== 'object') return false
+  return Object.entries(attrs as Record<string, unknown>).some(
+    ([key, value]) => key.endsWith(':is_interior') && value === true,
+  )
 }
 
 /**
@@ -213,7 +216,6 @@ const getFeatureKey = (node: Record<string, unknown>, geometry: Geometry): strin
 const collectFeatures = (
   root: Record<string, unknown>,
   fallbackTitle: string | null,
-  skipServiceSlaves = true,
 ): ExportGeometryFeature[] => {
   const features: ExportGeometryFeature[] = []
   const seenNodes = new Set<object>()
@@ -223,28 +225,32 @@ const collectFeatures = (
     node: Record<string, unknown>,
     inheritedTitle: string | null,
     inheritedCategoryId: string | null,
+    inheritedInterior: boolean,
   ): void => {
     if (seenNodes.has(node)) return
     seenNodes.add(node)
 
     const title = readTitle(node.title) ?? inheritedTitle
     const categoryId = readCategoryId(node.categoryId) ?? inheritedCategoryId
+    const interior = inheritedInterior || isInteriorNode(node)
     const geometry = isGeometry(node.geometry) ? node.geometry : null
     if (geometry) {
       const key = getFeatureKey(node, geometry)
       if (!seenFeatures.has(key)) {
         seenFeatures.add(key)
-        features.push({ name: title, categoryId, geometry })
+        // Внутренние контуры выгружаются без названия: имя нужно только
+        // основному объекту (точке центра) и внешним контурам.
+        features.push({ name: interior ? null : title, categoryId, geometry })
       }
     }
 
     if (node.slaves === undefined) return
     const slaves: Record<string, unknown>[] = []
-    collectSlaveNodes(node.slaves, slaves, new Set(), skipServiceSlaves)
-    for (const slave of slaves) visit(slave, title, categoryId)
+    collectSlaveNodes(node.slaves, slaves)
+    for (const slave of slaves) visit(slave, title, categoryId, interior)
   }
 
-  visit(root, fallbackTitle, null)
+  visit(root, fallbackTitle, null, false)
   return features
 }
 
@@ -340,10 +346,7 @@ export const loadExportObject = async ({
   }
 
   const fallbackTitle = readTitle(title)
-  let features = collectFeatures(geoObject, fallbackTitle)
-  if (features.length === 0) {
-    features = collectFeatures(geoObject, fallbackTitle, false)
-  }
+  const features = collectFeatures(geoObject, fallbackTitle)
   if (features.length === 0) {
     return { ok: false, code: 'NO_GEOMETRY', message: 'Object has no valid geometry' }
   }
