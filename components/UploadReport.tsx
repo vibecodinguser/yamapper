@@ -1,14 +1,7 @@
-import {
-  CircleAlert,
-  CircleCheck,
-  CircleX,
-  Info,
-  type LucideIcon,
-  RefreshCw,
-  RotateCcw,
-  X,
-} from 'lucide-react'
+import { CircleAlert, CircleCheck, CircleX, Info, type LucideIcon, X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
+import { UploadReportActions } from '@/components/UploadReportActions'
+import { UploadReportStats } from '@/components/UploadReportStats'
 import { useLocale } from '@/hooks/useLocale'
 import { formatDateDisplay, parseDateIso } from '@/lib/date_format'
 import type { TranslateFn } from '@/lib/i18n'
@@ -237,15 +230,6 @@ export const UploadReport = ({
   const showGrantAccessAction =
     outcome === 'error' && status.code === PERMISSION_REQUIRED && Boolean(onGrantDiskAccess)
 
-  const hasActions = Boolean(
-    onUploadMore ||
-      showRestoreAction ||
-      showReloadAction ||
-      showSignInAction ||
-      showGrantAccessAction ||
-      undo,
-  )
-
   return (
     <section
       ref={sectionRef}
@@ -281,20 +265,11 @@ export const UploadReport = ({
       </div>
 
       {batch && filesValue ? (
-        <dl className="upload-report-stats">
-          <div className="upload-report-stat">
-            <dt>{t('upload.reportDate')}</dt>
-            <dd>{formatBatchDate(batch)}</dd>
-          </div>
-          <div className="upload-report-stat">
-            <dt>{t('upload.reportFiles')}</dt>
-            <dd>{filesValue}</dd>
-          </div>
-          <div className="upload-report-stat">
-            <dt>{t('upload.reportObjects')}</dt>
-            <dd>{numberFormat.format(batch.objectCount)}</dd>
-          </div>
-        </dl>
+        <UploadReportStats
+          date={formatBatchDate(batch)}
+          files={filesValue}
+          objects={numberFormat.format(batch.objectCount)}
+        />
       ) : null}
 
       {appendedNote ? <p className="upload-report-note">{appendedNote}</p> : null}
@@ -328,71 +303,18 @@ export const UploadReport = ({
         <p className="upload-report-hint">{t('upload.reportReloadMapHint')}</p>
       ) : null}
 
-      {hasActions ? (
-        <div className="upload-report-actions">
-          {showRestoreAction && onRestoreFiles ? (
-            <button
-              type="button"
-              className="submit-btn--inline upload-report-action"
-              onClick={onRestoreFiles}
-            >
-              <RotateCcw size={14} aria-hidden />
-              {t('upload.reportRestoreFiles')}
-            </button>
-          ) : null}
-          {onUploadMore ? (
-            <button
-              type="button"
-              className={
-                showRestoreAction
-                  ? 'submit-btn--outline upload-report-action'
-                  : 'submit-btn--inline upload-report-action'
-              }
-              onClick={onUploadMore}
-            >
-              {t('upload.reportUploadMore')}
-            </button>
-          ) : null}
-          {showSignInAction && onRequireAuth ? (
-            <button
-              type="button"
-              className="submit-btn--inline upload-report-action"
-              onClick={onRequireAuth}
-            >
-              {t('upload.reportSignInAgain')}
-            </button>
-          ) : null}
-          {showGrantAccessAction && onGrantDiskAccess ? (
-            <button
-              type="button"
-              className="submit-btn--inline upload-report-action"
-              onClick={onGrantDiskAccess}
-            >
-              {t('upload.reportGrantDiskAccess')}
-            </button>
-          ) : null}
-          {showReloadAction && onReloadMap ? (
-            <button
-              type="button"
-              className="submit-btn--outline upload-report-action"
-              onClick={onReloadMap}
-            >
-              <RefreshCw size={14} aria-hidden />
-              {t('upload.reportReloadMap')}
-            </button>
-          ) : null}
-          {undo ? (
-            <button
-              type="button"
-              className="submit-btn--outline upload-undo-btn upload-report-undo"
-              disabled={undo.isUndoing}
-              onClick={undo.onUndo}
-            >
-              {undo.isUndoing ? t('upload.undoing') : t('upload.reportUndo')}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      <UploadReportActions
+        undo={undo}
+        showRestoreAction={showRestoreAction}
+        showSignInAction={showSignInAction}
+        showGrantAccessAction={showGrantAccessAction}
+        showReloadAction={showReloadAction}
+        onRestoreFiles={onRestoreFiles}
+        onUploadMore={onUploadMore}
+        onRequireAuth={onRequireAuth}
+        onGrantDiskAccess={onGrantDiskAccess}
+        onReloadMap={onReloadMap}
+      />
     </section>
   )
 }
