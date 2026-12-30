@@ -75,6 +75,100 @@ describe('object_export: загрузка объекта редактора', ()
     ])
   })
 
+  it('догружает краткие ссылки на части и не экспортирует служебный центр', async () => {
+    const partLine = {
+      type: 'LineString',
+      coordinates: [
+        [39.13, 44.79],
+        [39.14, 44.8],
+      ],
+    }
+    const transport = vi.fn(async (calls: Array<{ params: { id: string } }>) => {
+      const ids = calls.map((call) => call.params.id)
+      if (ids.includes('4163077709')) {
+        return [
+          {
+            data: {
+              geoObject: {
+                id: '4163077709',
+                title: 'Клочков лес',
+                categoryId: 'vegetation',
+                slaves: {
+                  center: {
+                    geoObjects: [
+                      {
+                        id: 'center',
+                        categoryId: 'vegetation_cnt',
+                        geometry: { type: 'Point', coordinates: [39.13, 44.81] },
+                      },
+                    ],
+                  },
+                  part: {
+                    geoObjects: [
+                      {
+                        id: '4163077710',
+                        categoryId: 'vegetation_fc',
+                        title: '{{categories:vegetation_fc}}',
+                      },
+                      {
+                        id: '4163077789',
+                        categoryId: 'vegetation_fc',
+                        title: '{{categories:vegetation_fc}}',
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        ]
+      }
+      return ids.map((id) => ({
+        data: {
+          geoObject: {
+            id,
+            categoryId: 'vegetation_fc',
+            title: '{{categories:vegetation_fc}}',
+            slaves: {
+              part: {
+                geoObjects: [
+                  {
+                    id: `${id}-line`,
+                    categoryId: 'vegetation_el',
+                    title: 'Клочков лес ({{attr-values:vegetation-ft_type_id__401}})',
+                    geometry: partLine,
+                  },
+                ],
+              },
+            },
+          },
+        },
+      }))
+    })
+
+    const result = await loadExportObject({
+      objectId: '4163077709',
+      deps: { getToken: () => 'token', transport: transport as never },
+    })
+
+    expect(transport).toHaveBeenCalledTimes(2)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.object.features).toHaveLength(2)
+    expect(result.object.features.map((feature) => feature.geometry.type)).toEqual([
+      'LineString',
+      'LineString',
+    ])
+    expect(result.object.features.map((feature) => feature.name)).toEqual([
+      'Клочков лес',
+      'Клочков лес',
+    ])
+    expect(result.object.features.map((feature) => feature.categoryId)).toEqual([
+      'vegetation_el',
+      'vegetation_el',
+    ])
+  })
+
   it('у контейнера без своей геометрии берёт геометрию вложенной части', async () => {
     const result = await loadExportObject({
       objectId: '1',
@@ -103,6 +197,40 @@ describe('object_export: загрузка объекта редактора', ()
         title: 'Контейнер',
         features: [{ name: 'Контейнер', categoryId: 'container', geometry: line }],
       },
+    })
+  })
+
+  it('если кроме центра геометрии нет, экспортирует центр', async () => {
+    const result = await loadExportObject({
+      objectId: '1',
+      deps: {
+        getToken: () => 'token',
+        transport: (async () => [
+          {
+            data: {
+              geoObject: {
+                id: '1',
+                title: 'Точка',
+                slaves: {
+                  center: {
+                    geoObjects: [
+                      { id: '2', geometry: { type: 'Point', coordinates: [37.5, 55.5] } },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        ]) as never,
+      },
+    })
+
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.object.features).toHaveLength(1)
+    expect(result.object.features[0]?.geometry).toEqual({
+      type: 'Point',
+      coordinates: [37.5, 55.5],
     })
   })
 

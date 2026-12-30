@@ -44,7 +44,10 @@ export type LoadExportObjectDeps = {
 }
 
 const TOKEN_WAIT_TIMEOUT_MS = 2500
-const TEMPLATE_TITLE_PATTERN = /^\{\{.*\}\}$/
+const TEMPLATE_PLACEHOLDER_PATTERN = /\{\{[^{}]*\}\}/g
+const SERVICE_SLAVE_KEYS = new Set(['center'])
+const HYDRATE_BATCH_SIZE = 20
+const MAX_HYDRATE_ROUNDS = 4
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)
@@ -88,9 +91,12 @@ const isGeometry = (value: unknown): value is Geometry => {
 
 const readTitle = (value: unknown): string | null => {
   if (typeof value !== 'string') return null
-  const title = value.trim()
-  if (!title || TEMPLATE_TITLE_PATTERN.test(title)) return null
-  return title
+  const title = value
+    .replace(TEMPLATE_PLACEHOLDER_PATTERN, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return title || null
 }
 
 const readCategoryId = (value: unknown): string | null => {
@@ -103,9 +109,10 @@ const collectSlaveNodes = (
   value: unknown,
   output: Record<string, unknown>[],
   visited = new Set<object>(),
+  skipServiceSlaves = true,
 ): void => {
   if (Array.isArray(value)) {
-    for (const item of value) collectSlaveNodes(item, output, visited)
+    for (const item of value) collectSlaveNodes(item, output, visited, skipServiceSlaves)
     return
   }
   if (!value || typeof value !== 'object') return
@@ -122,7 +129,74 @@ const collectSlaveNodes = (
   }
   for (const [key, nested] of Object.entries(record)) {
     if (key === 'geometry' || key === 'attrs') continue
-    collectSlaveNodes(nested, output, visited)
+    if (skipServiceSlaves && SERVICE_SLAVE_KEYS.has(key)) continue
+    collectSlaveNodes(nested, output, visited, skipServiceSlaves)
+  }
+}
+
+const isStubNode = (node: Record<string, unknown>): boolean =>
+  typeof node.id === 'string' &&
+  node.id.trim() !== '' &&
+  !isGeometry(node.geometry) &&
+  node.slaves === undefined
+
+const collectStubNodes = (
+  root: Record<string, unknown>,
+  skipServiceSlaves = true,
+): Record<string, unknown>[] => {
+  if (root.slaves === undefined) return []
+  const nodes: Record<string, unknown>[] = []
+  collectSlaveNodes(root.slaves, nodes, new Set(), skipServiceSlaves)
+  return nodes.filter(isStubNode)
+}
+
+/**
+ * Догружает ссылки на составные части объекта.
+ *
+ * У крупных объектов `slaves.part.geoObjects` приходят краткими ссылками
+ * `{ id, categoryId, title }` без геометрии: сама геометрия лежит в отдельном
+ * объекте-части, который запрашивается тем же `editor/getGeoObject`.
+ */
+const hydrateStubNodes = async (
+  root: Record<string, unknown>,
+  transport: BatchTransport,
+  token: string,
+): Promise<void> => {
+  const fetchedIds = new Set<string>(typeof root.id === 'string' ? [root.id.trim()] : [])
+
+  for (let round = 0; round < MAX_HYDRATE_ROUNDS; round += 1) {
+    const stubs = collectStubNodes(root).filter((node) => {
+      const id = (node.id as string).trim()
+      return !fetchedIds.has(id)
+    })
+    if (stubs.length === 0) return
+
+    const byId = new Map<string, Record<string, unknown>[]>()
+    for (const stub of stubs) {
+      const id = (stub.id as string).trim()
+      const list = byId.get(id)
+      if (list) list.push(stub)
+      else byId.set(id, [stub])
+    }
+
+    const ids = [...byId.keys()]
+    for (let offset = 0; offset < ids.length; offset += HYDRATE_BATCH_SIZE) {
+      const chunk = ids.slice(offset, offset + HYDRATE_BATCH_SIZE)
+      const results = await transport(chunk.map(getGeoObjectCall), token)
+      results.forEach((result, index) => {
+        const id = chunk[index]
+        if (!id) return
+        fetchedIds.add(id)
+        if (result.error) return
+        const payload = result.data as { geoObject?: unknown } | undefined
+        const fetched = payload?.geoObject
+        if (!fetched || typeof fetched !== 'object') return
+        for (const stub of byId.get(id) ?? []) {
+          for (const key of Object.keys(stub)) delete stub[key]
+          Object.assign(stub, fetched)
+        }
+      })
+    }
   }
 }
 
@@ -139,6 +213,7 @@ const getFeatureKey = (node: Record<string, unknown>, geometry: Geometry): strin
 const collectFeatures = (
   root: Record<string, unknown>,
   fallbackTitle: string | null,
+  skipServiceSlaves = true,
 ): ExportGeometryFeature[] => {
   const features: ExportGeometryFeature[] = []
   const seenNodes = new Set<object>()
@@ -165,7 +240,7 @@ const collectFeatures = (
 
     if (node.slaves === undefined) return
     const slaves: Record<string, unknown>[] = []
-    collectSlaveNodes(node.slaves, slaves)
+    collectSlaveNodes(node.slaves, slaves, new Set(), skipServiceSlaves)
     for (const slave of slaves) visit(slave, title, categoryId)
   }
 
@@ -258,8 +333,17 @@ export const loadExportObject = async ({
   }
 
   const geoObject = rawGeoObject as Record<string, unknown>
+  try {
+    await hydrateStubNodes(geoObject, transport, token)
+  } catch (error: unknown) {
+    return toTransportError(error)
+  }
+
   const fallbackTitle = readTitle(title)
-  const features = collectFeatures(geoObject, fallbackTitle)
+  let features = collectFeatures(geoObject, fallbackTitle)
+  if (features.length === 0) {
+    features = collectFeatures(geoObject, fallbackTitle, false)
+  }
   if (features.length === 0) {
     return { ok: false, code: 'NO_GEOMETRY', message: 'Object has no valid geometry' }
   }
