@@ -1,0 +1,17 @@
+/*
+ * Пункт «Экспортировать объект» в нативном меню объекта.
+ *
+ * Вид дают классы nk-menu-item, но подсветку и курсор редактор включает своим
+ * пунктам классом `nk-menu-item_hovered`, а наш узел вставлен в меню вручную и
+ * этого класса никогда не получает: строка оставалась без подсветки, и курсор
+ * над ней не превращался в pointer. Поэтому :hover повторяем сами тем же
+ * цветом темы, что и нативные пункты.
+ */
+.nmap-export-object-menu-item {
+  cursor: pointer;
+}
+
+.nmap-export-object-menu-item:hover,
+.nmap-export-object-menu-item:focus-visible {
+  background-color: var(--menu-item_theme_islands_hovered--bg-color, #ffeb99);
+}

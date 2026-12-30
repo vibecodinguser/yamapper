@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TranslateFn } from '@/lib/i18n'
 import {
   NOTEBOOK_EXPORT_MENU_ITEM_CLASS,
+  NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID,
   NotebookExportObjectMenu,
 } from '@/lib/notebook_export/object_menu'
 
@@ -83,6 +84,7 @@ describe('notebook_export: пункт «Экспортировать объек�
 
     const item = getMenuItem()
     const group = item?.parentElement
+    expect(document.getElementById(NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID)).not.toBeNull()
     expect(item?.textContent).toBe('notebookExport.menuExportObject')
     expect(item?.getAttribute('role')).toBe('menuitem')
     expect(item?.nextElementSibling?.classList.contains('nmap-ot-menu-item')).toBe(true)
@@ -118,5 +120,6 @@ describe('notebook_export: пункт «Экспортировать объек�
 
     menu.stop()
     expect(getMenuItem()).toBeNull()
+    expect(document.getElementById(NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID)).toBeNull()
   })
 })

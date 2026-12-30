@@ -1,11 +1,16 @@
 import type { TranslateFn } from '@/lib/i18n'
+import { ensureInjectedStyle, removeInjectedStyle } from '@/lib/injected_styles'
 import {
   findObjectMenu,
   readObjectIdFromUrl,
   readObjectTitle,
 } from '@/lib/object_tracker/native_menu'
+import objectMenuCss from './object_menu.css?inline'
 
 export const NOTEBOOK_EXPORT_MENU_ITEM_CLASS = 'nmap-export-object-menu-item'
+export const NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID = 'nmap-notebook-export-object-menu-style'
+/** Стили пункта меню как строка: нужны тестам снапшота инжектируемых листов. */
+export const NOTEBOOK_EXPORT_OBJECT_MENU_CSS = objectMenuCss
 
 const NATIVE_MORE_ICON_SELECTORS = [
   '.nk-geoobject-viewer-view .nk-sidebar-header-view .nk-icon_id_more',
@@ -79,6 +84,7 @@ export class NotebookExportObjectMenu {
   public start(): void {
     if (this.started || typeof document === 'undefined') return
     this.started = true
+    ensureInjectedStyle(NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID, objectMenuCss)
     document.addEventListener('click', this.handleDocumentClick, true)
     document.addEventListener('keydown', this.handleDocumentKeydown, true)
     this.startObserver()
@@ -94,6 +100,7 @@ export class NotebookExportObjectMenu {
     this.cancelScheduledSync()
     this.context = null
     this.removeMenuItem()
+    removeInjectedStyle(NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID)
   }
 
   public sync(): void {
