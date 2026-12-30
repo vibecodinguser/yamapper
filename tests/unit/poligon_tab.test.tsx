@@ -87,6 +87,14 @@ describe('PoligonTab: дата полигона', () => {
     const input = container.querySelector<HTMLInputElement>('#polygon_date')
     expect(input?.value).toBe('22-12-2026')
   })
+
+  it('держит слот подсказки под датой, даже когда подсказки нет', () => {
+    const { container } = renderTab()
+
+    const hint = container.querySelector('.upload-date-hint')
+    expect(hint).not.toBeNull()
+    expect(hint?.textContent).toBe('')
+  })
 })
 
 describe('PoligonTab: выбор и загрузка файла', () => {

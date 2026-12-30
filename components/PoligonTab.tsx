@@ -333,13 +333,17 @@ export const PoligonTab = ({
                 centerPlaceholderWithButton
                 onChange={setPolygonDate}
               />
-              {!isDateValid ? (
-                <p className="upload-field-error" role="alert">
-                  {t('common.invalidDateFormat')}
-                </p>
-              ) : isSelectedDateOccupied ? (
-                <p className="upload-date-occupied-hint">{t('dateField.occupiedHint')}</p>
-              ) : null}
+              {/* Слот зарезервирован всегда: подсказка о занятой дате приходит
+                  асинхронно и не должна сдвигать дропзону. */}
+              <div className="upload-date-hint">
+                {!isDateValid ? (
+                  <p className="upload-field-error" role="alert">
+                    {t('common.invalidDateFormat')}
+                  </p>
+                ) : isSelectedDateOccupied ? (
+                  <p className="upload-date-occupied-hint">{t('dateField.occupiedHint')}</p>
+                ) : null}
+              </div>
             </div>
 
             {isInlineUploadReport && uploadStatus ? (
