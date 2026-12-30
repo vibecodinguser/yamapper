@@ -245,6 +245,52 @@ describe('loadRemoteSnapshot', () => {
     expect(Object.keys(snapshot.shards).sort()).toEqual(['2026-11', '2026-12'])
     expect(snapshot.manifest.notes).toHaveLength(2)
   })
+
+  it('новому пользователю без манифеста отдаёт пустой снимок и не пишет его в кэш', async () => {
+    const remote = createMemoryRemote()
+    const cacheWrites: string[] = []
+    const cache = {
+      ...createNoopNotesCache(),
+      readManifest: async () => null,
+      writeManifest: async () => {
+        cacheWrites.push('manifest')
+      },
+      writeShard: async () => {
+        cacheWrites.push('shard')
+      },
+    }
+
+    const snapshot = await loadRemoteSnapshot({ remote, cache })
+
+    expect(snapshot.manifest.notes).toEqual([])
+    expect(snapshot.manifest.groups).toEqual([])
+    expect(cacheWrites).toEqual([])
+  })
+
+  it('не возвращает пустой снимок, если манифест пропал с Диска, а в кэше есть данные', async () => {
+    const remote = createMemoryRemote()
+    const cachedManifest: NotesManifest = {
+      version: 2,
+      updatedAt: '2026-11-14T10:00:00.000Z',
+      groups: [group()],
+      deletedNotes: [],
+      notes: [note()],
+    }
+    const cacheWrites: string[] = []
+    const cache = {
+      ...createNoopNotesCache(),
+      readManifest: async () => cachedManifest,
+      writeManifest: async () => {
+        cacheWrites.push('manifest')
+      },
+      writeShard: async () => {
+        cacheWrites.push('shard')
+      },
+    }
+
+    await expect(loadRemoteSnapshot({ remote, cache })).rejects.toThrow('не найден на Диске')
+    expect(cacheWrites).toEqual([])
+  })
 })
 
 describe('правка атрибутов без изменения геометрии', () => {

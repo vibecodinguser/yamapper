@@ -1,3 +1,4 @@
+import { ERR_NETWORK, ProcessingError } from '@/lib/errors'
 import { createEmptyManifest, mergeManifests, type NotesManifest } from '../model/manifest'
 import {
   createEmptyShard,
@@ -51,7 +52,24 @@ export const loadCachedSnapshot = async (ports: NotesPorts): Promise<NotesData |
 
 /** Полный снимок с Диска: манифест и геометрия всех дат. */
 export const loadRemoteSnapshot = async (ports: NotesPorts): Promise<NotesData> => {
-  const manifest = (await ports.remote.readManifest()) ?? createEmptyManifest()
+  const remoteManifest = await ports.remote.readManifest()
+  if (!remoteManifest) {
+    /*
+     * Манифеста нет на Диске (404). Для нового пользователя это нормально:
+     * заметок ещё не создавали, поэтому пустой снимок показываем, но в кэш его
+     * не пишем — иначе временный 404 закрепился бы как «заметок нет».
+     *
+     * Если же в кэше снимок уже есть, 404 — аномалия (файл временно не виден,
+     * сменился путь или аккаунт). Возвращать пустоту нельзя: панель очистится
+     * и покажет «Заметок пока нет», а кэш затрётся. Ошибка оставляет фону
+     * прежний снимок из кэша.
+     */
+    if (await ports.cache.readManifest()) {
+      throw new ProcessingError(ERR_NETWORK, 'Манифест заметок не найден на Диске')
+    }
+    return { manifest: createEmptyManifest(), shards: {} }
+  }
+  const manifest = remoteManifest
   const shards: Record<string, GeometryShard> = {}
 
   const loaded = await Promise.all(

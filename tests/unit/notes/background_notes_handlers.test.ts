@@ -313,6 +313,29 @@ describe('NOTES_LOAD', () => {
     const [snapshot] = responsesOf(second.sendResponse)
     expect((snapshot.snapshot as { manifest: NotesManifest }).manifest.notes[0]?.id).toBe('note-1')
   })
+
+  it('не стирает кэш и не рассылает пустой снимок, если манифест пропал с Диска', async () => {
+    await signIn()
+    store.cacheManifest = manifestWith([sampleNote({ id: 'cached-note' })], [sampleGroup()])
+    store.cacheShards.set('2026-11', shardWith({ 'cached-note': pointGeometry }))
+    store.manifest = null
+    store.hub = []
+
+    const { handleNotesLoad } = await loadHandlers()
+    const { sendResponse } = invoke(handleNotesLoad, { action: NOTES_LOAD_ACTION }, panelSender())
+
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalledTimes(1))
+    const [cached] = responsesOf(sendResponse)
+    expect((cached.snapshot as { manifest: NotesManifest }).manifest.notes[0]?.id).toBe(
+      'cached-note',
+    )
+
+    // Свежая загрузка не должна подменить снимок пустотой и затереть кэш.
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(store.cacheManifest?.notes[0]?.id).toBe('cached-note')
+    expect(store.cacheManifest?.groups).toHaveLength(1)
+    expect(store.hub.some((message) => message.action === NOTES_SNAPSHOT_ACTION)).toBe(false)
+  })
 })
 
 describe('мутации заметок', () => {
