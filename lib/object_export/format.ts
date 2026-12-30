@@ -71,14 +71,20 @@ const geometryToKml = (geometry: Geometry): string => {
   }
 }
 
+const buildKmlExtendedData = (categoryId: string | null): string =>
+  categoryId
+    ? `<ExtendedData><Data name="categoryId"><value>${escapeXmlText(categoryId)}</value></Data></ExtendedData>`
+    : ''
+
 const serializeKml = (
   features: readonly ExportGeometryFeature[],
   collectionName?: string,
 ): string => {
   const placemarks = features
-    .map(({ name, geometry }) => {
+    .map(({ name, categoryId, geometry }) => {
       const title = name ? `<name>${escapeXmlText(name)}</name>` : ''
-      return `<Placemark>${title}${geometryToKml(geometry)}</Placemark>`
+      const extendedData = buildKmlExtendedData(categoryId)
+      return `<Placemark>${title}${extendedData}${geometryToKml(geometry)}</Placemark>`
     })
     .join('\n    ')
   const documentName = collectionName ? `<name>${escapeXmlText(collectionName)}</name>` : ''
@@ -133,26 +139,38 @@ const collectGpx = (geometry: Geometry, target: GpxCollector): void => {
   }
 }
 
+const buildGpxAttributes = (name: string | null, categoryId: string | null): string => {
+  const title = name ? `<name>${escapeXmlText(name)}</name>` : ''
+  const category = categoryId ? `<type>${escapeXmlText(categoryId)}</type>` : ''
+  return `${title}${category}`
+}
+
 const serializeGpx = (
   features: readonly ExportGeometryFeature[],
   collectionName?: string,
 ): string => {
-  const collector: GpxCollector = { points: [], tracks: [] }
-  for (const feature of features) collectGpx(feature.geometry, collector)
+  const points: string[] = []
+  const tracks: string[] = []
+  for (const feature of features) {
+    const collector: GpxCollector = { points: [], tracks: [] }
+    collectGpx(feature.geometry, collector)
+    const attributes = buildGpxAttributes(feature.name, feature.categoryId)
+    for (const coordinate of collector.points) {
+      const body = attributes
+        ? `<wpt lat="${coordinate[1]}" lon="${coordinate[0]}">${attributes}</wpt>`
+        : `<wpt lat="${coordinate[1]}" lon="${coordinate[0]}"/>`
+      points.push(body)
+    }
+    for (const line of collector.tracks) {
+      const segment = line.map((coordinate) => formatGpxPoint('trkpt', coordinate)).join('')
+      tracks.push(`<trk>${attributes}<trkseg>${segment}</trkseg></trk>`)
+    }
+  }
 
   const metadataName = collectionName
     ? `<metadata><name>${escapeXmlText(collectionName)}</name></metadata>\n  `
     : ''
-  const points = collector.points
-    .map((coordinate) => `<wpt lat="${coordinate[1]}" lon="${coordinate[0]}"/>`)
-    .join('\n  ')
-  const tracks = collector.tracks
-    .map(
-      (line) =>
-        `<trk><trkseg>${line.map((coordinate) => formatGpxPoint('trkpt', coordinate)).join('')}</trkseg></trk>`,
-    )
-    .join('\n  ')
-  const entries = [points, tracks].filter(Boolean).join('\n  ')
+  const entries = [points.join('\n  '), tracks.join('\n  ')].filter(Boolean).join('\n  ')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="YaMapper" xmlns="http://www.topografix.com/GPX/1/1">
@@ -161,12 +179,25 @@ const serializeGpx = (
 `
 }
 
+const buildGeoJsonProperties = ({
+  name,
+  categoryId,
+}: {
+  name: string | null
+  categoryId: string | null
+}): Record<string, string> | null => {
+  const properties: Record<string, string> = {}
+  if (name) properties.name = name
+  if (categoryId) properties.categoryId = categoryId
+  return Object.keys(properties).length > 0 ? properties : null
+}
+
 export const toObjectGeoJsonFeatureCollection = (object: ExportObjectData): FeatureCollection => ({
   type: 'FeatureCollection',
-  features: object.features.map<Feature>(({ name, geometry }) => ({
+  features: object.features.map<Feature>(({ name, categoryId, geometry }) => ({
     type: 'Feature',
     geometry,
-    properties: name ? { name } : null,
+    properties: buildGeoJsonProperties({ name, categoryId }),
   })),
 })
 

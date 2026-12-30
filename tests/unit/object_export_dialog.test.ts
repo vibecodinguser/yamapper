@@ -16,6 +16,7 @@ const buildResult = (): ObjectLoadResult => ({
     features: [
       {
         name: OBJECT_TITLE,
+        categoryId: 'road',
         geometry: {
           type: 'LineString',
           coordinates: [

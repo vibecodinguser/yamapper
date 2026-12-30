@@ -17,7 +17,8 @@ describe('object_export: загрузка объекта редактора', ()
         data: {
           geoObject: {
             id: '120112714',
-            title: 'Растительность',
+            title: '{{categories:vegetation_fc}}',
+            categoryId: 'vegetation_fc',
             geometry: {
               type: 'Polygon',
               coordinates: [
@@ -31,7 +32,14 @@ describe('object_export: загрузка объекта редактора', ()
             },
             slaves: {
               contour: {
-                geoObjects: [{ id: '120112715', geometry: line }],
+                geoObjects: [
+                  {
+                    id: '120112715',
+                    categoryId: 'vegetation_el',
+                    title: '{{attr-values:vegetation-ft_type_id__401}}',
+                    geometry: line,
+                  },
+                ],
               },
             },
           },
@@ -57,6 +65,14 @@ describe('object_export: загрузка объекта редактора', ()
       'Polygon',
       'LineString',
     ])
+    expect(result.object.features.map((feature) => feature.categoryId)).toEqual([
+      'vegetation_fc',
+      'vegetation_el',
+    ])
+    expect(result.object.features.map((feature) => feature.name)).toEqual([
+      'Растительность',
+      'Растительность',
+    ])
   })
 
   it('у контейнера без своей геометрии берёт геометрию вложенной части', async () => {
@@ -71,6 +87,7 @@ describe('object_export: загрузка объекта редактора', ()
               geoObject: {
                 id: '1',
                 title: 'Контейнер',
+                categoryId: 'container',
                 slaves: { part: { geoObjects: [{ id: '2', geometry: line }] } },
               },
             },
@@ -84,7 +101,7 @@ describe('object_export: загрузка объекта редактора', ()
       object: {
         id: '1',
         title: 'Контейнер',
-        features: [{ name: 'Контейнер', geometry: line }],
+        features: [{ name: 'Контейнер', categoryId: 'container', geometry: line }],
       },
     })
   })

@@ -13,6 +13,7 @@ import { getCsrfToken, onCsrfTokenAvailable } from '@/lib/object_tracker/csrf_to
 
 export type ExportGeometryFeature = {
   name: string | null
+  categoryId: string | null
   geometry: Geometry
 }
 
@@ -43,7 +44,7 @@ export type LoadExportObjectDeps = {
 }
 
 const TOKEN_WAIT_TIMEOUT_MS = 2500
-const CATEGORY_TITLE_PATTERN = /^\{\{categories:([a-z0-9_-]+)\}\}$/i
+const TEMPLATE_TITLE_PATTERN = /^\{\{.*\}\}$/
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)
@@ -88,8 +89,14 @@ const isGeometry = (value: unknown): value is Geometry => {
 const readTitle = (value: unknown): string | null => {
   if (typeof value !== 'string') return null
   const title = value.trim()
-  if (!title || CATEGORY_TITLE_PATTERN.test(title)) return null
+  if (!title || TEMPLATE_TITLE_PATTERN.test(title)) return null
   return title
+}
+
+const readCategoryId = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null
+  const categoryId = value.trim()
+  return categoryId || null
 }
 
 const collectSlaveNodes = (
@@ -137,27 +144,32 @@ const collectFeatures = (
   const seenNodes = new Set<object>()
   const seenFeatures = new Set<string>()
 
-  const visit = (node: Record<string, unknown>, inheritedTitle: string | null): void => {
+  const visit = (
+    node: Record<string, unknown>,
+    inheritedTitle: string | null,
+    inheritedCategoryId: string | null,
+  ): void => {
     if (seenNodes.has(node)) return
     seenNodes.add(node)
 
     const title = readTitle(node.title) ?? inheritedTitle
+    const categoryId = readCategoryId(node.categoryId) ?? inheritedCategoryId
     const geometry = isGeometry(node.geometry) ? node.geometry : null
     if (geometry) {
       const key = getFeatureKey(node, geometry)
       if (!seenFeatures.has(key)) {
         seenFeatures.add(key)
-        features.push({ name: title, geometry })
+        features.push({ name: title, categoryId, geometry })
       }
     }
 
     if (node.slaves === undefined) return
     const slaves: Record<string, unknown>[] = []
     collectSlaveNodes(node.slaves, slaves)
-    for (const slave of slaves) visit(slave, title)
+    for (const slave of slaves) visit(slave, title, categoryId)
   }
 
-  visit(root, fallbackTitle)
+  visit(root, fallbackTitle, null)
   return features
 }
 
