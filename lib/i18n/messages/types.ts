@@ -215,7 +215,6 @@ export type Messages = {
     exportGeoJson: string
     exportKml: string
     exportGpx: string
-    exported: string
     menuExportObject: string
   }
   goToSources: {

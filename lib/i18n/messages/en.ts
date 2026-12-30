@@ -217,7 +217,6 @@ export const enMessages = {
     exportGeoJson: 'GeoJSON',
     exportKml: 'KML',
     exportGpx: 'GPX',
-    exported: 'File saved',
     menuExportObject: 'Export object',
   },
   goToSources: {

@@ -42,8 +42,6 @@ export type ObjectExportDialogParams = {
 
 type ObjectExportDialogOptions = {
   getTranslator: () => TranslateFn
-  /** Короткое уведомление о результате действия (тост редактора). */
-  notify?: (text: string) => void
   /** Подмена загрузчика объекта в тестах. */
   loadObject?: (params: { objectId: string; title?: string | null }) => Promise<ObjectLoadResult>
 }
@@ -320,7 +318,6 @@ export class ObjectExportDialog {
       content: text,
       mimeType: OBJECT_EXPORT_MIME_TYPES[format],
     })
-    this.options.notify?.(this.t('objectExport.exported'))
     this.close()
   }
 

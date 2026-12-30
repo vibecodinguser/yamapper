@@ -45,13 +45,11 @@ const createAnchor = (): HTMLButtonElement => {
 }
 
 describe('object_export: диалог экспорта объекта', () => {
-  let notify: ReturnType<typeof vi.fn>
   let loadObject: ReturnType<typeof vi.fn>
 
   const createDialog = () =>
     new ObjectExportDialog({
       getTranslator: () => createTranslator('ru'),
-      notify,
       loadObject: loadObject as never,
     })
 
@@ -67,7 +65,6 @@ describe('object_export: диалог экспорта объекта', () => {
   })
 
   it('показывает загрузку объекта, затем заголовок, объект, форматы и кнопки', async () => {
-    notify = vi.fn()
     loadObject = vi.fn(async () => buildResult())
     const dialog = createDialog()
     openDialog(dialog)
@@ -90,7 +87,6 @@ describe('object_export: диалог экспорта объекта', () => {
   })
 
   it('сохраняет объект в выбранном формате и закрывает диалог', async () => {
-    notify = vi.fn()
     loadObject = vi.fn(async () => buildResult())
     const createObjectURL = vi.fn(() => 'blob:test')
     const revokeObjectURL = vi.fn()
@@ -114,14 +110,12 @@ describe('object_export: диалог экспорта объекта', () => {
     getButton('[data-action="export"]')?.click()
 
     expect(downloadedName).toBe(`object-${OBJECT_ID}-Участок_дороги.kml`)
-    expect(notify).toHaveBeenCalledWith('Файл сохранён')
     expect(getDialog()).toBeNull()
 
     dialog.teardown()
   })
 
   it('показывает «Объект не найден» и повторяет загрузку по кнопке', async () => {
-    notify = vi.fn()
     loadObject = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, code: 'NOT_FOUND' })
@@ -140,7 +134,6 @@ describe('object_export: диалог экспорта объекта', () => {
   })
 
   it('показывает отдельное сообщение, если у объекта нет геометрии', async () => {
-    notify = vi.fn()
     loadObject = vi.fn(async () => ({ ok: false, code: 'NO_GEOMETRY' as const }))
     const dialog = createDialog()
     openDialog(dialog)
@@ -152,7 +145,6 @@ describe('object_export: диалог экспорта объекта', () => {
   })
 
   it('показывает ошибку загрузки с кнопками «Отмена» и «Повторить»', async () => {
-    notify = vi.fn()
     loadObject = vi.fn(async () => ({
       ok: false,
       code: 'HTTP_ERROR' as const,
@@ -176,7 +168,6 @@ describe('object_export: диалог экспорта объекта', () => {
   })
 
   it('без id объекта сразу показывает ошибку и не вызывает загрузчик', async () => {
-    notify = vi.fn()
     loadObject = vi.fn(async () => buildResult())
     const dialog = createDialog()
     dialog.open({ title: OBJECT_TITLE })
@@ -189,7 +180,6 @@ describe('object_export: диалог экспорта объекта', () => {
   })
 
   it('закрывается по Escape и возвращает фокус на якорь', async () => {
-    notify = vi.fn()
     loadObject = vi.fn(async () => buildResult())
     const dialog = createDialog()
     const anchor = createAnchor()
@@ -205,7 +195,6 @@ describe('object_export: диалог экспорта объекта', () => {
   })
 
   it('закрывается по клику на фон и по кнопке «Отмена»', async () => {
-    notify = vi.fn()
     loadObject = vi.fn(async () => buildResult())
     const dialog = createDialog()
     openDialog(dialog)

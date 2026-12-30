@@ -217,7 +217,6 @@ export const ruMessages = {
     exportGeoJson: 'GeoJSON',
     exportKml: 'KML',
     exportGpx: 'GPX',
-    exported: 'Файл сохранён',
     menuExportObject: 'Экспортировать объект',
   },
   goToSources: {

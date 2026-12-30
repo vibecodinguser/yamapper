@@ -7,7 +7,6 @@
  * первых запросов приложения.
  */
 import { defineContentScript } from 'wxt/utils/define-content-script'
-import { removeEditorMessage, showEditorMessage } from '@/lib/editor_toast'
 import { createTranslator, readNativeLocale } from '@/lib/i18n'
 import { findObjectMenuAnchor, ObjectExportDialog, ObjectExportMenu } from '@/lib/object_export'
 import { installCsrfTokenListener } from '@/lib/object_tracker/csrf_token'
@@ -22,7 +21,6 @@ export default defineContentScript({
     const getTranslator = () => createTranslator(readNativeLocale())
     const exportDialog = new ObjectExportDialog({
       getTranslator,
-      notify: showEditorMessage,
     })
     const menu = new ObjectExportMenu({
       getTranslator,
@@ -44,7 +42,6 @@ export default defineContentScript({
       document.removeEventListener('DOMContentLoaded', startMenu)
       menu.stop()
       exportDialog.teardown()
-      removeEditorMessage()
       stopCsrfListener()
     })
   },
