@@ -17,6 +17,7 @@ import layoutCss from '@/assets/styles/notes_panel/layout.css?inline'
 import noteListCss from '@/assets/styles/notes_panel/note_list.css?inline'
 import notePropertiesCss from '@/assets/styles/notes_panel/note_properties.css?inline'
 import pickersCss from '@/assets/styles/notes_panel/pickers.css?inline'
+import notesTokensCss from '@/assets/styles/notes_panel/tokens.css?inline'
 import notesPanelCss from '@/assets/styles/notes_panel.css?inline'
 import polygonUploadPopupCss from '@/assets/styles/polygon_upload_popup.css?inline'
 import themeTokensCss from '@/assets/styles/theme_tokens.css?inline'
@@ -184,6 +185,12 @@ describe('паритет панели с редактором', () => {
    * держит связь между токеном и объявлением шрифта, чтобы заголовки не начали
    * тихо отличаться от нативных.
    */
+  it('чекбокс заметок берёт цвета невыбранного квадрата из темы редактора', () => {
+    expect(notesTokensCss).toMatch(/--notes-checkbox-inner:\s*var\(--control-bg-color\)/)
+    expect(notesTokensCss).toMatch(/--notes-checkbox-border:\s*var\(--control-border-color\)/)
+    expect(notesTokensCss).toMatch(/--notes-checkbox-tick:\s*var\(--checkbox-tick-color\)/)
+  })
+
   it('объявляет веб-шрифт редактора для начертаний шкалы', () => {
     const family = /--font-family:\s*([^;]+);/.exec(themeTokensCss)?.[1].trim()
     const primary = /^"([^"]+)"/.exec(family ?? '')?.[1]

@@ -28,15 +28,16 @@
   --notes-toolbar-height: 56px;
 
   /* Чекбокс: живой замер `.nk-checkbox__box` в редакторе.
-     Светлая тема: фон rgba(255,255,255,.5), внутренний слой #333333,
-     рамка/цвет #bfbfbf, радиус 3px, размер 14x14.
-     Галочка (#999999) проявляется только у отмеченного, у невыбранного
-     `::after` прозрачен — в замере `opacity: 0` в обоих состояниях, потому
-     что в редакторе галочка красится классом, а не самим квадратом. */
-  --notes-checkbox-border: rgb(255 255 255 / 50%);
-  --notes-checkbox-border-hover: rgb(255 255 255 / 70%);
-  --notes-checkbox-inner: #333333;
-  --notes-checkbox-tick: #999999;
+     Внешний квадрат и внутренний слой берут цвета контролов редактора:
+     в светлой теме рамка rgb(0 0 0 / 20%) и заливка #ffffff, в тёмной —
+     rgb(255 255 255 / 50%) и #333333. Галочка — токен
+     `--checkbox_theme_islands__tick--color`: #000000 в светлой теме,
+     #999999 в тёмной. Отмеченное состояние: #ffeb99 внутри и #e6b800
+     снаружи. */
+  --notes-checkbox-border: var(--control-border-color);
+  --notes-checkbox-border-hover: var(--control-hovered-border-color);
+  --notes-checkbox-inner: var(--control-bg-color);
+  --notes-checkbox-tick: var(--checkbox-tick-color);
   --notes-checkbox-checked-bg: #ffeb99;
   --notes-checkbox-checked-border: #ffcc00;
   --notes-checkbox-checked-fill: #e6b800;
@@ -52,10 +53,10 @@
   --notes-link: var(--link);
   --notes-hover: #4d4d4d;
   --notes-hover-strong: #4d4d4d;
-  --notes-checkbox-border: rgb(255 255 255 / 50%);
-  --notes-checkbox-border-hover: rgb(255 255 255 / 70%);
-  --notes-checkbox-inner: #333333;
-  --notes-checkbox-tick: #999999;
+  --notes-checkbox-border: var(--control-border-color);
+  --notes-checkbox-border-hover: var(--control-hovered-border-color);
+  --notes-checkbox-inner: var(--control-bg-color);
+  --notes-checkbox-tick: var(--checkbox-tick-color);
   --notes-checkbox-checked-bg: #ffe680;
   --notes-checkbox-checked-border: var(--accent-strong);
   --notes-checkbox-checked-fill: #e6b800;
