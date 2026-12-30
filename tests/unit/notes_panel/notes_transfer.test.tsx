@@ -191,23 +191,23 @@ describe('диалоги переноса', () => {
     cleanup()
   })
 
-  it('экспорт выбирает формат и объём, подсказывает про CSV', () => {
+  it('экспорт выбирает формат, подсказывает про CSV и не спрашивает объём', () => {
     const onExport = vi.fn()
     render(
       <LocaleProvider>
-        <ExportNotesDialog allCount={3} selectedCount={1} onCancel={vi.fn()} onExport={onExport} />
+        <ExportNotesDialog onCancel={vi.fn()} onExport={onExport} />
       </LocaleProvider>,
     )
 
     expect(screen.getByRole('dialog', { name: 'Экспорт заметок' })).toBeTruthy()
+    expect(screen.queryByText('Что экспортировать')).toBeNull()
     const csvRadio = screen.getByRole('radio', { name: 'CSV' })
     expect(csvRadio.closest('.notes-panel__check')).not.toBeNull()
     fireEvent.click(csvRadio)
     expect(screen.getByText('CSV выгружает только точечные заметки')).toBeTruthy()
-    fireEvent.click(screen.getByRole('radio', { name: 'Отмеченные заметки (1)' }))
     fireEvent.click(screen.getByRole('button', { name: 'Экспортировать' }))
 
-    expect(onExport).toHaveBeenCalledWith('csv', 'selected')
+    expect(onExport).toHaveBeenCalledWith('csv')
   })
 
   it('импорт показывает предпросмотр, конфликт и считает выбор', () => {

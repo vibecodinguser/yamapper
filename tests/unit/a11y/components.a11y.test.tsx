@@ -287,9 +287,7 @@ const parsedNotes: ParsedNotesFile = {
 
 describe('a11y: перенос заметок', () => {
   it('диалог экспорта без нарушений', async () => {
-    const { container } = renderA11y(
-      <ExportNotesDialog allCount={1} selectedCount={0} onCancel={noop} onExport={noop} />,
-    )
+    const { container } = renderA11y(<ExportNotesDialog onCancel={noop} onExport={noop} />)
 
     await expectNoA11yViolations(container)
   })

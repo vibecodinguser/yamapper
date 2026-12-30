@@ -338,9 +338,6 @@ export type Messages = {
     list: string
     exportButton: string
     exportTitle: string
-    exportAll: string
-    exportSelected: string
-    exportScope: string
     exportFormat: string
     exportFormatGeoJson: string
     exportFormatKml: string

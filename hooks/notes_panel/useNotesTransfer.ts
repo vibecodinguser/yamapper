@@ -221,10 +221,6 @@ export const useNotesTransfer = (
           report: selectedPreviewPlan?.report ?? null,
         }
       : null,
-    exportInfo: {
-      allCount: state.snapshot?.manifest.notes.length ?? 0,
-      selectedCount: state.checkedIds.length,
-    },
     openImport,
     closeImport,
     loadImportFile,

@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ConfirmDeleteDialog } from '@/components/notes_panel/ConfirmDeleteDialog'
 import { DeleteGroupDialog } from '@/components/notes_panel/DeleteGroupDialog'
-import {
-  ExportNotesDialog,
-  type NotesExportScope,
-} from '@/components/notes_panel/ExportNotesDialog'
+import { ExportNotesDialog } from '@/components/notes_panel/ExportNotesDialog'
 import { ImportNotesDialog } from '@/components/notes_panel/ImportNotesDialog'
 import { ListToolbar } from '@/components/notes_panel/ListToolbar'
 import { NoteList } from '@/components/notes_panel/NoteList'
@@ -38,7 +35,7 @@ export const NotesPanelApp = () => {
   const [pendingDelete, setPendingDelete] = useState<
     { kind: 'note'; id: string } | { kind: 'bulk' } | null
   >(null)
-  const [exportDialog, setExportDialog] = useState<{ scope: NotesExportScope } | null>(null)
+  const [exportDialog, setExportDialog] = useState<{ scope: 'all' | 'selected' } | null>(null)
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -233,12 +230,9 @@ export const NotesPanelApp = () => {
 
       {exportDialog && (
         <ExportNotesDialog
-          allCount={panel.exportInfo.allCount}
-          selectedCount={panel.exportInfo.selectedCount}
-          initialScope={exportDialog.scope}
           onCancel={() => setExportDialog(null)}
-          onExport={(format, scope) => {
-            panel.exportNotes(format, scope)
+          onExport={(format) => {
+            panel.exportNotes(format, exportDialog.scope)
             setExportDialog(null)
           }}
         />
