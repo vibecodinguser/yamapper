@@ -1,11 +1,12 @@
 import { Upload } from 'lucide-react'
-import { type ChangeEvent, type DragEvent, type MouseEvent, type RefObject, useState } from 'react'
+import type { MouseEvent, RefObject } from 'react'
+import { UploadFileInput } from '@/components/UploadFileInput'
 import { UploadSelectedFiles } from '@/components/UploadSelectedFiles'
+import { useFileDrop } from '@/hooks/useFileDrop'
 import { useTranslate } from '@/hooks/useLocale'
 import type { SelectedFileEntry } from '@/hooks/usePolygonSelection'
 import type { FilePreviewState } from '@/hooks/useUploadPreview'
 import type { CrsSelection } from '@/lib/crs'
-import { ACCEPTED_FORMATS } from '@/lib/formats'
 import type { UploadStatus } from '@/lib/upload_logs'
 
 type PolygonUploadDropzoneProps = {
@@ -56,8 +57,8 @@ export const PolygonUploadDropzone = ({
   onRemoveFile,
 }: PolygonUploadDropzoneProps) => {
   const t = useTranslate()
-  const [isDragOver, setIsDragOver] = useState(false)
   const hasFiles = selectedFiles.length > 0
+  const { isDragOver, handleDragOver, handleDragLeave, handleDrop } = useFileDrop(onFilesSelected)
 
   let chooseFileButtonText: string
   if (isUploading) {
@@ -66,32 +67,6 @@ export const PolygonUploadDropzone = ({
     chooseFileButtonText = t('upload.addFiles')
   } else {
     chooseFileButtonText = t('upload.chooseFile')
-  }
-
-  const handleDragOver = function handleDragOver(event: DragEvent): void {
-    event.preventDefault()
-    setIsDragOver(true)
-  }
-
-  const handleDragLeave = function handleDragLeave(event: DragEvent): void {
-    event.preventDefault()
-    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-      setIsDragOver(false)
-    }
-  }
-
-  const handleDrop = function handleDrop(event: DragEvent): void {
-    event.preventDefault()
-    event.stopPropagation()
-    setIsDragOver(false)
-    onFilesSelected(event.dataTransfer.files)
-  }
-
-  const handleFileInputChange = function handleFileInputChange(
-    event: ChangeEvent<HTMLInputElement>,
-  ): void {
-    onFilesSelected(event.target.files)
-    event.target.value = ''
   }
 
   return (
@@ -145,16 +120,11 @@ export const PolygonUploadDropzone = ({
           {chooseFileButtonText}
         </button>
       ) : null}
-      <input
-        ref={inputRef}
-        id="polygon-file-input"
-        type="file"
-        accept={ACCEPTED_FORMATS}
-        multiple
-        hidden
+      <UploadFileInput
+        inputRef={inputRef}
+        ariaLabel={chooseFileButtonText}
         disabled={isUploading}
-        aria-label={chooseFileButtonText}
-        onChange={handleFileInputChange}
+        onFilesSelected={onFilesSelected}
       />
     </fieldset>
   )

@@ -1,11 +1,12 @@
-import { Upload } from 'lucide-react'
-import type { ChangeEvent, DragEvent, FormEvent, MouseEvent } from 'react'
+import type { FormEvent, MouseEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PointDateField } from '@/components/PointDateField'
 import { PolygonUploadDropzone } from '@/components/PolygonUploadDropzone'
 import { UploadActions } from '@/components/UploadActions'
+import { UploadLastBatchBanner } from '@/components/UploadLastBatchBanner'
 import { UploadProgressRing } from '@/components/UploadProgressRing'
 import { UploadReport } from '@/components/UploadReport'
+import { UploadResultScreen } from '@/components/UploadResultScreen'
 import type { UploadStatus } from '@/hooks/useFileUpload'
 import { useTranslate } from '@/hooks/useLocale'
 import { useOccupiedDates } from '@/hooks/useOccupiedDates'
@@ -17,9 +18,7 @@ import {
   formatDateIso,
   isValidDisplayDate,
   parseDateDisplay,
-  parseDateIso,
 } from '@/lib/date_format'
-import { ACCEPTED_FORMATS } from '@/lib/formats'
 import { requireAuthBeforeAction } from '@/lib/require_auth'
 import { UPLOAD_PROGRESS } from '@/lib/upload/progress'
 import type { UploadBatchSummary } from '@/lib/upload_history'
@@ -91,7 +90,6 @@ export const PoligonTab = ({
   const [polygonDate, setPolygonDate] = useState(() => formatDateDisplay(new Date()))
   const [crsSelections, setCrsSelections] = useState<Record<string, CrsSelection>>({})
   const [lastSubmittedEntries, setLastSubmittedEntries] = useState<SubmittedFileEntry[]>([])
-  const [isResultDragOver, setIsResultDragOver] = useState(false)
 
   const handleFilesAdded = useCallback(
     function handleFilesAdded(): void {
@@ -236,7 +234,6 @@ export const PoligonTab = ({
   }
 
   const handleStartNewUpload = function handleStartNewUpload(): void {
-    setIsResultDragOver(false)
     onResetUpload()
     requestAnimationFrame(() => chooseFileButtonRef.current?.focus())
   }
@@ -265,53 +262,13 @@ export const PoligonTab = ({
     setLastSubmittedEntries([])
   }
 
-  const handleResultDragOver = function handleResultDragOver(event: DragEvent): void {
-    event.preventDefault()
-    setIsResultDragOver(true)
-  }
-
-  const handleResultDragLeave = function handleResultDragLeave(event: DragEvent): void {
-    event.preventDefault()
-    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-      setIsResultDragOver(false)
-    }
-  }
-
-  const handleResultDrop = function handleResultDrop(event: DragEvent): void {
-    event.preventDefault()
-    event.stopPropagation()
-    setIsResultDragOver(false)
-    handleFilesSelected(event.dataTransfer.files)
-  }
-
-  const handleResultFileInputChange = function handleResultFileInputChange(
-    event: ChangeEvent<HTMLInputElement>,
-  ): void {
-    handleFilesSelected(event.target.files)
-    event.target.value = ''
-  }
-
   const lastBatchBanner =
     showLastBatch && lastBatch ? (
-      <div className="upload-undo">
-        <p className="upload-undo-info">
-          {t('upload.undoLastInfo', {
-            date: lastBatch.date
-              ? formatDateDisplay(parseDateIso(lastBatch.date) ?? new Date())
-              : '—',
-            files: lastBatch.files.length,
-            objects: lastBatch.objectCount,
-          })}
-        </p>
-        <button
-          type="button"
-          className="submit-btn--outline upload-undo-btn"
-          disabled={isUndoing}
-          onClick={onUndoLastUpload}
-        >
-          {isUndoing ? t('upload.undoing') : t('upload.undoLast')}
-        </button>
-      </div>
+      <UploadLastBatchBanner
+        lastBatch={lastBatch}
+        isUndoing={isUndoing}
+        onUndo={onUndoLastUpload}
+      />
     ) : null
 
   return (
@@ -341,38 +298,19 @@ export const PoligonTab = ({
             />
           </>
         ) : isResultScreen && uploadStatus ? (
-          <fieldset
-            className={
-              isResultDragOver ? 'upload-result-screen is-dragover' : 'upload-result-screen'
-            }
-            onDragOver={handleResultDragOver}
-            onDragLeave={handleResultDragLeave}
-            onDrop={handleResultDrop}
-          >
-            <UploadReport
-              status={uploadStatus}
-              undo={canUndoFromReport ? { isUndoing, onUndo: onUndoLastUpload } : null}
-              onUploadMore={handleStartNewUpload}
-              onReloadMap={onReloadMap}
-              onRequireAuth={onRequireAuth}
-              onGrantDiskAccess={onGrantDiskAccess}
-            />
-            <div className="upload-result-drop-strip" aria-hidden="true">
-              <Upload size={14} aria-hidden />
-              <span>{t('upload.reportDropMoreHint')}</span>
-            </div>
-            {lastBatchBanner}
-            <input
-              ref={inputRef}
-              id="polygon-file-input"
-              type="file"
-              accept={ACCEPTED_FORMATS}
-              multiple
-              hidden
-              aria-label={t('upload.chooseFile')}
-              onChange={handleResultFileInputChange}
-            />
-          </fieldset>
+          <UploadResultScreen
+            status={uploadStatus}
+            undo={canUndoFromReport ? { isUndoing, onUndo: onUndoLastUpload } : null}
+            lastBatch={showLastBatch ? lastBatch : null}
+            isUndoing={isUndoing}
+            inputRef={inputRef}
+            onUploadMore={handleStartNewUpload}
+            onUndoLastUpload={onUndoLastUpload}
+            onReloadMap={onReloadMap}
+            onRequireAuth={onRequireAuth}
+            onGrantDiskAccess={onGrantDiskAccess}
+            onFilesSelected={handleFilesSelected}
+          />
         ) : (
           <>
             {isUndoReport && uploadStatus ? (
