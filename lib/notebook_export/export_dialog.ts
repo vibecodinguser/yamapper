@@ -1,23 +1,15 @@
-import { browser } from 'wxt/browser'
-import { readNativeLocale, type TranslateFn } from '@/lib/i18n'
+import type { TranslateFn } from '@/lib/i18n'
 import { ensureInjectedStyle, removeInjectedStyle } from '@/lib/injected_styles'
-import type { NmapIndex } from '@/lib/nmap_index'
-import { copyTextToClipboard } from './clipboard'
-import {
-  buildExportFileName,
-  buildNotebookCoordinateText,
-  exportNotebookToText,
-  NOTEBOOK_EXPORT_MIME_TYPES,
-  type NotebookExportFormat,
-  selectNotebookObjects,
-} from './core'
+import { NOTEBOOK_EXPORT_MIME_TYPES, type NotebookExportFormat } from './core'
 import { downloadTextFile } from './download'
 import dialogCss from './export_dialog.css?inline'
+import { buildObjectExportFileName, exportObjectToText } from './object_export'
 import {
-  destroyNotebookExportPermissionOverlay,
-  syncNotebookExportPermissionOverlay,
-} from './permission_overlay'
-import { NOTEBOOK_EXPORT_ACTION, type NotebookIndexResponse } from './protocol'
+  loadNotebookExportObject,
+  type NotebookExportObjectData,
+  type NotebookObjectLoadErrorCode,
+  type NotebookObjectLoadResult,
+} from './object_source'
 
 export const NOTEBOOK_EXPORT_DIALOG_ID = 'nmapNotebookExportDialog'
 export const NOTEBOOK_EXPORT_DIALOG_STYLE_ID = 'nmap-notebook-export-dialog-style'
@@ -33,21 +25,13 @@ const FORMAT_LABEL_KEYS = {
   gpx: 'notebookExport.exportGpx',
 } as const
 
-type LoadErrorCode =
-  | 'AUTH_REQUIRED'
-  | 'PERMISSION_REQUIRED'
-  | 'INVALID_DATE'
-  | 'NOT_FOUND'
-  | 'FAILED'
-
 type LoadState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'ready'; index: NmapIndex }
-  | { status: 'error'; code: LoadErrorCode; message?: string }
+  | { status: 'ready'; object: NotebookExportObjectData }
+  | { status: 'error'; code: NotebookObjectLoadErrorCode; message?: string }
 
 export type NotebookExportDialogParams = {
-  date?: string | null
   objectId?: string | null
   title?: string | null
 }
@@ -56,25 +40,20 @@ type NotebookExportDialogOptions = {
   getTranslator: () => TranslateFn
   /** Короткое уведомление о результате действия (тост редактора). */
   notify?: (text: string) => void
-}
-
-const isNotebookIndex = (value: unknown): value is NmapIndex => {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Record<string, unknown>
-  return (
-    typeof candidate.paths === 'object' &&
-    candidate.paths !== null &&
-    typeof candidate.points === 'object' &&
-    candidate.points !== null
-  )
+  /** Подмена загрузчика объекта в тестах. */
+  loadObject?: (params: {
+    objectId: string
+    title?: string | null
+  }) => Promise<NotebookObjectLoadResult>
 }
 
 /**
- * Модальный диалог экспорта выбранного объекта Блокнота.
+ * Модальный диалог экспорта выбранного объекта редактора.
  *
  * Живёт в портале на `document.body` с `position: fixed`: нативная карточка
  * объекта обрезает потомков по `overflow`, а диалог должен перекрывать всю
- * страницу. Запись читается с Диска только на чтение через background.
+ * страницу. Объект запрашивается у API редактора по id из карточки, без
+ * записи Блокнота и Яндекс.Диска.
  */
 export class NotebookExportDialog {
   private readonly options: NotebookExportDialogOptions
@@ -84,8 +63,6 @@ export class NotebookExportDialog {
   private params: NotebookExportDialogParams = {}
   private state: LoadState = { status: 'idle' }
   private selectedFormat: NotebookExportFormat = 'geojson'
-  private isLoggingIn = false
-  private autoLoginAttempted = false
   private requestToken = 0
 
   constructor(options: NotebookExportDialogOptions) {
@@ -104,8 +81,6 @@ export class NotebookExportDialog {
 
     this.returnFocus = returnFocus ?? null
     this.params = params
-    this.autoLoginAttempted = false
-    this.isLoggingIn = false
     this.selectedFormat = 'geojson'
     this.state = { status: 'loading' }
 
@@ -137,13 +112,10 @@ export class NotebookExportDialog {
       document.removeEventListener('keydown', this.handleDocumentKeydown, true)
     }
     this.requestToken += 1
-    syncNotebookExportPermissionOverlay(null)
     this.backdrop?.remove()
     this.backdrop = null
     this.dialog = null
     this.state = { status: 'idle' }
-    this.isLoggingIn = false
-    this.autoLoginAttempted = false
     const returnFocus = this.returnFocus
     this.returnFocus = null
     if (returnFocus?.isConnected) {
@@ -153,7 +125,6 @@ export class NotebookExportDialog {
 
   public teardown(): void {
     this.close()
-    destroyNotebookExportPermissionOverlay()
     removeInjectedStyle(NOTEBOOK_EXPORT_DIALOG_STYLE_ID)
   }
 
@@ -163,45 +134,27 @@ export class NotebookExportDialog {
 
   private async load(): Promise<void> {
     const token = ++this.requestToken
-    const date = this.params.date?.trim()
-    if (!date) {
+    const objectId = this.params.objectId?.trim()
+    if (!objectId) {
       this.state = { status: 'error', code: 'NOT_FOUND' }
       this.render()
       return
     }
 
-    this.isLoggingIn = false
     this.state = { status: 'loading' }
     this.render()
 
     try {
-      const response = (await browser.runtime.sendMessage({
-        action: NOTEBOOK_EXPORT_ACTION,
-        targetDate: date,
-        locale: readNativeLocale(),
-      })) as NotebookIndexResponse | undefined
+      const loadObject = this.options.loadObject ?? loadNotebookExportObject
+      const result = await loadObject({ objectId, title: this.params.title })
       if (token !== this.requestToken) return
 
-      if (response?.ok && isNotebookIndex(response.data)) {
-        this.state = { status: 'ready', index: response.data }
+      if (result.ok) {
+        this.state = { status: 'ready', object: result.object }
         this.render()
         return
       }
-      if (response && !response.ok) {
-        if (response.code === 'AUTH_REQUIRED' && !this.autoLoginAttempted) {
-          this.autoLoginAttempted = true
-          await this.login()
-          return
-        }
-        this.state = {
-          status: 'error',
-          code: response.code,
-          message: response.message,
-        }
-        this.render()
-        return
-      }
-      this.state = { status: 'error', code: 'FAILED' }
+      this.state = { status: 'error', code: result.code, message: result.message }
       this.render()
     } catch (error: unknown) {
       if (token !== this.requestToken) return
@@ -214,38 +167,10 @@ export class NotebookExportDialog {
     }
   }
 
-  private async login(): Promise<void> {
-    const token = ++this.requestToken
-    this.isLoggingIn = true
-    this.state = { status: 'loading' }
-    this.render()
-
-    try {
-      const response = (await browser.runtime.sendMessage({
-        action: 'login',
-        locale: readNativeLocale(),
-      })) as { ok?: boolean } | undefined
-      if (token !== this.requestToken) return
-      this.isLoggingIn = false
-      if (response?.ok) {
-        await this.load()
-        return
-      }
-      this.state = { status: 'error', code: 'AUTH_REQUIRED' }
-      this.render()
-    } catch {
-      if (token !== this.requestToken) return
-      this.isLoggingIn = false
-      this.state = { status: 'error', code: 'AUTH_REQUIRED' }
-      this.render()
-    }
-  }
-
   private render(): void {
     const dialog = this.dialog
     if (!dialog) return
 
-    syncNotebookExportPermissionOverlay(null)
     dialog.replaceChildren()
 
     const title = document.createElement('h2')
@@ -258,53 +183,25 @@ export class NotebookExportDialog {
     if (state.status === 'idle') return
 
     if (state.status === 'loading') {
-      dialog.appendChild(
-        this.createText(
-          this.isLoggingIn ? this.t('notebookExport.loggingIn') : this.t('notebookExport.loading'),
-        ),
-      )
+      dialog.appendChild(this.createText(this.t('notebookExport.loading')))
       dialog.appendChild(this.createActions([this.createCancelButton()]))
       this.focusInitial()
       return
     }
 
     if (state.status === 'error') {
-      const error = this.createText(this.getErrorText(state.code), true)
-      dialog.appendChild(error)
-      dialog.appendChild(this.createActions(this.createErrorActions(state.code)))
+      dialog.appendChild(this.createText(this.getErrorText(state.code), true))
+      dialog.appendChild(this.createActions([this.createCancelButton(), this.createRetryButton()]))
       this.focusInitial()
       return
     }
 
-    const objects = selectNotebookObjects(state.index, {
-      objectId: this.params.objectId,
-      title: this.params.title,
-    })
-    if (this.params.objectId && objects.length === 0) {
-      dialog.appendChild(this.createText(this.t('notebookExport.objectNotFound'), true))
-      dialog.appendChild(this.createActions([this.createCancelButton()]))
-      this.focusInitial()
-      return
-    }
-    if (objects.length === 0) {
-      dialog.appendChild(this.createText(this.t('notebookExport.notFound')))
-      dialog.appendChild(this.createActions([this.createCancelButton()]))
-      this.focusInitial()
-      return
-    }
-
-    const selectedObjectName = this.params.title ?? objects[0]?.name ?? this.params.objectId ?? ''
-    if (this.params.objectId || selectedObjectName) {
-      dialog.appendChild(
-        this.createText(this.t('notebookExport.selectedObject', { name: selectedObjectName })),
-      )
-    }
-
+    const object = state.object
+    const selectedObjectName = object.title ?? this.params.title ?? object.id
+    dialog.appendChild(
+      this.createText(this.t('notebookExport.selectedObject', { name: selectedObjectName })),
+    )
     dialog.appendChild(this.createFormatFieldset())
-
-    const copyButton = this.createButton(this.t('notebookExport.copyCoordinates'))
-    copyButton.dataset.action = 'copy'
-    copyButton.addEventListener('click', () => void this.handleCopy())
 
     const exportButton = this.createButton(
       this.t('notebookExport.exportAction'),
@@ -313,7 +210,7 @@ export class NotebookExportDialog {
     exportButton.dataset.action = 'export'
     exportButton.addEventListener('click', () => this.handleExport())
 
-    dialog.appendChild(this.createActions([copyButton, this.createCancelButton(), exportButton]))
+    dialog.appendChild(this.createActions([this.createCancelButton(), exportButton]))
     this.focusInitial()
   }
 
@@ -355,36 +252,7 @@ export class NotebookExportDialog {
     return fieldset
   }
 
-  private createErrorActions(code: LoadErrorCode): HTMLButtonElement[] {
-    const cancel = this.createCancelButton()
-
-    if (code === 'PERMISSION_REQUIRED') {
-      const grant = this.createButton(
-        this.t('notebookExport.grantPermission'),
-        'nmap-export-dialog__button nmap-export-dialog__button--primary',
-      )
-      grant.dataset.action = 'grant'
-      syncNotebookExportPermissionOverlay(grant, {
-        getLabel: () => this.t('notebookExport.grantPermission'),
-        onResolved: () => {
-          void this.load()
-        },
-      })
-      return [cancel, grant]
-    }
-    if (code === 'AUTH_REQUIRED') {
-      const login = this.createButton(
-        this.t('notebookExport.login'),
-        'nmap-export-dialog__button nmap-export-dialog__button--primary',
-      )
-      login.dataset.action = 'login'
-      login.addEventListener('click', () => {
-        this.autoLoginAttempted = true
-        void this.login()
-      })
-      return [cancel, login]
-    }
-
+  private createRetryButton(): HTMLButtonElement {
     const retry = this.createButton(
       this.t('notebookExport.retry'),
       'nmap-export-dialog__button nmap-export-dialog__button--primary',
@@ -393,22 +261,12 @@ export class NotebookExportDialog {
     retry.addEventListener('click', () => {
       void this.load()
     })
-    return [cancel, retry]
+    return retry
   }
 
-  private getErrorText(code: LoadErrorCode): string {
-    switch (code) {
-      case 'AUTH_REQUIRED':
-        return this.t('notebookExport.authRequired')
-      case 'PERMISSION_REQUIRED':
-        return this.t('notebookExport.permissionRequired')
-      case 'NOT_FOUND':
-        return this.t('notebookExport.notFound')
-      case 'INVALID_DATE':
-        return this.t('common.invalidDateFormat')
-      default:
-        return this.t('notebookExport.loadError')
-    }
+  private getErrorText(code: NotebookObjectLoadErrorCode): string {
+    if (code === 'NOT_FOUND') return this.t('notebookExport.notFound')
+    return this.t('notebookExport.loadError')
   }
 
   private createText(text: string, isError = false): HTMLParagraphElement {
@@ -446,48 +304,20 @@ export class NotebookExportDialog {
   private handleExport(): void {
     if (this.state.status !== 'ready') return
     const format = this.selectedFormat
-    const index = this.state.index
-    const { objectId, title, date } = this.params
-    const text = exportNotebookToText(index, {
-      format,
-      objectId,
-      title,
-      collectionName: date ?? undefined,
-    })
+    const object = this.state.object
+    const text = exportObjectToText(object, format)
     if (!text) return
-
-    const objects = selectNotebookObjects(index, { objectId, title })
-    const selectedObjectName = title ?? objects[0]?.name ?? objectId ?? ''
     downloadTextFile({
-      fileName: buildExportFileName({
-        date,
+      fileName: buildObjectExportFileName({
+        id: object.id,
+        title: object.title,
         format,
-        objectName: objectId ? selectedObjectName : null,
       }),
       content: text,
       mimeType: NOTEBOOK_EXPORT_MIME_TYPES[format],
     })
     this.options.notify?.(this.t('notebookExport.exported'))
     this.close()
-  }
-
-  private async handleCopy(): Promise<void> {
-    if (this.state.status !== 'ready') return
-    const token = this.requestToken
-    const text = buildNotebookCoordinateText(this.state.index, {
-      objectId: this.params.objectId,
-      title: this.params.title,
-    })
-    if (!text) return
-
-    const copied = await copyTextToClipboard(text)
-    if (token !== this.requestToken) return
-    this.options.notify?.(
-      this.t(copied ? 'notebookExport.copySuccess' : 'notebookExport.copyError'),
-    )
-    if (copied) {
-      this.close()
-    }
   }
 
   private getFocusableElements(): HTMLElement[] {

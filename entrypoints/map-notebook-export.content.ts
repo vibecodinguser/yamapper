@@ -1,9 +1,8 @@
 /**
- * Экспорт выбранного объекта из Блокнота: пункт в нативном меню карточки.
+ * Экспорт выбранного объекта: пункт в нативном меню карточки.
  *
- * Пункт открывает модальный диалог экспорта с датой активной записи и
- * идентификатором объекта; загрузка index.json идёт только на чтение через
- * background.
+ * Пункт открывает модальный диалог экспорта с идентификатором и названием
+ * объекта; сам объект загружается из API редактора по id.
  */
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { removeEditorMessage, showEditorMessage } from '@/lib/editor_toast'
@@ -13,7 +12,6 @@ import {
   NotebookExportDialog,
   NotebookExportObjectMenu,
 } from '@/lib/notebook_export'
-import { readNotebookTargetDateIso } from '@/lib/notebook_trace_targets'
 
 // noinspection JSUnusedGlobalSymbols
 export default defineContentScript({
@@ -29,14 +27,7 @@ export default defineContentScript({
     const menu = new NotebookExportObjectMenu({
       getTranslator,
       onExport: ({ objectId, title }) => {
-        exportDialog.open(
-          {
-            date: readNotebookTargetDateIso(document),
-            objectId,
-            title,
-          },
-          findObjectMenuAnchor(),
-        )
+        exportDialog.open({ objectId, title }, findObjectMenuAnchor())
       },
     })
 

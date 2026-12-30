@@ -1,31 +1,30 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { browser } from 'wxt/browser'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createTranslator } from '@/lib/i18n'
-import type { NmapIndex } from '@/lib/nmap_index'
-import {
-  NOTEBOOK_EXPORT_ACTION,
-  NOTEBOOK_EXPORT_DIALOG_ID,
-  NotebookExportDialog,
-} from '@/lib/notebook_export'
-import { NOTEBOOK_EXPORT_PERMISSION_OVERLAY_ID } from '@/lib/notebook_export/permission_overlay'
-import { GET_YANDEX_PERMISSIONS_ACTION } from '@/lib/notes_permission/protocol'
-import { getURL } from '@/tests/setup/browser_mock'
+import { NOTEBOOK_EXPORT_DIALOG_ID, NotebookExportDialog } from '@/lib/notebook_export'
+import type { NotebookObjectLoadResult } from '@/lib/notebook_export/object_source'
 
-const OBJECT_ID = 'object-1'
+const OBJECT_ID = '120112715'
 const OBJECT_TITLE = 'Участок дороги'
-const DATE = '2026-12-26'
 
-const buildIndex = (): NmapIndex => ({
-  paths: {
-    [OBJECT_ID]: [
-      [37.6, 55.7],
-      [37.7, 55.8],
+const buildResult = (): NotebookObjectLoadResult => ({
+  ok: true,
+  object: {
+    id: OBJECT_ID,
+    title: OBJECT_TITLE,
+    features: [
+      {
+        name: OBJECT_TITLE,
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [37.6, 55.7],
+            [37.7, 55.8],
+          ],
+        },
+      },
     ],
-  },
-  points: {
-    [OBJECT_ID]: { coords: [37.6, 55.7], desc: OBJECT_TITLE },
   },
 })
 
@@ -46,41 +45,18 @@ const createAnchor = (): HTMLButtonElement => {
 
 describe('notebook_export: диалог экспорта объекта', () => {
   let notify: ReturnType<typeof vi.fn>
-  let sendMessage: ReturnType<typeof vi.spyOn>
+  let loadObject: ReturnType<typeof vi.fn>
 
   const createDialog = () =>
     new NotebookExportDialog({
       getTranslator: () => createTranslator('ru'),
       notify,
+      loadObject: loadObject as never,
     })
 
   const openDialog = (dialog: NotebookExportDialog) => {
-    dialog.open(
-      {
-        date: DATE,
-        objectId: OBJECT_ID,
-        title: OBJECT_TITLE,
-      },
-      createAnchor(),
-    )
+    dialog.open({ objectId: OBJECT_ID, title: OBJECT_TITLE }, createAnchor())
   }
-
-  beforeEach(() => {
-    notify = vi.fn()
-    getURL.mockReturnValue('about:blank')
-    sendMessage = vi.spyOn(browser.runtime, 'sendMessage').mockImplementation((async (
-      message: unknown,
-    ) => {
-      const action = (message as { action?: string }).action
-      if (action === NOTEBOOK_EXPORT_ACTION) {
-        return { ok: true, data: buildIndex() }
-      }
-      if (action === GET_YANDEX_PERMISSIONS_ACTION) {
-        return { granted: true }
-      }
-      return { ok: true }
-    }) as never)
-  })
 
   afterEach(() => {
     vi.restoreAllMocks()
@@ -89,33 +65,32 @@ describe('notebook_export: диалог экспорта объекта', () => 
     document.head.replaceChildren()
   })
 
-  it('показывает чтение записи, затем заголовок, форматы и кнопки диалога', async () => {
+  it('показывает загрузку объекта, затем заголовок, объект, форматы и кнопки', async () => {
+    notify = vi.fn()
+    loadObject = vi.fn(async () => buildResult())
     const dialog = createDialog()
     openDialog(dialog)
 
     expect(getDialog()?.querySelector('[role="dialog"]')).not.toBeNull()
     expect(getDialog()?.textContent).toContain('Экспорт объекта')
-    expect(getDialog()?.textContent).toContain('Чтение записи…')
-    expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({
-        action: NOTEBOOK_EXPORT_ACTION,
-        targetDate: DATE,
-      }),
-    )
+    expect(getDialog()?.textContent).toContain('Загрузка объекта…')
+    expect(loadObject).toHaveBeenCalledWith({ objectId: OBJECT_ID, title: OBJECT_TITLE })
 
     await vi.waitFor(() => expect(getRadio('geojson')).not.toBeNull())
-    expect(getDialog()?.textContent).toContain('Объект: Участок дороги')
+    expect(getDialog()?.textContent).toContain(`Объект: ${OBJECT_TITLE}`)
     expect(getRadio('geojson')?.checked).toBe(true)
     expect(getRadio('kml')?.value).toBe('kml')
     expect(getRadio('gpx')?.value).toBe('gpx')
-    expect(getButton('[data-action="copy"]')?.textContent).toBe('Копировать координаты')
+    expect(getButton('[data-action="copy"]')).toBeNull()
     expect(getButton('[data-action="cancel"]')?.textContent).toBe('Отмена')
     expect(getButton('[data-action="export"]')?.textContent).toBe('Экспортировать')
 
     dialog.teardown()
   })
 
-  it('сохраняет выбранный объект в выбранном формате и закрывает диалог', async () => {
+  it('сохраняет объект в выбранном формате и закрывает диалог', async () => {
+    notify = vi.fn()
+    loadObject = vi.fn(async () => buildResult())
     const createObjectURL = vi.fn(() => 'blob:test')
     const revokeObjectURL = vi.fn()
     vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL })
@@ -137,101 +112,65 @@ describe('notebook_export: диалог экспорта объекта', () => 
     }
     getButton('[data-action="export"]')?.click()
 
-    expect(downloadedName).toBe('notebook-2026-12-26-Участок_дороги.kml')
+    expect(downloadedName).toBe(`object-${OBJECT_ID}-Участок_дороги.kml`)
     expect(notify).toHaveBeenCalledWith('Файл сохранён')
     expect(getDialog()).toBeNull()
 
     dialog.teardown()
   })
 
-  it('копирует координаты объекта и сообщает об успехе', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText },
-      configurable: true,
-    })
-
-    const dialog = createDialog()
-    openDialog(dialog)
-    await vi.waitFor(() => expect(getButton('[data-action="copy"]')).not.toBeNull())
-
-    getButton('[data-action="copy"]')?.click()
-
-    await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('Координаты скопированы'))
-    expect(writeText).toHaveBeenCalledWith('37.6, 55.7\n37.7, 55.8')
-    expect(getDialog()).toBeNull()
-
-    dialog.teardown()
-  })
-
-  it('автоматически входит в Яндекс и повторяет чтение записи', async () => {
-    let downloads = 0
-    sendMessage.mockImplementation((async (message: unknown) => {
-      const action = (message as { action?: string }).action
-      if (action === NOTEBOOK_EXPORT_ACTION) {
-        downloads += 1
-        return downloads === 1
-          ? { ok: false, code: 'AUTH_REQUIRED' }
-          : { ok: true, data: buildIndex() }
-      }
-      if (action === 'login') return { ok: true }
-      return { ok: true }
-    }) as never)
-
+  it('показывает «Объект не найден» и повторяет загрузку по кнопке', async () => {
+    notify = vi.fn()
+    loadObject = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, code: 'NOT_FOUND' })
+      .mockResolvedValueOnce(buildResult())
     const dialog = createDialog()
     openDialog(dialog)
 
+    await vi.waitFor(() => expect(getButton('[data-action="retry"]')).not.toBeNull())
+    expect(getDialog()?.textContent).toContain('Объект не найден')
+
+    getButton('[data-action="retry"]')?.click()
     await vi.waitFor(() => expect(getRadio('geojson')).not.toBeNull())
-    expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ action: 'login' }))
-    expect(downloads).toBe(2)
+    expect(loadObject).toHaveBeenCalledTimes(2)
 
     dialog.teardown()
   })
 
-  it('показывает ошибку входа с кнопкой «Войти»', async () => {
-    sendMessage.mockImplementation((async (message: unknown) => {
-      const action = (message as { action?: string }).action
-      if (action === NOTEBOOK_EXPORT_ACTION) return { ok: false, code: 'AUTH_REQUIRED' }
-      if (action === 'login') return { ok: false }
-      return { ok: true }
-    }) as never)
-
+  it('показывает ошибку загрузки с кнопками «Отмена» и «Повторить»', async () => {
+    notify = vi.fn()
+    loadObject = vi.fn(async () => ({ ok: false, code: 'FAILED' as const }))
     const dialog = createDialog()
     openDialog(dialog)
 
-    await vi.waitFor(() => expect(getButton('[data-action="login"]')).not.toBeNull())
-    expect(getDialog()?.textContent).toContain('Войдите в Яндекс')
-    expect(getButton('[data-action="login"]')?.textContent).toBe('Войти')
+    await vi.waitFor(() => expect(getButton('[data-action="retry"]')).not.toBeNull())
+    expect(getDialog()?.textContent).toContain('Не удалось загрузить объект')
+    expect(getButton('[data-action="cancel"]')?.textContent).toBe('Отмена')
+    expect(getButton('[data-action="retry"]')?.textContent).toBe('Повторить')
 
     dialog.teardown()
   })
 
-  it('при нехватке доступа показывает «Разрешить доступ» и накладывает оверлей', async () => {
-    sendMessage.mockImplementation((async (message: unknown) => {
-      const action = (message as { action?: string }).action
-      if (action === NOTEBOOK_EXPORT_ACTION) return { ok: false, code: 'PERMISSION_REQUIRED' }
-      if (action === GET_YANDEX_PERMISSIONS_ACTION) return { granted: false }
-      return { ok: true }
-    }) as never)
-
+  it('без id объекта сразу показывает ошибку и не вызывает загрузчик', async () => {
+    notify = vi.fn()
+    loadObject = vi.fn(async () => buildResult())
     const dialog = createDialog()
-    openDialog(dialog)
+    dialog.open({ title: OBJECT_TITLE })
 
-    await vi.waitFor(() => expect(getButton('[data-action="grant"]')).not.toBeNull())
-    expect(getDialog()?.textContent).toContain('Нужен доступ к Яндекс.Диску')
-    expect(getButton('[data-action="grant"]')?.textContent).toBe('Разрешить доступ')
-    await vi.waitFor(() =>
-      expect(document.getElementById(NOTEBOOK_EXPORT_PERMISSION_OVERLAY_ID)).not.toBeNull(),
-    )
+    await vi.waitFor(() => expect(getButton('[data-action="retry"]')).not.toBeNull())
+    expect(getDialog()?.textContent).toContain('Объект не найден')
+    expect(loadObject).not.toHaveBeenCalled()
 
     dialog.teardown()
-    expect(document.getElementById(NOTEBOOK_EXPORT_PERMISSION_OVERLAY_ID)).toBeNull()
   })
 
   it('закрывается по Escape и возвращает фокус на якорь', async () => {
+    notify = vi.fn()
+    loadObject = vi.fn(async () => buildResult())
     const dialog = createDialog()
     const anchor = createAnchor()
-    dialog.open({ date: DATE, objectId: OBJECT_ID, title: OBJECT_TITLE }, anchor)
+    dialog.open({ objectId: OBJECT_ID, title: OBJECT_TITLE }, anchor)
     await vi.waitFor(() => expect(getRadio('geojson')).not.toBeNull())
 
     expect(document.activeElement).toBe(getButton('[data-action="cancel"]'))
@@ -243,6 +182,8 @@ describe('notebook_export: диалог экспорта объекта', () => 
   })
 
   it('закрывается по клику на фон и по кнопке «Отмена»', async () => {
+    notify = vi.fn()
+    loadObject = vi.fn(async () => buildResult())
     const dialog = createDialog()
     openDialog(dialog)
     await vi.waitFor(() => expect(getDialog()).not.toBeNull())

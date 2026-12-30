@@ -210,20 +210,11 @@ export type Messages = {
     loading: string
     notFound: string
     loadError: string
-    authRequired: string
-    permissionRequired: string
-    grantPermission: string
-    login: string
     retry: string
-    loggingIn: string
     exportGeoJson: string
     exportKml: string
     exportGpx: string
-    copyCoordinates: string
-    copySuccess: string
-    copyError: string
     exported: string
-    objectNotFound: string
     menuExportObject: string
   }
   goToSources: {

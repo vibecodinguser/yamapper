@@ -11,7 +11,6 @@ import {
   handleCenterMap,
   handleCloseCurrentTab,
   handleDeleteLayerGeometry,
-  handleDownloadNotebookIndex,
   handleEnqueueUploadJob,
   handleEnsureAuth,
   handleFetchLayerTile,
@@ -79,7 +78,6 @@ import {
   SAVE_LAYER_GEOMETRY_ACTION,
 } from '@/lib/layers/protocol'
 import type { RuntimeMessageSender } from '@/lib/message_auth'
-import { NOTEBOOK_EXPORT_ACTION } from '@/lib/notebook_export/protocol'
 import {
   NOTES_DELETE_GROUP_ACTION,
   NOTES_DELETE_NOTE_ACTION,
@@ -150,7 +148,6 @@ const messageHandlers: Record<string, MessageHandler> = {
   [GET_UPLOAD_QUEUE_STATE_ACTION]: handleGetUploadQueueState,
   [CANCEL_UPLOAD_JOB_ACTION]: handleCancelUploadJob,
   [ACKNOWLEDGE_UPLOAD_JOB_ACTION]: handleAcknowledgeUploadJob,
-  [NOTEBOOK_EXPORT_ACTION]: handleDownloadNotebookIndex,
   [GET_LAYER_GEOMETRY_ACTION]: handleGetLayerGeometry,
   [SAVE_LAYER_GEOMETRY_ACTION]: handleSaveLayerGeometry,
   [DELETE_LAYER_GEOMETRY_ACTION]: handleDeleteLayerGeometry,
