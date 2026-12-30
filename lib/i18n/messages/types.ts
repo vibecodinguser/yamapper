@@ -202,7 +202,11 @@ export type Messages = {
     externalGeoservices: string
   }
   notebookExport: {
-    menuLabel: string
+    title: string
+    format: string
+    selectedObject: string
+    cancel: string
+    exportAction: string
     loading: string
     notFound: string
     loadError: string

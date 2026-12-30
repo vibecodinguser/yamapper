@@ -1,7 +1,7 @@
 import type { MessageHandler } from '@/lib/background/message_router'
 import { runBackgroundTask } from '@/lib/background/tasks'
 import { getErrorCode, getErrorMessage } from '@/lib/errors'
-import { isTrustedPanelSender, logRejectedMessage } from '@/lib/message_auth'
+import { isTrustedNmapsOrPanelSender, logRejectedMessage } from '@/lib/message_auth'
 import type { NotebookIndexResponse } from '@/lib/notebook_export/protocol'
 import { AUTH_REQUIRED, PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
 import { isValidTargetDate } from '@/lib/point_uploader'
@@ -72,7 +72,7 @@ export const processDownloadNotebookIndex = async (
 }
 
 export const handleDownloadNotebookIndex: MessageHandler = (message, sender, sendResponse) => {
-  if (!isTrustedPanelSender(sender)) {
+  if (!isTrustedNmapsOrPanelSender(sender)) {
     logRejectedMessage('downloadNotebookIndex', sender)
     sendResponse({ ok: false, code: 'FAILED' })
     return true

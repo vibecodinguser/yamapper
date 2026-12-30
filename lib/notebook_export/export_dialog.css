@@ -1,0 +1,199 @@
+/*
+ * Диалог экспорта выбранного объекта Блокнота.
+ *
+ * Повторяет вид диалога экспорта заметок (`notes-panel__dialog--transfer`):
+ * затемнённый фон, карточка с заголовком, выбором формата и рядом кнопок.
+ * Стили живут в странице хоста, поэтому все селекторы с префиксом `nmap-`,
+ * а цвета и шрифты берутся из токенов `--nmap-*`.
+ */
+.nmap-export-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 35%);
+}
+
+.nmap-export-dialog {
+  display: flex;
+  width: min(600px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  flex-direction: column;
+  padding: 16px 18px;
+  overflow: hidden auto;
+  border-radius: 8px;
+  background: var(--nmap-popup-bg, #ffffff);
+  color: var(--nmap-popup-text-strong, #000000);
+  font-family: var(--nmap-font-stack, "Yandex Sans Text", Arial, Helvetica, sans-serif);
+  font-size: 13px;
+  line-height: 18px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 10%),
+    0 16px 40px rgb(0 0 0 / 28%);
+  box-sizing: border-box;
+}
+
+.nmap-export-dialog__title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.nmap-export-dialog__text {
+  margin: 0 0 14px;
+  color: var(--nmap-popup-text, #6b6b6b);
+  font-size: 12px;
+}
+
+.nmap-export-dialog__error {
+  margin: 0 0 14px;
+  color: var(--nmap-error, #e00000);
+  font-size: 12px;
+}
+
+.nmap-export-dialog__fieldset {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.nmap-export-dialog__legend {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--nmap-popup-text, #6b6b6b);
+  font-size: 12px;
+}
+
+.nmap-export-dialog__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.nmap-export-dialog__radio {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.nmap-export-dialog__check {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
+.nmap-export-dialog__check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  background: var(--nmap-control-border, rgb(255 255 255 / 50%));
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.nmap-export-dialog__check::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 2px;
+  background: var(--nmap-control-bg, #333333);
+  pointer-events: none;
+}
+
+.nmap-export-dialog__check::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='16'%3E%3Cpath d='m13.5.5-8 12L1.7 8l-1 1.6L5.6 15l9.1-13.4z'/%3E%3C/svg%3E");
+  mask-size: 100%;
+  mask-repeat: no-repeat;
+  transition:
+    transform 0.05s ease-out,
+    opacity 0.05s ease-out;
+}
+
+.nmap-export-dialog__check input:checked {
+  background: #e6b800;
+}
+
+.nmap-export-dialog__check:has(input:checked)::before {
+  background: var(--nmap-control-checked-bg, #ffe680);
+}
+
+.nmap-export-dialog__check:has(input:checked)::after {
+  opacity: 1;
+}
+
+.nmap-export-dialog__check:has(input:focus-visible)::before {
+  box-shadow:
+    0 0 0 1px var(--nmap-control-checked-border, rgb(0 0 0 / 40%)),
+    inset 0 0 0 1px var(--nmap-control-checked-border, rgb(0 0 0 / 40%));
+}
+
+.nmap-export-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.nmap-export-dialog__button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid var(--nmap-popup-border, #e6e6e6);
+  border-radius: 8px;
+  background: var(--nmap-popup-bg, #ffffff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.nmap-export-dialog__button:hover {
+  background: var(--nmap-popup-hover-bg, rgb(0 0 0 / 6%));
+}
+
+.nmap-export-dialog__button:focus-visible {
+  outline: var(--nmap-focus-outline, 2px solid #ffdb4d);
+  outline-offset: 1px;
+}
+
+.nmap-export-dialog__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.nmap-export-dialog__button--primary {
+  border-color: var(--nmap-accent, #ffdb4d);
+  background: var(--nmap-accent, #ffdb4d);
+  color: #1f1f1f;
+}
+
+.nmap-export-dialog__button--primary:hover {
+  background: #f5d03f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nmap-export-dialog__check::after {
+    transition: none;
+  }
+}

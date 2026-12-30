@@ -204,7 +204,11 @@ export const ruMessages = {
     externalGeoservices: 'Внешние геосервисы',
   },
   notebookExport: {
-    menuLabel: 'Экспорт объекта',
+    title: 'Экспорт объекта',
+    format: 'Формат',
+    selectedObject: 'Объект: {name}',
+    cancel: 'Отмена',
+    exportAction: 'Экспортировать',
     loading: 'Чтение записи…',
     notFound: 'Запись за эту дату не найдена',
     loadError: 'Не удалось прочитать запись Блокнота',

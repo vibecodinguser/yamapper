@@ -204,7 +204,11 @@ export const enMessages = {
     externalGeoservices: 'External geoservices',
   },
   notebookExport: {
-    menuLabel: 'Export object',
+    title: 'Export object',
+    format: 'Format',
+    selectedObject: 'Object: {name}',
+    cancel: 'Cancel',
+    exportAction: 'Export',
     loading: 'Reading notebook entry…',
     notFound: 'Notebook entry for this date not found',
     loadError: 'Failed to read the notebook entry',

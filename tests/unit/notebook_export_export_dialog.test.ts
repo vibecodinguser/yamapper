@@ -6,8 +6,8 @@ import { createTranslator } from '@/lib/i18n'
 import type { NmapIndex } from '@/lib/nmap_index'
 import {
   NOTEBOOK_EXPORT_ACTION,
-  NOTEBOOK_EXPORT_MENU_ID,
-  NotebookExportMenu,
+  NOTEBOOK_EXPORT_DIALOG_ID,
+  NotebookExportDialog,
 } from '@/lib/notebook_export'
 import { NOTEBOOK_EXPORT_PERMISSION_OVERLAY_ID } from '@/lib/notebook_export/permission_overlay'
 import { GET_YANDEX_PERMISSIONS_ACTION } from '@/lib/notes_permission/protocol'
@@ -29,10 +29,13 @@ const buildIndex = (): NmapIndex => ({
   },
 })
 
-const getMenu = (): HTMLElement | null => document.getElementById(NOTEBOOK_EXPORT_MENU_ID)
+const getDialog = (): HTMLElement | null => document.getElementById(NOTEBOOK_EXPORT_DIALOG_ID)
 
-const getItem = (selector: string): HTMLButtonElement | null =>
-  getMenu()?.querySelector<HTMLButtonElement>(selector) ?? null
+const getButton = (selector: string): HTMLButtonElement | null =>
+  getDialog()?.querySelector<HTMLButtonElement>(selector) ?? null
+
+const getRadio = (format: string): HTMLInputElement | null =>
+  getDialog()?.querySelector<HTMLInputElement>(`input[data-format="${format}"]`) ?? null
 
 const createAnchor = (): HTMLButtonElement => {
   const anchor = document.createElement('button')
@@ -41,22 +44,25 @@ const createAnchor = (): HTMLButtonElement => {
   return anchor
 }
 
-describe('notebook_export: компактное меню экспорта объекта', () => {
+describe('notebook_export: диалог экспорта объекта', () => {
   let notify: ReturnType<typeof vi.fn>
   let sendMessage: ReturnType<typeof vi.spyOn>
 
-  const createMenu = () =>
-    new NotebookExportMenu({
+  const createDialog = () =>
+    new NotebookExportDialog({
       getTranslator: () => createTranslator('ru'),
       notify,
     })
 
-  const openMenu = (menu: NotebookExportMenu) => {
-    menu.open(createAnchor(), {
-      date: DATE,
-      objectId: OBJECT_ID,
-      title: OBJECT_TITLE,
-    })
+  const openDialog = (dialog: NotebookExportDialog) => {
+    dialog.open(
+      {
+        date: DATE,
+        objectId: OBJECT_ID,
+        title: OBJECT_TITLE,
+      },
+      createAnchor(),
+    )
   }
 
   beforeEach(() => {
@@ -83,12 +89,13 @@ describe('notebook_export: компактное меню экспорта объ
     document.head.replaceChildren()
   })
 
-  it('показывает чтение записи, затем форматы и копирование координат', async () => {
-    const menu = createMenu()
-    openMenu(menu)
+  it('показывает чтение записи, затем заголовок, форматы и кнопки диалога', async () => {
+    const dialog = createDialog()
+    openDialog(dialog)
 
-    expect(getMenu()?.getAttribute('role')).toBe('menu')
-    expect(getMenu()?.textContent).toContain('Чтение записи…')
+    expect(getDialog()?.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(getDialog()?.textContent).toContain('Экспорт объекта')
+    expect(getDialog()?.textContent).toContain('Чтение записи…')
     expect(sendMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         action: NOTEBOOK_EXPORT_ACTION,
@@ -96,17 +103,19 @@ describe('notebook_export: компактное меню экспорта объ
       }),
     )
 
-    await vi.waitFor(() => expect(getItem('[data-format="geojson"]')).not.toBeNull())
-    expect(getItem('[data-format="geojson"]')?.textContent).toBe('GeoJSON')
-    expect(getItem('[data-format="kml"]')?.textContent).toBe('KML')
-    expect(getItem('[data-format="gpx"]')?.textContent).toBe('GPX')
-    expect(getItem('[data-action="copy"]')?.textContent).toBe('Копировать координаты')
-    expect(getMenu()?.querySelectorAll('[role="menuitem"]')).toHaveLength(4)
+    await vi.waitFor(() => expect(getRadio('geojson')).not.toBeNull())
+    expect(getDialog()?.textContent).toContain('Объект: Участок дороги')
+    expect(getRadio('geojson')?.checked).toBe(true)
+    expect(getRadio('kml')?.value).toBe('kml')
+    expect(getRadio('gpx')?.value).toBe('gpx')
+    expect(getButton('[data-action="copy"]')?.textContent).toBe('Копировать координаты')
+    expect(getButton('[data-action="cancel"]')?.textContent).toBe('Отмена')
+    expect(getButton('[data-action="export"]')?.textContent).toBe('Экспортировать')
 
-    menu.teardown()
+    dialog.teardown()
   })
 
-  it('сохраняет выбранный объект в GeoJSON и закрывает меню', async () => {
+  it('сохраняет выбранный объект в выбранном формате и закрывает диалог', async () => {
     const createObjectURL = vi.fn(() => 'blob:test')
     const revokeObjectURL = vi.fn()
     vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL })
@@ -117,17 +126,22 @@ describe('notebook_export: компактное меню экспорта объ
       downloadedName = this.download
     })
 
-    const menu = createMenu()
-    openMenu(menu)
-    await vi.waitFor(() => expect(getItem('[data-format="geojson"]')).not.toBeNull())
+    const dialog = createDialog()
+    openDialog(dialog)
+    await vi.waitFor(() => expect(getRadio('kml')).not.toBeNull())
 
-    getItem('[data-format="geojson"]')?.click()
+    const kml = getRadio('kml')
+    if (kml) {
+      kml.checked = true
+      kml.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    getButton('[data-action="export"]')?.click()
 
-    expect(downloadedName).toBe('notebook-2026-12-26-Участок_дороги.geojson')
+    expect(downloadedName).toBe('notebook-2026-12-26-Участок_дороги.kml')
     expect(notify).toHaveBeenCalledWith('Файл сохранён')
-    expect(getMenu()).toBeNull()
+    expect(getDialog()).toBeNull()
 
-    menu.teardown()
+    dialog.teardown()
   })
 
   it('копирует координаты объекта и сообщает об успехе', async () => {
@@ -137,17 +151,17 @@ describe('notebook_export: компактное меню экспорта объ
       configurable: true,
     })
 
-    const menu = createMenu()
-    openMenu(menu)
-    await vi.waitFor(() => expect(getItem('[data-action="copy"]')).not.toBeNull())
+    const dialog = createDialog()
+    openDialog(dialog)
+    await vi.waitFor(() => expect(getButton('[data-action="copy"]')).not.toBeNull())
 
-    getItem('[data-action="copy"]')?.click()
+    getButton('[data-action="copy"]')?.click()
 
     await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('Координаты скопированы'))
     expect(writeText).toHaveBeenCalledWith('37.6, 55.7\n37.7, 55.8')
-    expect(getMenu()).toBeNull()
+    expect(getDialog()).toBeNull()
 
-    menu.teardown()
+    dialog.teardown()
   })
 
   it('автоматически входит в Яндекс и повторяет чтение записи', async () => {
@@ -164,14 +178,14 @@ describe('notebook_export: компактное меню экспорта объ
       return { ok: true }
     }) as never)
 
-    const menu = createMenu()
-    openMenu(menu)
+    const dialog = createDialog()
+    openDialog(dialog)
 
-    await vi.waitFor(() => expect(getItem('[data-format="geojson"]')).not.toBeNull())
+    await vi.waitFor(() => expect(getRadio('geojson')).not.toBeNull())
     expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ action: 'login' }))
     expect(downloads).toBe(2)
 
-    menu.teardown()
+    dialog.teardown()
   })
 
   it('показывает ошибку входа с кнопкой «Войти»', async () => {
@@ -182,14 +196,14 @@ describe('notebook_export: компактное меню экспорта объ
       return { ok: true }
     }) as never)
 
-    const menu = createMenu()
-    openMenu(menu)
+    const dialog = createDialog()
+    openDialog(dialog)
 
-    await vi.waitFor(() => expect(getItem('[data-action="login"]')).not.toBeNull())
-    expect(getMenu()?.textContent).toContain('Войдите в Яндекс')
-    expect(getItem('[data-action="login"]')?.textContent).toBe('Войти')
+    await vi.waitFor(() => expect(getButton('[data-action="login"]')).not.toBeNull())
+    expect(getDialog()?.textContent).toContain('Войдите в Яндекс')
+    expect(getButton('[data-action="login"]')?.textContent).toBe('Войти')
 
-    menu.teardown()
+    dialog.teardown()
   })
 
   it('при нехватке доступа показывает «Разрешить доступ» и накладывает оверлей', async () => {
@@ -200,53 +214,47 @@ describe('notebook_export: компактное меню экспорта объ
       return { ok: true }
     }) as never)
 
-    const menu = createMenu()
-    openMenu(menu)
+    const dialog = createDialog()
+    openDialog(dialog)
 
-    await vi.waitFor(() => expect(getItem('[data-action="grant"]')).not.toBeNull())
-    expect(getMenu()?.textContent).toContain('Нужен доступ к Яндекс.Диску')
-    expect(getItem('[data-action="grant"]')?.textContent).toBe('Разрешить доступ')
+    await vi.waitFor(() => expect(getButton('[data-action="grant"]')).not.toBeNull())
+    expect(getDialog()?.textContent).toContain('Нужен доступ к Яндекс.Диску')
+    expect(getButton('[data-action="grant"]')?.textContent).toBe('Разрешить доступ')
     await vi.waitFor(() =>
       expect(document.getElementById(NOTEBOOK_EXPORT_PERMISSION_OVERLAY_ID)).not.toBeNull(),
     )
 
-    menu.teardown()
+    dialog.teardown()
     expect(document.getElementById(NOTEBOOK_EXPORT_PERMISSION_OVERLAY_ID)).toBeNull()
   })
 
   it('закрывается по Escape и возвращает фокус на якорь', async () => {
-    const menu = createMenu()
+    const dialog = createDialog()
     const anchor = createAnchor()
-    menu.open(anchor, { date: DATE, objectId: OBJECT_ID, title: OBJECT_TITLE })
-    await vi.waitFor(() => expect(getItem('[data-format="geojson"]')).not.toBeNull())
+    dialog.open({ date: DATE, objectId: OBJECT_ID, title: OBJECT_TITLE }, anchor)
+    await vi.waitFor(() => expect(getRadio('geojson')).not.toBeNull())
 
-    expect(document.activeElement).toBe(getItem('[data-format="geojson"]'))
-    document.activeElement?.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
-    )
-    expect(document.activeElement).toBe(getItem('[data-format="kml"]'))
-
+    expect(document.activeElement).toBe(getButton('[data-action="cancel"]'))
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    expect(getMenu()).toBeNull()
+    expect(getDialog()).toBeNull()
     expect(document.activeElement).toBe(anchor)
 
-    menu.teardown()
+    dialog.teardown()
   })
 
-  it('закрывается по клику вне меню и повторным вызовом на том же якоре', async () => {
-    const menu = createMenu()
-    const anchor = createAnchor()
-    menu.toggle(anchor, { date: DATE, objectId: OBJECT_ID, title: OBJECT_TITLE })
-    await vi.waitFor(() => expect(getMenu()).not.toBeNull())
+  it('закрывается по клику на фон и по кнопке «Отмена»', async () => {
+    const dialog = createDialog()
+    openDialog(dialog)
+    await vi.waitFor(() => expect(getDialog()).not.toBeNull())
 
-    menu.toggle(anchor, { date: DATE, objectId: OBJECT_ID, title: OBJECT_TITLE })
-    expect(getMenu()).toBeNull()
+    getDialog()?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    expect(getDialog()).toBeNull()
 
-    menu.toggle(anchor, { date: DATE, objectId: OBJECT_ID, title: OBJECT_TITLE })
-    await vi.waitFor(() => expect(getMenu()).not.toBeNull())
-    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
-    expect(getMenu()).toBeNull()
+    openDialog(dialog)
+    await vi.waitFor(() => expect(getButton('[data-action="cancel"]')).not.toBeNull())
+    getButton('[data-action="cancel"]')?.click()
+    expect(getDialog()).toBeNull()
 
-    menu.teardown()
+    dialog.teardown()
   })
 })

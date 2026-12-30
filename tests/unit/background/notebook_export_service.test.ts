@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadNotebookIndexForExport } from '@/lib/background/notebook_export_service'
+import {
+  handleDownloadNotebookIndex,
+  loadNotebookIndexForExport,
+} from '@/lib/background/notebook_export_service'
 import { ProcessingError } from '@/lib/errors'
 import { AUTH_REQUIRED, PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
+import { EXTENSION_ID } from '@/tests/setup/browser_mock'
 
 const index = { paths: {}, points: {} }
 
@@ -88,5 +92,33 @@ describe('background: чтение index.json для экспорта', () => {
 
     expect(expired).toEqual({ ok: false, code: 'AUTH_REQUIRED' })
     expect(failed).toEqual({ ok: false, code: 'FAILED', message: 'network down' })
+  })
+
+  it('принимает запрос от content script на карте, а не только от панели', async () => {
+    const sendResponse = vi.fn()
+    const handled = handleDownloadNotebookIndex(
+      { action: 'downloadNotebookIndex', targetDate: '26-12-2026' },
+      {
+        id: EXTENSION_ID,
+        tab: { id: 1, url: 'https://n.maps.yandex.ru/#!/object/1' },
+      },
+      sendResponse,
+    )
+
+    expect(handled).toBe(true)
+    await vi.waitFor(() =>
+      expect(sendResponse).toHaveBeenCalledWith({ ok: false, code: 'INVALID_DATE' }),
+    )
+  })
+
+  it('отклоняет запрос от чужой вкладки', () => {
+    const sendResponse = vi.fn()
+    handleDownloadNotebookIndex(
+      { action: 'downloadNotebookIndex', targetDate: '2026-12-26' },
+      { id: EXTENSION_ID, tab: { id: 1, url: 'https://example.com/' } },
+      sendResponse,
+    )
+
+    expect(sendResponse).toHaveBeenCalledWith({ ok: false, code: 'FAILED' })
   })
 })

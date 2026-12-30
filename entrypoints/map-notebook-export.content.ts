@@ -1,7 +1,7 @@
 /**
  * Экспорт выбранного объекта из Блокнота: пункт в нативном меню карточки.
  *
- * Пункт открывает компактное меню экспорта с датой активной записи и
+ * Пункт открывает модальный диалог экспорта с датой активной записи и
  * идентификатором объекта; загрузка index.json идёт только на чтение через
  * background.
  */
@@ -10,7 +10,7 @@ import { removeEditorMessage, showEditorMessage } from '@/lib/editor_toast'
 import { createTranslator, readNativeLocale } from '@/lib/i18n'
 import {
   findObjectMenuAnchor,
-  NotebookExportMenu,
+  NotebookExportDialog,
   NotebookExportObjectMenu,
 } from '@/lib/notebook_export'
 import { readNotebookTargetDateIso } from '@/lib/notebook_trace_targets'
@@ -22,20 +22,21 @@ export default defineContentScript({
 
   main(ctx) {
     const getTranslator = () => createTranslator(readNativeLocale())
-    const exportMenu = new NotebookExportMenu({
+    const exportDialog = new NotebookExportDialog({
       getTranslator,
       notify: showEditorMessage,
     })
     const menu = new NotebookExportObjectMenu({
       getTranslator,
       onExport: ({ objectId, title }) => {
-        const anchor = findObjectMenuAnchor()
-        if (!anchor) return
-        exportMenu.toggle(anchor, {
-          date: readNotebookTargetDateIso(document),
-          objectId,
-          title,
-        })
+        exportDialog.open(
+          {
+            date: readNotebookTargetDateIso(document),
+            objectId,
+            title,
+          },
+          findObjectMenuAnchor(),
+        )
       },
     })
 
@@ -43,7 +44,7 @@ export default defineContentScript({
 
     ctx.onInvalidated(() => {
       menu.stop()
-      exportMenu.teardown()
+      exportDialog.teardown()
       removeEditorMessage()
     })
   },

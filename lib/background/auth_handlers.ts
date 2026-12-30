@@ -50,7 +50,7 @@ export const handleEnsureAuth: MessageHandler = (message, sender, sendResponse) 
 }
 
 export const handleLogin: MessageHandler = (message, sender, sendResponse) => {
-  if (isTrustedPanelSender(sender)) {
+  if (isTrustedPanelSender(sender) || isTrustedNmapsContentSender(sender)) {
     const loginTask = processLogin(sendResponse, message.locale)
     runBackgroundTask(loginTask, 'login')
   } else {
