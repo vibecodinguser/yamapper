@@ -144,7 +144,11 @@ export const prepareUploadResult = (result: ProcessResult): ProcessResult => {
 
   const validation: GeometryValidationReport = {
     objects,
-    issueObjectCount: objects.filter((object) => object.issues.length > 0).length,
+    // Превышение лимита вершин — не замечание, а повод для разбиения:
+    // его показывают счётчики splitObjectCount и blockedObjectCount.
+    issueObjectCount: objects.filter((object) =>
+      object.issues.some((issue) => issue.code !== 'OVER_LIMIT'),
+    ).length,
     splitObjectCount: objects.filter((object) => object.split !== undefined).length,
     blockedObjectCount: objects.filter((object) => object.blocked === true).length,
     overLimitObjectCount: objects.filter((object) => object.vertexCount > MAX_POINTS_LIMIT).length,

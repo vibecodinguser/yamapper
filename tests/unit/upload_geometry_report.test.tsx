@@ -47,6 +47,41 @@ describe('UploadGeometryReport', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('показывает разбиение без предупреждающей подсветки', () => {
+    const line = Array.from({ length: 501 }, (_, index) => [
+      37 + index * 0.0002,
+      55 + (index % 2) * 0.0002,
+    ])
+    const { container } = renderReport({
+      paths: { line },
+      points: { line: { coords: line[0], desc: 'Зигзаг' } },
+      metadata: [],
+    })
+
+    const report = container.querySelector('.upload-geometry-report')
+    expect(report).not.toBeNull()
+    expect(report?.classList.contains('upload-geometry-report--warning')).toBe(false)
+    expect(screen.getByText(/Объектов с замечаниями: 0/)).toBeDefined()
+    expect(screen.getByText(/Объектов разбито на части: 1/)).toBeDefined()
+  })
+
+  it('подсвечивает отчёт, если у объекта есть замечания геометрии', () => {
+    const line = [
+      [37, 55],
+      [37.001, 55],
+      [37.002, 55],
+    ]
+    const { container } = renderReport({
+      paths: { line },
+      points: { line: { coords: line[0], desc: 'Линия с лишней вершиной' } },
+      metadata: [],
+    })
+
+    const report = container.querySelector('.upload-geometry-report')
+    expect(report?.classList.contains('upload-geometry-report--warning')).toBe(true)
+    expect(screen.getByText(/Объектов с замечаниями: 1/)).toBeDefined()
+  })
+
   it('показывает причину, по которой объект не будет загружен', () => {
     const ring: number[][] = []
     for (let index = 0; index < 600; index += 1) {
@@ -58,7 +93,7 @@ describe('UploadGeometryReport', () => {
     }
     ring.push([...ring[0]])
     ring[10] = [...(ring[300] ?? ring[10])]
-    renderReport({
+    const { container } = renderReport({
       paths: { broken: ring },
       points: { broken: { coords: ring[0], desc: 'Битый контур' } },
       metadata: [],
@@ -66,6 +101,7 @@ describe('UploadGeometryReport', () => {
 
     expect(screen.queryByText(/Битый контур — вершин/)).toBeNull()
     expect(screen.getByText(/Объектов не будет загружено: 1/)).toBeDefined()
+    expect(container.querySelector('.upload-geometry-report--warning')).not.toBeNull()
   })
 
   it('не рендерится, когда в геометрии нет замечаний и разбиений', () => {

@@ -5,7 +5,7 @@ import type { ProcessResult } from '@/lib/nmap_index'
 import { hasUploadableObjects, prepareUploadResult } from '@/lib/upload_geometry'
 
 const makeLine = (count: number): number[][] =>
-  Array.from({ length: count }, (_, index) => [37 + index * 0.0001, 55])
+  Array.from({ length: count }, (_, index) => [37 + index * 0.0001, 55 + (index % 2) * 0.0001])
 
 const makeCircleRing = (vertexCount: number): number[][] => {
   const ring: number[][] = []
@@ -77,6 +77,7 @@ describe('prepareUploadResult', () => {
     expect(prepared.points[pathIds[0]]?.desc).toBe('Дорога (1/2)')
     expect(prepared.points[pathIds[1]]?.desc).toBe('Дорога (2/2)')
     expect(prepared.validation).toMatchObject({
+      issueObjectCount: 0,
       splitObjectCount: 1,
       overLimitObjectCount: 1,
       blockedObjectCount: 0,

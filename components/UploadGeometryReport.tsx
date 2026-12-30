@@ -8,18 +8,28 @@ export const UploadGeometryReport = ({ summary }: { summary: UploadFilePreview }
 
   if (!validation) return null
 
-  const hasProblems =
+  const hasReport =
     validation.issueObjectCount > 0 ||
     validation.splitObjectCount > 0 ||
     validation.blockedObjectCount > 0 ||
     validation.overLimitObjectCount > 0
 
-  // Когда замечаний нет, число объектов и вершин уже показано в строке метаданных файла.
-  if (!hasProblems) return null
+  // Когда замечаний и разбиений нет, число объектов и вершин уже показано
+  // в строке метаданных файла.
+  if (!hasReport) return null
+
+  // Жёлтая подсветка — только у настоящих проблем: замечаний геометрии
+  // и объектов, которые не получится загрузить. Автоматическое разбиение
+  // на части — информационная строка, а не предупреждение.
+  const hasWarning = validation.issueObjectCount > 0 || validation.blockedObjectCount > 0
 
   return (
     <section
-      className="upload-geometry-report upload-geometry-report--warning"
+      className={
+        hasWarning
+          ? 'upload-geometry-report upload-geometry-report--warning'
+          : 'upload-geometry-report'
+      }
       aria-label={t('upload.geometryReportTitle')}
     >
       <p className="upload-geometry-report-title">{t('upload.geometryReportTitle')}</p>
