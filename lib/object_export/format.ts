@@ -71,10 +71,17 @@ const geometryToKml = (geometry: Geometry): string => {
   }
 }
 
-const buildKmlExtendedData = (categoryId: string | null): string =>
-  categoryId
-    ? `<ExtendedData><Data name="categoryId"><value>${escapeXmlText(categoryId)}</value></Data></ExtendedData>`
-    : ''
+const buildKmlExtendedData = (categoryId: string | null, unnamed: boolean): string => {
+  const entries: string[] = []
+  if (unnamed) {
+    // Явно пустое имя: при импорте такой объект не получает название файла.
+    entries.push('<Data name="name"><value></value></Data>')
+  }
+  if (categoryId) {
+    entries.push(`<Data name="categoryId"><value>${escapeXmlText(categoryId)}</value></Data>`)
+  }
+  return entries.length > 0 ? `<ExtendedData>${entries.join('')}</ExtendedData>` : ''
+}
 
 const serializeKml = (
   features: readonly ExportGeometryFeature[],
@@ -83,7 +90,7 @@ const serializeKml = (
   const placemarks = features
     .map(({ name, categoryId, geometry }) => {
       const title = name ? `<name>${escapeXmlText(name)}</name>` : ''
-      const extendedData = buildKmlExtendedData(categoryId)
+      const extendedData = buildKmlExtendedData(categoryId, name === null)
       return `<Placemark>${title}${extendedData}${geometryToKml(geometry)}</Placemark>`
     })
     .join('\n    ')
@@ -140,7 +147,9 @@ const collectGpx = (geometry: Geometry, target: GpxCollector): void => {
 }
 
 const buildGpxAttributes = (name: string | null, categoryId: string | null): string => {
-  const title = name ? `<name>${escapeXmlText(name)}</name>` : ''
+  // Пробел вместо пустого <name/>: togeojson отбрасывает пустой тег, а с
+  // пробелом ключ name сохраняется и импорт не подставляет имя файла.
+  const title = name ? `<name>${escapeXmlText(name)}</name>` : '<name> </name>'
   const category = categoryId ? `<type>${escapeXmlText(categoryId)}</type>` : ''
   return `${title}${category}`
 }
@@ -186,10 +195,9 @@ const buildGeoJsonProperties = ({
   name: string | null
   categoryId: string | null
 }): Record<string, string> | null => {
-  const properties: Record<string, string> = {}
-  if (name) properties.name = name
+  const properties: Record<string, string> = { name: name ?? '' }
   if (categoryId) properties.categoryId = categoryId
-  return Object.keys(properties).length > 0 ? properties : null
+  return properties
 }
 
 export const toObjectGeoJsonFeatureCollection = (object: ExportObjectData): FeatureCollection => ({

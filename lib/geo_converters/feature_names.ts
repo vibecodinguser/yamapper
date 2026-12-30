@@ -14,6 +14,13 @@ const getTrimmedNonEmptyString = (value: unknown): string | undefined => {
   return undefined
 }
 
+/** Есть ли у Feature явный ключ имени — даже если его значение пустое. */
+export const hasFeatureNameKey = (feature: Feature): boolean => {
+  const props = feature.properties
+  if (!props) return false
+  return FEATURE_NAME_KEYS.some((key) => Object.hasOwn(props, key))
+}
+
 /**
  * Извлекает каноническое имя объекта из свойств GeoJSON Feature (чистая функция).
  */

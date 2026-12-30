@@ -113,6 +113,32 @@ describe('object_export: форматы файлов', () => {
 })
 
 describe('object_export: round-trip через загрузчик', () => {
+  it('внутренний контур без имени импортируется без подписи из имени файла', async () => {
+    const object: ExportObjectData = {
+      id: '1',
+      title: 'Клочков лес',
+      features: [
+        {
+          name: null,
+          categoryId: 'vegetation_el',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [39.13, 44.79],
+              [39.14, 44.8],
+            ],
+          },
+        },
+      ],
+    }
+
+    for (const format of ['geojson', 'kml', 'gpx'] as const) {
+      const text = exportObjectToText(object, format) ?? ''
+      const result = await parseExported(`object-1-Клочков_лес.${format}`, text)
+      expect(Object.values(result.points)[0]?.desc, format).toBe('')
+    }
+  })
+
   it('GeoJSON возвращает имя и геометрию полигона', async () => {
     const text = exportObjectToText(polygonObject(), 'geojson') ?? ''
     const result = await parseExported('object-120112715.geojson', text)

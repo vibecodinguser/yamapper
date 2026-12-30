@@ -1,5 +1,9 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
-import { collectIgnoredAttributeKeys, extractFeatureName } from '@/lib/geo_converters/feature_names'
+import {
+  collectIgnoredAttributeKeys,
+  extractFeatureName,
+  hasFeatureNameKey,
+} from '@/lib/geo_converters/feature_names'
 import { addFeatureToOutput, extractPathsWithMeta } from '@/lib/geometry'
 import type { ProcessResult } from '@/lib/nmap_index'
 import { createNmapOutputTemplate } from '@/lib/nmap_index'
@@ -69,10 +73,13 @@ const processFeature = ({
   output: ProcessResult
 }): void => {
   const featureName = extractFeatureName(feature)
+  // Явно пустое имя (например, у внутренних контуров экспортированного
+  // объекта) означает «без названия» — не подставляем имя файла.
+  const explicitlyUnnamed = featureName === undefined && hasFeatureNameKey(feature)
   processGeometry({
     output,
     geom: feature.geometry,
-    description: fileDesc,
+    description: explicitlyUnnamed ? '' : fileDesc,
     metadata,
     featureName,
     ignoredAttributeKeys: collectIgnoredAttributeKeys(feature.properties),
