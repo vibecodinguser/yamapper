@@ -22,6 +22,7 @@ export type Messages = {
     calendarAria: string
     loadingDates: string
     occupiedLegend: string
+    occupiedHint: string
   }
   upload: {
     dropzoneTitle: string
@@ -96,6 +97,8 @@ export type Messages = {
     reportTitleSuccess: string
     reportTitlePartial: string
     reportTitleError: string
+    reportTitleUndo: string
+    reportUndoRemoved: string
     reportDate: string
     reportFiles: string
     reportFilesOfTotal: string
@@ -103,6 +106,18 @@ export type Messages = {
     reportFilesAria: string
     reportFailedInListHint: string
     reportUndo: string
+    reportUploadMore: string
+    reportCloseAria: string
+    reportReloadMap: string
+    reportReloadMapHint: string
+    reportRestoreFiles: string
+    reportAppendedNote: string
+    reportGeometrySplit: string
+    reportGeometryBlocked: string
+    reportShowFiles: string
+    reportSignInAgain: string
+    reportGrantDiskAccess: string
+    reportDropMoreHint: string
   }
   settings: {
     title: string

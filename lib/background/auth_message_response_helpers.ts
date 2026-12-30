@@ -1,6 +1,6 @@
 import { getErrorMessage, isProcessingError } from '@/lib/errors'
 import { createTranslator, type Locale } from '@/lib/i18n'
-import { PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
+import { AUTH_REQUIRED, PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
 import { type AuthPayload, loadUserAvatarDataUrl, type YandexUser } from '@/lib/yandex/client'
 
 export type AuthMessageResponse = {
@@ -8,6 +8,7 @@ export type AuthMessageResponse = {
   user: YandexUser | null
   avatarDataUrl: string | null
   error?: string
+  code?: string
 }
 
 /**
@@ -48,14 +49,20 @@ export const handleYandexAuthFailure = async (
   console.error(`[yamapper] ${logLabel} failed:`, error)
   const t = getBackgroundTranslator(locale)
   const authErrorFallback = t('auth.authError')
-  const errorMessage =
-    isProcessingError(error) && error.code === PERMISSION_REQUIRED
-      ? t('auth.permissionRequired')
-      : getErrorMessage(error, authErrorFallback)
+  const isPermissionError = isProcessingError(error) && error.code === PERMISSION_REQUIRED
+  const errorMessage = isPermissionError
+    ? t('auth.permissionRequired')
+    : getErrorMessage(error, authErrorFallback)
+  const errorCode = isPermissionError
+    ? PERMISSION_REQUIRED
+    : isProcessingError(error) && error.code === AUTH_REQUIRED
+      ? AUTH_REQUIRED
+      : undefined
   sendResponse({
     ok: false,
     user: null,
     avatarDataUrl: null,
     error: errorMessage,
+    ...(errorCode ? { code: errorCode } : {}),
   })
 }

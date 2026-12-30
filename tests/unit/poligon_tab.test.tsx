@@ -23,6 +23,8 @@ type RenderOptions = {
   lastBatch?: UploadBatchSummary | null
   isUndoing?: boolean
   onUndoLastUpload?: () => void
+  onReloadMap?: () => void
+  onGrantDiskAccess?: () => void
 }
 
 const buildTab = ({
@@ -37,6 +39,8 @@ const buildTab = ({
   lastBatch = null,
   isUndoing = false,
   onUndoLastUpload = noop,
+  onReloadMap,
+  onGrantDiskAccess,
 }: RenderOptions = {}) => (
   <LocaleProvider>
     <OccupiedDatesProvider isLoggedIn={isLoggedIn}>
@@ -53,6 +57,8 @@ const buildTab = ({
         lastBatch={lastBatch}
         isUndoing={isUndoing}
         onUndoLastUpload={onUndoLastUpload}
+        onReloadMap={onReloadMap}
+        onGrantDiskAccess={onGrantDiskAccess}
       />
     </OccupiedDatesProvider>
   </LocaleProvider>
@@ -151,10 +157,11 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     expect(onUpload).toHaveBeenCalledWith({ files: [first], date: expect.any(String) })
   })
 
-  it('очищает выбранные файлы после успешной загрузки', () => {
+  it('очищает выбранные файлы после успешной загрузки и переводит в экран результата', () => {
     const first = new File(['one'], 'first.geojson', { type: 'application/geo+json' })
     const second = new File(['two'], 'second.gpx', { type: 'application/gpx+xml' })
-    const { container, rerender } = renderTab({ isLoggedIn: true })
+    const onResetUpload = vi.fn()
+    const { container, rerender } = renderTab({ isLoggedIn: true, onResetUpload })
 
     selectFiles(container, [first, second])
     expect(screen.getByText('first.geojson')).toBeDefined()
@@ -163,6 +170,7 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     rerender(
       buildTab({
         isLoggedIn: true,
+        onResetUpload,
         uploadStatus: { level: 'success', message: 'Загрузка завершена' },
       }),
     )
@@ -171,6 +179,15 @@ describe('PoligonTab: выбор и загрузка файла', () => {
     expect(screen.queryByText('second.gpx')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Загрузить' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Очистить' })).toBeNull()
+    expect(screen.queryByText('Перетащите файлы сюда')).toBeNull()
+    expect(container.querySelector('.upload-progress-ring')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Загрузить ещё' })).toBeDefined()
+
+    onResetUpload.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Загрузить ещё' }))
+    expect(onResetUpload).toHaveBeenCalledOnce()
+
+    rerender(buildTab({ isLoggedIn: true, onResetUpload, uploadStatus: null }))
     expect(screen.getByText('Перетащите файлы сюда')).toBeDefined()
   })
 
@@ -184,6 +201,8 @@ describe('PoligonTab: выбор и загрузка файла', () => {
 
     expect(screen.getByText('Неподдерживаемый формат')).toBeDefined()
     expect(screen.getByText('Пустой файл')).toBeDefined()
+    expect(container.querySelectorAll('.upload-file-preview--error')).toHaveLength(2)
+    expect(container.querySelectorAll('.upload-file-preview-error-icon')).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Загрузить' }).hasAttribute('disabled')).toBe(true)
   })
 
@@ -429,15 +448,17 @@ describe('PoligonTab: итоговый отчёт', () => {
     expect(onUndoLastUpload).toHaveBeenCalledOnce()
   })
 
-  it('при частичной загрузке считает файлы «из» и подсказывает, что делать с ошибками', () => {
+  it('при частичной загрузке поднимает сводку над списком файлов и подсказывает, что делать с ошибками', () => {
     const second = new File(['two'], 'broken.gpx', { type: 'application/gpx+xml' })
     const partialBatch = { ...batch, files: ['area.geojson'] }
-    const { container, rerender } = renderTab({ isLoggedIn: true })
+    const onResetUpload = vi.fn()
+    const { container, rerender } = renderTab({ isLoggedIn: true, onResetUpload })
 
     selectFiles(container, [second])
     rerender(
       buildTab({
         isLoggedIn: true,
+        onResetUpload,
         lastBatch: partialBatch,
         uploadStatus: {
           level: 'success',
@@ -451,27 +472,233 @@ describe('PoligonTab: итоговый отчёт', () => {
       }),
     )
 
-    expect(container.querySelector('.upload-report--partial')).not.toBeNull()
+    const report = container.querySelector('.upload-report--partial')
+    const dropzone = container.querySelector('.upload-dropzone')
+    expect(report).not.toBeNull()
+    expect(dropzone).not.toBeNull()
+    expect(
+      (report as HTMLElement).compareDocumentPosition(dropzone as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(screen.getByText('Загружено частично')).toBeDefined()
     expect(screen.getByText('1 из 2')).toBeDefined()
-    expect(screen.getByText(/Файлы с ошибками остались в списке выше/)).toBeDefined()
+    expect(screen.getByText(/Файлы с ошибками остались в списке ниже/)).toBeDefined()
+
+    onResetUpload.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Скрыть сводку' }))
+    expect(onResetUpload).toHaveBeenCalledOnce()
   })
 
-  it('после отката показывает его результат заголовком, без цифр загрузки', () => {
+  it('не показывает кольцо прогресса вне активной загрузки — ни после итога, ни при lastBatch', () => {
+    const { container, rerender } = renderTab({ isLoggedIn: true, lastBatch: batch })
+    expect(container.querySelector('.upload-progress-ring')).toBeNull()
+
+    rerender(buildTab({ isLoggedIn: true, isUploading: true, currentFileName: 'area.geojson' }))
+    expect(container.querySelector('.upload-progress-ring')).not.toBeNull()
+
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        isUploading: false,
+        uploadStatus: { level: 'error', message: 'Сбой сети' },
+      }),
+    )
+    expect(container.querySelector('.upload-progress-ring')).toBeNull()
+  })
+
+  it('при одном успешном файле не дублирует список результатов и показывает имя файла компактно', () => {
+    const singleBatch = { ...batch, files: ['only.geojson'] }
     const { container } = renderTab({
       isLoggedIn: true,
+      lastBatch: singleBatch,
+      uploadStatus: {
+        level: 'success',
+        message: 'Завершено: файл загружен',
+        fileResults: [{ name: 'only.geojson', ok: true }],
+        batch: singleBatch,
+      },
+    })
+
+    expect(container.querySelector('.upload-report-single-file')?.textContent).toBe('only.geojson')
+    expect(screen.queryByRole('list', { name: 'Результаты по файлам' })).toBeNull()
+  })
+
+  it('сворачивает длинный список из 4+ успешных файлов в раскрывашку', () => {
+    const manyNames = ['a.geojson', 'b.geojson', 'c.geojson', 'd.geojson']
+    const manyBatch = { ...batch, files: manyNames }
+    const { container } = renderTab({
+      isLoggedIn: true,
+      lastBatch: manyBatch,
+      uploadStatus: {
+        level: 'success',
+        message: 'Завершено: загружено файлов: 4',
+        fileResults: manyNames.map((name) => ({ name, ok: true })),
+        batch: manyBatch,
+      },
+    })
+
+    const details = container.querySelector('details.upload-file-results-details')
+    expect(details).not.toBeNull()
+    expect(details?.hasAttribute('open')).toBe(false)
+    expect(screen.getByText('Показать загруженные файлы (4)')).toBeDefined()
+  })
+
+  it('показывает пометки о добавлении в занятую дату, геометрии и кнопку обновления карты', () => {
+    const onReloadMap = vi.fn()
+    renderTab({
+      isLoggedIn: true,
+      lastBatch: batch,
+      onReloadMap,
+      uploadStatus: {
+        level: 'success',
+        message: 'Загрузка завершена',
+        fileResults: [
+          { name: 'area.geojson', ok: true },
+          { name: 'line.geojson', ok: true },
+        ],
+        batch,
+        appendedToExistingDate: true,
+        geometrySummary: { splitCount: 2, blockedCount: 1 },
+      },
+    })
+
+    expect(screen.getByText('Добавлено к существующим объектам за 27-12-2026')).toBeDefined()
+    expect(screen.getByText('Разбито длинных объектов: 2 · Пропущено объектов: 1')).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Обновить карту' }))
+    expect(onReloadMap).toHaveBeenCalledOnce()
+  })
+
+  it('после отката загрузки предлагает вернуть файлы текущей сессии обратно в форму', () => {
+    const file = new File(['one'], 'restore.geojson', { type: 'application/geo+json' })
+    const onUpload = vi.fn()
+    const onResetUpload = vi.fn()
+    const { container, rerender } = renderTab({ isLoggedIn: true, onUpload, onResetUpload })
+
+    selectFiles(container, [file])
+    fireEvent.click(screen.getByRole('button', { name: 'Загрузить' }))
+    expect(onUpload).toHaveBeenCalledOnce()
+
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        onUpload,
+        onResetUpload,
+        uploadStatus: {
+          level: 'success',
+          message: 'Загрузка завершена',
+          batch,
+        },
+      }),
+    )
+    expect(screen.queryByText('restore.geojson')).toBeNull()
+
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        onUpload,
+        onResetUpload,
+        uploadStatus: {
+          level: 'success',
+          kind: 'undo',
+          message: 'Загрузка отменена: удалено объектов: 3',
+        },
+      }),
+    )
+
+    onResetUpload.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Вернуть файлы в форму' }))
+    expect(onResetUpload).toHaveBeenCalledOnce()
+
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        onUpload,
+        onResetUpload,
+        uploadStatus: null,
+      }),
+    )
+    expect(screen.getByText('restore.geojson')).toBeDefined()
+  })
+
+  it('показывает целевые кнопки для ошибок AUTH_REQUIRED и PERMISSION_REQUIRED', () => {
+    const onRequireAuth = vi.fn()
+    const onGrantDiskAccess = vi.fn()
+    const { rerender } = renderTab({
+      isLoggedIn: true,
+      onRequireAuth,
+      onGrantDiskAccess,
+      uploadStatus: {
+        level: 'error',
+        code: 'AUTH_REQUIRED',
+        message: 'Сессия истекла',
+      },
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Войти снова' }))
+    expect(onRequireAuth).toHaveBeenCalledOnce()
+
+    rerender(
+      buildTab({
+        isLoggedIn: true,
+        onRequireAuth,
+        onGrantDiskAccess,
+        uploadStatus: {
+          level: 'error',
+          code: 'PERMISSION_REQUIRED',
+          message: 'Нужен доступ к Диску',
+        },
+      }),
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Выдать доступ к Диску' }))
+    expect(onGrantDiskAccess).toHaveBeenCalledOnce()
+  })
+
+  it('принимает перетаскивание новых файлов прямо на экран результата', () => {
+    const nextFile = new File(['next'], 'dropped.geojson', { type: 'application/geo+json' })
+    const onResetUpload = vi.fn()
+    const { container } = renderTab({
+      isLoggedIn: true,
+      onResetUpload,
+      uploadStatus: { level: 'success', message: 'Загрузка завершена', batch },
+    })
+
+    const resultScreen = container.querySelector('.upload-result-screen') as HTMLElement
+    expect(resultScreen).not.toBeNull()
+    fireEvent.drop(resultScreen, {
+      dataTransfer: { files: [nextFile] },
+    })
+
+    expect(onResetUpload).toHaveBeenCalledOnce()
+    expect(screen.getByText('dropped.geojson')).toBeDefined()
+  })
+
+  it('после отката показывает баннер с заголовком и подписью над формой, не скрывая форму', () => {
+    const onReloadMap = vi.fn()
+    const { container } = renderTab({
+      isLoggedIn: true,
+      onReloadMap,
       uploadStatus: {
         level: 'success',
         kind: 'undo',
         message: 'Загрузка отменена: удалено объектов: 3',
+        removedCount: 3,
+        batch,
       },
     })
 
-    expect(container.querySelector('.upload-report-title')?.textContent).toBe(
-      'Загрузка отменена: удалено объектов: 3',
+    expect(container.querySelector('.upload-report-title')?.textContent).toBe('Загрузка отменена')
+    expect(container.querySelector('.upload-report-message')?.textContent).toBe(
+      'Удалено объектов: 3 · 27-12-2026',
     )
     expect(screen.queryByText('Загрузка завершена')).toBeNull()
     expect(container.querySelector('.upload-report-stats')).toBeNull()
+    expect(screen.getByText('Перетащите файлы сюда')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Загрузить ещё' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Скрыть сводку' })).toBeDefined()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Обновить карту' }))
+    expect(onReloadMap).toHaveBeenCalledOnce()
   })
 
   it('при ошибке называет её в заголовке и показывает причину', () => {
@@ -626,6 +853,8 @@ describe('PoligonTab: предпросмотр загрузки', () => {
     expect(container.querySelector('.upload-file-results')).toBeNull()
     expect(container.querySelectorAll('.upload-selected-file-error')).toHaveLength(2)
     expect(container.querySelectorAll('.upload-file-preview')).toHaveLength(2)
+    expect(container.querySelectorAll('.upload-file-preview--error')).toHaveLength(2)
+    expect(container.querySelectorAll('.upload-preview-thumb')).toHaveLength(0)
   })
 
   it('после частичной загрузки показывает успешные файлы в статусе, а ошибки — в карточках', async () => {
@@ -661,6 +890,7 @@ describe('PoligonTab: предпросмотр загрузки', () => {
       ),
     ).toEqual(['ok.geojson'])
     expect(screen.getByText('Ошибка файла')).toBeDefined()
-    expect(container.querySelector('.upload-file-preview')).not.toBeNull()
+    expect(container.querySelector('.upload-file-preview--error')).not.toBeNull()
+    expect(container.querySelector('.upload-preview-thumb')).toBeNull()
   })
 })

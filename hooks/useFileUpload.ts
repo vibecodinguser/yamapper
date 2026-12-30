@@ -207,6 +207,7 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
         finishUploadSession({
           level: 'error',
           message: auth.message,
+          ...(auth.code ? { code: auth.code } : {}),
           fileResults: files.map((file) => ({ name: file.name, ok: false, message: auth.message })),
         })
         return
@@ -308,6 +309,8 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
             kind: 'undo',
             message:
               response.message ?? t('upload.undoComplete', { count: response.removedCount ?? 0 }),
+            ...(response.removedCount !== undefined ? { removedCount: response.removedCount } : {}),
+            ...(response.batch ? { batch: response.batch } : {}),
           })
           await loadLastBatch()
         } else {
@@ -315,6 +318,7 @@ export function useFileUpload({ onAuthenticated }: UseFileUploadOptions = {}) {
             level: 'error',
             kind: 'undo',
             message: response?.message ?? t('upload.undoFailed'),
+            ...(response?.code ? { code: response.code } : {}),
           })
         }
       } catch {

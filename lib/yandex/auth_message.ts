@@ -7,6 +7,7 @@ type EnsureAuthResponse = {
   user?: YandexUser | null
   avatarDataUrl?: string | null
   error?: string
+  code?: string
 }
 
 /**

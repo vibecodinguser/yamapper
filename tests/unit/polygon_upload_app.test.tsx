@@ -68,6 +68,8 @@ describe('PolygonUploadApp', () => {
         onUpload: mocks.performUpload,
         onCancelUpload: mocks.cancelUpload,
         onResetUpload: mocks.resetUpload,
+        onReloadMap: expect.any(Function),
+        onGrantDiskAccess: expect.any(Function),
       }),
     )
   })

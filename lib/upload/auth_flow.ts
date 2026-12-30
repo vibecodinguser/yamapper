@@ -28,6 +28,7 @@ export const ensureUploadAuth = async ({
     return {
       ok: false,
       message: authResponse.error ?? t('upload.authDiskRequired'),
+      code: authResponse.code ?? AUTH_REQUIRED,
     }
   }
 
@@ -51,5 +52,9 @@ export const buildExpiredSessionLogs = async ({
   } else {
     await browser.runtime.sendMessage({ action: 'logout', locale: getNativeLocaleSnapshot() })
   }
-  return [...priorLogs, ...uploadLogs, createUploadLog('error', t('upload.sessionExpired'))]
+  return [
+    ...priorLogs,
+    ...uploadLogs,
+    createUploadLog('error', t('upload.sessionExpired'), AUTH_REQUIRED),
+  ]
 }

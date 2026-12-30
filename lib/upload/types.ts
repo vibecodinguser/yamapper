@@ -22,6 +22,11 @@ export type ProcessedFileInput = {
   result: ProcessResult
 }
 
+export type UploadGeometrySummary = {
+  splitCount: number
+  blockedCount: number
+}
+
 export type UploadResult = {
   ok: boolean
   logs: UploadLogEntry[]
@@ -29,6 +34,8 @@ export type UploadResult = {
   skippedCount: number
   /** Партия, записанная в локальную историю (только при успешной загрузке). */
   batch?: UploadBatchSummary
+  /** Были ли уже объекты в Блокноте за эту дату до текущей загрузки. */
+  appendedToExistingDate?: boolean
 }
 
 export type UploadFileResult = {
@@ -40,14 +47,22 @@ export type UploadFileResult = {
 export type UploadStatus = {
   level: UploadLogLevel
   message: string
+  /** Код ошибки для контекстных действий в сводке (`AUTH_REQUIRED`, `PERMISSION_REQUIRED`). */
+  code?: string
   fileResults?: UploadFileResult[]
   /** Статус отката партии, а не загрузки файлов: у отчёта другой заголовок. */
   kind?: 'upload' | 'undo'
-  /** Партия, записанная именно этой загрузкой: из неё отчёт берёт дату и число объектов. */
+  /** Партия, записанная именно этой загрузкой (или откаченная при `kind: 'undo'`). */
   batch?: UploadBatchSummary
+  /** Сколько объектов удалено при откате партии (`kind: 'undo'`). */
+  removedCount?: number
+  /** Итог преобразования геометрии для загруженной партии (разбитые/пропущенные объекты). */
+  geometrySummary?: UploadGeometrySummary
+  /** Были ли уже записи на выбранную дату до загрузки (объекты дописаны, а не перезаписаны). */
+  appendedToExistingDate?: boolean
 }
 
-export type UploadAuthResult = { ok: true } | { ok: false; message: string }
+export type UploadAuthResult = { ok: true } | { ok: false; message: string; code?: string }
 
 export type UndoUploadResult = {
   ok: boolean

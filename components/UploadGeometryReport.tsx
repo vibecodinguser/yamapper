@@ -14,13 +14,12 @@ export const UploadGeometryReport = ({ summary }: { summary: UploadFilePreview }
     validation.blockedObjectCount > 0 ||
     validation.overLimitObjectCount > 0
 
+  // Когда замечаний нет, число объектов и вершин уже показано в строке метаданных файла.
+  if (!hasProblems) return null
+
   return (
     <section
-      className={
-        hasProblems
-          ? 'upload-geometry-report upload-geometry-report--warning'
-          : 'upload-geometry-report'
-      }
+      className="upload-geometry-report upload-geometry-report--warning"
       aria-label={t('upload.geometryReportTitle')}
     >
       <p className="upload-geometry-report-title">{t('upload.geometryReportTitle')}</p>

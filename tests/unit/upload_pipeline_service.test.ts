@@ -301,4 +301,67 @@ describe('UploadPipelineService (TDD)', () => {
       'broken.geojson: upload.geometryBlockedAll',
     )
   })
+
+  it('прокидывает geometrySummary и appendedToExistingDate в статус успешной загрузки', async () => {
+    const longCoords = Array.from({ length: 501 }, (_, index) => [37 + index * 0.0001, 55])
+    const longFile = {
+      name: 'long.geojson',
+      arrayBuffer: async () =>
+        new TextEncoder().encode(
+          JSON.stringify({
+            type: 'FeatureCollection',
+            features: [
+              {
+                type: 'Feature',
+                geometry: { type: 'LineString', coordinates: longCoords },
+                properties: { name: 'Длинная линия' },
+              },
+            ],
+          }),
+        ).buffer,
+    } as unknown as File
+
+    const result = await executeUploadPipeline({
+      files: [longFile],
+      rawDate: '20-10-2026',
+      deps: {
+        ensureAuth: vi.fn().mockResolvedValue({ ok: true }),
+        uploadProcessedFiles: vi.fn().mockResolvedValue({
+          ok: true,
+          logs: [],
+          appendedToExistingDate: true,
+        }),
+        invalidateCache: vi.fn(),
+        triggerReload: vi.fn().mockResolvedValue(undefined),
+        getReloadPreference: vi.fn().mockResolvedValue(false),
+        t: mockTranslate,
+      },
+    })
+
+    expect(result.ok).toBe(true)
+    expect(result.status.appendedToExistingDate).toBe(true)
+    expect(result.status.geometrySummary).toEqual({ splitCount: 1, blockedCount: 0 })
+  })
+
+  it('сохраняет код ошибки авторизации в итоговом статусе', async () => {
+    const result = await executeUploadPipeline({
+      files: [dummyFile],
+      rawDate: '20-10-2026',
+      deps: {
+        ensureAuth: vi.fn().mockResolvedValue({
+          ok: false,
+          message: 'Нет прав',
+          code: 'PERMISSION_REQUIRED',
+        }),
+        uploadProcessedFiles: vi.fn(),
+        invalidateCache: vi.fn(),
+        triggerReload: vi.fn().mockResolvedValue(undefined),
+        getReloadPreference: vi.fn().mockResolvedValue(false),
+        t: mockTranslate,
+      },
+    })
+
+    expect(result.ok).toBe(false)
+    expect(result.status.code).toBe('PERMISSION_REQUIRED')
+  })
 })

@@ -82,7 +82,7 @@ export const uploadProcessedFilesToYandexDisk = async ({
   if (!access.ok) {
     const errorKey =
       access.error === PERMISSION_REQUIRED ? 'upload.authDiskRequired' : 'upload.authRequired'
-    pushLog('error', t(errorKey))
+    pushLog('error', t(errorKey), access.error)
     return { ok: false, logs, processedCount: 0, skippedCount: 0 }
   }
 
@@ -115,6 +115,7 @@ export const uploadProcessedFilesToYandexDisk = async ({
   let currentIndex = createNmapOutputTemplate()
   let addedIds: string[] = []
   let backupPath = ''
+  let hadExistingObjects = false
 
   for (let attempt = 0; ; attempt += 1) {
     try {
@@ -138,6 +139,9 @@ export const uploadProcessedFilesToYandexDisk = async ({
       }
 
       const finalIndex = mergeNmapOutputTemplate(currentIndex, newData)
+      hadExistingObjects =
+        Object.keys(currentIndex.paths ?? {}).length > 0 ||
+        Object.keys(currentIndex.points ?? {}).length > 0
       addedIds = collectNewObjectIds({
         currentPaths: Object.keys(currentIndex.paths ?? {}),
         currentPoints: Object.keys(currentIndex.points ?? {}),
@@ -202,5 +206,6 @@ export const uploadProcessedFilesToYandexDisk = async ({
     processedCount: 1,
     skippedCount: 0,
     batch: toUploadBatchSummary(record),
+    ...(hadExistingObjects ? { appendedToExistingDate: true } : {}),
   }
 }

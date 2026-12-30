@@ -19,7 +19,7 @@ type PolygonSelection = {
   selectionNotice: string | null
   hasFiles: boolean
   hasInvalidFiles: boolean
-  addFiles: (incomingFiles: File[]) => void
+  addFiles: (incomingFiles: File[]) => SelectedFileEntry[]
   removeFile: (id: string) => void
   clearFiles: () => void
   clearNotice: () => void
@@ -52,9 +52,9 @@ export function usePolygonSelection({
   )
 
   const addFiles = useCallback(
-    function addFiles(incomingFiles: File[]): void {
+    function addFiles(incomingFiles: File[]): SelectedFileEntry[] {
       if (incomingFiles.length === 0) {
-        return
+        return []
       }
 
       const knownKeys = new Set(selectedFiles.map((entry) => getFileKey(entry.file)))
@@ -86,6 +86,8 @@ export function usePolygonSelection({
         setSelectedFiles((files) => [...files, ...additions])
         onFilesAdded?.()
       }
+
+      return additions
     },
     [onFilesAdded, selectedFiles, t, validateFile],
   )
@@ -106,7 +108,7 @@ export function usePolygonSelection({
 
   useEffect(
     function clearUploadedFiles(): void {
-      if (!uploadStatus) {
+      if (!uploadStatus || uploadStatus.kind === 'undo') {
         return
       }
 

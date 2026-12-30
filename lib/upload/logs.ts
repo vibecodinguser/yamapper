@@ -20,7 +20,11 @@ export const deriveUploadStatus = (
   const t = createTranslator(locale)
   const errorLog = [...logs].reverse().find((log) => log.level === 'error')
   if (errorLog) {
-    return { level: 'error', message: errorLog.message }
+    return {
+      level: 'error',
+      message: errorLog.message,
+      ...(errorLog.code ? { code: errorLog.code } : {}),
+    }
   }
 
   const summaryLog = [...logs].reverse().find((log) => isUploadCompleteMessage(log.message, locale))

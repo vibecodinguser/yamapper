@@ -67,7 +67,9 @@ export const UploadSelectedFiles = ({
 
         return (
           <div className="upload-selected-file-row" key={entry.id}>
-            {!entry.error && preview ? <UploadFilePreview state={preview} /> : null}
+            {hasFileError || preview ? (
+              <UploadFilePreview state={preview} hasError={hasFileError} />
+            ) : null}
             <div className="upload-selected-file-info">
               <p
                 className={

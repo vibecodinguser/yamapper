@@ -67,4 +67,18 @@ describe('UploadGeometryReport', () => {
     expect(screen.queryByText(/Битый контур — вершин/)).toBeNull()
     expect(screen.getByText(/Объектов не будет загружено: 1/)).toBeDefined()
   })
+
+  it('не рендерится, когда в геометрии нет замечаний и разбиений', () => {
+    const cleanLine = [
+      [37.6, 55.7],
+      [37.7, 55.8],
+    ]
+    const { container } = renderReport({
+      paths: { cleanLine },
+      points: { cleanLine: { coords: cleanLine[0], desc: 'Обычная линия' } },
+      metadata: [],
+    })
+
+    expect(container.querySelector('.upload-geometry-report')).toBeNull()
+  })
 })

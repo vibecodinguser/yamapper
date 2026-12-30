@@ -182,9 +182,39 @@ describe('a11y: UploadReport', () => {
       <UploadReport
         status={{
           level: 'error',
+          code: 'AUTH_REQUIRED',
           message: 'Ошибка загрузки',
           fileResults: [{ name: 'area.geojson', ok: false, message: 'Нет доступа' }],
         }}
+        onDismiss={noop}
+        onRequireAuth={noop}
+      />,
+    )
+
+    await expectNoA11yViolations(container)
+  })
+
+  it('без нарушений со свёрнутым списком файлов и действиями результата', async () => {
+    const files = ['a.geojson', 'b.geojson', 'c.geojson', 'd.geojson']
+    const { container } = renderA11y(
+      <UploadReport
+        status={{
+          level: 'success',
+          message: 'Загружено',
+          fileResults: files.map((name) => ({ name, ok: true })),
+          batch: {
+            batchId: 'batch-2',
+            date: '2026-12-30',
+            files,
+            objectCount: 12,
+            createdAt: 200,
+          },
+          appendedToExistingDate: true,
+          geometrySummary: { splitCount: 2, blockedCount: 0 },
+        }}
+        undo={{ isUndoing: false, onUndo: noop }}
+        onUploadMore={noop}
+        onReloadMap={noop}
       />,
     )
 

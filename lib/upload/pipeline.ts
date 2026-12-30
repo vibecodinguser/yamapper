@@ -18,6 +18,7 @@ import type {
   ProcessedFileInput,
   UploadAuthResult,
   UploadFileResult,
+  UploadGeometrySummary,
   UploadLogEntry,
   UploadStatus,
 } from './types'
@@ -30,7 +31,12 @@ export type UploadPipelineDependencies = {
   uploadProcessedFiles: (input: {
     processed: ProcessedFileInput[]
     targetDate?: string
-  }) => Promise<{ logs?: UploadLogEntry[]; ok?: boolean; batch?: UploadBatchSummary }>
+  }) => Promise<{
+    logs?: UploadLogEntry[]
+    ok?: boolean
+    batch?: UploadBatchSummary
+    appendedToExistingDate?: boolean
+  }>
   invalidateCache: () => void
   triggerReload: (input: { reloadAfterUpload: boolean; uploadOk?: boolean }) => Promise<void>
   getReloadPreference: () => Promise<boolean>
@@ -94,13 +100,21 @@ function buildFinalUploadStatus({
   processedCount,
   derivedStatus,
   fileResults,
+  geometrySummary,
+  appendedToExistingDate,
 }: {
   t: TranslateFn
   uploadOk: boolean
   processedCount: number
   derivedStatus: UploadStatus
   fileResults: UploadFileResult[]
+  geometrySummary?: UploadGeometrySummary
+  appendedToExistingDate?: boolean
 }): UploadStatus {
+  const extra: Partial<UploadStatus> = {
+    ...(uploadOk && geometrySummary ? { geometrySummary } : {}),
+    ...(uploadOk && appendedToExistingDate ? { appendedToExistingDate: true } : {}),
+  }
   const failedCount = fileResults.filter((result) => !result.ok).length
   if (uploadOk && failedCount > 0) {
     return {
@@ -110,11 +124,13 @@ function buildFinalUploadStatus({
         failed: failedCount,
       }),
       fileResults,
+      ...extra,
     }
   }
   return {
     ...derivedStatus,
     fileResults,
+    ...extra,
   }
 }
 
@@ -176,6 +192,7 @@ export const executeUploadPipeline = async ({
     const authStatus: UploadStatus = {
       level: 'error',
       message: auth.message,
+      ...(auth.code ? { code: auth.code } : {}),
       fileResults,
     }
     return { ok: false, status: authStatus, logs }
@@ -256,7 +273,12 @@ export const executeUploadPipeline = async ({
 
   const stopUploadProgress = startUploadProgressTicker(onProgress)
 
-  let uploadResponse: { logs?: UploadLogEntry[]; ok?: boolean; batch?: UploadBatchSummary }
+  let uploadResponse: {
+    logs?: UploadLogEntry[]
+    ok?: boolean
+    batch?: UploadBatchSummary
+    appendedToExistingDate?: boolean
+  }
   try {
     uploadResponse = await uploadProcessedFiles({ processed: processedFiles, targetDate })
   } finally {
@@ -287,12 +309,23 @@ export const executeUploadPipeline = async ({
 
   await triggerReload({ reloadAfterUpload, uploadOk: uploadResponse.ok })
 
+  let splitCount = 0
+  let blockedCount = 0
+  for (const item of processedFiles) {
+    splitCount += item.result.validation?.splitObjectCount ?? 0
+    blockedCount += item.result.validation?.blockedObjectCount ?? 0
+  }
+  const geometrySummary: UploadGeometrySummary | undefined =
+    splitCount > 0 || blockedCount > 0 ? { splitCount, blockedCount } : undefined
+
   const status = buildFinalUploadStatus({
     t,
     uploadOk,
     processedCount: processedFiles.length,
     derivedStatus: uploadStatus,
     fileResults,
+    geometrySummary,
+    appendedToExistingDate: uploadResponse.appendedToExistingDate,
   })
 
   return {
