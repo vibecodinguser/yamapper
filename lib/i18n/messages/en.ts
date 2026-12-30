@@ -203,7 +203,7 @@ export const enMessages = {
     openNspd: 'Open in NSPD',
     externalGeoservices: 'External geoservices',
   },
-  notebookExport: {
+  objectExport: {
     title: 'Export object',
     format: 'Format',
     selectedObject: 'Object: {name}',
@@ -211,6 +211,7 @@ export const enMessages = {
     exportAction: 'Export',
     loading: 'Loading object…',
     notFound: 'Object not found',
+    noGeometry: 'Object has no geometry to export',
     loadError: 'Failed to load object',
     retry: 'Retry',
     exportGeoJson: 'GeoJSON',

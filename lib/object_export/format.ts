@@ -1,7 +1,27 @@
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson'
-import type { NotebookExportFormat } from './core'
-import { NOTEBOOK_EXPORT_EXTENSIONS, sanitizeFileNamePart } from './core'
-import type { ExportGeometryFeature, NotebookExportObjectData } from './object_source'
+import type { ExportGeometryFeature, ExportObjectData } from './source'
+
+export type ObjectExportFormat = 'geojson' | 'kml' | 'gpx'
+
+export const OBJECT_EXPORT_MIME_TYPES: Record<ObjectExportFormat, string> = {
+  geojson: 'application/geo+json',
+  kml: 'application/vnd.google-earth.kml+xml',
+  gpx: 'application/gpx+xml',
+}
+
+export const OBJECT_EXPORT_EXTENSIONS: Record<ObjectExportFormat, string> = {
+  geojson: 'geojson',
+  kml: 'kml',
+  gpx: 'gpx',
+}
+
+export const sanitizeFileNamePart = (value: string): string =>
+  value
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, '_')
+    .replace(/_+/g, '_')
+    .slice(0, 80)
 
 const escapeXmlText = (value: string): string =>
   value
@@ -141,9 +161,7 @@ const serializeGpx = (
 `
 }
 
-export const toObjectGeoJsonFeatureCollection = (
-  object: NotebookExportObjectData,
-): FeatureCollection => ({
+export const toObjectGeoJsonFeatureCollection = (object: ExportObjectData): FeatureCollection => ({
   type: 'FeatureCollection',
   features: object.features.map<Feature>(({ name, geometry }) => ({
     type: 'Feature',
@@ -154,8 +172,8 @@ export const toObjectGeoJsonFeatureCollection = (
 
 /** Готовит файл выбранного объекта в одном из форматов. */
 export const exportObjectToText = (
-  object: NotebookExportObjectData,
-  format: NotebookExportFormat,
+  object: ExportObjectData,
+  format: ObjectExportFormat,
 ): string | null => {
   if (object.features.length === 0) return null
   switch (format) {
@@ -176,10 +194,10 @@ export const buildObjectExportFileName = ({
 }: {
   id: string
   title?: string | null
-  format: NotebookExportFormat
+  format: ObjectExportFormat
 }): string => {
   const safeId = sanitizeFileNamePart(id) || 'object'
   const safeTitle = sanitizeFileNamePart(title ?? '')
   const suffix = safeTitle ? `-${safeTitle}` : ''
-  return `object-${safeId}${suffix}.${NOTEBOOK_EXPORT_EXTENSIONS[format]}`
+  return `object-${safeId}${suffix}.${OBJECT_EXPORT_EXTENSIONS[format]}`
 }

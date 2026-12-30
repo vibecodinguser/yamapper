@@ -2,13 +2,13 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createTranslator } from '@/lib/i18n'
-import { NOTEBOOK_EXPORT_DIALOG_ID, NotebookExportDialog } from '@/lib/notebook_export'
-import type { NotebookObjectLoadResult } from '@/lib/notebook_export/object_source'
+import { OBJECT_EXPORT_DIALOG_ID, ObjectExportDialog } from '@/lib/object_export'
+import type { ObjectLoadResult } from '@/lib/object_export/source'
 
 const OBJECT_ID = '120112715'
 const OBJECT_TITLE = 'Участок дороги'
 
-const buildResult = (): NotebookObjectLoadResult => ({
+const buildResult = (): ObjectLoadResult => ({
   ok: true,
   object: {
     id: OBJECT_ID,
@@ -28,7 +28,7 @@ const buildResult = (): NotebookObjectLoadResult => ({
   },
 })
 
-const getDialog = (): HTMLElement | null => document.getElementById(NOTEBOOK_EXPORT_DIALOG_ID)
+const getDialog = (): HTMLElement | null => document.getElementById(OBJECT_EXPORT_DIALOG_ID)
 
 const getButton = (selector: string): HTMLButtonElement | null =>
   getDialog()?.querySelector<HTMLButtonElement>(selector) ?? null
@@ -43,18 +43,18 @@ const createAnchor = (): HTMLButtonElement => {
   return anchor
 }
 
-describe('notebook_export: диалог экспорта объекта', () => {
+describe('object_export: диалог экспорта объекта', () => {
   let notify: ReturnType<typeof vi.fn>
   let loadObject: ReturnType<typeof vi.fn>
 
   const createDialog = () =>
-    new NotebookExportDialog({
+    new ObjectExportDialog({
       getTranslator: () => createTranslator('ru'),
       notify,
       loadObject: loadObject as never,
     })
 
-  const openDialog = (dialog: NotebookExportDialog) => {
+  const openDialog = (dialog: ObjectExportDialog) => {
     dialog.open({ objectId: OBJECT_ID, title: OBJECT_TITLE }, createAnchor())
   }
 
@@ -138,9 +138,26 @@ describe('notebook_export: диалог экспорта объекта', () => 
     dialog.teardown()
   })
 
+  it('показывает отдельное сообщение, если у объекта нет геометрии', async () => {
+    notify = vi.fn()
+    loadObject = vi.fn(async () => ({ ok: false, code: 'NO_GEOMETRY' as const }))
+    const dialog = createDialog()
+    openDialog(dialog)
+
+    await vi.waitFor(() => expect(getButton('[data-action="retry"]')).not.toBeNull())
+    expect(getDialog()?.textContent).toContain('У объекта нет геометрии для экспорта')
+
+    dialog.teardown()
+  })
+
   it('показывает ошибку загрузки с кнопками «Отмена» и «Повторить»', async () => {
     notify = vi.fn()
-    loadObject = vi.fn(async () => ({ ok: false, code: 'FAILED' as const }))
+    loadObject = vi.fn(async () => ({
+      ok: false,
+      code: 'HTTP_ERROR' as const,
+      message: 'batch failed: HTTP 500',
+    }))
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const dialog = createDialog()
     openDialog(dialog)
 
@@ -148,6 +165,11 @@ describe('notebook_export: диалог экспорта объекта', () => 
     expect(getDialog()?.textContent).toContain('Не удалось загрузить объект')
     expect(getButton('[data-action="cancel"]')?.textContent).toBe('Отмена')
     expect(getButton('[data-action="retry"]')?.textContent).toBe('Повторить')
+    expect(warn).toHaveBeenCalledWith(
+      '[yamapper] object export load failed:',
+      'HTTP_ERROR',
+      'batch failed: HTTP 500',
+    )
 
     dialog.teardown()
   })

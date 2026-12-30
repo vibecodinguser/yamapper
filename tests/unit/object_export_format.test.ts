@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildObjectExportFileName, exportObjectToText } from '@/lib/notebook_export/object_export'
-import type { NotebookExportObjectData } from '@/lib/notebook_export/object_source'
+import { buildObjectExportFileName, exportObjectToText } from '@/lib/object_export/format'
+import type { ExportObjectData } from '@/lib/object_export/source'
 
-const polygonObject = (): NotebookExportObjectData => ({
+const polygonObject = (): ExportObjectData => ({
   id: '120112715',
   title: 'Квартал',
   features: [
@@ -23,7 +23,7 @@ const polygonObject = (): NotebookExportObjectData => ({
   ],
 })
 
-describe('notebook_export: экспорт объекта', () => {
+describe('object_export: форматы файлов', () => {
   it('GeoJSON содержит FeatureCollection с геометрией и названием', () => {
     const text = exportObjectToText(polygonObject(), 'geojson')
     expect(text).not.toBeNull()
@@ -46,7 +46,7 @@ describe('notebook_export: экспорт объекта', () => {
   })
 
   it('GPX раскладывает полигон в трек, а точки — в wpt', () => {
-    const object: NotebookExportObjectData = {
+    const object: ExportObjectData = {
       id: '1',
       title: 'Точка',
       features: [

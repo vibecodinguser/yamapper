@@ -203,7 +203,7 @@ export const ruMessages = {
     openNspd: 'Открыть в НСПД',
     externalGeoservices: 'Внешние геосервисы',
   },
-  notebookExport: {
+  objectExport: {
     title: 'Экспорт объекта',
     format: 'Формат',
     selectedObject: 'Объект: {name}',
@@ -211,6 +211,7 @@ export const ruMessages = {
     exportAction: 'Экспортировать',
     loading: 'Загрузка объекта…',
     notFound: 'Объект не найден',
+    noGeometry: 'У объекта нет геометрии для экспорта',
     loadError: 'Не удалось загрузить объект',
     retry: 'Повторить',
     exportGeoJson: 'GeoJSON',

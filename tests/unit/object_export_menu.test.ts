@@ -3,10 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TranslateFn } from '@/lib/i18n'
 import {
-  NOTEBOOK_EXPORT_MENU_ITEM_CLASS,
-  NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID,
-  NotebookExportObjectMenu,
-} from '@/lib/notebook_export/object_menu'
+  OBJECT_EXPORT_MENU_ITEM_CLASS,
+  OBJECT_EXPORT_MENU_STYLE_ID,
+  ObjectExportMenu,
+} from '@/lib/object_export/menu'
 
 const OBJECT_ID = '3470560507'
 const OBJECT_TITLE = 'Участок дороги'
@@ -51,9 +51,9 @@ const clickMoreIcon = (): void => {
 }
 
 const getMenuItem = (): HTMLElement | null =>
-  document.querySelector<HTMLElement>(`.${NOTEBOOK_EXPORT_MENU_ITEM_CLASS}`)
+  document.querySelector<HTMLElement>(`.${OBJECT_EXPORT_MENU_ITEM_CLASS}`)
 
-describe('notebook_export: пункт «Экспортировать объект» в меню объекта', () => {
+describe('object_export: пункт «Экспортировать объект» в меню объекта', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     window.location.hash = `#!/objects/${OBJECT_ID}?z=14`
@@ -68,7 +68,7 @@ describe('notebook_export: пункт «Экспортировать объек�
 
   const createMenu = (onExport = vi.fn()) => {
     const translate = ((key: string) => key) as TranslateFn
-    const menu = new NotebookExportObjectMenu({
+    const menu = new ObjectExportMenu({
       onExport,
       getTranslator: () => translate,
     })
@@ -84,8 +84,8 @@ describe('notebook_export: пункт «Экспортировать объек�
 
     const item = getMenuItem()
     const group = item?.parentElement
-    expect(document.getElementById(NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID)).not.toBeNull()
-    expect(item?.textContent).toBe('notebookExport.menuExportObject')
+    expect(document.getElementById(OBJECT_EXPORT_MENU_STYLE_ID)).not.toBeNull()
+    expect(item?.textContent).toBe('objectExport.menuExportObject')
     expect(item?.getAttribute('role')).toBe('menuitem')
     expect(item?.nextElementSibling?.classList.contains('nmap-ot-menu-item')).toBe(true)
     expect(group?.querySelector('.nmap-ot-menu-item')).not.toBeNull()
@@ -116,10 +116,10 @@ describe('notebook_export: пункт «Экспортировать объек�
     vi.advanceTimersByTime(800)
     expect(getMenuItem()).not.toBeNull()
     const helpGroup = document.querySelectorAll<HTMLElement>('.nk-menu__group')[1]
-    expect(helpGroup?.querySelector(`.${NOTEBOOK_EXPORT_MENU_ITEM_CLASS}`)).toBeNull()
+    expect(helpGroup?.querySelector(`.${OBJECT_EXPORT_MENU_ITEM_CLASS}`)).toBeNull()
 
     menu.stop()
     expect(getMenuItem()).toBeNull()
-    expect(document.getElementById(NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID)).toBeNull()
+    expect(document.getElementById(OBJECT_EXPORT_MENU_STYLE_ID)).toBeNull()
   })
 })

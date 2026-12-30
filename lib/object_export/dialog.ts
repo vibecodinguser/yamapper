@@ -1,50 +1,51 @@
+import { downloadTextFile } from '@/lib/download'
 import type { TranslateFn } from '@/lib/i18n'
 import { ensureInjectedStyle, removeInjectedStyle } from '@/lib/injected_styles'
-import { NOTEBOOK_EXPORT_MIME_TYPES, type NotebookExportFormat } from './core'
-import { downloadTextFile } from './download'
-import dialogCss from './export_dialog.css?inline'
-import { buildObjectExportFileName, exportObjectToText } from './object_export'
+import dialogCss from './dialog.css?inline'
 import {
-  loadNotebookExportObject,
-  type NotebookExportObjectData,
-  type NotebookObjectLoadErrorCode,
-  type NotebookObjectLoadResult,
-} from './object_source'
+  buildObjectExportFileName,
+  exportObjectToText,
+  OBJECT_EXPORT_MIME_TYPES,
+  type ObjectExportFormat,
+} from './format'
+import {
+  type ExportObjectData,
+  loadExportObject,
+  type ObjectLoadErrorCode,
+  type ObjectLoadResult,
+} from './source'
 
-export const NOTEBOOK_EXPORT_DIALOG_ID = 'nmapNotebookExportDialog'
-export const NOTEBOOK_EXPORT_DIALOG_STYLE_ID = 'nmap-notebook-export-dialog-style'
+export const OBJECT_EXPORT_DIALOG_ID = 'nmapObjectExportDialog'
+export const OBJECT_EXPORT_DIALOG_STYLE_ID = 'nmap-object-export-dialog-style'
 /** Стили диалога как строка: нужны тестам снапшота инжектируемых листов. */
-export const NOTEBOOK_EXPORT_DIALOG_CSS = dialogCss
+export const OBJECT_EXPORT_DIALOG_CSS = dialogCss
 
-const DIALOG_TITLE_ID = 'nmapNotebookExportDialogTitle'
+const DIALOG_TITLE_ID = 'nmapObjectExportDialogTitle'
 
-const EXPORT_FORMATS: readonly NotebookExportFormat[] = ['geojson', 'kml', 'gpx']
+const EXPORT_FORMATS: readonly ObjectExportFormat[] = ['geojson', 'kml', 'gpx']
 const FORMAT_LABEL_KEYS = {
-  geojson: 'notebookExport.exportGeoJson',
-  kml: 'notebookExport.exportKml',
-  gpx: 'notebookExport.exportGpx',
+  geojson: 'objectExport.exportGeoJson',
+  kml: 'objectExport.exportKml',
+  gpx: 'objectExport.exportGpx',
 } as const
 
 type LoadState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'ready'; object: NotebookExportObjectData }
-  | { status: 'error'; code: NotebookObjectLoadErrorCode; message?: string }
+  | { status: 'ready'; object: ExportObjectData }
+  | { status: 'error'; code: ObjectLoadErrorCode; message?: string }
 
-export type NotebookExportDialogParams = {
+export type ObjectExportDialogParams = {
   objectId?: string | null
   title?: string | null
 }
 
-type NotebookExportDialogOptions = {
+type ObjectExportDialogOptions = {
   getTranslator: () => TranslateFn
   /** Короткое уведомление о результате действия (тост редактора). */
   notify?: (text: string) => void
   /** Подмена загрузчика объекта в тестах. */
-  loadObject?: (params: {
-    objectId: string
-    title?: string | null
-  }) => Promise<NotebookObjectLoadResult>
+  loadObject?: (params: { objectId: string; title?: string | null }) => Promise<ObjectLoadResult>
 }
 
 /**
@@ -55,17 +56,17 @@ type NotebookExportDialogOptions = {
  * страницу. Объект запрашивается у API редактора по id из карточки, без
  * записи Блокнота и Яндекс.Диска.
  */
-export class NotebookExportDialog {
-  private readonly options: NotebookExportDialogOptions
+export class ObjectExportDialog {
+  private readonly options: ObjectExportDialogOptions
   private backdrop: HTMLDivElement | null = null
   private dialog: HTMLDivElement | null = null
   private returnFocus: HTMLElement | null = null
-  private params: NotebookExportDialogParams = {}
+  private params: ObjectExportDialogParams = {}
   private state: LoadState = { status: 'idle' }
-  private selectedFormat: NotebookExportFormat = 'geojson'
+  private selectedFormat: ObjectExportFormat = 'geojson'
   private requestToken = 0
 
-  constructor(options: NotebookExportDialogOptions) {
+  constructor(options: ObjectExportDialogOptions) {
     this.options = options
   }
 
@@ -73,11 +74,11 @@ export class NotebookExportDialog {
     return this.backdrop !== null
   }
 
-  public open(params: NotebookExportDialogParams = {}, returnFocus?: HTMLElement | null): void {
+  public open(params: ObjectExportDialogParams = {}, returnFocus?: HTMLElement | null): void {
     if (typeof document === 'undefined' || !document.body) return
 
     this.close()
-    ensureInjectedStyle(NOTEBOOK_EXPORT_DIALOG_STYLE_ID, dialogCss)
+    ensureInjectedStyle(OBJECT_EXPORT_DIALOG_STYLE_ID, dialogCss)
 
     this.returnFocus = returnFocus ?? null
     this.params = params
@@ -85,7 +86,7 @@ export class NotebookExportDialog {
     this.state = { status: 'loading' }
 
     const backdrop = document.createElement('div')
-    backdrop.id = NOTEBOOK_EXPORT_DIALOG_ID
+    backdrop.id = OBJECT_EXPORT_DIALOG_ID
     backdrop.className = 'nmap-export-dialog-backdrop'
     backdrop.setAttribute('role', 'presentation')
     backdrop.addEventListener('pointerdown', this.handleBackdropPointerDown)
@@ -125,7 +126,7 @@ export class NotebookExportDialog {
 
   public teardown(): void {
     this.close()
-    removeInjectedStyle(NOTEBOOK_EXPORT_DIALOG_STYLE_ID)
+    removeInjectedStyle(OBJECT_EXPORT_DIALOG_STYLE_ID)
   }
 
   private t(key: Parameters<TranslateFn>[0], params?: Record<string, string | number>): string {
@@ -145,7 +146,7 @@ export class NotebookExportDialog {
     this.render()
 
     try {
-      const loadObject = this.options.loadObject ?? loadNotebookExportObject
+      const loadObject = this.options.loadObject ?? loadExportObject
       const result = await loadObject({ objectId, title: this.params.title })
       if (token !== this.requestToken) return
 
@@ -154,10 +155,12 @@ export class NotebookExportDialog {
         this.render()
         return
       }
+      console.warn('[yamapper] object export load failed:', result.code, result.message ?? '')
       this.state = { status: 'error', code: result.code, message: result.message }
       this.render()
     } catch (error: unknown) {
       if (token !== this.requestToken) return
+      console.warn('[yamapper] object export load failed:', error)
       this.state = {
         status: 'error',
         code: 'FAILED',
@@ -176,14 +179,14 @@ export class NotebookExportDialog {
     const title = document.createElement('h2')
     title.id = DIALOG_TITLE_ID
     title.className = 'nmap-export-dialog__title'
-    title.textContent = this.t('notebookExport.title')
+    title.textContent = this.t('objectExport.title')
     dialog.appendChild(title)
 
     const state = this.state
     if (state.status === 'idle') return
 
     if (state.status === 'loading') {
-      dialog.appendChild(this.createText(this.t('notebookExport.loading')))
+      dialog.appendChild(this.createText(this.t('objectExport.loading')))
       dialog.appendChild(this.createActions([this.createCancelButton()]))
       this.focusInitial()
       return
@@ -199,12 +202,12 @@ export class NotebookExportDialog {
     const object = state.object
     const selectedObjectName = object.title ?? this.params.title ?? object.id
     dialog.appendChild(
-      this.createText(this.t('notebookExport.selectedObject', { name: selectedObjectName })),
+      this.createText(this.t('objectExport.selectedObject', { name: selectedObjectName })),
     )
     dialog.appendChild(this.createFormatFieldset())
 
     const exportButton = this.createButton(
-      this.t('notebookExport.exportAction'),
+      this.t('objectExport.exportAction'),
       'nmap-export-dialog__button nmap-export-dialog__button--primary',
     )
     exportButton.dataset.action = 'export'
@@ -220,7 +223,7 @@ export class NotebookExportDialog {
 
     const legend = document.createElement('legend')
     legend.className = 'nmap-export-dialog__legend'
-    legend.textContent = this.t('notebookExport.format')
+    legend.textContent = this.t('objectExport.format')
     fieldset.appendChild(legend)
 
     const options = document.createElement('div')
@@ -254,7 +257,7 @@ export class NotebookExportDialog {
 
   private createRetryButton(): HTMLButtonElement {
     const retry = this.createButton(
-      this.t('notebookExport.retry'),
+      this.t('objectExport.retry'),
       'nmap-export-dialog__button nmap-export-dialog__button--primary',
     )
     retry.dataset.action = 'retry'
@@ -264,9 +267,10 @@ export class NotebookExportDialog {
     return retry
   }
 
-  private getErrorText(code: NotebookObjectLoadErrorCode): string {
-    if (code === 'NOT_FOUND') return this.t('notebookExport.notFound')
-    return this.t('notebookExport.loadError')
+  private getErrorText(code: ObjectLoadErrorCode): string {
+    if (code === 'NOT_FOUND') return this.t('objectExport.notFound')
+    if (code === 'NO_GEOMETRY') return this.t('objectExport.noGeometry')
+    return this.t('objectExport.loadError')
   }
 
   private createText(text: string, isError = false): HTMLParagraphElement {
@@ -295,7 +299,7 @@ export class NotebookExportDialog {
   }
 
   private createCancelButton(): HTMLButtonElement {
-    const cancel = this.createButton(this.t('notebookExport.cancel'))
+    const cancel = this.createButton(this.t('objectExport.cancel'))
     cancel.dataset.action = 'cancel'
     cancel.addEventListener('click', () => this.close())
     return cancel
@@ -314,9 +318,9 @@ export class NotebookExportDialog {
         format,
       }),
       content: text,
-      mimeType: NOTEBOOK_EXPORT_MIME_TYPES[format],
+      mimeType: OBJECT_EXPORT_MIME_TYPES[format],
     })
-    this.options.notify?.(this.t('notebookExport.exported'))
+    this.options.notify?.(this.t('objectExport.exported'))
     this.close()
   }
 

@@ -1,0 +1,263 @@
+import type { Geometry, Position } from 'geojson'
+import {
+  BatchHttpError,
+  type BatchResult,
+  type BatchTransport,
+  CsrfTokenRejectedError,
+  createFetchTransport,
+  getGeoObjectCall,
+  isMissingObjectError,
+  RateLimitedError,
+} from '@/lib/nmaps_batch'
+import { getCsrfToken, onCsrfTokenAvailable } from '@/lib/object_tracker/csrf_token'
+
+export type ExportGeometryFeature = {
+  name: string | null
+  geometry: Geometry
+}
+
+export type ExportObjectData = {
+  id: string
+  title: string | null
+  features: ExportGeometryFeature[]
+}
+
+export type ObjectLoadErrorCode =
+  | 'NOT_FOUND'
+  | 'NO_GEOMETRY'
+  | 'NO_TOKEN'
+  | 'CSRF_REJECTED'
+  | 'HTTP_ERROR'
+  | 'NETWORK'
+  | 'FAILED'
+
+export type ObjectLoadResult =
+  | { ok: true; object: ExportObjectData }
+  | { ok: false; code: ObjectLoadErrorCode; message?: string }
+
+export type LoadExportObjectDeps = {
+  getToken?: () => string
+  waitForToken?: () => Promise<string>
+  transport?: BatchTransport
+  fetchFn?: typeof fetch
+}
+
+const TOKEN_WAIT_TIMEOUT_MS = 2500
+const CATEGORY_TITLE_PATTERN = /^\{\{categories:([a-z0-9_-]+)\}\}$/i
+
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value)
+
+const isPosition = (value: unknown): value is Position =>
+  Array.isArray(value) && value.length >= 2 && isFiniteNumber(value[0]) && isFiniteNumber(value[1])
+
+const isPositionList = (value: unknown): value is Position[] =>
+  Array.isArray(value) && value.length > 0 && value.every(isPosition)
+
+const isLineList = (value: unknown): value is Position[][] =>
+  Array.isArray(value) && value.length > 0 && value.every(isPositionList)
+
+const isPolygonList = (value: unknown): value is Position[][][] =>
+  Array.isArray(value) && value.length > 0 && value.every(isLineList)
+
+const isGeometry = (value: unknown): value is Geometry => {
+  if (!value || typeof value !== 'object') return false
+  const record = value as Record<string, unknown>
+  switch (record.type) {
+    case 'Point':
+      return isPosition(record.coordinates)
+    case 'MultiPoint':
+    case 'LineString':
+      return isPositionList(record.coordinates)
+    case 'MultiLineString':
+    case 'Polygon':
+      return isLineList(record.coordinates)
+    case 'MultiPolygon':
+      return isPolygonList(record.coordinates)
+    case 'GeometryCollection':
+      return (
+        Array.isArray(record.geometries) &&
+        record.geometries.length > 0 &&
+        record.geometries.every(isGeometry)
+      )
+    default:
+      return false
+  }
+}
+
+const readTitle = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null
+  const title = value.trim()
+  if (!title || CATEGORY_TITLE_PATTERN.test(title)) return null
+  return title
+}
+
+const collectSlaveNodes = (
+  value: unknown,
+  output: Record<string, unknown>[],
+  visited = new Set<object>(),
+): void => {
+  if (Array.isArray(value)) {
+    for (const item of value) collectSlaveNodes(item, output, visited)
+    return
+  }
+  if (!value || typeof value !== 'object') return
+  if (visited.has(value)) return
+  visited.add(value)
+
+  const record = value as Record<string, unknown>
+  if (
+    isGeometry(record.geometry) ||
+    typeof record.id === 'string' ||
+    typeof record.uuid === 'string'
+  ) {
+    output.push(record)
+  }
+  for (const [key, nested] of Object.entries(record)) {
+    if (key === 'geometry' || key === 'attrs') continue
+    collectSlaveNodes(nested, output, visited)
+  }
+}
+
+const getFeatureKey = (node: Record<string, unknown>, geometry: Geometry): string => {
+  const id =
+    typeof node.id === 'string'
+      ? node.id.trim()
+      : typeof node.uuid === 'string'
+        ? node.uuid.trim()
+        : ''
+  return id ? `id:${id}` : `geometry:${JSON.stringify(geometry)}`
+}
+
+const collectFeatures = (
+  root: Record<string, unknown>,
+  fallbackTitle: string | null,
+): ExportGeometryFeature[] => {
+  const features: ExportGeometryFeature[] = []
+  const seenNodes = new Set<object>()
+  const seenFeatures = new Set<string>()
+
+  const visit = (node: Record<string, unknown>, inheritedTitle: string | null): void => {
+    if (seenNodes.has(node)) return
+    seenNodes.add(node)
+
+    const title = readTitle(node.title) ?? inheritedTitle
+    const geometry = isGeometry(node.geometry) ? node.geometry : null
+    if (geometry) {
+      const key = getFeatureKey(node, geometry)
+      if (!seenFeatures.has(key)) {
+        seenFeatures.add(key)
+        features.push({ name: title, geometry })
+      }
+    }
+
+    if (node.slaves === undefined) return
+    const slaves: Record<string, unknown>[] = []
+    collectSlaveNodes(node.slaves, slaves)
+    for (const slave of slaves) visit(slave, title)
+  }
+
+  visit(root, fallbackTitle)
+  return features
+}
+
+const waitForCsrfToken = (): Promise<string> => {
+  const current = getCsrfToken()
+  if (current) return Promise.resolve(current)
+
+  return new Promise((resolve) => {
+    let settled = false
+    let off: (() => void) | null = null
+    const finish = (token: string): void => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timer)
+      off?.()
+      resolve(token)
+    }
+    const timer = window.setTimeout(() => finish(getCsrfToken()), TOKEN_WAIT_TIMEOUT_MS)
+    off = onCsrfTokenAvailable((token) => finish(token))
+  })
+}
+
+const getResultErrorCode = (result: BatchResult | undefined): ObjectLoadErrorCode =>
+  isMissingObjectError(result?.error?.type) ? 'NOT_FOUND' : 'FAILED'
+
+const toTransportError = (error: unknown): ObjectLoadResult => {
+  if (error instanceof CsrfTokenRejectedError) {
+    return { ok: false, code: 'CSRF_REJECTED', message: error.message }
+  }
+  if (error instanceof RateLimitedError || error instanceof BatchHttpError) {
+    return { ok: false, code: 'HTTP_ERROR', message: error.message }
+  }
+  return {
+    ok: false,
+    code: 'NETWORK',
+    message: error instanceof Error ? error.message : String(error),
+  }
+}
+
+/**
+ * Загружает выбранный объект редактора по его id.
+ *
+ * Запрос идёт штатным batch-вызовом страницы (`editor/getGeoObject`) с её
+ * cookies и CSRF-токеном. Геометрия собирается из самого объекта и всех
+ * вложенных частей; дубли из `slaves.diff` и битые координаты отбрасываются.
+ */
+export const loadExportObject = async ({
+  objectId,
+  title,
+  deps = {},
+}: {
+  objectId: string
+  title?: string | null
+  deps?: LoadExportObjectDeps
+}): Promise<ObjectLoadResult> => {
+  const id = objectId.trim()
+  if (!id) return { ok: false, code: 'NOT_FOUND' }
+
+  const getToken = deps.getToken ?? getCsrfToken
+  const token = deps.getToken ? getToken() : await (deps.waitForToken ?? waitForCsrfToken)()
+  if (!token) {
+    return { ok: false, code: 'NO_TOKEN', message: 'CSRF token is not available' }
+  }
+
+  const transport = deps.transport ?? createFetchTransport(deps.fetchFn ?? fetch)
+  let results: BatchResult[]
+  try {
+    results = await transport([getGeoObjectCall(id)], token)
+  } catch (error: unknown) {
+    return toTransportError(error)
+  }
+
+  const result = results[0]
+  if (result?.error) {
+    return {
+      ok: false,
+      code: getResultErrorCode(result),
+      message: result.error.message ?? result.error.type,
+    }
+  }
+
+  const payload = result?.data as { geoObject?: unknown } | undefined
+  const rawGeoObject = payload?.geoObject
+  if (!rawGeoObject || typeof rawGeoObject !== 'object') {
+    return { ok: false, code: 'NOT_FOUND' }
+  }
+
+  const geoObject = rawGeoObject as Record<string, unknown>
+  const fallbackTitle = readTitle(title)
+  const features = collectFeatures(geoObject, fallbackTitle)
+  if (features.length === 0) {
+    return { ok: false, code: 'NO_GEOMETRY', message: 'Object has no valid geometry' }
+  }
+
+  return {
+    ok: true,
+    object: {
+      id,
+      title: readTitle(geoObject.title) ?? fallbackTitle,
+      features,
+    },
+  }
+}

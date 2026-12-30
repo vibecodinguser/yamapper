@@ -9,11 +9,7 @@
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { removeEditorMessage, showEditorMessage } from '@/lib/editor_toast'
 import { createTranslator, readNativeLocale } from '@/lib/i18n'
-import {
-  findObjectMenuAnchor,
-  NotebookExportDialog,
-  NotebookExportObjectMenu,
-} from '@/lib/notebook_export'
+import { findObjectMenuAnchor, ObjectExportDialog, ObjectExportMenu } from '@/lib/object_export'
 import { installCsrfTokenListener } from '@/lib/object_tracker/csrf_token'
 
 // noinspection JSUnusedGlobalSymbols
@@ -24,11 +20,11 @@ export default defineContentScript({
   main(ctx) {
     const stopCsrfListener = installCsrfTokenListener()
     const getTranslator = () => createTranslator(readNativeLocale())
-    const exportDialog = new NotebookExportDialog({
+    const exportDialog = new ObjectExportDialog({
       getTranslator,
       notify: showEditorMessage,
     })
-    const menu = new NotebookExportObjectMenu({
+    const menu = new ObjectExportMenu({
       getTranslator,
       onExport: ({ objectId, title }) => {
         exportDialog.open({ objectId, title }, findObjectMenuAnchor())

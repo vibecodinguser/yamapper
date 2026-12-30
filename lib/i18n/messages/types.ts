@@ -201,7 +201,7 @@ export type Messages = {
     openNspd: string
     externalGeoservices: string
   }
-  notebookExport: {
+  objectExport: {
     title: string
     format: string
     selectedObject: string
@@ -209,6 +209,7 @@ export type Messages = {
     exportAction: string
     loading: string
     notFound: string
+    noGeometry: string
     loadError: string
     retry: string
     exportGeoJson: string

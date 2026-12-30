@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useLocale } from '@/hooks/useLocale'
+import { downloadTextFile } from '@/lib/download'
 import type { MessageKey } from '@/lib/i18n'
-import { downloadTextFile } from '@/lib/notebook_export/download'
 import { selectGeometries } from '@/lib/notes/panel/selectors'
 import { NOTES_IMPORT_ACTION, type NotesSnapshot } from '@/lib/notes/protocol'
 import {

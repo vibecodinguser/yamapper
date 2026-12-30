@@ -5,12 +5,12 @@ import {
   readObjectIdFromUrl,
   readObjectTitle,
 } from '@/lib/object_tracker/native_menu'
-import objectMenuCss from './object_menu.css?inline'
+import objectMenuCss from './menu.css?inline'
 
-export const NOTEBOOK_EXPORT_MENU_ITEM_CLASS = 'nmap-export-object-menu-item'
-export const NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID = 'nmap-notebook-export-object-menu-style'
+export const OBJECT_EXPORT_MENU_ITEM_CLASS = 'nmap-export-object-menu-item'
+export const OBJECT_EXPORT_MENU_STYLE_ID = 'nmap-object-export-menu-style'
 /** Стили пункта меню как строка: нужны тестам снапшота инжектируемых листов. */
-export const NOTEBOOK_EXPORT_OBJECT_MENU_CSS = objectMenuCss
+export const OBJECT_EXPORT_MENU_CSS = objectMenuCss
 
 const NATIVE_MORE_ICON_SELECTORS = [
   '.nk-geoobject-viewer-view .nk-sidebar-header-view .nk-icon_id_more',
@@ -27,7 +27,7 @@ type ExportMenuContext = {
   title: string
 }
 
-type NotebookExportObjectMenuOptions = {
+type ObjectExportMenuOptions = {
   onExport: (context: ExportMenuContext) => void
   getTranslator: () => TranslateFn
 }
@@ -67,8 +67,8 @@ export const findObjectMenuAnchor = (root: ParentNode = document): HTMLElement |
  * Ставит пункт перед пунктом наблюдения, чтобы тот оставался последним, и
  * сам не переставляет уже вставленный пункт на каждой мутации.
  */
-export class NotebookExportObjectMenu {
-  private readonly options: NotebookExportObjectMenuOptions
+export class ObjectExportMenu {
+  private readonly options: ObjectExportMenuOptions
   private started = false
   private context: ExportMenuContext | null = null
   private item: HTMLElement | null = null
@@ -77,14 +77,14 @@ export class NotebookExportObjectMenu {
   private observerTimer: ReturnType<typeof setTimeout> | null = null
   private trustedMenuUntil = 0
 
-  constructor(options: NotebookExportObjectMenuOptions) {
+  constructor(options: ObjectExportMenuOptions) {
     this.options = options
   }
 
   public start(): void {
     if (this.started || typeof document === 'undefined') return
     this.started = true
-    ensureInjectedStyle(NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID, objectMenuCss)
+    ensureInjectedStyle(OBJECT_EXPORT_MENU_STYLE_ID, objectMenuCss)
     document.addEventListener('click', this.handleDocumentClick, true)
     document.addEventListener('keydown', this.handleDocumentKeydown, true)
     this.startObserver()
@@ -100,7 +100,7 @@ export class NotebookExportObjectMenu {
     this.cancelScheduledSync()
     this.context = null
     this.removeMenuItem()
-    removeInjectedStyle(NOTEBOOK_EXPORT_OBJECT_MENU_STYLE_ID)
+    removeInjectedStyle(OBJECT_EXPORT_MENU_STYLE_ID)
   }
 
   public sync(): void {
@@ -186,7 +186,7 @@ export class NotebookExportObjectMenu {
 
   private ensureMenuItem(menu: HTMLElement): HTMLElement {
     const group = menu.querySelector<HTMLElement>('.nk-menu__group') ?? menu
-    const existing = group.querySelector<HTMLElement>(`.${NOTEBOOK_EXPORT_MENU_ITEM_CLASS}`)
+    const existing = group.querySelector<HTMLElement>(`.${OBJECT_EXPORT_MENU_ITEM_CLASS}`)
     const item = existing ?? this.createMenuItem()
 
     const trackerItem = group.querySelector<HTMLElement>(`.${TRACKER_MENU_ITEM_CLASS}`)
@@ -204,7 +204,7 @@ export class NotebookExportObjectMenu {
 
   private createMenuItem(): HTMLElement {
     const item = document.createElement('div')
-    item.className = `nk-menu-item nk-menu-item_theme_islands nk-menu-item_size_m ${NOTEBOOK_EXPORT_MENU_ITEM_CLASS}`
+    item.className = `nk-menu-item nk-menu-item_theme_islands nk-menu-item_size_m ${OBJECT_EXPORT_MENU_ITEM_CLASS}`
     item.setAttribute('role', 'menuitem')
     item.tabIndex = 0
 
@@ -222,7 +222,7 @@ export class NotebookExportObjectMenu {
   }
 
   private applyItemState(item: HTMLElement, context: ExportMenuContext): void {
-    const label = this.options.getTranslator()('notebookExport.menuExportObject')
+    const label = this.options.getTranslator()('objectExport.menuExportObject')
     if (item.textContent !== label) {
       item.textContent = label
     }
@@ -254,7 +254,7 @@ export class NotebookExportObjectMenu {
 
   private removeMenuItem(): void {
     if (typeof document === 'undefined') return
-    document.querySelectorAll(`.${NOTEBOOK_EXPORT_MENU_ITEM_CLASS}`).forEach((element) => {
+    document.querySelectorAll(`.${OBJECT_EXPORT_MENU_ITEM_CLASS}`).forEach((element) => {
       element.remove()
     })
     this.item = null

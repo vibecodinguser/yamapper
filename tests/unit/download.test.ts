@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { downloadTextFile, NOTEBOOK_EXPORT_MIME_TYPES } from '@/lib/notebook_export'
+import { downloadTextFile } from '@/lib/download'
+import { OBJECT_EXPORT_MIME_TYPES } from '@/lib/object_export'
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
-describe('notebook_export: скачивание файла', () => {
+describe('download: скачивание файла', () => {
   it('скачивает текст с нужным MIME-типом и именем', () => {
     const createObjectURL = vi.fn(() => 'blob:test')
     const revokeObjectURL = vi.fn()
@@ -27,7 +28,7 @@ describe('notebook_export: скачивание файла', () => {
     downloadTextFile({
       fileName: 'object-120112715.geojson',
       content: '{"type":"FeatureCollection"}',
-      mimeType: NOTEBOOK_EXPORT_MIME_TYPES.geojson,
+      mimeType: OBJECT_EXPORT_MIME_TYPES.geojson,
     })
 
     expect(createObjectURL).toHaveBeenCalledOnce()
