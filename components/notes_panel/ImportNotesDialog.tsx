@@ -146,12 +146,14 @@ export const ImportNotesDialog = ({
                 return (
                   <li key={candidate.key} className="notes-panel__transfer-list-item">
                     <label className="notes-panel__transfer-item">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={importing}
-                        onChange={(event) => onToggle(candidate.key, event.target.checked)}
-                      />
+                      <span className="notes-panel__check">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={importing}
+                          onChange={(event) => onToggle(candidate.key, event.target.checked)}
+                        />
+                      </span>
                       <span className="notes-panel__transfer-item-main">
                         <span className="notes-panel__transfer-item-name">{name}</span>
                         <span className="notes-panel__transfer-item-meta">

@@ -92,7 +92,6 @@ export const NoteRow = ({
         <input
           type="checkbox"
           id={ids.check}
-          className="notes-panel__row-check"
           checked={checked}
           aria-label={note.name}
           onChange={(event) => onCheck(event.target.checked)}

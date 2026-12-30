@@ -109,8 +109,7 @@ body {
 }
 
 /* Внешний квадрат — это и есть рамка. */
-.notes-panel__row-check,
-.notes-panel__field--checkbox input {
+.notes-panel__check input {
   flex: 0 0 auto;
   width: var(--check-size, 14px);
   height: var(--check-size, 14px);
@@ -166,8 +165,7 @@ body {
   opacity: 1;
 }
 
-.notes-panel__row-check:checked,
-.notes-panel__field--checkbox input:checked {
+.notes-panel__check input:checked {
   background: var(--notes-checkbox-checked-fill);
 }
 

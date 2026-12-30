@@ -22,7 +22,7 @@
   min-height: 0;
 }
 
-.notes-panel__transfer-group {
+.notes-panel__dialog--transfer fieldset {
   margin: 0 0 12px;
   padding: 0;
   border: 0;
@@ -44,14 +44,10 @@
 .notes-panel__transfer-radio {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: var(--notes-control, 40px);
   font-size: var(--font-size-sm);
   cursor: pointer;
-}
-
-.notes-panel__transfer-radio input {
-  accent-color: var(--notes-accent, #ffdb4d);
 }
 
 .notes-panel__transfer-hint {
@@ -104,11 +100,6 @@
   gap: 8px;
   min-width: 0;
   cursor: pointer;
-}
-
-.notes-panel__transfer-item input {
-  flex: 0 0 auto;
-  accent-color: var(--notes-accent, #ffdb4d);
 }
 
 .notes-panel__transfer-item-main {

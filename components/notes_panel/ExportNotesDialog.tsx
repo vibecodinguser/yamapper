@@ -63,18 +63,20 @@ export const ExportNotesDialog = ({
           {t('notesPanel.exportTitle')}
         </h2>
 
-        <fieldset className="notes-panel__transfer-group">
+        <fieldset>
           <legend className="notes-panel__transfer-legend">{t('notesPanel.exportFormat')}</legend>
           <div className="notes-panel__transfer-options">
             {FORMATS.map((value) => (
               <label key={value} className="notes-panel__transfer-radio">
-                <input
-                  type="radio"
-                  name="notes-export-format"
-                  value={value}
-                  checked={format === value}
-                  onChange={() => setFormat(value)}
-                />
+                <span className="notes-panel__check">
+                  <input
+                    type="radio"
+                    name="notes-export-format"
+                    value={value}
+                    checked={format === value}
+                    onChange={() => setFormat(value)}
+                  />
+                </span>
                 <span>{t(FORMAT_LABEL_KEYS[value])}</span>
               </label>
             ))}
@@ -85,28 +87,32 @@ export const ExportNotesDialog = ({
           <p className="notes-panel__transfer-hint">{t('notesPanel.exportCsvHint')}</p>
         )}
 
-        <fieldset className="notes-panel__transfer-group">
+        <fieldset>
           <legend className="notes-panel__transfer-legend">{t('notesPanel.exportScope')}</legend>
           <div className="notes-panel__transfer-options">
             <label className="notes-panel__transfer-radio">
-              <input
-                type="radio"
-                name="notes-export-scope"
-                value="all"
-                checked={scope === 'all'}
-                onChange={() => setScope('all')}
-              />
+              <span className="notes-panel__check">
+                <input
+                  type="radio"
+                  name="notes-export-scope"
+                  value="all"
+                  checked={scope === 'all'}
+                  onChange={() => setScope('all')}
+                />
+              </span>
               <span>{t('notesPanel.exportAll', { count: allCount })}</span>
             </label>
             {selectedCount > 0 && (
               <label className="notes-panel__transfer-radio">
-                <input
-                  type="radio"
-                  name="notes-export-scope"
-                  value="selected"
-                  checked={scope === 'selected'}
-                  onChange={() => setScope('selected')}
-                />
+                <span className="notes-panel__check">
+                  <input
+                    type="radio"
+                    name="notes-export-scope"
+                    value="selected"
+                    checked={scope === 'selected'}
+                    onChange={() => setScope('selected')}
+                  />
+                </span>
                 <span>{t('notesPanel.exportSelected', { count: selectedCount })}</span>
               </label>
             )}
