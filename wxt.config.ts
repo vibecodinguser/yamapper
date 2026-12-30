@@ -69,7 +69,6 @@ const baseManifest = {
       resources: [
         'panel.html',
         'polygon-upload.html',
-        'notebook-export.html',
         'layers.html',
         'notes-panel.html',
         'notes-permission.html',

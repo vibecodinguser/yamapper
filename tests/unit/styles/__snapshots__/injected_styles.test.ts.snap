@@ -145,9 +145,9 @@ to{opacity:1;}
 .yamapper-goto-layer .yamapper-goto-layer__item[aria-checked='true'] .yamapper-goto-layer__preview{filter:none;opacity:1;}
 .yamapper-goto-layer__preview > svg{display:block;width:20px;height:20px;}
 .yamapper-goto-layer__label{min-width:0;max-width:250px;overflow:hidden;font-size:13px;line-height:32px;text-overflow:ellipsis;white-space:nowrap;}
-.yamapper-polygon-popup.yamapper-popup,.yamapper-notebook-export-popup.yamapper-popup,.yamapper-layers-popup.yamapper-popup{z-index:11000;display:block;box-sizing:border-box;width:min(500px,calc(100vw - 24px));overflow:hidden;border-radius:var(--nmap-radius-sm);background:var(--yamapper-popup-bg,#fff);box-shadow:0 0 0 1px rgba(0,0,0,0.1),0 10px 20px -5px rgba(0,0,0,0.4);}
-.yamapper-polygon-popup__content,.yamapper-notebook-export-popup__content,.yamapper-layers-popup__content{width:100%;height:100%;max-height:inherit;overflow:hidden;}
-.yamapper-polygon-popup__iframe,.yamapper-notebook-export-popup__iframe,.yamapper-layers-popup__iframe{display:block;width:100%;height:100%;border:0;}
+.yamapper-polygon-popup.yamapper-popup,.yamapper-layers-popup.yamapper-popup{z-index:11000;display:block;box-sizing:border-box;width:min(500px,calc(100vw - 24px));overflow:hidden;border-radius:var(--nmap-radius-sm);background:var(--yamapper-popup-bg,#fff);box-shadow:0 0 0 1px rgba(0,0,0,0.1),0 10px 20px -5px rgba(0,0,0,0.4);}
+.yamapper-polygon-popup__content,.yamapper-layers-popup__content{width:100%;height:100%;max-height:inherit;overflow:hidden;}
+.yamapper-polygon-popup__iframe,.yamapper-layers-popup__iframe{display:block;width:100%;height:100%;border:0;}
 .yamapper-split-btn--active .yamapper-goto-icon{opacity:1;color:#4d8eff;}
 html.yamapper-split-active:not(.yamapper-split-overlay-active),html.yamapper-split-active:not(.yamapper-split-overlay-active) body{width:50vw !important;max-width:50vw !important;overflow:hidden !important;}
 html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-app-view,html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-layout-view,html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-map-editor-view,html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-map-view,html.yamapper-split-active:not(.yamapper-split-overlay-active) .nk-map,html.yamapper-split-active:not(.yamapper-split-overlay-active) [class*="ymaps-2"][class*="-map"],html.yamapper-split-active:not(.yamapper-split-overlay-active) .ymaps-2-1-map{width:50vw !important;max-width:50vw !important;}
@@ -239,6 +239,21 @@ exports[`инжектируемые стили > layers-overlay: текст не
 `;
 
 exports[`инжектируемые стили > nakarte-embed: текст не менялся 1`] = `"html.yamapper-nakarte-embed .leaflet-bottom.leaflet-left,html.yamapper-nakarte-embed .leaflet-bottom.leaflet-right,html.yamapper-nakarte-embed .leaflet-control-caption,html.yamapper-nakarte-embed .leaflet-control-scale,html.yamapper-nakarte-embed .leaflet-search-container,html.yamapper-nakarte-embed .leaflet-contol-panoramas,html.yamapper-nakarte-embed .leaflet-contol-coordinates,html.yamapper-nakarte-embed .leaflet-control-azimuth,html.yamapper-nakarte-embed .leaflet-control-single-button{display:none !important;}"`;
+
+exports[`инжектируемые стили > notebook-export-menu: текст не менялся 1`] = `
+".nmap-export-menu{position:fixed;z-index:9998;display:flex;min-width:220px;max-width:min(280px,calc(100vw - 16px));max-height:calc(100vh - 16px);flex-direction:column;padding:4px 0;overflow:hidden auto;border-radius:var(--nmap-radius-sm,6px);background:var(--nmap-popup-bg,#ffffff);color:var(--nmap-popup-text-strong,#000000);font-family:var(--nmap-font-stack,"Yandex Sans Text",Arial,Helvetica,sans-serif);font-size:13px;line-height:18px;box-shadow:0 0 0 1px rgb(0 0 0 / 10%),0 10px 20px -5px rgb(0 0 0 / 40%);box-sizing:border-box;animation:nmapExportMenuIn 0.1s ease-out;}
+.nmap-export-menu__item{display:flex;min-height:32px;align-items:center;gap:10px;padding:0 13px;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;box-sizing:border-box;}
+.nmap-export-menu__item:hover:not(:disabled),.nmap-export-menu__item:focus-visible:not(:disabled){background:var(--nmap-popup-hover-bg);outline:none;}
+.nmap-export-menu__item:disabled{opacity:0.5;cursor:default;}
+.nmap-export-menu__separator{height:1px;margin:4px 0;background:var(--nmap-popup-separator);}
+.nmap-export-menu__status{padding:8px 13px;color:var(--nmap-popup-text);line-height:1.35;}
+.nmap-export-menu__status--error{color:var(--nmap-status-error);}
+@keyframes nmapExportMenuIn{from{opacity:0;transform:translateY(-4px);}
+to{opacity:1;transform:none;}
+}
+@media (prefers-reduced-motion:reduce){.nmap-export-menu{animation:none;}
+}"
+`;
 
 exports[`инжектируемые стили > notes-panel: текст не менялся 1`] = `
 "#yamapper-notes-panel{position:fixed;right:0;bottom:0;left:0;z-index:2147483000;display:none;flex-direction:column;min-height:140px;background:var(--nmap-surface,#ffffff);border-top:1px solid var(--nmap-border-subtle,#e6e6e6);box-shadow:0 -6px 24px rgb(0 0 0 / 18%);}

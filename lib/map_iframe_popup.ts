@@ -22,30 +22,11 @@ type MapIframePopupOptions = {
   fitHeightMessage?: string
 }
 
-export type MapIframePopupQueryParams = Record<string, string | undefined>
-
 type MapIframePopup = {
   isOpen: () => boolean
   close: () => void
-  toggle: (button: HTMLElement, queryParams?: MapIframePopupQueryParams) => void
+  toggle: (button: HTMLElement) => void
   teardown: () => void
-}
-
-const withQueryParams = (url: string, queryParams?: MapIframePopupQueryParams): string => {
-  if (!queryParams) return url
-  const entries = Object.entries(queryParams).filter(
-    (entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== '',
-  )
-  if (entries.length === 0) return url
-
-  const hashIndex = url.indexOf('#')
-  const base = hashIndex === -1 ? url : url.slice(0, hashIndex)
-  const hash = hashIndex === -1 ? '' : url.slice(hashIndex)
-  const separator = base.includes('?') ? '&' : '?'
-  const query = entries
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-    .join('&')
-  return `${base}${separator}${query}${hash}`
 }
 
 const isExtensionContextInvalidated = (error: unknown): boolean =>
@@ -150,10 +131,7 @@ export const createMapIframePopup = (options: MapIframePopupOptions): MapIframeP
     }
   }
 
-  const createPopupElement = (
-    button: HTMLElement,
-    queryParams?: MapIframePopupQueryParams,
-  ): HTMLDivElement | null => {
+  const createPopupElement = (button: HTMLElement): HTMLDivElement | null => {
     const pageUrl = getExtensionPageUrl(options.pagePath)
     if (!pageUrl) {
       return null
@@ -169,9 +147,9 @@ export const createMapIframePopup = (options: MapIframePopupOptions): MapIframeP
 
     const iframe = document.createElement('iframe')
     iframe.className = options.iframeClassName
-    iframe.src = withQueryParams(
-      withNativeLocaleParam(withNativeThemeParam(pageUrl, readNativeTheme()), readNativeLocale()),
-      queryParams,
+    iframe.src = withNativeLocaleParam(
+      withNativeThemeParam(pageUrl, readNativeTheme()),
+      readNativeLocale(),
     )
     iframe.title = button.getAttribute('aria-label') ?? ''
 
@@ -182,13 +160,13 @@ export const createMapIframePopup = (options: MapIframePopupOptions): MapIframeP
 
   const isOpen = (): boolean => popup?.isConnected === true
 
-  const toggle = (button: HTMLElement, queryParams?: MapIframePopupQueryParams): void => {
+  const toggle = (button: HTMLElement): void => {
     if (isOpen()) {
       close()
       return
     }
 
-    const createdPopup = createPopupElement(button, queryParams)
+    const createdPopup = createPopupElement(button)
     if (!createdPopup) {
       return
     }

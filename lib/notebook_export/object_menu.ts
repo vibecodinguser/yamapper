@@ -45,7 +45,7 @@ const isMenuMutation = (record: MutationRecord): boolean => {
   )
 }
 
-/** Кнопка у шапки карточки объекта — к ней привязывается попап экспорта. */
+/** Кнопка у шапки карточки объекта — к ней привязывается меню экспорта. */
 export const findObjectMenuAnchor = (root: ParentNode = document): HTMLElement | null => {
   for (const selector of NATIVE_MORE_ICON_SELECTORS) {
     const icon = root.querySelector<HTMLElement>(selector)

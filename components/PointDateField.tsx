@@ -142,8 +142,6 @@ type PointDateFieldProps = {
   disabled?: boolean
   invalid?: boolean
   centerPlaceholderWithButton?: boolean
-  /** Синхронизировать выбранную дату с селектом трека редактора. */
-  syncTrackerDate?: boolean
   onChange: (value: string) => void
 }
 
@@ -154,7 +152,6 @@ export const PointDateField = ({
   disabled = false,
   invalid = false,
   centerPlaceholderWithButton = false,
-  syncTrackerDate = true,
   onChange,
 }: PointDateFieldProps) => {
   const t = useTranslate()
@@ -202,7 +199,6 @@ export const PointDateField = ({
 
   useEffect(
     function syncNkSelectOnDateChange(): void {
-      if (!syncTrackerDate) return
       const parsedDate = parseDateDisplay(value)
       if (parsedDate) {
         const day = String(parsedDate.getDate()).padStart(2, '0')
@@ -223,7 +219,7 @@ export const PointDateField = ({
           .catch(() => {})
       }
     },
-    [syncTrackerDate, value],
+    [value],
   )
 
   const handleTriggerClick = function handleTriggerClick(): void {

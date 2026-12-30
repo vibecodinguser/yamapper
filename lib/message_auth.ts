@@ -16,7 +16,6 @@ const TRUSTED_EXTENSION_PAGE_PATHS = [
   '/panel.html',
   '/polygon-upload.html',
   '/notes-panel.html',
-  '/notebook-export.html',
   '/layers.html',
 ] as const
 

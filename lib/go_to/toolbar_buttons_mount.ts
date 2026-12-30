@@ -3,7 +3,6 @@
  */
 import {
   getLayersButton,
-  getNotebookExportButton,
   getNotesButton,
   getNspdButton,
   getPolygonUploadButton,
@@ -20,10 +19,6 @@ import { GO_TO_BUTTON_HOVERED_CLASS } from '@/lib/go_to_styles'
 import type { TranslateFn } from '@/lib/i18n'
 import { createLayersButton } from '@/lib/layers/button'
 import { closeLayersPopup, toggleLayersPopup } from '@/lib/layers/popup'
-import { createNotebookExportButton } from '@/lib/notebook_export/button'
-import { syncNotebookExportPermissionOverlay } from '@/lib/notebook_export/permission_overlay'
-import { closeNotebookExportPopup, toggleNotebookExportPopup } from '@/lib/notebook_export/popup'
-import { readNotebookTargetDateIso } from '@/lib/notebook_trace_targets'
 import { createNotesButton } from '@/lib/notes_button'
 import { notifyOpenNotesPanel, notifyToggleNotesPanel } from '@/lib/notes_panel/events'
 import { syncNotesPermissionOverlay } from '@/lib/notes_permission/overlay'
@@ -59,7 +54,6 @@ export const mountSplitButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
         e.stopPropagation()
         onHideMenu()
         closePolygonUploadPopup()
-        closeNotebookExportPopup()
         closeLayersPopup()
         toggleSplitView()
       })
@@ -86,7 +80,6 @@ export const mountSplitButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
       e.stopPropagation()
       onHideMenu()
       closePolygonUploadPopup()
-      closeNotebookExportPopup()
       closeLayersPopup()
       toggleSplitView()
     })
@@ -119,7 +112,6 @@ export const mountPolygonUploadButtonView = ({
       e.stopPropagation()
       e.stopImmediatePropagation()
       onHideMenu()
-      closeNotebookExportPopup()
       closeLayersPopup()
       togglePolygonUploadPopup(button)
     })
@@ -157,7 +149,6 @@ export const mountNotesButtonView = ({ getTranslator, onHideMenu }: ToolbarActio
       e.stopImmediatePropagation()
       onHideMenu()
       closePolygonUploadPopup()
-      closeNotebookExportPopup()
       closeLayersPopup()
       notifyToggleNotesPanel()
     })
@@ -204,7 +195,6 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
   const openNspdMap = (): void => {
     onHideMenu()
     closePolygonUploadPopup()
-    closeNotebookExportPopup()
     closeLayersPopup()
 
     const nspdUrl =
@@ -254,71 +244,11 @@ export const mountNspdButtonView = ({ getTranslator, onHideMenu }: ToolbarAction
   })
 }
 
-export const mountNotebookExportButtonView = ({
-  getTranslator,
-  onHideMenu,
-}: ToolbarActionContext): void => {
-  const insertAfter =
-    getNspdButton() ??
-    getNotesButton() ??
-    getPolygonUploadButton() ??
-    getSplitButton() ??
-    getServiceButton()
-  if (!insertAfter) return
-
-  const existingButton = getNotebookExportButton()
-  if (existingButton && existingButton.previousElementSibling !== insertAfter) {
-    closeNotebookExportPopup()
-    existingButton.remove()
-  }
-
-  const openExport = (): void => {
-    const button = getNotebookExportButton()
-    if (!button) return
-    onHideMenu()
-    closePolygonUploadPopup()
-    closeLayersPopup()
-    toggleNotebookExportPopup(button, { date: readNotebookTargetDateIso(document) })
-  }
-
-  if (!getNotebookExportButton()) {
-    const label = getTranslator()('map.exportNotebook')
-    const button = createNotebookExportButton(label)
-    button.title = label
-    insertAfter.insertAdjacentElement('afterend', button)
-
-    button.addEventListener('click', (e) => {
-      e.preventDefault()
-      e.stopPropagation()
-      e.stopImmediatePropagation()
-      openExport()
-    })
-    button.addEventListener('mouseover', (e) => {
-      if (isToolbarButtonHoverTarget(button, e.target)) {
-        button.classList.add(GO_TO_BUTTON_HOVERED_CLASS)
-        showGoToTooltip(getTranslator()('map.exportNotebookTooltip'), button, 'top')
-      }
-    })
-    button.addEventListener('mouseout', (e) => {
-      if (isToolbarButtonHoverTarget(button, e.target)) {
-        button.classList.remove(GO_TO_BUTTON_HOVERED_CLASS)
-        hideGoToTooltip()
-      }
-    })
-  }
-
-  syncNotebookExportPermissionOverlay(getNotebookExportButton(), {
-    getLabel: () => getTranslator()('map.exportNotebook'),
-    onResolved: openExport,
-  })
-}
-
 export const mountLayersButtonView = ({
   getTranslator,
   onHideMenu,
 }: ToolbarActionContext): void => {
   const insertAfter =
-    getNotebookExportButton() ??
     getNspdButton() ??
     getNotesButton() ??
     getPolygonUploadButton() ??
@@ -337,7 +267,6 @@ export const mountLayersButtonView = ({
     if (!button) return
     onHideMenu()
     closePolygonUploadPopup()
-    closeNotebookExportPopup()
     toggleLayersPopup(button)
   }
 

@@ -22,9 +22,6 @@ vi.mock('@/hooks/useReloadAfterUpload', () => ({ useReloadAfterUpload: () => fal
 vi.mock('@/hooks/useSplitViewButton', () => ({ useSplitViewButton: () => false }))
 vi.mock('@/hooks/useNotesButton', () => ({ useNotesButton: () => false }))
 vi.mock('@/hooks/useNspdButton', () => ({ useNspdButton: () => false }))
-vi.mock('@/hooks/useNotebookExportButton', () => ({
-  useNotebookExportButton: () => ({ isEnabled: false, isLoaded: true, setIsEnabled: vi.fn() }),
-}))
 vi.mock('@/hooks/useFeedsFilter', () => ({
   useFeedsFilter: () => ({ isEnabled: true, isLoaded: true, setIsEnabled: vi.fn() }),
 }))

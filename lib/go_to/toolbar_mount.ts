@@ -14,10 +14,6 @@ import {
 } from '@/lib/go_to_split_button'
 import { repairAllGoToToolbarIcons, type shouldRemountGoToToolbar } from '@/lib/go_to_toolbar'
 import { LAYERS_BUTTON_ICON_SVG, LAYERS_BUTTON_ID } from '@/lib/layers/button'
-import {
-  NOTEBOOK_EXPORT_BUTTON_ICON_SVG,
-  NOTEBOOK_EXPORT_BUTTON_ID,
-} from '@/lib/notebook_export/button'
 import { NOTES_BUTTON_ICON_SVG, NOTES_BUTTON_ID } from '@/lib/notes_button'
 import { NSPD_BUTTON_ICON_SVG, NSPD_BUTTON_ID } from '@/lib/nspd/nspd_button'
 import {
@@ -73,9 +69,6 @@ export const getNotesButton = (): HTMLButtonElement | null =>
 
 export const getNspdButton = (): HTMLButtonElement | null =>
   getOwnedElementById(NSPD_BUTTON_ID) as HTMLButtonElement | null
-
-export const getNotebookExportButton = (): HTMLButtonElement | null =>
-  getOwnedElementById(NOTEBOOK_EXPORT_BUTTON_ID) as HTMLButtonElement | null
 
 export const getLayersButton = (): HTMLButtonElement | null =>
   getOwnedElementById(LAYERS_BUTTON_ID) as HTMLButtonElement | null
@@ -149,7 +142,6 @@ export const getGoToToolbarMountState = (
   const uploadButtons = queryOwnedElementsById(POLYGON_UPLOAD_BUTTON_ID)
   const notesButtons = queryOwnedElementsById(NOTES_BUTTON_ID)
   const nspdButtons = queryOwnedElementsById(NSPD_BUTTON_ID)
-  const notebookExportButtons = queryOwnedElementsById(NOTEBOOK_EXPORT_BUTTON_ID)
   const layersButtons = queryOwnedElementsById(LAYERS_BUTTON_ID)
   const goToServiceButton = goToServiceButtons[0] ?? null
 
@@ -173,12 +165,7 @@ export const getGoToToolbarMountState = (
     : true
 
   const expectedLayersPrevious =
-    notebookExportButtons[0] ??
-    nspdButtons[0] ??
-    notesButtons[0] ??
-    uploadButtons[0] ??
-    splitButtons[0] ??
-    goToServiceButton
+    nspdButtons[0] ?? notesButtons[0] ?? uploadButtons[0] ?? splitButtons[0] ?? goToServiceButton
   const isLayersSiblingCorrect = layersButtons[0]
     ? expectedLayersPrevious !== null &&
       expectedLayersPrevious !== undefined &&
@@ -206,7 +193,6 @@ export const repairToolbarIcons = (): void => {
     [POLYGON_UPLOAD_BUTTON_ID]: POLYGON_UPLOAD_BUTTON_ICON_SVG,
     [NOTES_BUTTON_ID]: NOTES_BUTTON_ICON_SVG,
     [NSPD_BUTTON_ID]: NSPD_BUTTON_ICON_SVG,
-    [NOTEBOOK_EXPORT_BUTTON_ID]: NOTEBOOK_EXPORT_BUTTON_ICON_SVG,
     [LAYERS_BUTTON_ID]: LAYERS_BUTTON_ICON_SVG,
   })
 }

@@ -128,8 +128,6 @@ export type Messages = {
     notesButtonAria: string
     nspdButton: string
     nspdButtonAria: string
-    notebookExportButton: string
-    notebookExportButtonAria: string
     layersButton: string
     layersButtonAria: string
     grantNspdAccess: string
@@ -197,8 +195,6 @@ export type Messages = {
     splitView: string
     uploadPolygons: string
     uploadPolygonsTooltip: string
-    exportNotebook: string
-    exportNotebookTooltip: string
     layers: string
     layersTooltip: string
     notes: string
@@ -206,15 +202,15 @@ export type Messages = {
     externalGeoservices: string
   }
   notebookExport: {
-    title: string
-    selectedObject: string
-    summary: string
+    menuLabel: string
     loading: string
-    empty: string
     notFound: string
     loadError: string
     authRequired: string
     permissionRequired: string
+    grantPermission: string
+    login: string
+    retry: string
     loggingIn: string
     exportGeoJson: string
     exportKml: string

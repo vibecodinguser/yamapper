@@ -10,7 +10,6 @@
 import { describe, expect, it } from 'vitest'
 import layersPopupCss from '@/assets/styles/layers_popup.css?inline'
 import nkFontsCss from '@/assets/styles/nk_fonts.css?inline'
-import notebookExportPopupCss from '@/assets/styles/notebook_export_popup.css?inline'
 import dialogCss from '@/assets/styles/notes_panel/dialog.css?inline'
 import groupHeaderCss from '@/assets/styles/notes_panel/group_header.css?inline'
 import layoutCss from '@/assets/styles/notes_panel/layout.css?inline'
@@ -29,7 +28,6 @@ const PANEL_SHEETS: Record<string, string> = {
   'nk_fonts.css': nkFontsCss,
   'layers_popup.css': layersPopupCss,
   'polygon_upload_popup.css': polygonUploadPopupCss,
-  'notebook_export_popup.css': notebookExportPopupCss,
   'notes_panel.css': notesPanelCss,
   'notes_panel/layout.css': layoutCss,
   'notes_panel/note_list.css': noteListCss,
