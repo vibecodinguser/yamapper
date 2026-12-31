@@ -258,7 +258,7 @@ export const useNotesSync = (
       browser.runtime.onMessage.removeListener(handleMessage)
       window.removeEventListener('message', handleWindowMessage)
     }
-  }, [dispatch, loadNotes])
+  }, [dispatch, loadNotes, store.state.status])
 
   return { loadNotes, login, grantPermission }
 }
