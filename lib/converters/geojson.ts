@@ -15,6 +15,7 @@ const processGeometry = ({
   metadata,
   featureName,
   ignoredAttributeKeys,
+  includePoints = true,
 }: {
   output: ProcessResult
   geom: Geometry | null | undefined
@@ -22,6 +23,7 @@ const processGeometry = ({
   metadata: string[]
   featureName?: string
   ignoredAttributeKeys: string[]
+  includePoints?: boolean
 }): void => {
   if (geom) {
     const entries = extractPathsWithMeta(geom)
@@ -45,9 +47,17 @@ const processGeometry = ({
         featurePaths: entries.map((entry) => entry.coords),
         pathIssues: entries.map((entry) => entry.issues),
         description: descriptionForFeature,
+        includePoints,
       })
     }
   }
+}
+
+const isPointGeometry = (geom: Geometry | null | undefined): boolean => {
+  if (!geom) return false
+  if (geom.type === 'Point' || geom.type === 'MultiPoint') return true
+  if (geom.type === 'GeometryCollection') return geom.geometries.some(isPointGeometry)
+  return false
 }
 
 const countIgnoredAttributes = (output: ProcessResult, keys: string[]): void => {
@@ -83,6 +93,9 @@ const processFeature = ({
     metadata,
     featureName,
     ignoredAttributeKeys: collectIgnoredAttributeKeys(feature.properties),
+    // Внутренние контуры без имени не должны появляться точками на карте:
+    // оставляем от них только линии. Сами точечные объекты без имени не теряем.
+    includePoints: !explicitlyUnnamed || isPointGeometry(feature.geometry),
   })
 }
 

@@ -113,7 +113,7 @@ describe('object_export: форматы файлов', () => {
 })
 
 describe('object_export: round-trip через загрузчик', () => {
-  it('внутренний контур без имени импортируется без подписи из имени файла', async () => {
+  it('внутренний контур без имени импортируется линией без точки и подписи', async () => {
     const object: ExportObjectData = {
       id: '1',
       title: 'Клочков лес',
@@ -135,7 +135,8 @@ describe('object_export: round-trip через загрузчик', () => {
     for (const format of ['geojson', 'kml', 'gpx'] as const) {
       const text = exportObjectToText(object, format) ?? ''
       const result = await parseExported(`object-1-Клочков_лес.${format}`, text)
-      expect(Object.values(result.points)[0]?.desc, format).toBe('')
+      expect(Object.keys(result.paths), format).toHaveLength(1)
+      expect(Object.keys(result.points), format).toHaveLength(0)
     }
   })
 

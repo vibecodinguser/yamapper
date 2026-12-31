@@ -144,12 +144,15 @@ export const addFeatureToOutput = ({
   featurePaths,
   description,
   pathIssues,
+  includePoints = true,
 }: {
   output: ProcessResult
   geom: Geometry
   featurePaths: number[][][]
   description: string
   pathIssues?: GeometryIssue[][]
+  /** Не создавать точки-якоря: контур остаётся только линией без маркера. */
+  includePoints?: boolean
 }): string[] => {
   const createdIds: string[] = []
   featurePaths.forEach((pathCoords, index) => {
@@ -157,7 +160,7 @@ export const addFeatureToOutput = ({
     const sharedUuid = crypto.randomUUID()
     output.paths[sharedUuid] = pathCoords
 
-    const pointCoords = getPointForGeometry(geom.type, pathCoords)
+    const pointCoords = includePoints ? getPointForGeometry(geom.type, pathCoords) : null
     if (pointCoords) {
       output.points[sharedUuid] = {
         coords: pointCoords,
