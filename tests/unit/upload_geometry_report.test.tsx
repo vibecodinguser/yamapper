@@ -105,7 +105,7 @@ describe('UploadGeometryReport', () => {
   })
 
   it('не рендерится, когда в геометрии нет замечаний и разбиений', () => {
-    const cleanLine = [
+    const cleanLine: [number, number][] = [
       [37.6, 55.7],
       [37.7, 55.8],
     ]
