@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TranslateFn } from '@/lib/i18n'
-import {
-  executeUploadPipeline,
-  type UploadPipelineDependencies,
-} from '@/lib/upload_pipeline_service'
+import { executeUploadPipeline, type UploadPipelineDependencies } from '@/lib/upload'
 import { setPreviewConversion } from '@/lib/upload_preview_cache'
 
 describe('UploadPipelineService (TDD)', () => {

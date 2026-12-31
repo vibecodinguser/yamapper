@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { beforeEach, describe, it } from 'vitest'
 import { createNmapOutputTemplate, type ProcessResult } from '@/lib/nmap_index'
 import { AUTH_REQUIRED } from '@/lib/notes/storage/errors'
-import { type UploadLogEntry, uploadProcessedFilesToYandexDisk } from '@/lib/upload_service'
+import { type UploadLogEntry, uploadProcessedFilesToYandexDisk } from '@/lib/upload'
 import { clearAuth, saveAuth } from '@/lib/yandex/client'
 
 function createProcessResult(): ProcessResult {

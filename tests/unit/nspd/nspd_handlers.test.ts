@@ -9,7 +9,7 @@ import {
 } from '@/lib/background/nspd_handlers'
 import * as settingsPopupModule from '@/lib/background/settings_popup_injector'
 import * as nspdAccessModule from '@/lib/nspd/content_scripts'
-import * as uploadServiceModule from '@/lib/upload_service'
+import * as uploadServiceModule from '@/lib/upload'
 
 describe('NSPD background handlers', () => {
   beforeEach(() => {
