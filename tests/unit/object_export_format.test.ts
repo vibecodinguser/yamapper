@@ -140,6 +140,63 @@ describe('object_export: round-trip через загрузчик', () => {
     }
   })
 
+  it('разорванный контур с точкой центра не создаёт точек в местах разрыва', async () => {
+    const object: ExportObjectData = {
+      id: '1',
+      title: 'Клочков лес',
+      features: [
+        {
+          name: 'Клочков лес',
+          categoryId: 'vegetation_cnt',
+          geometry: { type: 'Point', coordinates: [39.133, 44.817] },
+        },
+        {
+          name: 'Клочков лес',
+          categoryId: 'vegetation_el',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [39.13, 44.79],
+              [39.14, 44.8],
+            ],
+          },
+        },
+        {
+          name: 'Клочков лес',
+          categoryId: 'vegetation_el',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [39.14, 44.8],
+              [39.13, 44.79],
+            ],
+          },
+        },
+        {
+          name: null,
+          categoryId: 'vegetation_el',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [39.132, 44.795],
+              [39.133, 44.796],
+            ],
+          },
+        },
+      ],
+    }
+
+    for (const format of ['geojson', 'kml', 'gpx'] as const) {
+      const text = exportObjectToText(object, format) ?? ''
+      const result = await parseExported(`object-1-Клочков_лес.${format}`, text)
+      expect(Object.keys(result.paths), format).toHaveLength(4)
+      const points = Object.values(result.points)
+      expect(points, format).toHaveLength(1)
+      expect(points[0]?.desc, format).toBe('Клочков лес')
+      expect(points[0]?.coords, format).toEqual([39.133, 44.817])
+    }
+  })
+
   it('GeoJSON возвращает имя и геометрию полигона', async () => {
     const text = exportObjectToText(polygonObject(), 'geojson') ?? ''
     const result = await parseExported('object-120112715.geojson', text)

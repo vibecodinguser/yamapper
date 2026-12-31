@@ -71,21 +71,38 @@ const countIgnoredAttributes = (output: ProcessResult, keys: string[]): void => 
   }
 }
 
+const collectPointFeatureNames = (features: readonly Feature[]): Set<string> => {
+  const names = new Set<string>()
+  for (const feature of features) {
+    if (!isPointGeometry(feature.geometry)) continue
+    const name = extractFeatureName(feature)
+    if (name !== undefined) names.add(name)
+  }
+  return names
+}
+
 const processFeature = ({
   feature,
   fileDesc,
   metadata,
   output,
+  pointFeatureNames,
 }: {
   feature: Feature
   fileDesc: string
   metadata: string[]
   output: ProcessResult
+  pointFeatureNames: ReadonlySet<string>
 }): void => {
   const featureName = extractFeatureName(feature)
   // Явно пустое имя (например, у внутренних контуров экспортированного
   // объекта) означает «без названия» — не подставляем имя файла.
   const explicitlyUnnamed = featureName === undefined && hasFeatureNameKey(feature)
+  const isPoint = isPointGeometry(feature.geometry)
+  // У объекта с точкой центра одноимённые контуры не получают якорных точек:
+  // иначе маркеры встают в каждом месте разрыва контура.
+  const namedPointOwnsLabel =
+    !isPoint && featureName !== undefined && pointFeatureNames.has(featureName)
   processGeometry({
     output,
     geom: feature.geometry,
@@ -95,7 +112,7 @@ const processFeature = ({
     ignoredAttributeKeys: collectIgnoredAttributeKeys(feature.properties),
     // Внутренние контуры без имени не должны появляться точками на карте:
     // оставляем от них только линии. Сами точечные объекты без имени не теряем.
-    includePoints: !explicitlyUnnamed || isPointGeometry(feature.geometry),
+    includePoints: isPoint || (!explicitlyUnnamed && !namedPointOwnsLabel),
   })
 }
 
@@ -113,12 +130,16 @@ export const processGeoJsonData = ({
     ignoredAttributes: {},
   }
 
-  if (data.type === 'Feature') {
-    processFeature({ feature: data, fileDesc, metadata: output.metadata, output })
-  } else {
-    for (const feature of data.features) {
-      processFeature({ feature, fileDesc, metadata: output.metadata, output })
-    }
+  const features = data.type === 'Feature' ? [data] : data.features
+  const pointFeatureNames = collectPointFeatureNames(features)
+  for (const feature of features) {
+    processFeature({
+      feature,
+      fileDesc,
+      metadata: output.metadata,
+      output,
+      pointFeatureNames,
+    })
   }
 
   return output
