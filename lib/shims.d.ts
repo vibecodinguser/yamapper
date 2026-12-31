@@ -1,29 +1,3 @@
-declare module '@/lib/i18n/locale' {
-  import type { Locale } from '@/lib/i18n/locale.types'
-
-  export type { Locale }
-
-  export const DEFAULT_LOCALE: Locale
-
-  export function isLocale(value: unknown): value is Locale
-
-  export function localeFromUiLanguage(uiLanguage: string): Locale
-}
-
-declare module '@/lib/i18n/translate' {
-  import type { Locale } from '@/lib/i18n/locale.types'
-  import type { TranslateFn } from '@/lib/i18n/types'
-
-  export function createTranslator(locale: Locale): TranslateFn
-  export function getGoToSourceDisplayName(name: string, locale: Locale): string
-}
-
-declare module '@/lib/i18n/upload_complete' {
-  import type { Locale } from '@/lib/i18n/locale.types'
-
-  export function isUploadCompleteMessage(message: string, locale: Locale): boolean
-}
-
 declare module 'shpjs' {
   import type { FeatureCollection } from 'geojson'
 
