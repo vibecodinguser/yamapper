@@ -204,6 +204,54 @@ describe('object_export: загрузка объекта редактора', ()
     })
   })
 
+  it('догружает больше 10 частей несколькими batch-запросами', async () => {
+    const stubIds = Array.from({ length: 12 }, (_, index) => String(index + 2))
+    const hydrateSizes: number[] = []
+    const transport = vi.fn(async (calls: Array<{ params: { id: string } }>) => {
+      if (calls.length === 1 && calls[0]?.params.id === '1') {
+        return [
+          {
+            data: {
+              geoObject: {
+                id: '1',
+                title: 'Геоглиф',
+                slaves: {
+                  part: {
+                    geoObjects: stubIds.map((id) => ({
+                      id,
+                      categoryId: 'vegetation_fc',
+                      title: '{{categories:vegetation_fc}}',
+                    })),
+                  },
+                },
+              },
+            },
+          },
+        ]
+      }
+      hydrateSizes.push(calls.length)
+      return calls.map((call) => ({
+        data: {
+          geoObject: {
+            id: call.params.id,
+            categoryId: 'vegetation_fc',
+            geometry: line,
+          },
+        },
+      }))
+    })
+
+    const result = await loadExportObject({
+      objectId: '1',
+      deps: { getToken: () => 'token', transport: transport as never },
+    })
+
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(hydrateSizes).toEqual([10, 2])
+    expect(result.object.features).toHaveLength(12)
+  })
+
   it('если кроме центра геометрии нет, экспортирует центр', async () => {
     const result = await loadExportObject({
       objectId: '1',

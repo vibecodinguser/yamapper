@@ -45,7 +45,8 @@ export type LoadExportObjectDeps = {
 
 const TOKEN_WAIT_TIMEOUT_MS = 2500
 const TEMPLATE_PLACEHOLDER_PATTERN = /\{\{[^{}]*\}\}/g
-const HYDRATE_BATCH_SIZE = 20
+// Сервер отвечает BAD_REQUEST на batch длиннее 10 вызовов.
+const HYDRATE_BATCH_SIZE = 10
 const MAX_HYDRATE_ROUNDS = 4
 
 const isFiniteNumber = (value: unknown): value is number =>
