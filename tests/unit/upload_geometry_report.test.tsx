@@ -48,7 +48,7 @@ describe('UploadGeometryReport', () => {
   })
 
   it('показывает разбиение без предупреждающей подсветки', () => {
-    const line = Array.from({ length: 501 }, (_, index) => [
+    const line: [number, number][] = Array.from({ length: 501 }, (_, index) => [
       37 + index * 0.0002,
       55 + (index % 2) * 0.0002,
     ])
@@ -66,7 +66,7 @@ describe('UploadGeometryReport', () => {
   })
 
   it('подсвечивает отчёт, если у объекта есть замечания геометрии', () => {
-    const line = [
+    const line: [number, number][] = [
       [37, 55],
       [37.001, 55],
       [37.002, 55],
@@ -83,7 +83,7 @@ describe('UploadGeometryReport', () => {
   })
 
   it('показывает причину, по которой объект не будет загружен', () => {
-    const ring: number[][] = []
+    const ring: [number, number][] = []
     for (let index = 0; index < 600; index += 1) {
       const angle = (2 * Math.PI * index) / 600
       ring.push([
