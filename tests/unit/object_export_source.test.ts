@@ -252,6 +252,74 @@ describe('object_export: загрузка объекта редактора', ()
     expect(result.object.features).toHaveLength(12)
   })
 
+  it('не ходит в метаданные частей: commit id и masters не догружаются как объекты', async () => {
+    const otherGeometry = {
+      type: 'Point',
+      coordinates: [37.41, 44.9],
+    }
+    const transport = vi.fn(async (calls: Array<{ params: { id: string } }>) => {
+      const ids = calls.map((call) => call.params.id)
+      if (ids.includes('1')) {
+        return [
+          {
+            data: {
+              geoObject: {
+                id: '1',
+                title: 'Геоглиф',
+                slaves: {
+                  part: { geoObjects: [{ id: '2', title: '{{categories:vegetation_fc}}' }] },
+                },
+              },
+            },
+          },
+        ]
+      }
+      if (ids.includes('2')) {
+        return [
+          {
+            data: {
+              geoObject: {
+                id: '2',
+                categoryId: 'vegetation_fc',
+                geometry: line,
+                // Идентификатор коммита может совпасть с id чужого объекта.
+                recentCommit: { id: '55881878', action: 'object-created' },
+                firstCommit: { id: '55881879', action: 'object-created' },
+                masters: {
+                  part: { geoObjects: [{ id: '3', geometry: otherGeometry }] },
+                },
+              },
+            },
+          },
+        ]
+      }
+      return ids.map((id) => ({
+        data: {
+          geoObject: {
+            id,
+            categoryId: 'addr',
+            geometry: otherGeometry,
+          },
+        },
+      }))
+    })
+
+    const result = await loadExportObject({
+      objectId: '1',
+      deps: { getToken: () => 'token', transport: transport as never },
+    })
+
+    expect(transport).toHaveBeenCalledTimes(2)
+    expect(transport.mock.calls.map(([calls]) => calls.map((call) => call.params.id))).toEqual([
+      ['1'],
+      ['2'],
+    ])
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.object.features).toHaveLength(1)
+    expect(result.object.features[0]?.geometry).toEqual(line)
+  })
+
   it('если кроме центра геометрии нет, экспортирует центр', async () => {
     const result = await loadExportObject({
       objectId: '1',

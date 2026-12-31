@@ -105,6 +105,9 @@ const readCategoryId = (value: unknown): string | null => {
   return categoryId || null
 }
 
+const isGeoObjectRecord = (record: Record<string, unknown>): boolean =>
+  isGeometry(record.geometry) || typeof record.id === 'string' || typeof record.uuid === 'string'
+
 const collectSlaveNodes = (
   value: unknown,
   output: Record<string, unknown>[],
@@ -119,12 +122,13 @@ const collectSlaveNodes = (
   visited.add(value)
 
   const record = value as Record<string, unknown>
-  if (
-    isGeometry(record.geometry) ||
-    typeof record.id === 'string' ||
-    typeof record.uuid === 'string'
-  ) {
+  if (isGeoObjectRecord(record)) {
     output.push(record)
+    // У geoObject есть свои метаданные (masters, recentCommit, firstCommit):
+    // у них тоже бывает поле id, но это не вложенные части объекта. Идти
+    // можно только по собственным slaves.
+    if (record.slaves !== undefined) collectSlaveNodes(record.slaves, output, visited)
+    return
   }
   for (const [key, nested] of Object.entries(record)) {
     if (key === 'geometry' || key === 'attrs') continue
