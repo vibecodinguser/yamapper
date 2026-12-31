@@ -147,6 +147,7 @@ function configureVite() {
 // noinspection JSUnusedGlobalSymbols
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
+  manifestVersion: 3,
   vite: configureVite,
   dev: {
     /*
