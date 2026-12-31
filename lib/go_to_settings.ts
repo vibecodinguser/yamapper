@@ -9,7 +9,7 @@ import {
   moveGoToItemBy,
   moveGoToItemTo,
   normalizeGoToItems,
-} from '@/lib/go_to'
+} from '@/lib/go_to/settings_core'
 
 export type { GoToItem }
 export {

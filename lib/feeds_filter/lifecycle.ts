@@ -1,19 +1,13 @@
+import { FEEDS_FILTER_SELECT_ID } from './constants'
+import { findFeedContainer, isElementVisible } from './container_finder'
 import { FeedFilterDomAdapter } from './dom_lifecycle_adapter'
+import { attachFilterDropdownToDom, findActionFilterContainer } from './dom_mount'
+import { ensureFeedFilterStyles, removeFeedFilterStyles } from './dropdown_styles'
 import { hasRelevantFeedMutation, isFeedContainerReadyForFilter } from './feed_mutation_scanner'
 import { attachFeedFilterDomListeners } from './feeds_filter_listeners'
-import {
-  attachFilterDropdownToDom,
-  ensureFeedFilterStyles,
-  FEEDS_FILTER_ENABLED_STORAGE_KEY,
-  FEEDS_FILTER_SELECT_ID,
-  findActionFilterContainer,
-  findFeedContainer,
-  getStoredFeedsFilterEnabled,
-  isElementVisible,
-  removeFeedFilterStyles,
-} from './index'
 import type { FeedFilterLifecycleOptions, StorageChangeEmitter } from './lifecycle_config'
 import { createRetryScheduler, type RetrySchedulerController } from './retry_scheduler'
+import { FEEDS_FILTER_ENABLED_STORAGE_KEY, getStoredFeedsFilterEnabled } from './storage'
 
 export * from './dom_lifecycle_adapter'
 export * from './feed_mutation_scanner'

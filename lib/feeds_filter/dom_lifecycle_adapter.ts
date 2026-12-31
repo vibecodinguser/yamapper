@@ -1,28 +1,27 @@
-import { analyzeFeedMutations, isFeedContainerReadyForFilter } from './feed_mutation_scanner'
-import { scheduleFrame } from './frame_scheduler'
 import {
-  type ActionFilterDropdownController,
-  applyCombinedFeedFilterToDom,
-  attachActionFilterDropdownToDom,
-  attachFilterDropdownToDom,
-  createActionFilterDropdownElement,
-  createFeedDailyLoader,
-  createFilterDropdownElement,
   FEED_HIDDEN_CLASS,
   FEEDS_ACTION_FILTER_POPUP_ID,
   FEEDS_ACTION_FILTER_SELECT_ID,
   FEEDS_FILTER_POPUP_ID,
   FEEDS_FILTER_SELECT_ID,
-  type FeedActionId,
-  type FeedDailyLoaderController,
-  type FeedStatusId,
-  type FilterDropdownController,
+} from './constants'
+import { findFeedContainer, isEditsModeSelected, isElementVisible } from './container_finder'
+import type { FeedActionId, FeedStatusId } from './core'
+import { createFeedDailyLoader, type FeedDailyLoaderController } from './daily_loader'
+import {
+  type ActionFilterDropdownController,
+  createActionFilterDropdownElement,
+} from './dom_action_dropdown'
+import { createFilterDropdownElement, type FilterDropdownController } from './dom_dropdown'
+import {
+  attachActionFilterDropdownToDom,
+  attachFilterDropdownToDom,
   findActionFilterContainer,
-  findFeedContainer,
   findTargetSelect,
-  isEditsModeSelected,
-  isElementVisible,
-} from './index'
+} from './dom_mount'
+import { analyzeFeedMutations, isFeedContainerReadyForFilter } from './feed_mutation_scanner'
+import { scheduleFrame } from './frame_scheduler'
+import { applyCombinedFeedFilterToDom } from './page_adapter'
 
 export class FeedFilterDomAdapter {
   private currentFilter: FeedStatusId = 'all'

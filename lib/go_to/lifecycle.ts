@@ -1,10 +1,12 @@
-import { GoToToolbarController, loadGoToToolbarSettings, repairToolbarIcons } from '@/lib/go_to'
 import {
   hideGoToMenu,
   openGoToLink,
   renderMenuItems,
   showGoToMenu,
 } from '@/lib/go_to/menu_controller'
+import { GoToToolbarController } from '@/lib/go_to/toolbar_controller'
+import { repairToolbarIcons } from '@/lib/go_to/toolbar_mount'
+import { loadGoToToolbarSettings } from '@/lib/go_to/toolbar_settings_loader'
 import {
   applyLayerVariants,
   LAYER_VARIANTS_STORAGE_KEY,

@@ -1,14 +1,14 @@
+import type { GoToToolbarController } from '@/lib/go_to/toolbar_controller'
 import {
   BUTTON_ANCHOR_SELECTORS,
-  type GoToToolbarController,
   getLayersButton,
   getNotesButton,
   getPolygonUploadButton,
   getSplitButton,
   isAnchorCandidate,
-  loadGoToToolbarSettings,
   resolveAnchor,
-} from '@/lib/go_to'
+} from '@/lib/go_to/toolbar_mount'
+import { loadGoToToolbarSettings } from '@/lib/go_to/toolbar_settings_loader'
 import { runWhenAnyElementExists } from '@/lib/go_to_dom'
 import { createTranslator, readNativeLocale, type TranslateFn } from '@/lib/i18n'
 import type { Locale } from '@/lib/i18n/locale.types'

@@ -1,4 +1,4 @@
-import { repairToolbarIcons } from '@/lib/go_to'
+import { repairToolbarIcons } from '@/lib/go_to/toolbar_mount'
 
 interface PageVisibilityHandlersOptions {
   onPageResume: () => void
