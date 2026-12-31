@@ -92,55 +92,61 @@ describe('parseManifest', () => {
   })
 })
 
+const mustParseManifest = (raw: unknown) => {
+  const parsed = parseManifest(raw)
+  if (!parsed) throw new Error('expected valid manifest')
+  return parsed
+}
+
 describe('mergeManifests', () => {
   it('побеждает более свежий updatedAt', () => {
-    const remote = parseManifest({
+    const remote = mustParseManifest({
       notes: [baseNote({ name: 'Старое', updatedAt: '2026-11-14T10:00:00.000Z' })],
     })
-    const local = parseManifest({
+    const local = mustParseManifest({
       notes: [baseNote({ name: 'Новое', updatedAt: '2026-11-14T11:00:00.000Z' })],
     })
 
-    const merged = mergeManifests(remote!, local!)
+    const merged = mergeManifests(remote, local)
     expect(merged.notes[0].name).toBe('Новое')
   })
 
   it('не затирает серверную запись более старой локальной', () => {
-    const remote = parseManifest({
+    const remote = mustParseManifest({
       notes: [baseNote({ name: 'Свежее', updatedAt: '2026-11-14T12:00:00.000Z' })],
     })
-    const local = parseManifest({
+    const local = mustParseManifest({
       notes: [baseNote({ name: 'Старое', updatedAt: '2026-11-14T09:00:00.000Z' })],
     })
 
-    expect(mergeManifests(remote!, local!).notes[0].name).toBe('Свежее')
+    expect(mergeManifests(remote, local).notes[0].name).toBe('Свежее')
   })
 
   it('объединяет записи с разными id', () => {
-    const remote = parseManifest({ notes: [baseNote({ id: 'a' })] })
-    const local = parseManifest({ notes: [baseNote({ id: 'b' })] })
+    const remote = mustParseManifest({ notes: [baseNote({ id: 'a' })] })
+    const local = mustParseManifest({ notes: [baseNote({ id: 'b' })] })
 
     expect(
-      mergeManifests(remote!, local!)
+      mergeManifests(remote, local)
         .notes.map((note) => note.id)
         .sort(),
     ).toEqual(['a', 'b'])
   })
 
   it('сортирует группы по order', () => {
-    const remote = parseManifest({
+    const remote = mustParseManifest({
       groups: [{ id: 'g2', name: 'Вторая', color: '#1a8cff', order: 2 }],
     })
-    const local = parseManifest({
+    const local = mustParseManifest({
       groups: [{ id: 'g1', name: 'Первая', color: '#1a8cff', order: 1 }],
     })
 
-    expect(mergeManifests(remote!, local!).groups.map((group) => group.id)).toEqual(['g1', 'g2'])
+    expect(mergeManifests(remote, local).groups.map((group) => group.id)).toEqual(['g1', 'g2'])
   })
 
   it('сливает манифест с пустым без потерь', () => {
-    const remote = parseManifest({ notes: [baseNote()] })
-    expect(mergeManifests(remote!, createEmptyManifest()).notes).toHaveLength(1)
+    const remote = mustParseManifest({ notes: [baseNote()] })
+    expect(mergeManifests(remote, createEmptyManifest()).notes).toHaveLength(1)
   })
 })
 

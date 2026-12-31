@@ -1,6 +1,6 @@
 import { NMAPS_ORIGIN } from '@/lib/extension_origins'
+import type { MapLocation } from '@/lib/go_to/links'
 import { mouseToLatLng } from '@/lib/go_to_geo_projection'
-import type { MapLocation } from '@/lib/go_to_link'
 import {
   getMapLocationFromNakarteUrl,
   getNakarteSettingsFromHash,

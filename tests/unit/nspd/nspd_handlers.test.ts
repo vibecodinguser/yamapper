@@ -95,9 +95,14 @@ describe('NSPD background handlers', () => {
 
   it('закрывает вкладку и фокусирует вкладку НЯК', async () => {
     vi.spyOn(browser.tabs, 'query').mockImplementation(
-      async () => [{ id: 101, windowId: 1, url: 'https://n.maps.yandex.ru/#!' }] as any,
+      async () =>
+        [{ id: 101, windowId: 1, url: 'https://n.maps.yandex.ru/#!' }] as unknown as Awaited<
+          ReturnType<typeof browser.tabs.query>
+        >,
     )
-    const updateSpy = vi.spyOn(browser.tabs, 'update').mockResolvedValue({} as any)
+    const updateSpy = vi
+      .spyOn(browser.tabs, 'update')
+      .mockResolvedValue({} as unknown as Awaited<ReturnType<typeof browser.tabs.update>>)
     const removeSpy = vi.spyOn(browser.tabs, 'remove').mockResolvedValue(undefined)
     const sendResponse = vi.fn()
 

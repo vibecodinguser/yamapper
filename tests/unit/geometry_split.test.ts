@@ -84,9 +84,10 @@ describe('splitRingIntoParts', () => {
         expect(originalPoints.has(pointKey(point))).toBe(true)
       }
     }
-    const shared = (parts ?? [])
-      .map((part) => new Set(part.map(pointKey)))
-      .reduce((left, right) => new Set([...left].filter((key) => right.has(key))))
+    const partSets = (parts ?? []).map((part) => new Set(part.map(pointKey)))
+    const shared = new Set(
+      Array.from(partSets[0] ?? []).filter((key) => partSets.every((set) => set.has(key))),
+    )
     expect(shared.size).toBeGreaterThanOrEqual(2)
     const totalArea = (parts ?? []).reduce((sum, part) => sum + ringArea(part), 0)
     expect(totalArea).toBeCloseTo(originalArea, 10)

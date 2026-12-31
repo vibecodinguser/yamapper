@@ -8,7 +8,7 @@ import type { SelectedFileEntry } from '@/hooks/usePolygonSelection'
 import type { FilePreviewState } from '@/hooks/useUploadPreview'
 import { AUTO_CRS, type CrsSelection, isCrsSelectableFile } from '@/lib/crs'
 import { formatFileSize } from '@/lib/file_size'
-import type { UploadStatus } from '@/lib/upload_logs'
+import type { UploadStatus } from '@/lib/upload'
 
 type UploadSelectedFilesProps = {
   files: SelectedFileEntry[]

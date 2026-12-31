@@ -95,7 +95,9 @@ describe('панель управления раздельным видом', ()
 
   it('применяет встроенный пресет без перезагрузки iframe', async () => {
     const dom = mountSplitDomElements('https://nakarte.me')
-    const postMessageSpy = vi.spyOn(dom.iframe.contentWindow!, 'postMessage')
+    const contentWindow = dom.iframe.contentWindow
+    if (!contentWindow) throw new Error('expected iframe contentWindow')
+    const postMessageSpy = vi.spyOn(contentWindow, 'postMessage')
     const controls = mountSplitControls({
       root: dom.splitRoot,
       iframe: dom.iframe,

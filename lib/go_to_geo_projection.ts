@@ -1,4 +1,4 @@
-import type { MapLocation } from '@/lib/go_to_link'
+import type { MapLocation } from '@/lib/go_to/links'
 
 const TILE_SIZE = 256
 

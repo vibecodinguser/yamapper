@@ -15,7 +15,8 @@ describe('NSPD button', () => {
     const nspdUrl = buildNspdMapUrl(nmapsUrl)
 
     expect(nspdUrl).not.toBeNull()
-    const url = new URL(nspdUrl!)
+    if (!nspdUrl) throw new Error('expected nspdUrl')
+    const url = new URL(nspdUrl)
     expect(url.origin).toBe('https://nspd.gov.ru')
     expect(url.pathname).toBe('/map')
     expect(url.searchParams.get('thematic')).toBe('PKK')

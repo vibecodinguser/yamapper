@@ -6,8 +6,8 @@ import { useLocale } from '@/hooks/useLocale'
 import { formatDateDisplay, parseDateIso } from '@/lib/date_format'
 import type { TranslateFn } from '@/lib/i18n'
 import { AUTH_REQUIRED, PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
+import type { UploadFileResult, UploadStatus } from '@/lib/upload'
 import type { UploadBatchSummary } from '@/lib/upload_history'
-import type { UploadFileResult, UploadStatus } from '@/lib/upload_logs'
 
 type ReportOutcome = 'success' | 'partial' | 'error' | 'info'
 
@@ -151,6 +151,8 @@ export const UploadReport = ({
 
   useEffect(
     function focusReportOnStatusChange(): void {
+      // Переводим фокус на отчёт при каждом новом статусе загрузки.
+      void status
       const element = sectionRef.current
       if (!element) return
       element.focus({ preventScroll: true })

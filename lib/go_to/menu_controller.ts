@@ -12,6 +12,7 @@ import {
   startDragSort,
 } from '@/lib/go_to/drag_sort'
 import { closeLayerPopup, renderLayerPopup, toggleLayerPopup } from '@/lib/go_to/layer_popup'
+import { buildGoToLink, getMapLocationFromUrl } from '@/lib/go_to/links'
 import {
   createMenuItemElement,
   GO_TO_LAYER_GEAR_CLASS,
@@ -27,7 +28,6 @@ import { getOwnedElementById } from '@/lib/go_to/ownership'
 import { getServiceButton } from '@/lib/go_to/toolbar_mount'
 import { hideGoToTooltip, showGoToTooltip } from '@/lib/go_to_dom'
 import { getActiveLayerVariant, selectLayerVariant } from '@/lib/go_to_layer_variants'
-import { buildGoToLink, getMapLocationFromUrl } from '@/lib/go_to_link'
 import {
   applyGoToVisibleOrder,
   type GoToItem,

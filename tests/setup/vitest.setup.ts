@@ -44,7 +44,7 @@ globalThis.DOMParser ??= class MockDOMParser {
         hasError = true
       },
     })
-    let doc: any
+    let doc: ReturnType<XmlDomParser['parseFromString']>
     try {
       doc = parser.parseFromString(str, type)
     } catch {
@@ -62,9 +62,9 @@ globalThis.DOMParser ??= class MockDOMParser {
         doc.appendChild(errorNode)
       }
     }
-    return doc
+    return doc as unknown as Document
   }
-} as any
+} as unknown as typeof DOMParser
 
 expect.extend(axeMatchers)
 

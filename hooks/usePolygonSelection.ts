@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/hooks/useLocale'
 import { isAllowedFile } from '@/lib/formats'
-import type { UploadStatus } from '@/lib/upload_logs'
+import type { UploadStatus } from '@/lib/upload'
 
 export type SelectedFileEntry = {
   id: string

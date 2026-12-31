@@ -63,7 +63,10 @@ describe('NSPD coordinates', () => {
     }
 
     const converted = normalizeFeatureCollectionToWgs84(fc)
-    const ring = (converted.features[0].geometry as any).coordinates[0]
+    const geometry = converted.features[0].geometry
+    expect(geometry.type).toBe('Polygon')
+    if (geometry.type !== 'Polygon') throw new Error('expected Polygon')
+    const ring = geometry.coordinates[0]
     expect(ring[0][0]).toBeLessThan(180)
     expect(ring[0][1]).toBeLessThan(90)
   })

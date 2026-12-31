@@ -4,7 +4,7 @@ import { createTranslator, type Locale } from '@/lib/i18n'
 import { invalidateOccupiedDatesCache } from '@/lib/occupied_dates_cache'
 import { resolveReloadAfterUploadPreference } from '@/lib/reload_after_upload'
 import { reloadMapEditorTabs } from '@/lib/reload_editor_page'
-import { clearAuth } from '@/lib/yandex/client'
+import { clearAuth } from '@/lib/yandex'
 import { executeUploadPipeline, type UploadPipelineResult } from './pipeline'
 import { UPLOAD_PROGRESS } from './progress'
 import type {

@@ -2,7 +2,7 @@
  * Управление синхронизацией координат и подписками на события в сплит-режиме Go To.
  */
 import { isNakarteOrigin } from '@/lib/extension_origins'
-import type { MapLocation } from '@/lib/go_to_link'
+import type { MapLocation } from '@/lib/go_to/links'
 import { normalizeMapZoom } from '@/lib/go_to_map_sync'
 import {
   calculateWheelZoomSteps,

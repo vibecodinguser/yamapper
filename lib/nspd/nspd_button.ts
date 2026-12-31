@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser'
+import { getMapLocationFromUrl } from '@/lib/go_to/links'
 import { markNmapOwned } from '@/lib/go_to/ownership'
-import { getMapLocationFromUrl } from '@/lib/go_to_link'
 import { wgs84ToMercator } from '@/lib/nspd/coordinates'
 import { parseStaticSvg } from '@/lib/parse_static_svg'
 

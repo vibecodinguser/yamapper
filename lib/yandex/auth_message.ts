@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser'
 import type { Locale } from '@/lib/i18n/locale.types'
-import type { YandexUser } from './client'
+import type { YandexUser } from './index'
 
 type EnsureAuthResponse = {
   ok: boolean

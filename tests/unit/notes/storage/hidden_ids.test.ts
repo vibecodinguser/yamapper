@@ -25,15 +25,15 @@ beforeEach(() => {
 
 describe('notes visibility storage', () => {
   it('читает только строковые id', async () => {
-    ;(browser.storage.local.get as any).mockResolvedValue({
+    vi.spyOn(browser.storage.local, 'get').mockImplementation(async () => ({
       [HIDDEN_NOTE_IDS_STORAGE_KEY]: ['a', 1, null, 'b'],
-    })
+    }))
 
     expect(await readHiddenNoteIds()).toEqual(['a', 'b'])
   })
 
   it('возвращает пустой список, если значения нет', async () => {
-    ;(browser.storage.local.get as any).mockResolvedValue({})
+    vi.spyOn(browser.storage.local, 'get').mockImplementation(async () => ({}))
 
     expect(await readHiddenNoteIds()).toEqual([])
   })

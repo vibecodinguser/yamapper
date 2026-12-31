@@ -39,8 +39,7 @@ export const buildTracingTargets = (
       }
       const geometry = geometryFactory.createPolygon([payload.coordinates])
       if (
-        !geometry ||
-        geometry.getType() !== 'Polygon' ||
+        geometry?.getType() !== 'Polygon' ||
         !geometry.isTypeOf('Polygon') ||
         !Array.isArray(geometry.getCoordinates())
       ) {

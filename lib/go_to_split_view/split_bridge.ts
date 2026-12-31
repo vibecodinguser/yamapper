@@ -2,8 +2,8 @@
  * Утилиты для кнопки переключения и отправки сообщений в iframe Nakarte.
  */
 import { NAKARTE_ORIGIN } from '@/lib/extension_origins'
+import { getMapLocationFromUrl, type MapLocation } from '@/lib/go_to/links'
 import { getOwnedElementById } from '@/lib/go_to/ownership'
-import { getMapLocationFromUrl, type MapLocation } from '@/lib/go_to_link'
 import {
   NAKARTE_SYNC_MSG_SOURCE,
   normalizeMapLocation,

@@ -13,7 +13,7 @@ import {
   getStoredAuth,
   hasYandexPermissions,
   listExistingDateFolders,
-} from '@/lib/yandex/client'
+} from '@/lib/yandex'
 import {
   type AuthMessageResponse,
   getBackgroundTranslator,

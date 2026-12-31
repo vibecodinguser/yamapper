@@ -41,9 +41,15 @@ describe('parseShard', () => {
   })
 })
 
+const mustParseShard = (raw: unknown) => {
+  const shard = parseShard(raw)
+  if (!shard) throw new Error('expected valid shard')
+  return shard
+}
+
 describe('setShardGeometry / removeShardGeometry', () => {
   it('добавляет и убирает геометрию, не трогая соседей', () => {
-    const empty = parseShard({ notes: {} })!
+    const empty = mustParseShard({ notes: {} })
     const withOne = setShardGeometry(empty, 'a', { kind: 'Point', coords: [37, 55] })
     const withTwo = setShardGeometry(withOne, 'b', { kind: 'Point', coords: [38, 56] })
 
@@ -52,7 +58,7 @@ describe('setShardGeometry / removeShardGeometry', () => {
   })
 
   it('не переписывает шард при удалении отсутствующей записи', () => {
-    const shard = parseShard({ notes: {} })!
+    const shard = mustParseShard({ notes: {} })
     expect(removeShardGeometry(shard, 'missing')).toBe(shard)
   })
 })

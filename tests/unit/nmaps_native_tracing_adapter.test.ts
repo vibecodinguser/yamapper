@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createNativeTracingAdapter } from '@/lib/nmaps_native_tracing_adapter'
+import { createNativeTracingAdapter } from '@/lib/tracing'
 import {
   type Coordinate,
   createTracingMap,

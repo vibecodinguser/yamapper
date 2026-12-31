@@ -1,8 +1,9 @@
 /**
  * Логика синхронизации позиций курсора в сплит-режиме Go To.
  */
+
+import type { MapLocation } from '@/lib/go_to/links'
 import { latLngToPanelPixel, mouseToLatLng } from '@/lib/go_to_geo_projection'
-import type { MapLocation } from '@/lib/go_to_link'
 import { clampMarkerPosition, SPLIT_MAX_RECOMMENDED_ZOOM } from '@/lib/go_to_split_view/core'
 import {
   getLeftPanelSize,

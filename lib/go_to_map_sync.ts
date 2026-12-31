@@ -1,4 +1,4 @@
-import type { MapLocation } from '@/lib/go_to_link'
+import type { MapLocation } from '@/lib/go_to/links'
 
 export const YAMAPPER_MSG_SOURCE = 'yamapper' as const
 export const NAKARTE_SYNC_MSG_SOURCE = 'nakarte_sync' as const

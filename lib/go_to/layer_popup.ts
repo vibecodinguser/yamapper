@@ -96,7 +96,7 @@ const onPopupClick = (event: MouseEvent): void => {
   const target = event.target
   if (!(target instanceof Element)) return
   const option = target.closest<HTMLElement>(`.${GO_TO_LAYER_ITEM_CLASS}`)
-  if (!option || !option.id.startsWith(GO_TO_LAYER_ITEM_ID_PREFIX)) return
+  if (!option?.id.startsWith(GO_TO_LAYER_ITEM_ID_PREFIX)) return
   const variant = option.id.slice(GO_TO_LAYER_ITEM_ID_PREFIX.length)
   const onPick = handlers?.onPick
   closeLayerPopup()
@@ -158,10 +158,8 @@ export const closeLayerPopup = (): void => {
   handlers = null
 }
 
-const isLayerPopupOpen = (): boolean => {
-  const popup = getPopup()
-  return popup !== null && popup.classList.contains(GO_TO_LAYER_POPUP_VISIBLE_CLASS)
-}
+const isLayerPopupOpen = (): boolean =>
+  Boolean(getPopup()?.classList.contains(GO_TO_LAYER_POPUP_VISIBLE_CLASS))
 
 /** Клик по кнопке настроек слоя поднимает или закрывает список слоёв. */
 export const toggleLayerPopup = (gear: HTMLElement, handlersArg: LayerPopupHandlers): void => {

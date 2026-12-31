@@ -10,7 +10,7 @@ import {
   readIndexJson,
   uploadIndexJson,
   verifyDiskAccess,
-} from '@/lib/yandex/client'
+} from '@/lib/yandex'
 import { saveUploadBackup } from './backups'
 import { createUploadLog } from './logs'
 import type { ProcessedFileInput, UploadLogEntry, UploadResult } from './types'

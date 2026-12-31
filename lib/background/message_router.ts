@@ -3,7 +3,7 @@ import type { RuntimeMessageSender } from '@/lib/message_auth'
 export type MessageHandler = (
   message: Record<string, unknown>,
   sender: RuntimeMessageSender,
-  sendResponse: (response: any) => void,
+  sendResponse: (response: unknown) => void,
 ) => boolean
 
 interface MessageRouter {

@@ -63,7 +63,9 @@ describe('NSPD extractor', () => {
     expect(feature.properties?.address).toBe('г. Москва, ул. Ленина, 1')
     expect(feature.properties?.area).toBe('1250')
 
-    const firstCoord = (feature.geometry as any).coordinates[0][0]
+    expect(feature.geometry.type).toBe('Polygon')
+    if (feature.geometry.type !== 'Polygon') throw new Error('expected Polygon')
+    const firstCoord = feature.geometry.coordinates[0][0]
     expect(firstCoord[0]).toBeLessThan(180)
     expect(firstCoord[1]).toBeLessThan(90)
   })

@@ -10,7 +10,7 @@ import {
   toUploadBatchSummary,
   type UploadBatchRecord,
 } from '@/lib/upload_history'
-import { getIndexJsonRevision, readIndexJson, uploadIndexJson } from '@/lib/yandex/client'
+import { getIndexJsonRevision, readIndexJson, uploadIndexJson } from '@/lib/yandex'
 import { removeBatchObjectsFromIndex } from './rollback'
 import type { UndoUploadResult } from './types'
 

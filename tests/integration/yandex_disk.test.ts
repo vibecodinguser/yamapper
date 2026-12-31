@@ -10,7 +10,7 @@ import {
   uploadIndexJson,
   verifyDiskAccess,
   YANDEX_DISK_FOLDER,
-} from '@/lib/yandex/client'
+} from '@/lib/yandex'
 import { server } from '@/tests/setup/vitest.setup'
 import {
   getCreatedPaths,

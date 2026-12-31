@@ -1,7 +1,7 @@
 import { getErrorMessage, isProcessingError } from '@/lib/errors'
 import { createTranslator, type Locale } from '@/lib/i18n'
 import { AUTH_REQUIRED, PERMISSION_REQUIRED } from '@/lib/notes/storage/errors'
-import { type AuthPayload, loadUserAvatarDataUrl, type YandexUser } from '@/lib/yandex/client'
+import { type AuthPayload, loadUserAvatarDataUrl, type YandexUser } from '@/lib/yandex'
 
 export type AuthMessageResponse = {
   ok: boolean

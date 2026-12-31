@@ -1,4 +1,4 @@
-import type { MapLocation } from '@/lib/go_to_link'
+import type { MapLocation } from '@/lib/go_to/links'
 
 /** Запрос пересчёта размера карты НЯК (isolated → MAIN world). */
 export const NMAPS_MAP_RESIZE_EVENT = 'yamapper-nmaps-map-resize' as const

@@ -13,11 +13,6 @@ import {
 } from '@/lib/nmaps'
 import { NMAPS_MAP_RESIZE_EVENT } from '@/lib/nmaps_map_resize_notify'
 import {
-  createNativeTracingAdapter,
-  type NativeTracingAdapter,
-  type NativeTracingMap,
-} from '@/lib/nmaps_native_tracing_adapter'
-import {
   NMAPS_CANCEL_PICK_POINT_EVENT,
   NMAPS_START_PICK_POINT_EVENT,
 } from '@/lib/nmaps_pick_point_notify'
@@ -31,6 +26,11 @@ import {
   parseLayerInput,
   parseNoteSelection,
 } from '@/lib/notes_layer'
+import {
+  createNativeTracingAdapter,
+  type NativeTracingAdapter,
+  type NativeTracingMap,
+} from '@/lib/tracing'
 import type { PolygonSnapTarget } from '@/lib/tracing/types'
 
 let globalActiveMapInstance: YmapsMapLike | null = null

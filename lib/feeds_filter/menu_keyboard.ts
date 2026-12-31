@@ -38,7 +38,7 @@ export const attachMenuKeyboardNavigation = ({
     const items = getMenuItems(menu)
     if (items.length === 0) return
     const selectedIndex = items.findIndex((item) => item.getAttribute('aria-selected') === 'true')
-    focusItem(items, selectedIndex >= 0 ? selectedIndex : 0)
+    focusItem(items, Math.max(selectedIndex, 0))
   }
 
   menu.addEventListener('keydown', (event: KeyboardEvent) => {

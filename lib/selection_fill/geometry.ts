@@ -319,7 +319,8 @@ export const assembleClosedRings = (lines: readonly LineCoordinates[]): LineCoor
       .reverse()
       .map((point) => `${point[0]},${point[1]}`)
       .join(';')
-    const lineKey = forwardKey <= reverseKey ? forwardKey : reverseKey
+    let lineKey = reverseKey
+    if (forwardKey <= reverseKey) lineKey = forwardKey
     if (seenLines.has(lineKey)) continue
     seenLines.add(lineKey)
     if (isClosedRing(line)) {

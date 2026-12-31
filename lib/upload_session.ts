@@ -1,5 +1,5 @@
 import { flushSync } from 'react-dom'
-import { waitForNextFrame } from '@/lib/upload_logs'
+import { waitForNextFrame } from '@/lib/upload'
 
 export const beginUploadSession = async ({
   isUploadingRef,

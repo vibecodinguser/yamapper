@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type { NativeTracingMap } from '@/lib/nmaps_native_tracing_adapter'
+import type { NativeTracingMap } from '@/lib/tracing'
 
 export type Coordinate = [number, number]
 

@@ -3,8 +3,8 @@
  * Реализует конечный автомат состояний и детерминированную синхронизацию вьюпорта.
  */
 
+import type { MapLocation } from '@/lib/go_to/links'
 import { getOwnedElementById } from '@/lib/go_to/ownership'
-import type { MapLocation } from '@/lib/go_to_link'
 import { buildNakarteUrl } from '@/lib/go_to_map_sync'
 import {
   applySplitLayout,

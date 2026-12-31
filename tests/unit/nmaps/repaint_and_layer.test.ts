@@ -62,7 +62,9 @@ describe('nmaps repaint', () => {
     const mockMap = {
       container: { fitToViewport: fitMock },
       setCenter: setCenterMock,
-    } as any
+    } as unknown as Parameters<typeof requestMapRepaint>[1] extends () => infer R
+      ? NonNullable<R>
+      : never
 
     const event = new CustomEvent('nmaps:mapResize', {
       detail: { latitude: 55.75, longitude: 37.61, zoom: 16 },
@@ -83,7 +85,9 @@ describe('nmaps repaint', () => {
       events: { add: vi.fn(), remove: vi.fn() },
       container: { fitToViewport: fitMock },
       setCenter: setCenterMock,
-    } as any
+    } as unknown as Parameters<typeof requestFullMapRepaint>[0] extends () => infer R
+      ? NonNullable<R>
+      : never
 
     requestFullMapRepaint(() => mockMap)
 
@@ -105,7 +109,9 @@ describe('centerMapOnLocation', () => {
     const setCenterMock = vi.fn()
     const mockMap = {
       setCenter: setCenterMock,
-    } as any
+    } as unknown as Parameters<typeof centerMapOnLocation>[1] extends () => infer R
+      ? NonNullable<R>
+      : never
 
     centerMapOnLocation(
       { latitude: 55.75, longitude: 37.61, zoom: 16, duration: 100 },
@@ -132,7 +138,9 @@ describe('NotesLayer', () => {
     const map = createMapMock()
     ;(globalThis as { ymaps?: unknown }).ymaps = ymaps
 
-    const layer = new NotesLayer(() => map as any)
+    const layer = new NotesLayer(
+      () => map as unknown as ReturnType<NonNullable<ConstructorParameters<typeof NotesLayer>[0]>>,
+    )
     layer.render({
       notes: [makeNote(), makeNote({ id: 'line-1', kind: 'Line' })],
       geometries: {
@@ -162,7 +170,9 @@ describe('NotesLayer', () => {
     const map = createMapMock()
     ;(globalThis as { ymaps?: unknown }).ymaps = ymaps
 
-    const layer = new NotesLayer(() => map as any)
+    const layer = new NotesLayer(
+      () => map as unknown as ReturnType<NonNullable<ConstructorParameters<typeof NotesLayer>[0]>>,
+    )
     layer.render({
       notes: [makeNote()],
       geometries: { 'note-1': { kind: 'Point', coords: [37.6, 55.7] } },
@@ -179,7 +189,9 @@ describe('NotesLayer', () => {
     const map = createMapMock()
     ;(globalThis as { ymaps?: unknown }).ymaps = ymaps
 
-    const layer = new NotesLayer(() => map as any)
+    const layer = new NotesLayer(
+      () => map as unknown as ReturnType<NonNullable<ConstructorParameters<typeof NotesLayer>[0]>>,
+    )
     layer.render({
       notes: [
         makeNote(),
@@ -216,7 +228,9 @@ describe('NotesLayer', () => {
     const map = createMapMock()
     ;(globalThis as { ymaps?: unknown }).ymaps = ymaps
 
-    const layer = new NotesLayer(() => map as any)
+    const layer = new NotesLayer(
+      () => map as unknown as ReturnType<NonNullable<ConstructorParameters<typeof NotesLayer>[0]>>,
+    )
     layer.render({
       notes: [makeNote()],
       geometries: { 'note-1': { kind: 'Point', coords: [37.6, 55.7] } },

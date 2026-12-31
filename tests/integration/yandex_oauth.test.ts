@@ -9,7 +9,7 @@ import {
   renewStoredAuthIfDue,
   resetRenewBackoff,
   saveAuth,
-} from '@/lib/yandex/client'
+} from '@/lib/yandex'
 import {
   buildOAuthRedirectUrl,
   launchWebAuthFlow,

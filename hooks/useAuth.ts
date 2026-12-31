@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { browser } from 'wxt/browser'
+import type { YandexUser } from '@/lib/yandex'
 import { requestEnsureAuth } from '@/lib/yandex/auth_message'
-import type { YandexUser } from '@/lib/yandex/client'
 import { requestYandexAccess } from '@/lib/yandex/disk_settings'
 
 type AuthState = {

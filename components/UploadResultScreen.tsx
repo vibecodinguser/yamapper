@@ -5,8 +5,8 @@ import { UploadLastBatchBanner } from '@/components/UploadLastBatchBanner'
 import { UploadReport } from '@/components/UploadReport'
 import { useFileDrop } from '@/hooks/useFileDrop'
 import { useTranslate } from '@/hooks/useLocale'
+import type { UploadStatus } from '@/lib/upload'
 import type { UploadBatchSummary } from '@/lib/upload_history'
-import type { UploadStatus } from '@/lib/upload_logs'
 
 type UploadResultScreenProps = {
   status: UploadStatus

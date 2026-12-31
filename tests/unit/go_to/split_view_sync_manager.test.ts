@@ -145,7 +145,9 @@ describe('go_to_split_view/sync_manager', () => {
     vi.useFakeTimers()
     window.location.hash = '!/?z=16&ll=37.61,55.75'
     const dom = mountSplitDomElements('https://nakarte.me')
-    const postMessageSpy = vi.spyOn(dom.iframe.contentWindow!, 'postMessage')
+    const contentWindow = dom.iframe.contentWindow
+    if (!contentWindow) throw new Error('expected iframe contentWindow')
+    const postMessageSpy = vi.spyOn(contentWindow, 'postMessage')
     const manager = new SplitSyncManager(dom, { longitude: 37.61, latitude: 55.75, zoom: 16 })
     manager.initListeners()
     manager.setSyncMode('center')
@@ -203,7 +205,9 @@ describe('go_to_split_view/sync_manager', () => {
     vi.useFakeTimers()
     window.location.hash = '!/?z=16&ll=37.61,55.75'
     const dom = mountSplitDomElements('https://nakarte.me')
-    const postMessageSpy = vi.spyOn(dom.iframe.contentWindow!, 'postMessage')
+    const contentWindow = dom.iframe.contentWindow
+    if (!contentWindow) throw new Error('expected iframe contentWindow')
+    const postMessageSpy = vi.spyOn(contentWindow, 'postMessage')
     const manager = new SplitSyncManager(dom, { longitude: 37.61, latitude: 55.75, zoom: 16 })
     manager.initListeners()
     manager.setSyncMode('independent')
@@ -242,7 +246,9 @@ describe('go_to_split_view/sync_manager', () => {
     window.location.hash = '!/?z=16&ll=37.61,55.75'
     const dom = mountSplitDomElements('https://nakarte.me')
     const originalIframe = dom.iframe
-    const postMessageSpy = vi.spyOn(dom.iframe.contentWindow!, 'postMessage')
+    const contentWindow = dom.iframe.contentWindow
+    if (!contentWindow) throw new Error('expected iframe contentWindow')
+    const postMessageSpy = vi.spyOn(contentWindow, 'postMessage')
     const manager = new SplitSyncManager(dom, { longitude: 37.61, latitude: 55.75, zoom: 16 })
     manager.initListeners()
     manager.setSyncMode('independent')

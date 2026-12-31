@@ -1,4 +1,4 @@
-import type { MapLocation } from '@/lib/go_to_link'
+import type { MapLocation } from '@/lib/go_to/links'
 
 /** Событие реалтайм-изменения вида карты НЯК (MAIN world → isolated). */
 export const NMAPS_BOUNDS_CHANGE_EVENT = 'yamapper-nmaps-bounds-change' as const

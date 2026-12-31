@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser'
 import { RELOAD_EDITOR_PAGE_ACTION } from '@/lib/reload_editor_page'
-import { getStoredAuth } from '@/lib/yandex/client'
+import { getStoredAuth } from '@/lib/yandex'
 
 const LEGACY_RELOAD_AFTER_UPLOAD_STORAGE_KEY = 'reloadAfterUpload'
 

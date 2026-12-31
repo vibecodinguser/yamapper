@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isValidTargetDate } from '@/lib/point_uploader'
+import { isValidTargetDate } from '@/lib/date_format'
 
 describe('isValidTargetDate', () => {
   it('принимает корректную дату', () => {

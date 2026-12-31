@@ -1,5 +1,5 @@
+import { isValidTargetDate } from '@/lib/date_format'
 import { ERR_NETWORK, ProcessingError } from '@/lib/errors'
-import { isValidTargetDate } from '@/lib/point_uploader'
 import { safeFetch, throwIfUnauthorized } from './auth'
 import { API_BASE_URL } from './constants'
 import { toDiskApiPath } from './disk_path_utils'

@@ -7,7 +7,7 @@ import { useTranslate } from '@/hooks/useLocale'
 import type { SelectedFileEntry } from '@/hooks/usePolygonSelection'
 import type { FilePreviewState } from '@/hooks/useUploadPreview'
 import type { CrsSelection } from '@/lib/crs'
-import type { UploadStatus } from '@/lib/upload_logs'
+import type { UploadStatus } from '@/lib/upload'
 
 type PolygonUploadDropzoneProps = {
   selectedFiles: SelectedFileEntry[]

@@ -1,4 +1,4 @@
-import type { MapLocation } from '@/lib/go_to_link'
+import type { MapLocation } from '@/lib/go_to/links'
 import {
   buildNakarteHash,
   mapNmapsLayerToNakarte,

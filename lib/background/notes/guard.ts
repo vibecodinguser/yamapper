@@ -22,7 +22,7 @@ import { readHiddenNoteIds, writeHiddenNoteIds } from '@/lib/notes/storage/hidde
 import { migrateLegacyNotesFolder } from '@/lib/notes/storage/migration'
 import { createDiskNotesRemote } from '@/lib/notes/storage/remote'
 import type { NotesPorts } from '@/lib/notes/storage/repository'
-import { getStoredAuth, renewStoredAuthIfDue } from '@/lib/yandex/client'
+import { getStoredAuth, renewStoredAuthIfDue } from '@/lib/yandex'
 import { hasYandexPermissions } from '@/lib/yandex/permissions'
 
 /**

@@ -113,10 +113,14 @@ describe('встроенный набор', () => {
 })
 
 describe('иконка для карты', () => {
-  const icon = findBuiltinIcon('map-pin')
+  const getMapPinIcon = () => {
+    const icon = findBuiltinIcon('map-pin')
+    if (!icon) throw new Error('expected map-pin builtin icon')
+    return icon
+  }
 
   it('отдаёт data URL с цветом заметки', () => {
-    const href = buildBuiltinIconHref({ icon: icon!, color: '#e96b7c' })
+    const href = buildBuiltinIconHref({ icon: getMapPinIcon(), color: '#e96b7c' })
 
     expect(href.startsWith('data:image/svg+xml')).toBe(true)
     const svg = decodeURIComponent(href)
@@ -124,7 +128,9 @@ describe('иконка для карты', () => {
   })
 
   it('рисует глиф дважды: белая подложка и цвет', () => {
-    const svg = decodeURIComponent(buildBuiltinIconHref({ icon: icon!, color: '#1a8cff' }))
+    const svg = decodeURIComponent(
+      buildBuiltinIconHref({ icon: getMapPinIcon(), color: '#1a8cff' }),
+    )
 
     // Тонкие линии на спутниковом снимке без подложки теряются.
     expect(svg).toContain('stroke="#ffffff"')
@@ -132,7 +138,9 @@ describe('иконка для карты', () => {
   })
 
   it('холст совпадает с viewBox глифов', () => {
-    const svg = decodeURIComponent(buildBuiltinIconHref({ icon: icon!, color: '#1a8cff' }))
+    const svg = decodeURIComponent(
+      buildBuiltinIconHref({ icon: getMapPinIcon(), color: '#1a8cff' }),
+    )
 
     expect(svg).toContain(`width="${BUILTIN_ICON_VIEWBOX}"`)
     expect(svg).toContain(`viewBox="0 0 ${BUILTIN_ICON_VIEWBOX} ${BUILTIN_ICON_VIEWBOX}"`)

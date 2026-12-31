@@ -1,7 +1,7 @@
 /**
  * Чистая логика разметки и гео-маркеров разделенного экрана Go To (Hexagonal Architecture Core).
  */
-import type { MapLocation } from '@/lib/go_to_link'
+import type { MapLocation } from '@/lib/go_to/links'
 
 export const SPLIT_ROOT_ID = 'nmapUploaderSplit'
 export const SPLIT_BANNER_ID = 'nmapUploaderSplitBanner'

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { LocaleProvider } from '@/hooks/useLocale'
 import { usePolygonSelection } from '@/hooks/usePolygonSelection'
-import type { UploadStatus } from '@/lib/upload_logs'
+import type { UploadStatus } from '@/lib/upload'
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <LocaleProvider>{children}</LocaleProvider>

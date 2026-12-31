@@ -51,7 +51,8 @@ describe('geometryFromDrawCoords: квадрат', () => {
     ])
 
     expect(geometry?.kind).toBe('Square')
-    expect(geometryBounds(geometry!)).toEqual([37.6, 55.7, 37.8, 55.9])
+    if (!geometry) throw new Error('expected Square geometry')
+    expect(geometryBounds(geometry)).toEqual([37.6, 55.7, 37.8, 55.9])
   })
 
   it('не зависит от направления протяжки', () => {
