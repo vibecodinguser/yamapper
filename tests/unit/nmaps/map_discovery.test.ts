@@ -130,7 +130,7 @@ describe('nmaps/map_discovery', () => {
 
   it('общий активный экземпляр карты читается и сбрасывается', () => {
     const fakeMap = {
-      getCenter: () => [55.75, 37.61],
+      getCenter: (): [number, number] => [55.75, 37.61],
       getZoom: () => 15,
       events: {
         add: () => {},

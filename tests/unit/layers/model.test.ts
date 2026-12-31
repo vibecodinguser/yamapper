@@ -86,9 +86,9 @@ describe('normalizeLayersState', () => {
     }
     const wms = normalized.layers[1]
     expect(wms?.opacity).toBe(0)
-    expect(wms?.minZoom).toBe(4)
-    expect(wms?.maxZoom).toBe(12)
     if (wms?.kind === 'wms') {
+      expect(wms.minZoom).toBe(4)
+      expect(wms.maxZoom).toBe(12)
       expect(wms.wmsLayers).toBe('ns:layer')
       expect(wms.wmsVersion).toBe('1.3.0')
       expect(wms.wmsFormat).toBe('image/png')

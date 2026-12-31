@@ -202,7 +202,7 @@ describe('useFileUpload: фоновая очередь загрузки', () => 
     )
     expect(enqueueCalls).toBe(1)
     expect(enqueues).toHaveLength(1)
-    const payload = enqueues[0]?.[0] as {
+    const payload = enqueues[0]?.[0] as unknown as {
       jobId: string
       rawDate: string
       fileNames: string[]

@@ -27,7 +27,7 @@ describe('upload_queue_client: сообщения фоновой очереди'
     const sendMessage = vi
       .spyOn(browser.runtime, 'sendMessage')
       .mockRejectedValueOnce(new Error('фон недоступен'))
-      .mockResolvedValueOnce({ ok: true, active: null, lastResult: null })
+      .mockResolvedValueOnce({ ok: true, active: null, lastResult: null } as never)
 
     expect(await requestUploadQueueState()).toBeNull()
     expect(await requestUploadQueueState()).toEqual({ active: null, lastResult: null })

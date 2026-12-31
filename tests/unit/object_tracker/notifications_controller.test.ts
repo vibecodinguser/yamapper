@@ -96,9 +96,9 @@ describe('object_tracker: уведомления и бейдж в фоне', () 
     sendMessage: ReturnType<typeof vi.fn>,
   ) =>
     new ObjectTrackerController({
-      transport,
+      transport: transport as never,
       getToken: () => 'token',
-      sendMessage,
+      sendMessage: sendMessage as never,
     })
 
   it('шлёт уведомление и бейдж о новом коммите и не дублирует его при повторе', async () => {

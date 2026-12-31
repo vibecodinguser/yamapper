@@ -16,7 +16,7 @@ import { ImportNotesDialog } from '@/components/notes_panel/ImportNotesDialog'
 import { LocaleProvider } from '@/hooks/useLocale'
 import { useNotesPanel } from '@/hooks/useNotesPanel'
 import { createDefaultStyle } from '@/lib/notes/model/style_resolution'
-import type { NoteGeometry } from '@/lib/notes/model/types'
+import type { Note, NoteGeometry } from '@/lib/notes/model/types'
 import { NOTES_IMPORT_ACTION, NOTES_LOAD_ACTION, type NotesSnapshot } from '@/lib/notes/protocol'
 import { exportNotesToText, type ParsedNotesFile } from '@/lib/notes/transfer'
 import { resetBrowserMocks } from '@/tests/setup/browser_mock'
@@ -63,7 +63,7 @@ describe('импорт заметок через панель', () => {
       if (message.action === NOTES_LOAD_ACTION) return { ok: true, snapshot: currentSnapshot }
       if (message.action === NOTES_IMPORT_ACTION) {
         const imported = message.notes as Array<{
-          note: { id: string; groupId: string | null }
+          note: Note
           geometry: NoteGeometry
         }>
         const patch = {

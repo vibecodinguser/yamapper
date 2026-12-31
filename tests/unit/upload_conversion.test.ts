@@ -52,11 +52,11 @@ const installFakeWorker = (
 ): void => {
   FakeWorker.instances = []
   FakeWorker.onPostMessage =
-    onPostMessage ??
+    (onPostMessage as ((worker: FakeWorker, request: unknown) => void) | undefined) ??
     ((worker, request) => {
       worker.onmessage?.({
         data: {
-          id: request.id,
+          id: (request as { id: string }).id,
           result: {
             ok: true,
             value: { paths: {}, points: {}, metadata: [] },

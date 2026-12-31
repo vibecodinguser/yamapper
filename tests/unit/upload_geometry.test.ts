@@ -65,7 +65,10 @@ describe('prepareUploadResult', () => {
 
   it('разбивает линию >500 вершин и сохраняет название с номером части', () => {
     const line = makeLine(501)
-    const result = makeResult({ line }, { line: { coords: line[0], desc: 'Дорога' } })
+    const result = makeResult(
+      { line },
+      { line: { coords: line[0] as [number, number], desc: 'Дорога' } },
+    )
 
     const prepared = prepareUploadResult(result)
 
@@ -92,7 +95,10 @@ describe('prepareUploadResult', () => {
 
   it('разбивает полигон >500 вершин по диагонали и сохраняет название', () => {
     const ring = makeCircleRing(600)
-    const result = makeResult({ polygon: ring }, { polygon: { coords: ring[0], desc: 'Участок' } })
+    const result = makeResult(
+      { polygon: ring },
+      { polygon: { coords: ring[0] as [number, number], desc: 'Участок' } },
+    )
 
     const prepared = prepareUploadResult(result)
 
@@ -111,7 +117,10 @@ describe('prepareUploadResult', () => {
     const ring = makeCircleRing(600)
     const broken = ring.map((point) => [...point])
     broken[10] = [...(broken[300] ?? broken[10])]
-    const result = makeResult({ broken }, { broken: { coords: broken[0], desc: 'Битый контур' } })
+    const result = makeResult(
+      { broken },
+      { broken: { coords: broken[0] as [number, number], desc: 'Битый контур' } },
+    )
 
     const prepared = prepareUploadResult(result)
 

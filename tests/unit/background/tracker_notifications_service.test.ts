@@ -160,7 +160,7 @@ describe('background: уведомления наблюдения', () => {
     })
 
     it('игнорирует чужие уведомления', async () => {
-      const query = vi.spyOn(browser.tabs, 'query').mockResolvedValue([])
+      const query = vi.spyOn(browser.tabs, 'query').mockResolvedValue([] as never)
       await handleTrackerNotificationClicked('other-notification')
       expect(query).not.toHaveBeenCalled()
     })

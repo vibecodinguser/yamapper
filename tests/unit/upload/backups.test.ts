@@ -50,7 +50,7 @@ describe('ротация резервных копий index.json', () => {
     const listFolder = vi.fn(async ({ logicalPath }: { logicalPath: string }) => {
       return folders[logicalPath] ?? []
     })
-    const deleteResource = vi.fn(async () => true)
+    const deleteResource = vi.fn(async (_input: { logicalPath: string; token: string }) => true)
 
     const deleted = await pruneUploadBackups({
       token: 'token',

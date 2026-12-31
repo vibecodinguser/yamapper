@@ -8,8 +8,8 @@ import type { ProcessResult } from '@/lib/nmap_index'
 import { prepareUploadResult } from '@/lib/upload_geometry'
 import { summarizeProcessResult } from '@/lib/upload_preview'
 
-const makeLine = (count: number): number[][] =>
-  Array.from({ length: count }, (_, index) => [37 + index * 0.0001, 55])
+const makeLine = (count: number): [number, number][] =>
+  Array.from({ length: count }, (_, index): [number, number] => [37 + index * 0.0001, 55])
 
 const renderReport = (result: ProcessResult) => {
   const prepared = prepareUploadResult(result)
