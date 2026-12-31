@@ -15,16 +15,29 @@ allowBuilds:
 # `firefox-profile` и `uuid` подняты целиком, а не принудительно:
 # firefox-profile 4.7.1 сам перешёл на исправленный `adm-zip ~0.6`, а uuid 11
 # сохраняет `require('uuid').v4`, которым пользуется `node-notifier`.
+minimumReleaseAgeExclude:
+  - node-forge@1.7.0
+
 overrides:
   esbuild: ^0.28.1
   firefox-profile: ^4.7.1
   shell-quote: ^1.8.5
   tmp: ^0.2.6
   uuid: ^11.1.1
-  # Мультипростое чтение RSA-ключей и утечка множителя через подпись:
-  # 1.4.4 — минимальная исправленная версия (GHSA-w73w-hhm4-q25p).
-  node-forge: ^1.4.4
+  # node-forge: несколько уязвимостей разбора ASN.1/X.509/TLS; 1.5.0 —
+  # минимальная исправленная версия для новых GHSA, запинена актуальная 1.7.0.
+  node-forge: ^1.7.0
   # css-what принимал и повторно отдавал неэкранированные разделители CSS-
   # селекторов (GHSA-4x64-245j-54h4). Приходит из wxt → linkedom → css-select;
   # 8.1.0 — минимальная исправленная версия.
   css-what: ^8.1.0
+  # ws: DoS при разборе WebSocket-кадров (GHSA-25qv-j4h4-x525,
+  # GHSA-w7p6-25gg-jppr). Приходит из happy-dom; 8.23.4 — исправленная версия.
+  ws: ^8.23.4
+  # js-yaml: неконтролируемое потребление ресурсов (GHSA-2xrw-5p2q-h55j).
+  # Приходит из stylelint → cosmiconfig; 4.3.3 — минимальная исправленная.
+  js-yaml: ^4.3.3
+  # domutils: квадратичные алгоритмы на глубоко вложенных документах
+  # (GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w, GHSA-pvqx-4ghw-x6gp).
+  # Приходит из wxt → linkedom → htmlparser2; 4.1.0 — исправленная версия.
+  domutils: ^4.1.0
