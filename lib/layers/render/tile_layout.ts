@@ -7,7 +7,7 @@
 
 import { lonLatToWorldPixel } from '@/lib/layers/tile_url'
 
-export type TileLayoutView = {
+type TileLayoutView = {
   center: [number, number]
   zoom: number
   width: number
@@ -26,7 +26,7 @@ export type VisibleTile = {
   size: number
 }
 
-export type TileLayout = {
+type TileLayout = {
   tileZoom: number
   scale: number
   tiles: VisibleTile[]

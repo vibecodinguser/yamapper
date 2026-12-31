@@ -7,7 +7,7 @@ type BrowserApi = typeof browser
 const URI_SCHEME = 'https'
 const URI_AUTHORITY = 'extension-id.chromiumapp.org'
 // biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
-export const REDIRECT_URI = URI_SCHEME + '://' + URI_AUTHORITY + '/'
+const REDIRECT_URI = URI_SCHEME + '://' + URI_AUTHORITY + '/'
 
 const SCOPE_SEPARATOR = ':'
 

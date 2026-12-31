@@ -9,13 +9,13 @@ export const OBJECT_EXPORT_MIME_TYPES: Record<ObjectExportFormat, string> = {
   gpx: 'application/gpx+xml',
 }
 
-export const OBJECT_EXPORT_EXTENSIONS: Record<ObjectExportFormat, string> = {
+const OBJECT_EXPORT_EXTENSIONS: Record<ObjectExportFormat, string> = {
   geojson: 'geojson',
   kml: 'kml',
   gpx: 'gpx',
 }
 
-export const sanitizeFileNamePart = (value: string): string =>
+const sanitizeFileNamePart = (value: string): string =>
   value
     .trim()
     .replace(/[\\/:*?"<>|]+/g, '')
@@ -200,7 +200,7 @@ const buildGeoJsonProperties = ({
   return properties
 }
 
-export const toObjectGeoJsonFeatureCollection = (object: ExportObjectData): FeatureCollection => ({
+const toObjectGeoJsonFeatureCollection = (object: ExportObjectData): FeatureCollection => ({
   type: 'FeatureCollection',
   features: object.features.map<Feature>(({ name, categoryId, geometry }) => ({
     type: 'Feature',

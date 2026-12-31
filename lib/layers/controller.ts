@@ -12,7 +12,7 @@ import {
 import { buildLayersSnapshot } from './snapshot'
 import { isTileUrlAllowedByLayers } from './tile_url'
 
-export type LayersContentControllerOptions = {
+type LayersContentControllerOptions = {
   getState: () => Promise<LayersState>
   getGeometry: (layerId: string) => Promise<LayerGeometry | null>
   postSnapshot: (snapshot: LayersRenderSnapshot) => void

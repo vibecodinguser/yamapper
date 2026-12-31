@@ -18,7 +18,7 @@ import {
 
 export const LAYER_VARIANTS_STORAGE_KEY = 'go_to_layer_variants'
 
-export type LayerVariantsState = Record<string, string>
+type LayerVariantsState = Record<string, string>
 
 const isLayerVariantValue = (sourceName: string, value: unknown): value is string =>
   typeof value === 'string' && getGoToSourceVariantKeys(sourceName).includes(value)

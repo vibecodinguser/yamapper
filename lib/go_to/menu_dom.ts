@@ -81,7 +81,7 @@ const createIconElement = (iconUrl: string): HTMLSpanElement => {
  */
 const GO_TO_LAYER_SETTINGS_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22"><path d="m8 6.2 4.7 4.8L8 15.8l.7.7L14 11 8.7 5.5z"/></svg>`
 
-export const createLayerGearElement = (ariaLabel: string): HTMLButtonElement => {
+const createLayerGearElement = (ariaLabel: string): HTMLButtonElement => {
   const gear = document.createElement('button')
   gear.type = 'button'
   // Классы повторяют нативную ручку настроек слоя: размер, прозрачный фон и

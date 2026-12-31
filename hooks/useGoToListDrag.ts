@@ -12,7 +12,7 @@ import { type DragSortRow, startDragSort } from '@/lib/go_to/drag_sort'
 import { type GoToItem, moveGoToItemTo } from '@/lib/go_to_settings'
 
 /** Атрибут строки списка с именем источника. */
-export const GO_TO_DRAG_ITEM_ATTRIBUTE = 'data-go-to-name'
+const GO_TO_DRAG_ITEM_ATTRIBUTE = 'data-go-to-name'
 
 type GoToItemsDragOptions = {
   items: GoToItem[]

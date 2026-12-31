@@ -112,7 +112,7 @@ export const buildTrackerNotificationContent = (
   }
 }
 
-export type TrackerNotificationDeps = {
+type TrackerNotificationDeps = {
   notifications?: NotificationsApi | null
   hasPermission?: () => Promise<boolean>
   iconUrl?: () => string
@@ -221,7 +221,7 @@ export const handleNotifyTrackerCommits: MessageHandler = (message, sender, send
 }
 
 /** Открывает вкладку карты и активирует в ней «Мои объекты». */
-export const openObjectTrackerPanel = async (): Promise<void> => {
+const openObjectTrackerPanel = async (): Promise<void> => {
   try {
     const mapTabs = await browser.tabs.query({ url: MAP_TAB_URL_PATTERN })
     let target = mapTabs.find((tab) => tab.id !== undefined) ?? null

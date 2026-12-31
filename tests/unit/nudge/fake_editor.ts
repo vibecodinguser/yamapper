@@ -73,7 +73,7 @@ export type FakeActivityParams = {
 }
 
 /** Менеджер команд редактора: история с отменой и повтором. */
-export class FakeCommandManager {
+class FakeCommandManager {
   private history: Command[] = []
   private position = 0
 

@@ -1,4 +1,4 @@
-export interface MenuKeyboardController {
+interface MenuKeyboardController {
   /** Переводит фокус на выбранный пункт (или первый, если выбранного нет). */
   focusSelected: () => void
 }

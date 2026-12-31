@@ -72,7 +72,7 @@ type TrackedActivity = {
   wrappedUpdateView?: (...args: unknown[]) => unknown
 }
 
-export type SelectionFillControllerOptions = {
+type SelectionFillControllerOptions = {
   /** Подмена ymaps в тестах. */
   getYmaps?: () => unknown
   /** Подписка на модули НЯК; подменяется в тестах. */

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import mapAreaMeasureMainScript from '@/entrypoints/map-area-measure-main.content'
 import {
   AREA_MEASURE_BUTTON_ID,

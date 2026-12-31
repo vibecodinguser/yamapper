@@ -76,7 +76,7 @@ type LayersTileStatusRequestMessage = {
   action: typeof LAYERS_TILE_STATUS_REQUEST_ACTION
 }
 
-export type LayersTileFetchRequest = {
+type LayersTileFetchRequest = {
   requestId: string
   url: string
 }
@@ -204,11 +204,6 @@ export const isLayersDispose = (data: unknown): boolean =>
   Boolean(data) &&
   typeof data === 'object' &&
   (data as { type?: unknown }).type === LAYERS_DISPOSE_TYPE
-
-export const isLayersTileStatusRequest = (data: unknown): boolean =>
-  Boolean(data) &&
-  typeof data === 'object' &&
-  (data as { action?: unknown }).action === LAYERS_TILE_STATUS_REQUEST_ACTION
 
 const isLayerLike = (value: unknown): value is Layer => {
   if (!value || typeof value !== 'object') return false

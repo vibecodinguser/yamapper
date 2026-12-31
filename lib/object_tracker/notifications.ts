@@ -8,7 +8,7 @@ export type TrackerNotificationSettings = {
   pollIntervalMinutes: number
 }
 
-export type TrackerNotificationPayload = {
+type TrackerNotificationPayload = {
   key: string
   objectId: string
   objectTitle: string
@@ -20,7 +20,7 @@ export type TrackerNotificationPayload = {
 
 export const TRACKER_NOTIFICATION_SETTINGS_KEY = 'object_tracker_notifications'
 export const TRACKER_POLL_INTERVAL_OPTIONS = [15, 30, 60, 180] as const
-export const DEFAULT_TRACKER_POLL_INTERVAL_MINUTES = 180
+const DEFAULT_TRACKER_POLL_INTERVAL_MINUTES = 180
 
 export const DEFAULT_TRACKER_NOTIFICATION_SETTINGS: TrackerNotificationSettings = {
   enabled: false,
@@ -63,9 +63,7 @@ export const normalizeTrackerNotificationSettings = (
   }
 }
 
-export const getNotificationActionKind = (
-  action: CommitAction,
-): TrackerNotificationAction | null => {
+const getNotificationActionKind = (action: CommitAction): TrackerNotificationAction | null => {
   switch (action) {
     case 'object-created':
       return 'created'
@@ -86,7 +84,7 @@ export const isNotificationActionAllowed = (
   return kind !== null && settings.actions[kind]
 }
 
-export const notificationDedupeKey = (objectId: string, commitId: string): string =>
+const notificationDedupeKey = (objectId: string, commitId: string): string =>
   `${objectId}:${commitId}`
 
 /** Готовит данные для уведомлений из новых коммитов и списка наблюдаемых объектов. */

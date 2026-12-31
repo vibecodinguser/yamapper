@@ -14,7 +14,7 @@ import type {
   NoteTransferMetadata,
 } from './types'
 
-export const NOTES_TRANSFER_EXTENSIONS: Record<NotesTransferFormat, string> = {
+const NOTES_TRANSFER_EXTENSIONS: Record<NotesTransferFormat, string> = {
   geojson: 'geojson',
   kml: 'kml',
   gpx: 'gpx',
@@ -141,7 +141,7 @@ const featureProperties = (item: ExportedNote, data: NotesExportData): Record<st
 }
 
 /** GeoJSON с полными метаданными в `properties.yamapper` и группами в корне. */
-export const serializeNotesGeoJson = (data: NotesExportData): string => {
+const serializeNotesGeoJson = (data: NotesExportData): string => {
   const features: Feature[] = []
   for (const item of data.notes) {
     const geometry = geometryToGeoJson(item.geometry)
@@ -198,7 +198,7 @@ const extendedData = (name: string, value: unknown): string =>
   `<ExtendedData><Data name="${escapeXmlText(name)}"><value>${escapeXmlText(JSON.stringify(value))}</value></Data></ExtendedData>`
 
 /** KML: группы — в `Document/ExtendedData`, атрибуты заметки — в Placemark. */
-export const serializeNotesKml = (data: NotesExportData): string => {
+const serializeNotesKml = (data: NotesExportData): string => {
   const placemarks = data.notes
     .map((item) => {
       const geometry = buildKmlGeometry(item.geometry)
@@ -230,7 +230,7 @@ const gpxMetadataElement = (name: 'collection' | 'note', value: unknown): string
   `<yamapper:${name}>${escapeXmlText(JSON.stringify(value))}</yamapper:${name}>`
 
 /** GPX 1.1: точки — `wpt`, линии и контуры — `trk`; метаданные в extensions. */
-export const serializeNotesGpx = (data: NotesExportData): string => {
+const serializeNotesGpx = (data: NotesExportData): string => {
   const entries = data.notes
     .map((item) => {
       const coords = geometryCoordinates(item.geometry)
@@ -275,7 +275,7 @@ const escapeCsvField = (value: string): string => {
 const formatCoordinateCell = ([longitude, latitude]: LonLat): string => `${longitude}, ${latitude}`
 
 /** CSV точек: название, координата, описание, группа. */
-export const serializeNotesCsv = (data: NotesExportData): string => {
+const serializeNotesCsv = (data: NotesExportData): string => {
   const groupNames = new Map(data.groups.map((group) => [group.id, group.name]))
   const rows = ['name,coordinate,description,group']
 
@@ -295,7 +295,7 @@ export const serializeNotesCsv = (data: NotesExportData): string => {
   return `${rows.join('\r\n')}\r\n`
 }
 
-export type ExportNotesOptions = {
+type ExportNotesOptions = {
   notes: readonly Note[]
   groups: readonly NoteGroup[]
   geometries: Record<string, NoteGeometry>

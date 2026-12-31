@@ -1,6 +1,6 @@
 import type { Feature } from 'geojson'
 
-export const FEATURE_NAME_KEYS = ['name', 'title', 'NAME', 'TITLE', 'Name'] as const
+const FEATURE_NAME_KEYS = ['name', 'title', 'NAME', 'TITLE', 'Name'] as const
 
 const FEATURE_NAME_KEY_SET = new Set<string>(FEATURE_NAME_KEYS)
 

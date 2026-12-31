@@ -65,6 +65,4 @@ export interface TrackerLocalState {
   cachedCommits: Record<string, ObjectCommit[]>
 }
 
-/** Период фонового опроса истории: 3 часа. */
-export const POLL_INTERVAL_MINUTES = 180
 export const MAX_TRACKED_OBJECTS = 50

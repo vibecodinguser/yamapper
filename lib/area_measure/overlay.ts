@@ -20,11 +20,11 @@ type YmapsLike = {
   Polygon?: YmapsPolygon
 }
 
-export type AreaMeasureOverlayState = {
+type AreaMeasureOverlayState = {
   polygons: readonly AreaPolygon[]
 }
 
-export type AreaMeasureOverlay = {
+type AreaMeasureOverlay = {
   show: (map: AreaMapLike | null, state: AreaMeasureOverlayState) => void
   clear: () => void
 }

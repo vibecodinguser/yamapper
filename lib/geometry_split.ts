@@ -206,7 +206,7 @@ export const splitRingIntoParts = (
   return result
 }
 
-export type SplitPathResult = {
+type SplitPathResult = {
   closed: boolean
   parts: number[][][]
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export type SmoothProgress = {
+type SmoothProgress = {
   progress: number
   setProgressTarget: (value: number) => void
   resetProgress: () => void

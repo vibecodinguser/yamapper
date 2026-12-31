@@ -14,14 +14,12 @@ export const LOCAL_LAYER_MAX_BYTES = 50 * 1024 * 1024
 /** Предельный суммарный размер геометрии всех локальных слоёв. */
 export const LAYERS_TOTAL_MAX_BYTES = 200 * 1024 * 1024
 
-export const LAYER_MAX_ZOOM = 24
+const LAYER_MAX_ZOOM = 24
 export const LAYER_DEFAULT_COLOR = '#1e88e5'
-export const LAYER_DEFAULT_STROKE_WIDTH = 2
-export const LAYER_DEFAULT_FILL_OPACITY = 0.2
+const LAYER_DEFAULT_STROKE_WIDTH = 2
+const LAYER_DEFAULT_FILL_OPACITY = 0.2
 
-export type LayerKind = 'local' | 'xyz' | 'wms'
-
-export type LayerStyle = {
+type LayerStyle = {
   color: string
   strokeWidth: number
   fillOpacity: number
@@ -91,7 +89,7 @@ export type LayerGeometry = {
   paths: LayerPath[]
 }
 
-export const createDefaultLayerStyle = (): LayerStyle => ({
+const createDefaultLayerStyle = (): LayerStyle => ({
   color: LAYER_DEFAULT_COLOR,
   strokeWidth: LAYER_DEFAULT_STROKE_WIDTH,
   fillOpacity: LAYER_DEFAULT_FILL_OPACITY,
@@ -127,7 +125,7 @@ const clampNumber = (value: unknown, min: number, max: number, fallback: number)
   return Math.min(max, Math.max(min, value))
 }
 
-export const normalizeLayerStyle = (value: unknown): LayerStyle => {
+const normalizeLayerStyle = (value: unknown): LayerStyle => {
   const record =
     value && typeof value === 'object' ? (value as Record<string, unknown>) : ({} as const)
   return {
@@ -380,7 +378,7 @@ export const removePresetFromState = (state: LayersState, presetId: string): Lay
   presets: state.presets.filter((preset) => preset.id !== presetId),
 })
 
-export type ApplyPresetResult = {
+type ApplyPresetResult = {
   state: LayersState
   skippedLocalLayers: number
 }
@@ -398,10 +396,6 @@ export const collectReferencedLocalLayerIds = (state: LayersState): Set<string> 
   }
   return ids
 }
-
-/** id локальных слоёв, которые сейчас есть в списке слоёв. */
-export const getLocalLayerIds = (state: LayersState): string[] =>
-  state.layers.filter((layer) => layer.kind === 'local').map((layer) => layer.id)
 
 /**
  * Применяет пресет: заменяет текущий набор слоёв слоями пресета.

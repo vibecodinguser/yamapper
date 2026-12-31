@@ -6,13 +6,13 @@
 import { CADASTRAL_NUMBER_REGEX } from '@/lib/nspd/extractor'
 
 export const NSPD_ACTION_BUTTON_CLASS = 'nmap-nspd-upload-btn'
-export const NSPD_KEEP_TAB_OPEN_CLASS = 'nmap-nspd-keep-tab-open'
+const NSPD_KEEP_TAB_OPEN_CLASS = 'nmap-nspd-keep-tab-open'
 export const NSPD_KEEP_TAB_OPEN_INPUT_ID = 'nmapNspdKeepTabOpen'
 export const NSPD_TOAST_CONTAINER_ID = 'nmapNspdToastContainer'
 export const NSPD_FLOATING_WIDGET_ID = 'nmapNspdFloatingWidget'
 export const NSPD_FLOATING_LABEL_ID = 'nmapNspdFloatingWidgetLabel'
 
-export type FloatingWidgetOptions = {
+type FloatingWidgetOptions = {
   /** Галочка «Не закрывать вкладку»: оставить вкладку НСПД открытой после выгрузки. */
   keepTabOpen?: boolean
   onKeepTabOpenChange?: (keepTabOpen: boolean) => void

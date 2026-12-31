@@ -70,7 +70,7 @@ const positionPopup = (popup: HTMLElement, gear: HTMLElement): void => {
   popup.style.top = `${top}px`
 }
 
-export type LayerPopupHandlers = {
+type LayerPopupHandlers = {
   onPick: (variant: string) => void
 }
 
@@ -125,7 +125,7 @@ export const renderLayerPopup = (options: LayerOption[], activeValue: string): v
  * Класс `nk-popup_visible` — нативный переключатель видимости: без него
  * `.nk-popup` остаётся `visibility: hidden`.
  */
-export const showLayerPopup = (gear: HTMLElement, handlersArg: LayerPopupHandlers): void => {
+const showLayerPopup = (gear: HTMLElement, handlersArg: LayerPopupHandlers): void => {
   handlers = handlersArg
   const popup = getPopup()
   if (!popup) return
@@ -158,7 +158,7 @@ export const closeLayerPopup = (): void => {
   handlers = null
 }
 
-export const isLayerPopupOpen = (): boolean => {
+const isLayerPopupOpen = (): boolean => {
   const popup = getPopup()
   return popup !== null && popup.classList.contains(GO_TO_LAYER_POPUP_VISIBLE_CLASS)
 }

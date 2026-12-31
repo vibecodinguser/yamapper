@@ -14,7 +14,7 @@ import { getIndexJsonRevision, readIndexJson, uploadIndexJson } from '@/lib/yand
 import { removeBatchObjectsFromIndex } from './rollback'
 import type { UndoUploadResult } from './types'
 
-export type UndoUploadDeps = {
+type UndoUploadDeps = {
   resolveDiskAccess?: typeof resolveDiskAccess
   readIndexJson?: typeof readIndexJson
   getIndexJsonRevision?: typeof getIndexJsonRevision

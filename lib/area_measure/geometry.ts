@@ -18,8 +18,6 @@ import {
   uniqueClosedRings,
 } from '@/lib/selection_fill/geometry'
 
-export type { LineCoordinates }
-
 export type AreaPolygon = FillPolygon
 
 const EARTH_RADIUS_METERS = 6_371_008.8
@@ -50,7 +48,7 @@ type GeoObjectLike = {
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180
 
 /** Приводит кольцо к замкнутому виду; некорректные точки отбрасываются. */
-export const normalizeRing = (raw: unknown): LineCoordinates | null => {
+const normalizeRing = (raw: unknown): LineCoordinates | null => {
   if (!Array.isArray(raw) || raw.length < 3) return null
   const points: LineCoordinates = []
   for (const item of raw) {

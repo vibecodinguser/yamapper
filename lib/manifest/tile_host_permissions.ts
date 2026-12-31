@@ -8,7 +8,7 @@
 
 const TILE_HOST_PATTERN = 'https://*/*'
 
-export type ManifestWithTileHosts = {
+type ManifestWithTileHosts = {
   manifest_version?: number
   optional_host_permissions?: string[]
   optional_permissions?: string[]

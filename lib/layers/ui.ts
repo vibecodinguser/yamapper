@@ -1,7 +1,7 @@
 import { ensureInjectedStyle, removeInjectedStyle } from '@/lib/injected_styles'
 import layersOverlayCss from './ui/styles.css?inline'
 
-export const LAYERS_OVERLAY_STYLE_ID = 'nmap-layers-overlay-style'
+const LAYERS_OVERLAY_STYLE_ID = 'nmap-layers-overlay-style'
 
 export const LAYERS_OVERLAY_CSS = layersOverlayCss
 

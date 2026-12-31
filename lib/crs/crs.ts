@@ -5,15 +5,15 @@ import './presets'
 import type { CrsReport, CrsSelection, CrsTransform } from './types'
 
 export { CRS_PRESETS, findCrsPreset } from './presets'
-export type { CrsPreset, CrsReport, CrsSelection, CrsTransform } from './types'
+export type { CrsReport, CrsSelection } from './types'
 
-export type NormalizedCrs = {
+type NormalizedCrs = {
   definition: string
   label: string
   isWgs84: boolean
 }
 
-export type CrsPlan = {
+type CrsPlan = {
   report: CrsReport
   transform: CrsTransform | null
   /** Валидаторам можно не проверять диапазон WGS84: координаты ещё в исходной CRS. */
@@ -132,7 +132,7 @@ const manualPlan = (manual: NormalizedCrs, validateResult = false): CrsPlan => (
   validateResult,
 })
 
-export const resolveManualCrsSelection = (selection?: CrsSelection): NormalizedCrs | null =>
+const resolveManualCrsSelection = (selection?: CrsSelection): NormalizedCrs | null =>
   selection?.kind === 'manual' ? normalizeCrsInput(selection.value) : null
 
 export const planNonShapefileCrs = (selection?: CrsSelection): CrsPlan => {
@@ -302,8 +302,3 @@ export const applyCrsToResult = (result: ProcessResult, plan: CrsPlan): ProcessR
   }
   return { ...next, crs: plan.report }
 }
-
-export const withCrsReport = (result: ProcessResult, report: CrsReport): ProcessResult => ({
-  ...result,
-  crs: report,
-})

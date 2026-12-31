@@ -24,7 +24,7 @@ export type UploadQueueStore = {
   deleteJob(jobId: string): Promise<void>
 }
 
-export const UPLOAD_QUEUE_JOBS_STORAGE_KEY = 'yamapper.upload_queue_jobs.v1'
+const UPLOAD_QUEUE_JOBS_STORAGE_KEY = 'yamapper.upload_queue_jobs.v1'
 const MAX_STORED_JOBS = 20
 
 const IDB_NAME = 'yamapper-upload-queue'
@@ -139,7 +139,7 @@ const mutateJobs = <T>(
   return next
 }
 
-export const createDefaultUploadQueueStore = (): UploadQueueStore => ({
+const createDefaultUploadQueueStore = (): UploadQueueStore => ({
   async saveFiles(jobId, files) {
     const db = await openDatabase()
     if (db) {

@@ -55,7 +55,7 @@ const isDiContainer = (value: unknown): value is DiContainer => {
 const isTrackerService = (value: unknown): value is TrackerService =>
   Boolean(value && typeof value === 'object' && isFunction((value as TrackerService).getTrack))
 
-export type NotebookTraceSyncOptions = {
+type NotebookTraceSyncOptions = {
   root?: ParentNode
   globalObject?: Record<string, unknown>
   /** Куда отдавать контуры: пустой список означает «целей больше нет». */
@@ -63,7 +63,7 @@ export type NotebookTraceSyncOptions = {
   pollMs?: number
 }
 
-export type NotebookTraceSync = {
+type NotebookTraceSync = {
   /** Остановить опрос и не отправлять больше целей. */
   stop: () => void
 }

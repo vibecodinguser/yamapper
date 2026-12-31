@@ -1,9 +1,9 @@
 import { MAX_POINTS_LIMIT } from '@/lib/point_counter/core'
 
 /** Минимальная длина сегмента в метрах: короче — слишком короткая часть. */
-export const MIN_SEGMENT_LENGTH_METERS = 1
+const MIN_SEGMENT_LENGTH_METERS = 1
 /** Допуск коллинеарности в метрах. */
-export const COLLINEAR_TOLERANCE_METERS = 0.01
+const COLLINEAR_TOLERANCE_METERS = 0.01
 const SAME_POINT_EPS = 1e-12
 const ORIENT_EPS = 1e-14
 const EARTH_RADIUS_METERS = 6_371_008.8
@@ -56,13 +56,13 @@ export type GeometryValidationReport = {
   vertexCountAfter: number
 }
 
-export type PathValidationOptions = {
+type PathValidationOptions = {
   closed: boolean
   /** Замечания, найденные при извлечении геометрии (например, незамкнутое кольцо). */
   extraIssues?: readonly GeometryIssue[]
 }
 
-export type PathValidationResult = {
+type PathValidationResult = {
   closed: boolean
   vertexCount: number
   issues: GeometryIssue[]

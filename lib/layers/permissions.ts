@@ -28,7 +28,7 @@ export const tileOriginPatternFromUrl = (rawUrl: string): string | null => {
 }
 
 /** Уникальные шаблоны разрешений для набора URL подложек. */
-export const tileOriginPatternsFromUrls = (rawUrls: readonly string[]): string[] => {
+const tileOriginPatternsFromUrls = (rawUrls: readonly string[]): string[] => {
   const origins = new Set<string>()
   for (const rawUrl of rawUrls) {
     const origin = tileOriginPatternFromUrl(rawUrl)

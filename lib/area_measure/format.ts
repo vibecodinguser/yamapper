@@ -1,20 +1,20 @@
 import type { Locale } from '@/lib/i18n'
 import type { MessageKey } from '@/lib/i18n/messages/types'
 
-export type AreaDisplayUnit = 'sqm' | 'ha' | 'sqkm'
-export type PerimeterDisplayUnit = 'm' | 'km'
+type AreaDisplayUnit = 'sqm' | 'ha' | 'sqkm'
+type PerimeterDisplayUnit = 'm' | 'km'
 
 const SQUARE_METERS_PER_HECTARE = 10_000
 const SQUARE_METERS_PER_SQUARE_KILOMETER = 1_000_000
 const METERS_PER_KILOMETER = 1_000
 
-export const resolveAreaDisplayUnit = (areaM2: number): AreaDisplayUnit => {
+const resolveAreaDisplayUnit = (areaM2: number): AreaDisplayUnit => {
   if (areaM2 >= SQUARE_METERS_PER_SQUARE_KILOMETER) return 'sqkm'
   if (areaM2 >= SQUARE_METERS_PER_HECTARE) return 'ha'
   return 'sqm'
 }
 
-export const AREA_DISPLAY_UNIT_KEY: Record<AreaDisplayUnit, MessageKey> = {
+const AREA_DISPLAY_UNIT_KEY: Record<AreaDisplayUnit, MessageKey> = {
   sqm: 'areaMeasure.unitSqm',
   ha: 'areaMeasure.unitHa',
   sqkm: 'areaMeasure.unitSqkm',

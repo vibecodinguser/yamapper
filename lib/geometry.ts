@@ -9,7 +9,7 @@ const arePointsEqual = (p1: number[], p2: number[]): boolean => {
   return p1[0] === p2[0] && p1[1] === p2[1]
 }
 
-export type ExtractedPath = {
+type ExtractedPath = {
   coords: number[][]
   issues: GeometryIssue[]
 }

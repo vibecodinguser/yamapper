@@ -1,6 +1,6 @@
 import JSZip from 'jszip'
 
-export type StrippedShapefileZip = {
+type StrippedShapefileZip = {
   /** ZIP без `.prj`: shpjs читает координаты в исходной CRS, а переводим их мы. */
   buffer: ArrayBuffer
   prjTexts: string[]

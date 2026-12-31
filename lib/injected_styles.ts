@@ -26,7 +26,7 @@ export const ensureInjectedTokens = (): void => {
   ensureInjectedStyle(INJECTED_TOKENS_ID, tokensCss)
 }
 
-export type EnsureInjectedStyleOptions = {
+type EnsureInjectedStyleOptions = {
   /**
    * Подключать ли общий слой токенов `--nmap-*`.
    *

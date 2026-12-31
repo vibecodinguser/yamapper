@@ -26,7 +26,7 @@ export const renderA11y = (
 }
 
 /** Color contrast needs full layout/paint; happy-dom unit tests focus on structure and ARIA. */
-export const axeOptions: RunOptions = {
+const axeOptions: RunOptions = {
   rules: {
     'color-contrast': { enabled: false },
   },

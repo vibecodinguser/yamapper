@@ -23,7 +23,7 @@ const NOTES_ICONS_FOLDER = `${NOTES_FOLDER}/icons`
  * нельзя: рядом лежат архивы `legacy-notes-*` из прошлой миграции.
  */
 export const PREVIOUS_NOTES_ROOT_FOLDER = 'Приложения/Nmap Uploader'
-export const PREVIOUS_NOTES_FOLDER = `${PREVIOUS_NOTES_ROOT_FOLDER}/notes`
+const PREVIOUS_NOTES_FOLDER = `${PREVIOUS_NOTES_ROOT_FOLDER}/notes`
 export const PREVIOUS_NOTES_MANIFEST_PATH = `${PREVIOUS_NOTES_FOLDER}/index.json`
 const PREVIOUS_NOTES_GEOMETRY_FOLDER = `${PREVIOUS_NOTES_FOLDER}/geometry`
 const PREVIOUS_NOTES_ICONS_FOLDER = `${PREVIOUS_NOTES_FOLDER}/icons`

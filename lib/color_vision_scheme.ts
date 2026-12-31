@@ -40,7 +40,7 @@ export const removeColorVisionSchemeFrom = (target: HTMLElement): void => {
   target.removeAttribute(COLOR_VISION_SCHEME_ATTRIBUTE)
 }
 
-export const observeColorVisionScheme = (
+const observeColorVisionScheme = (
   onChange: (scheme: ColorVisionScheme | null) => void,
 ): (() => void) => {
   let disposed = false

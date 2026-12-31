@@ -72,7 +72,7 @@ export const findNativeMoveButton = (toolbar: HTMLElement): HTMLButtonElement | 
   return null
 }
 
-export const createNudgeButton = (label: string): HTMLButtonElement => {
+const createNudgeButton = (label: string): HTMLButtonElement => {
   const button = document.createElement('button')
   button.type = 'button'
   button.id = NUDGE_BUTTON_ID

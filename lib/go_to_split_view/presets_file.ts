@@ -26,7 +26,7 @@ export type SplitPresetsDiskFile = {
 }
 
 /** Приводит один пресет из хранилища или с Диска к безопасному виду. */
-export const sanitizeUserPreset = (value: unknown): NakarteLayerPreset | null => {
+const sanitizeUserPreset = (value: unknown): NakarteLayerPreset | null => {
   if (!value || typeof value !== 'object') return null
   const candidate = value as Partial<NakarteLayerPreset>
   if (typeof candidate.id !== 'string' || !candidate.id) return null

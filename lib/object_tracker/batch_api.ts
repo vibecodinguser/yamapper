@@ -5,8 +5,6 @@ import type { ObjectHistoryPage } from './types'
 export {
   BATCH_ENDPOINT,
   type BatchCall,
-  type BatchError,
-  BatchHttpError,
   type BatchResult,
   type BatchTransport,
   CsrfTokenRejectedError,

@@ -37,7 +37,7 @@ import {
   type TranslateFn,
 } from '@/lib/i18n'
 
-export type SplitControlsOptions = {
+type SplitControlsOptions = {
   root: HTMLElement
   iframe: HTMLIFrameElement
   initialSyncMode: SplitSyncMode

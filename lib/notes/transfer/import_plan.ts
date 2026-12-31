@@ -13,7 +13,7 @@ import type { ImportCandidate, ImportedGroup, ParsedNotesFile } from './types'
  * Правила групп и конфликтов id проверяются здесь, поэтому одинаковы для
  * предпросмотра и финальной отправки.
  */
-export type NotesImportPlanOptions = {
+type NotesImportPlanOptions = {
   file: ParsedNotesFile
   snapshot: Pick<NotesSnapshot, 'manifest'>
   /** Не задано — импортировать всё; пустой набор — ничего. */
@@ -23,7 +23,7 @@ export type NotesImportPlanOptions = {
   newId?: () => string
 }
 
-export type PlannedNote = {
+type PlannedNote = {
   note: Note
   geometry: NoteGeometry
 }
@@ -37,7 +37,7 @@ export type NotesImportReport = {
   groupIdConflicts: number
 }
 
-export type NotesImportPlan = {
+type NotesImportPlan = {
   groups: NoteGroup[]
   notes: PlannedNote[]
   report: NotesImportReport

@@ -16,7 +16,7 @@ import {
 } from './source'
 
 export const OBJECT_EXPORT_DIALOG_ID = 'nmapObjectExportDialog'
-export const OBJECT_EXPORT_DIALOG_STYLE_ID = 'nmap-object-export-dialog-style'
+const OBJECT_EXPORT_DIALOG_STYLE_ID = 'nmap-object-export-dialog-style'
 /** Стили диалога как строка: нужны тестам снапшота инжектируемых листов. */
 export const OBJECT_EXPORT_DIALOG_CSS = dialogCss
 
@@ -35,7 +35,7 @@ type LoadState =
   | { status: 'ready'; object: ExportObjectData }
   | { status: 'error'; code: ObjectLoadErrorCode; message?: string }
 
-export type ObjectExportDialogParams = {
+type ObjectExportDialogParams = {
   objectId?: string | null
   title?: string | null
 }

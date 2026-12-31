@@ -26,7 +26,7 @@ import { uploadProcessedFilesToYandexDisk } from './yandex_upload'
 const RECENT_DEDUPE_WINDOW_MS = 10_000
 const KEEP_ALIVE_INTERVAL_MS = 20_000
 
-export type UploadQueueServiceDeps = {
+type UploadQueueServiceDeps = {
   store?: UploadQueueStore
   executePipeline?: typeof executeUploadPipeline
   uploadProcessedFiles?: (input: {
@@ -43,7 +43,7 @@ export type UploadQueueServiceDeps = {
   startKeepAlive?: () => () => void
 }
 
-export type EnqueueUploadJobInput = {
+type EnqueueUploadJobInput = {
   jobId: string
   rawDate: string
   locale: Locale

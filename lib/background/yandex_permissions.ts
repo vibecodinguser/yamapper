@@ -36,7 +36,7 @@ export const handleGetYandexPermissions: MessageHandler = (_message, sender, sen
  * настроек, из панели или из оверлея над кнопкой, а контент-скрипт должен
  * снять оверлей (или вернуть его после отзыва доступа) без перезагрузки.
  */
-export const broadcastYandexPermissions = async (): Promise<void> => {
+const broadcastYandexPermissions = async (): Promise<void> => {
   const granted = await hasYandexPermissions()
   const message = { action: YANDEX_PERMISSIONS_CHANGED_ACTION, granted }
   // Панель заметок — страница расширения: до неё `tabs.sendMessage` не доходит,

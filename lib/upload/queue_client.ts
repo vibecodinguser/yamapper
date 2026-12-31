@@ -6,9 +6,7 @@ import {
   type CancelUploadJobResponse,
   ENQUEUE_UPLOAD_JOB_ACTION,
   type EnqueueUploadJobResponse,
-  GET_UPLOAD_JOB_ACTION,
   GET_UPLOAD_QUEUE_STATE_ACTION,
-  type UploadJobSnapshot,
   type UploadQueueState,
 } from './queue_protocol'
 import { deleteUploadJobFiles, type QueuedUploadFile, saveUploadJobFiles } from './queue_store'
@@ -71,19 +69,6 @@ export const requestUploadQueueState = async (): Promise<UploadQueueState | null
     }
   } catch {
     // Очередь — необязательная подсказка при открытии; ошибку не показываем.
-  }
-  return null
-}
-
-export const requestUploadJob = async (jobId: string): Promise<UploadJobSnapshot | null> => {
-  try {
-    const response = (await browser.runtime.sendMessage({
-      action: GET_UPLOAD_JOB_ACTION,
-      jobId,
-    })) as { ok?: boolean; job?: UploadJobSnapshot | null } | undefined
-    if (response?.ok) return response.job ?? null
-  } catch {
-    // Статус уточним следующим опросом.
   }
   return null
 }

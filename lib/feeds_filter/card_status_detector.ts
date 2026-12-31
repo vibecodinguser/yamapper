@@ -122,13 +122,6 @@ export const getEventCardAction = (card: HTMLElement): 'delete' | 'edit' | 'crea
 }
 
 /**
- * Извлекает действие над объектом из карточки события.
- */
-export const extractCardAction = (card: HTMLElement): 'delete' | 'edit' | 'create' => {
-  return getEventCardAction(card)
-}
-
-/**
  * Извлекает статус и действие за один разбор карточки: бейдж ищется один раз,
  * а не отдельно для статуса и действия.
  */

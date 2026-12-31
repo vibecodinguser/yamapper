@@ -28,14 +28,14 @@ const OVERLAY_Z_INDEX = '9999'
  */
 const READY_TIMEOUT_MS = 5000
 
-export type PermissionOverlayContext = {
+type PermissionOverlayContext = {
   /** Подпись всплывающей подсказки у кнопки. */
   getLabel: () => string
   /** Ответ на диалог получен: дальше решает вызывающая сторона. */
   onResolved: () => void
 }
 
-export type PermissionOverlayMessages = {
+type PermissionOverlayMessages = {
   ready: string
   clicked: string
   hover: string
@@ -43,7 +43,7 @@ export type PermissionOverlayMessages = {
   denied: string
 }
 
-export type PermissionOverlayConfig = {
+type PermissionOverlayConfig = {
   frameId: string
   getFrameUrl: () => string | null
   /** Сообщение фону: выданы ли нужные разрешения. */
@@ -53,7 +53,7 @@ export type PermissionOverlayConfig = {
   messages: PermissionOverlayMessages
 }
 
-export type PermissionOverlay = {
+type PermissionOverlay = {
   sync: (button: HTMLButtonElement | null, nextContext?: Partial<PermissionOverlayContext>) => void
   destroy: () => void
 }

@@ -11,7 +11,6 @@ const popup = createMapIframePopup({
   fitHeightMessage: LAYERS_FIT_HEIGHT_MESSAGE,
 })
 
-export const isLayersPopupOpen = popup.isOpen
 export const closeLayersPopup = popup.close
 export const toggleLayersPopup = popup.toggle
 export const teardownLayersPopup = popup.teardown

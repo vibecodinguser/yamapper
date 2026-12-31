@@ -8,7 +8,7 @@
 
 import type { LayersTileDataResponse } from '@/lib/layers/protocol'
 
-export type TileDataRequester = (requestId: string, url: string) => void
+type TileDataRequester = (requestId: string, url: string) => void
 
 type PendingTile = {
   url: string

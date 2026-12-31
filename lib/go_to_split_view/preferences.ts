@@ -20,21 +20,21 @@ import {
 
 export type { NakarteLayerPreset } from '@/lib/go_to_split_view/presets_file'
 
-export const SPLIT_SYNC_MODE_STORAGE_KEY = 'go_to_split_sync_mode'
-export const SPLIT_LAYOUT_STORAGE_KEY = 'go_to_split_layout'
-export const SPLIT_POSITION_STORAGE_KEY = 'go_to_split_position'
+const SPLIT_SYNC_MODE_STORAGE_KEY = 'go_to_split_sync_mode'
+const SPLIT_LAYOUT_STORAGE_KEY = 'go_to_split_layout'
+const SPLIT_POSITION_STORAGE_KEY = 'go_to_split_position'
 export const NAKARTE_PRESETS_STORAGE_KEY = 'nakarte_split_view_presets'
-export const NAKARTE_PRESETS_UPDATED_AT_STORAGE_KEY = 'nakarte_split_view_presets_updated_at'
-export const NAKARTE_PRESETS_DIRTY_STORAGE_KEY = 'nakarte_split_view_presets_dirty'
+const NAKARTE_PRESETS_UPDATED_AT_STORAGE_KEY = 'nakarte_split_view_presets_updated_at'
+const NAKARTE_PRESETS_DIRTY_STORAGE_KEY = 'nakarte_split_view_presets_dirty'
 export const NAKARTE_ACTIVE_PRESET_STORAGE_KEY = 'nakarte_split_view_active_preset'
 
-export type SplitViewPreferences = {
+type SplitViewPreferences = {
   syncMode: SplitSyncMode
   layout: SplitLayoutMode
   splitPosition: number
 }
 
-export const DEFAULT_SPLIT_VIEW_PREFERENCES: SplitViewPreferences = {
+const DEFAULT_SPLIT_VIEW_PREFERENCES: SplitViewPreferences = {
   syncMode: 'full',
   layout: 'split',
   splitPosition: SPLIT_DEFAULT_POSITION,

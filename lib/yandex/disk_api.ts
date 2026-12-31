@@ -63,7 +63,7 @@ export const downloadIndexJson = async ({
   return downloadIndex({ folderPath, headers })
 }
 
-export type IndexJsonState = {
+type IndexJsonState = {
   data: NmapIndex | null
   /** Ревизия файла на момент чтения; `null` — файла ещё не было. */
   revision: string | null

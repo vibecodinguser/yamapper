@@ -36,9 +36,6 @@ export const SPLIT_KEYBOARD_STEP = 5
 export type SplitSyncMode = 'full' | 'center' | 'independent'
 export type SplitLayoutMode = 'split' | 'overlay'
 
-export const SPLIT_SYNC_MODES: readonly SplitSyncMode[] = ['full', 'center', 'independent']
-export const SPLIT_LAYOUT_MODES: readonly SplitLayoutMode[] = ['split', 'overlay']
-
 export const normalizeSplitSyncMode = (value: unknown): SplitSyncMode =>
   value === 'center' || value === 'independent' ? value : 'full'
 
@@ -67,9 +64,6 @@ export const stepSplitPosition = (current: number, key: string): number => {
   if (key === 'ArrowRight') return clampSplitPosition(base + SPLIT_KEYBOARD_STEP)
   return base
 }
-
-const centersEqual = (a: MapLocation, b: MapLocation, epsilon = 1.1e-5): boolean =>
-  Math.abs(a.latitude - b.latitude) < epsilon && Math.abs(a.longitude - b.longitude) < epsilon
 
 /**
  * Вид, который нужно отправить второй карте при изменении исходной.
@@ -106,8 +100,6 @@ export const resolveIncomingLocation = (
   }
   return incoming
 }
-
-export const splitCentersEqual = centersEqual
 
 /**
  * Куда встаёт баннер: сразу после поля поиска в шапке.

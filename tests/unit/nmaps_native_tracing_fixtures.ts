@@ -69,13 +69,13 @@ export class FakeHotspot {
   }
 }
 
-export type Factory = (
+type Factory = (
   module: { exports: Record<string, unknown> },
   exports: Record<string, unknown>,
   require: unknown,
 ) => void
 
-export type Chunk = [number[], Record<string, Factory>]
+type Chunk = [number[], Record<string, Factory>]
 
 export const tracingTarget = {
   id: 'polygon',

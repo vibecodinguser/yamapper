@@ -230,5 +230,3 @@ export const useNotesTransfer = (
     exportNotes,
   }
 }
-
-export type NotesTransfer = ReturnType<typeof useNotesTransfer>

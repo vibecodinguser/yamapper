@@ -2,7 +2,7 @@ import { ensureInjectedStyle, removeInjectedStyle } from '@/lib/injected_styles'
 import areaMeasureCss from './area_measure.css?inline'
 
 export const AREA_MEASURE_RESULT_ID = 'yamapper-area-measure-result'
-export const AREA_MEASURE_STYLE_ID = 'yamapper-area-measure-style'
+const AREA_MEASURE_STYLE_ID = 'yamapper-area-measure-style'
 export const AREA_MEASURE_CSS = areaMeasureCss
 
 export const ensureAreaMeasureStyles = (): void => {

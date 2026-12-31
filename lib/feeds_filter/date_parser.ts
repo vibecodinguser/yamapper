@@ -190,10 +190,7 @@ export const getEventCardDateText = (card: HTMLElement): string => {
 /**
  * Считает давность разобранной даты в полных календарных днях.
  */
-export const calculateEventDateDayAge = (
-  parsedDate: Date,
-  referenceTimestamp = Date.now(),
-): number => {
+const calculateEventDateDayAge = (parsedDate: Date, referenceTimestamp = Date.now()): number => {
   const refDate = new Date(referenceTimestamp)
   refDate.setHours(0, 0, 0, 0)
   const cardDate = new Date(parsedDate.getTime())

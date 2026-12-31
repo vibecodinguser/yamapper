@@ -12,7 +12,7 @@ import { buildTileDataUrl } from './tile_data'
 const TILE_FETCH_TIMEOUT_MS = 15_000
 const TILE_MAX_BYTES = 10 * 1024 * 1024
 
-export type TileFetchOptions = {
+type TileFetchOptions = {
   referrerPolicy?: ReferrerPolicy
 }
 

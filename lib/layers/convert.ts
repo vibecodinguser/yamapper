@@ -19,7 +19,7 @@ import {
 
 export type ConvertLayerFileErrorCode = 'TOO_LARGE' | 'EMPTY' | 'CONVERT_ERROR'
 
-export type ConvertLayerFileResult =
+type ConvertLayerFileResult =
   | {
       ok: true
       geometry: LayerGeometry
@@ -33,7 +33,7 @@ export type ConvertLayerFileResult =
       message: string
     }
 
-export type ConvertLayerFileOptions = {
+type ConvertLayerFileOptions = {
   signal?: AbortSignal
   maxBytes?: number
 }

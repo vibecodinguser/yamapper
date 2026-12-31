@@ -126,7 +126,7 @@ export const resolveGoToLinkTemplate = (source: GoToSource, variant?: string): s
   return source.linkTemplate
 }
 
-export const buildGoToLinkFromTemplate = (
+const buildGoToLinkFromTemplate = (
   template: string,
   source: GoToSource,
   location: MapLocation,

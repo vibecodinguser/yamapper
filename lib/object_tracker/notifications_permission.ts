@@ -2,7 +2,7 @@ import { type Browser, browser } from 'wxt/browser'
 
 type ManifestPermission = Browser.runtime.ManifestPermission
 
-export const NOTIFICATIONS_PERMISSION_REQUEST: { permissions: ManifestPermission[] } = {
+const NOTIFICATIONS_PERMISSION_REQUEST: { permissions: ManifestPermission[] } = {
   permissions: ['notifications'],
 }
 

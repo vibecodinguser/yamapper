@@ -31,7 +31,7 @@ const NATIVE_RULER_SELECTOR = '.nk-map-ruler-control-view'
 const isOwnedElement = (element: Element): boolean => isNmapOwned(element)
 
 /** Нативное управление линейки: перед ним/над ним ставится наша кнопка. */
-export const findNativeRulerControl = (): HTMLElement | null => {
+const findNativeRulerControl = (): HTMLElement | null => {
   for (const element of document.querySelectorAll<HTMLElement>(NATIVE_RULER_SELECTOR)) {
     if (isOwnedElement(element) || !element.isConnected) continue
     return element
@@ -39,7 +39,7 @@ export const findNativeRulerControl = (): HTMLElement | null => {
   return null
 }
 
-export const createAreaMeasureButton = (label: string): HTMLButtonElement => {
+const createAreaMeasureButton = (label: string): HTMLButtonElement => {
   const button = document.createElement('button')
   button.type = 'button'
   button.id = AREA_MEASURE_BUTTON_ID

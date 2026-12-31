@@ -21,7 +21,6 @@ declare module '@/lib/i18n/translate' {
 declare module '@/lib/i18n/upload_complete' {
   import type { Locale } from '@/lib/i18n/locale.types'
 
-  export function getUploadCompletePrefixes(locale: Locale): string[]
   export function isUploadCompleteMessage(message: string, locale: Locale): boolean
 }
 

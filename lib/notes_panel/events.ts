@@ -8,7 +8,7 @@
 export const NMAPS_TOGGLE_NOTES_PANEL_EVENT = 'yamapper-toggle-notes-panel'
 
 /** Подробности события: `open` просит открыть панель, а не переключить. */
-export type NotesPanelToggleDetail = { open?: boolean }
+type NotesPanelToggleDetail = { open?: boolean }
 
 export const notifyToggleNotesPanel = (): void => {
   document.dispatchEvent(new CustomEvent(NMAPS_TOGGLE_NOTES_PANEL_EVENT, { bubbles: true }))

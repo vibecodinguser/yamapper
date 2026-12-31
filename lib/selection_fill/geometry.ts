@@ -605,7 +605,7 @@ export const hasLineGeometry = (root: unknown): boolean => {
   return visit(root, 0)
 }
 
-export type CollectRingsOptions = {
+type CollectRingsOptions = {
   /** Вызывается для каждого встреченного объекта модели: по нему ставят слушатели. */
   onNode?: (node: object) => void
 }

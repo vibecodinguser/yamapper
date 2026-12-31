@@ -24,11 +24,6 @@ export const LAYER_SATELLITE_VARIANT = 'satellite'
 /** Схема без слоя снимков. */
 export const LAYER_MAP_VARIANT = 'map'
 
-/** Варианты слоя в порядке пунктов выпадающего списка. */
-export const LAYER_VARIANTS = [LAYER_SATELLITE_VARIANT, LAYER_MAP_VARIANT] as const
-
-export type LayerVariant = (typeof LAYER_VARIANTS)[number]
-
 /**
  * Порядок ключей задаёт порядок источников по умолчанию в меню и настройках.
  */

@@ -15,7 +15,7 @@ export { FEED_HIDDEN_CLASS }
 /**
  * Проверяет, является ли элемент карточкой события, а не её БЭМ-потомком.
  */
-export const isEventCardElement = (element: Element): boolean => {
+const isEventCardElement = (element: Element): boolean => {
   if (element.matches('.nk-event-view')) {
     return true
   }

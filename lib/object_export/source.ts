@@ -36,7 +36,7 @@ export type ObjectLoadResult =
   | { ok: true; object: ExportObjectData }
   | { ok: false; code: ObjectLoadErrorCode; message?: string }
 
-export type LoadExportObjectDeps = {
+type LoadExportObjectDeps = {
   getToken?: () => string
   waitForToken?: () => Promise<string>
   transport?: BatchTransport

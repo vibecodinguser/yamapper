@@ -22,10 +22,10 @@ export const MOCK_BACKUP_UPLOADER = URI_SCHEME + '://' + MOCK_BACKUP_UPLOADER_HO
 // biome-ignore lint/style/useTemplate: split '://' so analyzers do not treat '//' as a comment
 export const AVATAR_API = URI_SCHEME + '://' + AVATAR_API_HOST
 
-export const OAUTH_PREFIX_PATTERN = /^OAuth\s+/i
+const OAUTH_PREFIX_PATTERN = /^OAuth\s+/i
 // biome-ignore lint/complexity/useRegexLiterals: '^disk:/' must not use // literal — confuses static analyzers
-export const DISK_PREFIX_PATTERN = new RegExp('^disk:/')
-export const LEADING_SLASHES_PATTERN = /^\/+/
+const DISK_PREFIX_PATTERN = new RegExp('^disk:/')
+const LEADING_SLASHES_PATTERN = /^\/+/
 export const TRAILING_SLASHES_PATTERN = /\/+$/
 export const DATE_FOLDER_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 export const AVATAR_PNG = Uint8Array.from([
@@ -135,5 +135,3 @@ export const takePendingTempIndexBody = (): Record<string, unknown> | null => {
   pendingTempIndexBody = null
   return body
 }
-
-export const getBackupUploads = (): string[] => [...backupUploads]

@@ -17,7 +17,7 @@ export type EditorCommand = {
 }
 
 /** Менеджер команд активности: через него идёт любая правка и её отмена. */
-export type EditorCommandManager = {
+type EditorCommandManager = {
   apply: (command: EditorCommand) => unknown
   undo: () => unknown
   redo: () => unknown

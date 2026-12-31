@@ -36,7 +36,7 @@ export const handleGetNspdPermissions: MessageHandler = (_message, sender, sendR
  * доступ могут отозвать в настройках браузера. Контент-скрипт должен снять
  * оверлей или вернуть его без перезагрузки страницы.
  */
-export const broadcastNspdPermissions = async (): Promise<void> => {
+const broadcastNspdPermissions = async (): Promise<void> => {
   const granted = await hasNspdHostAccess()
   const message = { action: NSPD_PERMISSIONS_CHANGED_ACTION, granted }
   browser.runtime.sendMessage(message).catch(() => {})

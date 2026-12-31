@@ -9,7 +9,7 @@
 
 import type { ColorVisionScheme } from '@/lib/color_vision_scheme'
 
-export type CanvasColorScheme = ColorVisionScheme
+type CanvasColorScheme = ColorVisionScheme
 
 const SCHEME_ATTRIBUTE = 'data-yamapper-color-scheme'
 

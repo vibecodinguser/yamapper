@@ -19,9 +19,9 @@ export type TileUrlErrorCode =
   | 'UNSUPPORTED_CRS'
   | 'INVALID_ZOOM'
 
-export type TileUrlValidation = { ok: true } | { ok: false; code: TileUrlErrorCode }
+type TileUrlValidation = { ok: true } | { ok: false; code: TileUrlErrorCode }
 
-export type WmsConfig = {
+type WmsConfig = {
   url: string
   layers: string
   version: WmsVersion
@@ -29,7 +29,7 @@ export type WmsConfig = {
   crs: WmsCrs
 }
 
-export type WmsBbox = [number, number, number, number]
+type WmsBbox = [number, number, number, number]
 
 const XYZ_PLACEHOLDERS = ['{z}', '{x}', '{y}'] as const
 const MAX_MERCATOR_LAT = 85.0511287798066
@@ -153,7 +153,7 @@ export const buildWmsTileUrl = (
 }
 
 /** Доля мира Web Mercator в пикселях на заданном уровне зума. */
-export const worldSizeAtZoom = (zoom: number, tileSize = 256): number => tileSize * 2 ** zoom
+const worldSizeAtZoom = (zoom: number, tileSize = 256): number => tileSize * 2 ** zoom
 
 export const lonLatToWorldPixel = (
   [lon, lat]: [number, number],

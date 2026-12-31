@@ -9,7 +9,7 @@
  */
 
 /** Порог в пикселях: меньше — это клик по пункту, а не перетаскивание. */
-export const DRAG_START_THRESHOLD_PX = 4
+const DRAG_START_THRESHOLD_PX = 4
 
 /** Атрибут строки, которую сейчас перетаскивают. */
 export const DRAG_ACTIVE_ATTRIBUTE = 'data-dragging'

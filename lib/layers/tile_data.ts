@@ -5,7 +5,7 @@
  * поэтому внешние тайлы приходят в MAIN-мир уже в виде data URL.
  */
 
-export const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
+const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
   const bytes = new Uint8Array(buffer)
   const chunkSize = 0x8000
   let binary = ''
