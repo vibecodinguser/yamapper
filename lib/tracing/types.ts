@@ -7,7 +7,7 @@ export type PolygonSnapTarget = {
 }
 export type Capability = 'pending' | 'active' | 'disabled'
 
-export type NativeProjection = {
+type NativeProjection = {
   toGlobalPixels: (coordinates: Coordinate, zoom: number) => number[]
 }
 
@@ -18,7 +18,7 @@ export type NativeTracingMap = {
   }
 }
 
-export type NativeGeometry = {
+type NativeGeometry = {
   getCoordinates: () => unknown
   getType: () => string
   isTypeOf: (type: string) => boolean

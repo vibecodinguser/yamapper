@@ -72,26 +72,6 @@ export const isPointInRing = (point: PixelPoint, ring: PixelPoint[]): boolean =>
   return inside
 }
 
-/**
- * Возвращает индекс самого внутреннего кольца, содержащего точку.
- * Для внешнего контура с дыркой это даёт дырку, для вложенных контуров — меньший по площади.
- */
-export const findInnermostRingIndex = (point: PixelPoint, rings: PixelPoint[][]): number | null => {
-  let bestIndex: number | null = null
-  let bestArea = Number.POSITIVE_INFINITY
-
-  rings.forEach((ring, index) => {
-    if (!isPointInRing(point, ring)) return
-    const area = getRingArea(ring)
-    if (area < bestArea) {
-      bestArea = area
-      bestIndex = index
-    }
-  })
-
-  return bestIndex
-}
-
 /** Переводит кольцо географических координат в пиксели карты. */
 export const projectRingToPixels = (
   coords: RingCoordinates,

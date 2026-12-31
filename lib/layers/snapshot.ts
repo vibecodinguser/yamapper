@@ -27,7 +27,3 @@ export const buildLayersSnapshot = (
   }
   return { revision, layers }
 }
-
-/** id локальных слоёв, для которых нужно загрузить геометрию. */
-export const collectLocalGeometryIds = (state: LayersState): string[] =>
-  state.layers.filter((layer) => layer.kind === 'local').map((layer) => layer.id)

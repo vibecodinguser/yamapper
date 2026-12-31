@@ -1,11 +1,6 @@
 import type { Locale } from '@/lib/i18n/locale.types'
 import { NATIVE_LOCALE_MESSAGE, NATIVE_LOCALE_QUERY_PARAM } from '@/lib/locale_bridge'
-import {
-  getNativeLocaleSnapshot,
-  setNativeLocale,
-  subscribeNativeLocale,
-  toNativeLocale,
-} from '@/lib/native_locale'
+import { setNativeLocale, toNativeLocale } from '@/lib/native_locale'
 
 const readNativeLocaleFromLocation = (): Locale | null => {
   const value = new URLSearchParams(window.location.search).get(NATIVE_LOCALE_QUERY_PARAM)
@@ -35,19 +30,4 @@ export const initNativeLocaleBridge = (): (() => void) => {
   return () => {
     window.removeEventListener('message', handleMessage)
   }
-}
-
-/**
- * Применяет язык редактора к элементу и подписывается на его смену.
- *
- * `lang` на `<html>` панели нужен скринридерам и режиму чтения: без него они
- * произносят английский текст русскими правилами (и наоборот).
- */
-export const observeLocale = (onChange: (locale: Locale) => void): (() => void) => {
-  const emit = (): void => {
-    onChange(getNativeLocaleSnapshot())
-  }
-
-  emit()
-  return subscribeNativeLocale(emit)
 }

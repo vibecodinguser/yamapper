@@ -67,7 +67,7 @@ const signedArea = (coordinates: LineCoordinates): number => {
   return area / 2
 }
 
-export const ringArea = (coordinates: LineCoordinates): number => Math.abs(signedArea(coordinates))
+const ringArea = (coordinates: LineCoordinates): number => Math.abs(signedArea(coordinates))
 
 const ringKey = (coordinates: LineCoordinates): string =>
   coordinates.map((point) => `${point[0]},${point[1]}`).join(';')

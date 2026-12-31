@@ -3,8 +3,6 @@ import type { ProcessResult } from '@/lib/nmap_index'
 import {
   buildPreviewShapePath,
   buildUploadPreviewShapes,
-  formatPreviewAttributes,
-  formatPreviewBounds,
   summarizeProcessResult,
 } from '@/lib/upload_preview'
 
@@ -123,23 +121,6 @@ describe('summarizeProcessResult', () => {
       overLimitObjects: [],
       ignoredAttributes: [],
     })
-  })
-})
-
-describe('formatPreviewBounds и formatPreviewAttributes', () => {
-  it('форматирует границы в порядке широта, долгота', () => {
-    expect(formatPreviewBounds({ minLon: 37.6, minLat: 55.7, maxLon: 37.7, maxLat: 55.8 })).toBe(
-      '55.70000, 37.60000 — 55.80000, 37.70000',
-    )
-  })
-
-  it('перечисляет атрибуты с количеством объектов', () => {
-    expect(
-      formatPreviewAttributes([
-        { key: 'source', count: 2 },
-        { key: 'layer', count: 1 },
-      ]),
-    ).toBe('source (2), layer (1)')
   })
 })
 

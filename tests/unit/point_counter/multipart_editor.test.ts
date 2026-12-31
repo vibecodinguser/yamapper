@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PointCounterUi as PointCounterUiType } from '@/lib/point_counter'
 import {
   countRingVertices,
-  findInnermostRingIndex,
   hookGeometryEditorPrototype,
   hookMultiGeometryPrototype,
   isContourSelectionActive,
@@ -308,7 +307,7 @@ describe('point_counter/multipart_editor', () => {
     })
   })
 
-  describe('isPointInRing / findInnermostRingIndex', () => {
+  describe('isPointInRing', () => {
     const outer: [number, number][] = [
       [0, 0],
       [0, 100],
@@ -316,23 +315,10 @@ describe('point_counter/multipart_editor', () => {
       [100, 0],
       [0, 0],
     ]
-    const hole: [number, number][] = [
-      [40, 40],
-      [40, 60],
-      [60, 60],
-      [60, 40],
-      [40, 40],
-    ]
 
     it('определяет попадание точки в кольцо', () => {
       expect(isPointInRing([10, 10], outer)).toBe(true)
       expect(isPointInRing([200, 200], outer)).toBe(false)
-    })
-
-    it('выбирает самый внутренний контур (дырку) при вложенности', () => {
-      expect(findInnermostRingIndex([50, 50], [outer, hole])).toBe(1)
-      expect(findInnermostRingIndex([10, 10], [outer, hole])).toBe(0)
-      expect(findInnermostRingIndex([200, 200], [outer, hole])).toBeNull()
     })
   })
 

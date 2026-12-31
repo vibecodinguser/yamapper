@@ -3,19 +3,6 @@ import { ERR_SHAPEFILE, ProcessingError } from './errors'
 /** Форматы бинарных данных после runtime.sendMessage. */
 export type BinaryPayload = ArrayBuffer | number[] | Uint8Array | string | Record<string, number>
 
-const CHUNK_SIZE = 0x8000
-
-/** Кодирует файл для надёжной передачи через runtime.sendMessage. */
-export const encodeBinaryPayload = (buffer: ArrayBuffer): string => {
-  const bytes = new Uint8Array(buffer)
-  let binary = ''
-  for (let offset = 0; offset < bytes.length; offset += CHUNK_SIZE) {
-    const chunk = bytes.subarray(offset, offset + CHUNK_SIZE)
-    binary += String.fromCharCode(...chunk)
-  }
-  return btoa(binary)
-}
-
 const decodeBase64Payload = (payload: string): ArrayBuffer => {
   if (!payload) {
     throw new ProcessingError(ERR_SHAPEFILE, 'Пустой файл')

@@ -10,7 +10,6 @@ import {
   CUT_TARGETS,
   HYDRO_TARGET,
   isCutTargetCategory,
-  isCutTargetLineCategory,
   isLineCategory,
   resolveCutTarget,
   VEGETATION_TARGET,
@@ -43,17 +42,6 @@ describe('цели разреза', () => {
     expect(resolveCutTarget('')).toBeNull()
     expect(resolveCutTarget(null)).toBeNull()
     expect(resolveCutTarget(undefined)).toBeNull()
-  })
-
-  it('отличает линейные части от контейнеров', () => {
-    expect(isCutTargetLineCategory('vegetation_el')).toBe(true)
-    expect(isCutTargetLineCategory('hydro_fc_el')).toBe(true)
-    expect(isCutTargetLineCategory('hydro_ln_el')).toBe(true)
-
-    // Контейнеры целью являются, но резать в них нечего.
-    expect(isCutTargetLineCategory('vegetation')).toBe(false)
-    expect(isCutTargetLineCategory('hydro')).toBe(false)
-    expect(isCutTargetLineCategory('bld')).toBe(false)
   })
 
   it('проверяет линейность в рамках конкретной цели', () => {

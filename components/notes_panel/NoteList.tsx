@@ -8,8 +8,6 @@ import { collapseKey, type NoteListRow } from '@/lib/notes/panel/rows'
 import { GroupHeader } from './GroupHeader'
 import { NoteRow } from './NoteRow'
 
-export { noteRowIds } from './NoteRow'
-
 /**
  * Список заметок с группами.
  *
@@ -156,7 +154,6 @@ export const NoteList = ({
   }
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: контейнер принимает бросок, действия — в строках
     <section
       className="notes-panel__list"
       ref={viewportRef}

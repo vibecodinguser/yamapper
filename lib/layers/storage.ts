@@ -34,24 +34,6 @@ export const setStoredLayersState = (state: LayersState): Promise<LayersState> =
   return next.then(() => normalized)
 }
 
-/** Обновляет состояние атомарно относительно других записей этого окна. */
-export const updateStoredLayersState = (
-  updater: (state: LayersState) => LayersState,
-): Promise<LayersState> => {
-  const next = stateWriteChain.then(async () => {
-    const stored = await browser.storage.local.get(LAYERS_STATE_STORAGE_KEY)
-    const current = normalizeLayersState(stored[LAYERS_STATE_STORAGE_KEY])
-    const normalized = normalizeLayersState(updater(current))
-    await browser.storage.local.set({ [LAYERS_STATE_STORAGE_KEY]: normalized })
-    return normalized
-  })
-  stateWriteChain = next.then(
-    () => undefined,
-    () => undefined,
-  )
-  return next
-}
-
 /**
  * Включена ли кнопка слоёв.
  *

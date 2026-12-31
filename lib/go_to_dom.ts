@@ -2,11 +2,6 @@ import { getOwnedElementById, markNmapOwned } from '@/lib/go_to/ownership'
 import { ensureGoToStyles, GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
 import { applyGoToTheme } from '@/lib/go_to_theme'
 
-export const queryAllByDomId = (id: string): HTMLElement[] => {
-  const elements = document.querySelectorAll<HTMLElement>(`[id="${id}"]`)
-  return Array.from(elements)
-}
-
 const onElementExists = (
   selectors: readonly string[],
   callback: (element: Element) => void,
@@ -48,30 +43,6 @@ export const runWhenAnyElementExists = (
   }
 
   return disconnect
-}
-
-export const runWhenElementExists = (
-  selector: string,
-  callback: (element: Element) => void,
-): (() => void) => {
-  return runWhenAnyElementExists([selector], callback)
-}
-
-export const isElementDescendantToOrEquals = (
-  element: EventTarget | null,
-  targetElementId: string,
-): boolean => {
-  let isDescendant = false
-  if (element instanceof Element) {
-    let current: Element | null = element
-    while (current && !isDescendant) {
-      if (current.id === targetElementId) {
-        isDescendant = true
-      }
-      current = current.parentElement
-    }
-  }
-  return isDescendant
 }
 
 const TOOLTIP_ID = 'nmapUploaderGoToTooltip'

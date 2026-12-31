@@ -2,24 +2,23 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyCombinedFeedFilterToDom,
-  applyFeedFilterToDom,
-  extractCardStatus,
   FEED_HIDDEN_CLASS,
   findEventCards,
+  getEventCardStatus,
 } from '@/lib/feeds_filter/page_adapter'
 
 describe('FeedsFilter Page Adapter (TDD slice: DOM operations)', () => {
   it('извлекает статус из элемента карточки с классами коммита', () => {
     const cardPublished = document.createElement('div')
     cardPublished.className = 'nk-event-view nk-commit-state-view nk-icon_id_commit-published'
-    expect(extractCardStatus(cardPublished)).toBe('published')
+    expect(getEventCardStatus(cardPublished)).toBe('published')
 
     const cardPending = document.createElement('div')
     cardPending.className = 'nk-event-view'
     const child = document.createElement('span')
     child.className = 'nk-badge_color_yellow'
     cardPending.appendChild(child)
-    expect(extractCardStatus(cardPending)).toBe('yellow')
+    expect(getEventCardStatus(cardPending)).toBe('yellow')
   })
 
   it('находит карточки событий в контейнере и скрывает неподходящие под фильтр', () => {
@@ -39,9 +38,10 @@ describe('FeedsFilter Page Adapter (TDD slice: DOM operations)', () => {
     const cards = findEventCards(container)
     expect(cards).toHaveLength(2)
 
-    const stats = applyFeedFilterToDom({
+    const { statusStats: stats } = applyCombinedFeedFilterToDom({
       container,
-      filter: 'published',
+      statusFilter: 'published',
+      actionFilter: 'all',
     })
 
     expect(stats.total).toBe(2)

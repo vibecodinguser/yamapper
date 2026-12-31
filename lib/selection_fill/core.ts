@@ -22,7 +22,7 @@ declare global {
 /** Фиксированная прозрачность заливки: под ней должна читаться карта. */
 const SELECTION_FILL_OPACITY = 0.25
 
-export type SelectionFillCategoryId = 'vegetation' | 'relief' | 'hydro' | 'admin'
+type SelectionFillCategoryId = 'vegetation' | 'relief' | 'hydro' | 'admin'
 
 export type SelectionFillCategory = {
   id: SelectionFillCategoryId

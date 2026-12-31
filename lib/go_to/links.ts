@@ -101,7 +101,7 @@ export const resolveMapLocationForSource = (
 }
 
 /** Подставляет координаты и дату в шаблон ссылки. */
-export const fillGoToLinkTemplate = (
+const fillGoToLinkTemplate = (
   template: string,
   resolved: MapLocation,
   now: Date = new Date(),
@@ -143,20 +143,3 @@ export const buildGoToLink = (
   variant?: string,
 ): string | null =>
   buildGoToLinkFromTemplate(resolveGoToLinkTemplate(source, variant), source, location, now)
-
-type BuildGoToLinkInput = {
-  source: GoToSource
-  location: MapLocation
-  now?: Date
-  variant?: string
-}
-
-/**
- * RORO-обёртка над `buildGoToLink` для кода, который предпочитает именованные аргументы.
- */
-export const buildGoToLinkRoro = ({
-  source,
-  location,
-  now = new Date(),
-  variant,
-}: BuildGoToLinkInput): string | null => buildGoToLink(source, location, now, variant)

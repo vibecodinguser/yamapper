@@ -201,7 +201,7 @@ const readOverlayMap = (value: unknown): OverlayMapLike | null => {
   return value as OverlayMapLike
 }
 
-export class SelectionFillController {
+class SelectionFillController {
   private readonly options: SelectionFillControllerOptions
   private readonly overlay: SelectionFillOverlay
   private readonly tracked = new Map<object, TrackedActivity>()

@@ -13,7 +13,7 @@ import type { Note, NoteGroup, NoteKind } from '../model/types'
 export const GROUP_FILTER_ALL = 'all'
 export const GROUP_FILTER_NONE = 'none'
 
-export type GroupFilter = typeof GROUP_FILTER_ALL | typeof GROUP_FILTER_NONE | string
+type GroupFilter = typeof GROUP_FILTER_ALL | typeof GROUP_FILTER_NONE | string
 
 export type VisibilityFilter = 'all' | 'visible' | 'hidden'
 
@@ -38,10 +38,6 @@ export const DEFAULT_NOTES_FILTER: NotesFilter = {
 /** Включён ли хоть один фильтр: по нему отличается «пусто» и «ничего не найдено». */
 export const hasActiveFilters = (filter: NotesFilter): boolean =>
   filter.kinds.length > 0 || filter.group !== GROUP_FILTER_ALL || filter.visibility !== 'all'
-
-/** Переключение вида в наборе: пустой набор означает «все виды». */
-export const toggleKind = (kinds: readonly NoteKind[], kind: NoteKind): NoteKind[] =>
-  kinds.includes(kind) ? kinds.filter((item) => item !== kind) : [...kinds, kind]
 
 const matchesQuery = (note: Note, needle: string): boolean =>
   needle === '' ||

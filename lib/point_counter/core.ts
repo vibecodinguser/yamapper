@@ -89,26 +89,6 @@ export const normalizeActiveDrawingPoints = (rawPoints: number): number => {
   return rawPoints - 1
 }
 
-/**
- * Определяет оставшееся количество точек до лимита.
- */
-export const calculateRemainingPoints = (
-  count: number,
-  limit: number = MAX_POINTS_LIMIT,
-): number => {
-  return Math.max(0, limit - count)
-}
-
-/**
- * Вычисляет количество точек, превышающих установленный лимит.
- */
-export const calculateExceededPoints = (
-  count: number,
-  limit: number = MAX_POINTS_LIMIT,
-): number => {
-  return Math.max(0, count - limit)
-}
-
 export type CounterStatus =
   | { type: 'remaining'; count: number }
   | { type: 'limitReached' }

@@ -5,7 +5,7 @@
  * потратить на `permissions.request`. Клик приходит сюда, а не в кнопку
  * тулбара, поэтому диалог браузера открывается сразу по нажатию кнопки.
  */
-export type PermissionOverlayPageMessages = {
+type PermissionOverlayPageMessages = {
   ready: string
   clicked: string
   hover: string
@@ -13,7 +13,7 @@ export type PermissionOverlayPageMessages = {
   denied: string
 }
 
-export type PermissionOverlayPageConfig = {
+type PermissionOverlayPageConfig = {
   targetId: string
   messages: PermissionOverlayPageMessages
   requestPermission: () => Promise<boolean>

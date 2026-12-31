@@ -7,14 +7,14 @@ import {
   FEEDS_FILTER_SELECT_ID,
 } from '@/lib/feeds_filter/constants'
 import { createFilterDropdownElement } from '@/lib/feeds_filter/dom_dropdown'
-import { applyFeedFilterToDom } from '@/lib/feeds_filter/page_adapter'
+import { applyCombinedFeedFilterToDom } from '@/lib/feeds_filter/page_adapter'
 
 describe('feeds_filter applyFeedFilter and dom_dropdown', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
   })
 
-  describe('applyFeedFilterToDom', () => {
+  describe('applyCombinedFeedFilterToDom (по статусу)', () => {
     it('корректно фильтрует элементы и считает статистику', () => {
       const container = document.createElement('div')
       container.innerHTML = `
@@ -25,7 +25,11 @@ describe('feeds_filter applyFeedFilter and dom_dropdown', () => {
       `
 
       // Фильтр 'red' (Не принята)
-      const stats = applyFeedFilterToDom({ container, filter: 'red' })
+      const { statusStats: stats } = applyCombinedFeedFilterToDom({
+        container,
+        statusFilter: 'red',
+        actionFilter: 'all',
+      })
 
       expect(stats.total).toBe(4)
       expect(stats.published).toBe(1)
@@ -40,14 +44,14 @@ describe('feeds_filter applyFeedFilter and dom_dropdown', () => {
       expect(cards[3].classList.contains(FEED_HIDDEN_CLASS)).toBe(false)
 
       // Фильтр 'published' (Опубликована)
-      applyFeedFilterToDom({ container, filter: 'published' })
+      applyCombinedFeedFilterToDom({ container, statusFilter: 'published', actionFilter: 'all' })
       expect(cards[0].classList.contains(FEED_HIDDEN_CLASS)).toBe(false)
       expect(cards[1].classList.contains(FEED_HIDDEN_CLASS)).toBe(true)
       expect(cards[2].classList.contains(FEED_HIDDEN_CLASS)).toBe(true)
       expect(cards[3].classList.contains(FEED_HIDDEN_CLASS)).toBe(true)
 
       // Сброс на 'all'
-      applyFeedFilterToDom({ container, filter: 'all' })
+      applyCombinedFeedFilterToDom({ container, statusFilter: 'all', actionFilter: 'all' })
       cards.forEach((card) => {
         expect(card.classList.contains(FEED_HIDDEN_CLASS)).toBe(false)
       })

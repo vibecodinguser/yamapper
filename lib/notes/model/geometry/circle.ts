@@ -48,7 +48,3 @@ export const distanceMeters = (from: LonLat, to: LonLat): number => {
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2
   return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(a)))
 }
-
-/** Радиус круга по центру и точке на окружности. */
-export const radiusFromDrag = (center: LonLat, edge: LonLat): number =>
-  Math.max(distanceMeters(center, edge), CIRCLE_MIN_RADIUS_METERS)

@@ -6,7 +6,6 @@ import {
   GROUP_FILTER_ALL,
   GROUP_FILTER_NONE,
   hasActiveFilters,
-  toggleKind,
 } from '@/lib/notes/panel/filters'
 
 /**
@@ -74,12 +73,6 @@ describe('фильтр по виду', () => {
     expect(
       run({ notes: threeKinds, filter: { ...DEFAULT_NOTES_FILTER, kinds: ['Point', 'Polygon'] } }),
     ).toEqual(['poly', 'point'])
-  })
-
-  it('переключение вида добавляет и убирает его', () => {
-    expect(toggleKind([], 'Circle')).toEqual(['Circle'])
-    expect(toggleKind(['Circle'], 'Circle')).toEqual([])
-    expect(toggleKind(['Point'], 'Circle')).toEqual(['Point', 'Circle'])
   })
 })
 

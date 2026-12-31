@@ -72,34 +72,6 @@ export const getAllScrollableContainers = (
 }
 
 /**
- * Находит основной скроллируемый контейнер для ленты событий.
- */
-export const findFeedScrollableContainer = (feedContainer: HTMLElement): HTMLElement => {
-  // 1. Ищем элемент с явным scrollHeight > clientHeight и overflow auto/scroll
-  const all = getAllScrollableContainers(feedContainer)
-  const activeScroll = all.find((el) => {
-    if (el.scrollHeight <= el.clientHeight) {
-      return false
-    }
-    const overflowY = getOverflowY(el)
-    return overflowY === 'auto' || overflowY === 'scroll'
-  })
-  if (activeScroll) {
-    return activeScroll
-  }
-
-  // 2. Ищем внутренний .nk-scrollable или .nk-scrollable__content
-  const scrollChild = feedContainer.querySelector<HTMLElement>(
-    '.nk-scrollable, .nk-scrollable__content, [class*="scrollable"]',
-  )
-  if (scrollChild) {
-    return scrollChild
-  }
-
-  return feedContainer
-}
-
-/**
  * Ищет кнопку дозагрузки («Показать ещё» / «Загрузить ещё») в ленте.
  */
 const findMoreButton = (feedContainer: HTMLElement): HTMLElement | null => {

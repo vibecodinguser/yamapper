@@ -24,7 +24,6 @@ import type {
 } from './types'
 
 export * from './pipeline_adapters'
-export { UPLOAD_PROGRESS } from './progress'
 
 export type UploadPipelineDependencies = {
   ensureAuth: (input: { onAuthenticated?: () => void }) => Promise<UploadAuthResult>

@@ -5,7 +5,6 @@ import {
   buildBuiltinIconHref,
   findBuiltinIcon,
   isAllowedIconFileName,
-  isBuiltinIconId,
   NOTES_ICON_MAX_BYTES,
   notesIconPath,
 } from '@/lib/notes/icons'
@@ -108,9 +107,6 @@ describe('встроенный набор', () => {
   })
 
   it('узнаёт только существующие id', () => {
-    expect(isBuiltinIconId('map-pin')).toBe(true)
-    expect(isBuiltinIconId('no-such-icon')).toBe(false)
-    expect(isBuiltinIconId(42)).toBe(false)
     expect(findBuiltinIcon('no-such-icon')).toBeNull()
     expect(findBuiltinIcon('map-pin')?.id).toBe('map-pin')
   })

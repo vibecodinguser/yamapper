@@ -108,20 +108,6 @@ export const getEventCardStatus = (card: HTMLElement): FeedStatusId | 'other' =>
 }
 
 /**
- * Извлекает статус коммита или бейджа из карточки события Народной карты.
- */
-export const extractCardStatus = (card: HTMLElement): FeedItemStatus => {
-  return getEventCardStatus(card)
-}
-
-/**
- * Определяет действие карточки (удаления, редактирование, создание) по бейджу nk-event-view__badge.
- */
-export const getEventCardAction = (card: HTMLElement): 'delete' | 'edit' | 'create' => {
-  return readActionFromBadge(card.querySelector<HTMLElement>(ACTION_BADGE_SELECTOR))
-}
-
-/**
  * Извлекает статус и действие за один разбор карточки: бейдж ищется один раз,
  * а не отдельно для статуса и действия.
  */

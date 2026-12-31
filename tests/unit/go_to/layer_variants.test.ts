@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildGoToLink, buildGoToLinkRoro, resolveGoToLinkTemplate } from '@/lib/go_to/links'
+import { buildGoToLink, resolveGoToLinkTemplate } from '@/lib/go_to/links'
 import {
   GO_TO_SOURCES,
   getGoToSourceVariantKeys,
@@ -56,16 +56,6 @@ describe('варианты слоя источника', () => {
       expect(buildGoToLink(GO_TO_SOURCES.Google, MOSCOW, new Date(), LAYER_MAP_VARIANT)).toBe(
         MAP_LINK,
       )
-    })
-
-    it('передаёт вариант через RORO-обёртку', () => {
-      expect(
-        buildGoToLinkRoro({
-          source: GO_TO_SOURCES.Google,
-          location: MOSCOW,
-          variant: LAYER_MAP_VARIANT,
-        }),
-      ).toBe(MAP_LINK)
     })
   })
 

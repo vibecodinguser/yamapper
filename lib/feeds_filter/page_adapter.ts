@@ -37,11 +37,6 @@ export const findEventCards = (container: HTMLElement): HTMLElement[] => {
   )
 }
 
-type ApplyFeedFilterInput = {
-  container: HTMLElement
-  filter: FeedStatusId
-}
-
 type CombinedFeedStats = {
   statusStats: FeedStats
   actionStats: FeedActionsStats
@@ -113,12 +108,4 @@ export const applyCombinedFeedFilterToDom = ({
   }
 
   return { statusStats, actionStats }
-}
-
-/**
- * Применяет активный фильтр по статусу к карточкам в DOM и возвращает статистику статусов.
- */
-export const applyFeedFilterToDom = ({ container, filter }: ApplyFeedFilterInput): FeedStats => {
-  return applyCombinedFeedFilterToDom({ container, statusFilter: filter, actionFilter: 'all' })
-    .statusStats
 }

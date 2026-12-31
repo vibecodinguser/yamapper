@@ -2,21 +2,21 @@ import type { GeometryValidationReport } from '@/lib/geometry_validation'
 import type { ProcessResult } from '@/lib/nmap_index'
 import { MAX_POINTS_LIMIT } from '@/lib/point_counter/core'
 
-export type UploadPreviewBounds = {
+type UploadPreviewBounds = {
   minLon: number
   minLat: number
   maxLon: number
   maxLat: number
 }
 
-export type UploadPreviewOverLimitObject = {
+type UploadPreviewOverLimitObject = {
   id: string
   /** Название объекта из точки/примеси — то, что увидит пользователь в Блокноте. */
   label: string
   vertexCount: number
 }
 
-export type UploadPreviewAttribute = {
+type UploadPreviewAttribute = {
   key: string
   count: number
 }
@@ -32,7 +32,7 @@ export type UploadFilePreview = {
   validation?: GeometryValidationReport
 }
 
-export type UploadPreviewPoint = {
+type UploadPreviewPoint = {
   x: number
   y: number
 }
@@ -150,16 +150,6 @@ export const summarizeProcessResult = (result: ProcessResult): UploadFilePreview
     ),
     ...(validation ? { validation } : {}),
   }
-}
-
-/** Границы в формате «широта, долгота — широта, долгота» (SW — NE). */
-export const formatPreviewBounds = (bounds: UploadPreviewBounds): string => {
-  const format = (value: number): string => value.toFixed(5)
-  return `${format(bounds.minLat)}, ${format(bounds.minLon)} — ${format(bounds.maxLat)}, ${format(bounds.maxLon)}`
-}
-
-export const formatPreviewAttributes = (attributes: UploadPreviewAttribute[]): string => {
-  return attributes.map((attribute) => `${attribute.key} (${attribute.count})`).join(', ')
 }
 
 const samplePath = (items: UploadPreviewPoint[], maxPoints: number): UploadPreviewPoint[] => {

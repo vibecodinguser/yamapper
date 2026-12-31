@@ -8,7 +8,7 @@ const SAME_POINT_EPS = 1e-12
 const ORIENT_EPS = 1e-14
 const EARTH_RADIUS_METERS = 6_371_008.8
 
-export type GeometryIssueCode =
+type GeometryIssueCode =
   | 'UNCLOSED_RING'
   | 'ZERO_LENGTH_SEGMENT'
   | 'DUPLICATE_VERTEX'
@@ -26,7 +26,7 @@ export type GeometryIssue = {
   index?: number
 }
 
-export type GeometryValidationSplit = {
+type GeometryValidationSplit = {
   partCount: number
   partVertexCounts: number[]
 }
@@ -90,7 +90,7 @@ export const isClosedPath = (coords: readonly number[][]): boolean =>
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180
 
 /** Длина отрезка между двумя географическими точками в метрах. */
-export const segmentLengthMeters = (from: number[], to: number[]): number => {
+const segmentLengthMeters = (from: number[], to: number[]): number => {
   const lat1 = toRadians(Number(from[1]))
   const lat2 = toRadians(Number(to[1]))
   const deltaLat = lat2 - lat1

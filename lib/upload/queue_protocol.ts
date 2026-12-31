@@ -7,7 +7,7 @@ export const GET_UPLOAD_QUEUE_STATE_ACTION = 'getUploadQueueState' as const
 export const CANCEL_UPLOAD_JOB_ACTION = 'cancelUploadJob' as const
 export const ACKNOWLEDGE_UPLOAD_JOB_ACTION = 'acknowledgeUploadJob' as const
 
-export type UploadJobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
+type UploadJobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
 
 export type UploadJobResult = {
   ok: boolean

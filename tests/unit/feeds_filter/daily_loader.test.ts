@@ -4,7 +4,6 @@ import { act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createFeedDailyLoader,
-  findFeedScrollableContainer,
   getAllScrollableContainers,
   triggerFeedScrollLoad,
 } from '@/lib/feeds_filter/daily_loader'
@@ -14,8 +13,8 @@ describe('feeds_filter daily_loader and scroll_scanner', () => {
     document.body.innerHTML = ''
   })
 
-  describe('findFeedScrollableContainer, getAllScrollableContainers and triggerFeedScrollLoad', () => {
-    it('находит все потенциально скроллируемые контейнеры и находит скролл', () => {
+  describe('getAllScrollableContainers and triggerFeedScrollLoad', () => {
+    it('находит все потенциально скроллируемые контейнеры', () => {
       const container = document.createElement('div')
       container.className = 'nk-user-feeds-view'
       const innerScroll = document.createElement('div')
@@ -25,9 +24,6 @@ describe('feeds_filter daily_loader and scroll_scanner', () => {
       const all = getAllScrollableContainers(container)
       expect(all.length).toBeGreaterThan(0)
       expect(all).toContain(innerScroll)
-
-      const scrollable = findFeedScrollableContainer(container)
-      expect(scrollable).toBe(innerScroll)
     })
 
     it('прокручивает контейнеры и диспатчит событие scroll', () => {

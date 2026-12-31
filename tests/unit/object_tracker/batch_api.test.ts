@@ -1,15 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
+import { BATCH_ENDPOINT, parseBatchResponse, parseRetryAfter } from '@/lib/nmaps_batch'
 import {
-  BATCH_ENDPOINT,
   CsrfTokenRejectedError,
   createFetchTransport,
   getGeoObjectCall,
   getObjectCommitsCall,
   isMissingObjectError,
-  parseBatchResponse,
   parseCommitsResult,
   parseGeoObjectResult,
-  parseRetryAfter,
   RateLimitedError,
 } from '@/lib/object_tracker/batch_api'
 

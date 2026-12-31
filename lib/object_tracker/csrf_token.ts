@@ -9,8 +9,6 @@ const listeners = new Set<TokenListener>()
 /** Текущий перехваченный CSRF-токен (пустая строка, пока не поймали). */
 export const getCsrfToken = (): string => currentToken
 
-export const hasCsrfToken = (): boolean => currentToken.length > 0
-
 /** Сбрасывает токен: следующий запрос должен поймать новый. */
 export const resetCsrfToken = (): void => {
   currentToken = ''

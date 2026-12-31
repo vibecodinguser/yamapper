@@ -48,10 +48,10 @@ type ActivityLike = {
 }
 
 /** Что двигаем: части контура или геометрию объекта. */
-export type NudgeScope = 'elements' | 'geometry'
+type NudgeScope = 'elements' | 'geometry'
 
 /** Почему двигать нельзя; `null` — можно. */
-export type NudgeUnavailableReason = 'nothing' | 'commands' | 'no-handler' | 'no-map'
+type NudgeUnavailableReason = 'nothing' | 'commands' | 'no-handler' | 'no-map'
 
 /** Часть, которую инструмент сдвигает. */
 export type NudgePart = {
@@ -65,7 +65,7 @@ export type NudgePart = {
 }
 
 /** Итоговое положение части: одна правка на всю серию нажатий. */
-export type NudgeMove = {
+type NudgeMove = {
   id: string
   coordinates: unknown
 }

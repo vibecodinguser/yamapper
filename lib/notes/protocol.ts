@@ -73,7 +73,7 @@ export type NotesMutationResponse = { ok: true; patch: NotesPatch } | { ok: fals
 /** background → карта: переключились только скрытые. */
 /** Выбор заметки: карта ↔ панель. */
 /** Виды, которые пользователь рисует на карте. */
-export const DRAWABLE_NOTE_KINDS = ['Point', 'Line', 'Polygon', 'Square', 'Circle'] as const
+const DRAWABLE_NOTE_KINDS = ['Point', 'Line', 'Polygon', 'Square', 'Circle'] as const
 
 export type DrawableNoteKind = (typeof DRAWABLE_NOTE_KINDS)[number]
 

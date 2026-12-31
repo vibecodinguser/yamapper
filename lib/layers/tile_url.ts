@@ -104,22 +104,6 @@ export const validateWmsConfig = (config: {
   return { ok: true }
 }
 
-export const validateZoomRange = (
-  minZoom: number | undefined,
-  maxZoom: number | undefined,
-): TileUrlValidation => {
-  if (minZoom !== undefined && (!Number.isInteger(minZoom) || minZoom < 0 || minZoom > 24)) {
-    return { ok: false, code: 'INVALID_ZOOM' }
-  }
-  if (maxZoom !== undefined && (!Number.isInteger(maxZoom) || maxZoom < 0 || maxZoom > 24)) {
-    return { ok: false, code: 'INVALID_ZOOM' }
-  }
-  if (minZoom !== undefined && maxZoom !== undefined && minZoom > maxZoom) {
-    return { ok: false, code: 'INVALID_ZOOM' }
-  }
-  return { ok: true }
-}
-
 const formatBboxNumber = (value: number): string => {
   const rounded = Math.round(value * 1e6) / 1e6
   return String(rounded)
@@ -166,18 +150,6 @@ export const lonLatToWorldPixel = (
   const x = ((lon + 180) / 360) * worldSize
   const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * worldSize
   return [x, y]
-}
-
-export const worldPixelToLonLat = (
-  [px, py]: [number, number],
-  zoom: number,
-  tileSize = 256,
-): [number, number] => {
-  const worldSize = worldSizeAtZoom(zoom, tileSize)
-  const lon = (px / worldSize) * 360 - 180
-  const n = Math.PI - (2 * Math.PI * py) / worldSize
-  const lat = (180 / Math.PI) * Math.atan(Math.sinh(n))
-  return [lon, lat]
 }
 
 /** Границы тайла в метрах Web Mercator — для BBOX WMS. */

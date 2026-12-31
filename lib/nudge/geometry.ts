@@ -74,7 +74,7 @@ const readZoom = (map: NudgeMapLike): number => {
 }
 
 /** Точка геометрии: пара конечных чисел. */
-export const isPoint = (value: unknown): value is Point2 => isFinitePoint(value)
+const isPoint = (value: unknown): value is Point2 => isFinitePoint(value)
 
 /**
  * Первая точка координат любой вложенности.

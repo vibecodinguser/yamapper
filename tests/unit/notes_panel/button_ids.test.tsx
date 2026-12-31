@@ -10,8 +10,9 @@
  */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { NoteList as NoteListBase, noteRowIds } from '@/components/notes_panel/NoteList'
+import { NoteList as NoteListBase } from '@/components/notes_panel/NoteList'
 import { NoteProperties } from '@/components/notes_panel/NoteProperties'
+import { noteRowIds } from '@/components/notes_panel/NoteRow'
 import { LocaleProvider } from '@/hooks/useLocale'
 import { createDefaultStyle } from '@/lib/notes/model/style_resolution'
 import type { Note } from '@/lib/notes/model/types'

@@ -12,7 +12,7 @@ export interface BatchCall {
   params: Record<string, unknown>
 }
 
-export interface BatchError {
+interface BatchError {
   type: string
   message?: string
 }

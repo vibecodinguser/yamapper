@@ -15,7 +15,7 @@
 
 import type { MessageKey } from '@/lib/i18n'
 
-export type CutTargetId = 'vegetation' | 'hydro'
+type CutTargetId = 'vegetation' | 'hydro'
 
 export type CutTarget = {
   id: CutTargetId
@@ -50,10 +50,6 @@ export const CUT_TARGETS: readonly CutTarget[] = [VEGETATION_TARGET, HYDRO_TARGE
 /** Открытый объект относится к одной из целей разреза. */
 export const isCutTargetCategory = (categoryId: string | null | undefined): boolean =>
   resolveCutTarget(categoryId) !== null
-
-/** Категория, у которой геометрия — линия (контур или его часть). */
-export const isCutTargetLineCategory = (categoryId: string | null | undefined): boolean =>
-  CUT_TARGETS.some((target) => isLineCategory(target, categoryId))
 
 export const isLineCategory = (target: CutTarget, categoryId: string | null | undefined): boolean =>
   typeof categoryId === 'string' && target.lineCategories.has(categoryId)

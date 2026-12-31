@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  calculateExceededPoints,
-  calculateRemainingPoints,
   countPointsInPath,
   countPointsInPolyline,
   getCounterStatus,
   getCounterThemeStyle,
   isEditorDrawingStrokeStyle,
-  MAX_POINTS_LIMIT,
   normalizeActiveDrawingPoints,
 } from '@/lib/point_counter/core'
 
@@ -51,22 +48,6 @@ describe('point_counter/core', () => {
     it('считает точки в атрибуте points', () => {
       expect(countPointsInPolyline('10,20 30,40 50,60')).toBe(3)
       expect(countPointsInPolyline('')).toBe(0)
-    })
-  })
-
-  describe('calculateRemainingPoints', () => {
-    it('вычитает текущие точки из лимита', () => {
-      expect(calculateRemainingPoints(150, MAX_POINTS_LIMIT)).toBe(350)
-      expect(calculateRemainingPoints(500, MAX_POINTS_LIMIT)).toBe(0)
-    })
-  })
-
-  describe('calculateExceededPoints', () => {
-    it('считает количество точек свыше лимита', () => {
-      expect(calculateExceededPoints(490, MAX_POINTS_LIMIT)).toBe(0)
-      expect(calculateExceededPoints(500, MAX_POINTS_LIMIT)).toBe(0)
-      expect(calculateExceededPoints(501, MAX_POINTS_LIMIT)).toBe(1)
-      expect(calculateExceededPoints(515, MAX_POINTS_LIMIT)).toBe(15)
     })
   })
 

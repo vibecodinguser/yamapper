@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 import {
   getSplitViewStatus,
-  isSplitViewOpen,
   NAKARTE_SPLIT_VIEW_SETTINGS_STORAGE_KEY,
   teardownSplitView,
   toggleSplitView,
@@ -22,7 +21,6 @@ describe('go_to_split_view facade state machine', () => {
 
   it('по умолчанию находится в статусе closed', () => {
     expect(getSplitViewStatus()).toBe('closed')
-    expect(isSplitViewOpen()).toBe(false)
   })
 
   it('переключается в open при toggleSplitView и обратно в closed', async () => {
@@ -34,12 +32,10 @@ describe('go_to_split_view facade state machine', () => {
     const opened = await toggleSplitView()
     expect(opened).toBe(true)
     expect(getSplitViewStatus()).toBe('open')
-    expect(isSplitViewOpen()).toBe(true)
 
     const closed = await toggleSplitView()
     expect(closed).toBe(true)
     expect(getSplitViewStatus()).toBe('closed')
-    expect(isSplitViewOpen()).toBe(false)
     expect(capturedResizeCount).toBeGreaterThanOrEqual(0)
   })
 

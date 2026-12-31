@@ -9,7 +9,6 @@ import {
   getStoredLayersState,
   setStoredLayersButtonEnabled,
   setStoredLayersState,
-  updateStoredLayersState,
 } from '@/lib/layers/storage'
 import { resetBrowserMocks } from '../../setup/browser_mock'
 
@@ -32,16 +31,6 @@ describe('layers storage', () => {
   it('сохраняет и нормализует состояние', async () => {
     const saved = await setStoredLayersState({ layers: [tileLayer], presets: [] })
     expect(saved.layers).toHaveLength(1)
-    expect(await getStoredLayersState()).toEqual({ layers: [tileLayer], presets: [] })
-  })
-
-  it('атомарно обновляет состояние', async () => {
-    await setStoredLayersState({ layers: [], presets: [] })
-    await updateStoredLayersState((current) => ({
-      ...current,
-      layers: [tileLayer],
-    }))
-
     expect(await getStoredLayersState()).toEqual({ layers: [tileLayer], presets: [] })
   })
 

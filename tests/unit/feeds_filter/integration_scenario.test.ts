@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { FEEDS_FILTER_POPUP_ID, FEEDS_FILTER_SELECT_ID } from '@/lib/feeds_filter/constants'
 import { createFilterDropdownElement } from '@/lib/feeds_filter/dom_dropdown'
 import { attachFilterDropdownToDom } from '@/lib/feeds_filter/dom_mount'
-import { applyFeedFilterToDom } from '@/lib/feeds_filter/page_adapter'
+import { applyCombinedFeedFilterToDom } from '@/lib/feeds_filter/page_adapter'
 import { resetBrowserMocks } from '../../setup/browser_mock'
 
 describe('feeds_filter integration', () => {
@@ -45,7 +45,7 @@ describe('feeds_filter integration', () => {
     let currentStatus = 'all'
     const controller = createFilterDropdownElement((status) => {
       currentStatus = status
-      applyFeedFilterToDom({ container, filter: status })
+      applyCombinedFeedFilterToDom({ container, statusFilter: status, actionFilter: 'all' })
     })
 
     const attached = attachFilterDropdownToDom(controller.element, container)
@@ -53,7 +53,11 @@ describe('feeds_filter integration', () => {
     expect(document.getElementById(FEEDS_FILTER_SELECT_ID)).toBeDefined()
 
     // Исходная статистика и фильтрация
-    const stats = applyFeedFilterToDom({ container, filter: 'red' })
+    const { statusStats: stats } = applyCombinedFeedFilterToDom({
+      container,
+      statusFilter: 'red',
+      actionFilter: 'all',
+    })
     expect(stats.total).toBe(2)
     expect(stats.published).toBe(1)
     expect(stats.red).toBe(1)

@@ -2,8 +2,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
+import { parseBatchResponse } from '@/lib/nmaps_batch'
 import type { BatchTransport } from '@/lib/object_tracker/batch_api'
-import { parseBatchResponse, RateLimitedError } from '@/lib/object_tracker/batch_api'
+import { RateLimitedError } from '@/lib/object_tracker/batch_api'
 import { installCsrfTokenListener } from '@/lib/object_tracker/csrf_token'
 import {
   getTrackerLocalState,

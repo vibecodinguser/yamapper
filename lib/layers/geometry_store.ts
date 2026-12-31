@@ -180,16 +180,6 @@ export const listLayerGeometryInfo = async (): Promise<LayerGeometryInfo[]> => {
   return info
 }
 
-export const getStoredLocalLayerIds = async (): Promise<Set<string>> => {
-  const info = await listLayerGeometryInfo()
-  return new Set(info.map((entry) => entry.id))
-}
-
-export const getTotalLayerGeometryBytes = async (): Promise<number> => {
-  const info = await listLayerGeometryInfo()
-  return info.reduce((sum, entry) => sum + entry.byteSize, 0)
-}
-
 /** Сбрасывает память между тестами; IndexedDB не трогает. */
 export const resetLayerGeometryMemoryForTests = (): void => {
   memoryGeometry.clear()

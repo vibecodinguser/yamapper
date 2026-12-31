@@ -4,11 +4,4 @@
  * экрана — им нужен только тип `MapLocation` и разбор URL.
  */
 
-export {
-  buildGoToLink,
-  fillGoToLinkTemplate,
-  getMapLocationFromUrl,
-  type MapLocation,
-  resolveGoToLinkTemplate,
-  resolveMapLocationForSource,
-} from '@/lib/go_to/links'
+export { buildGoToLink, getMapLocationFromUrl, type MapLocation } from '@/lib/go_to/links'

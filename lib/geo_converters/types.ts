@@ -1,7 +1,7 @@
 import type { CrsSelection } from '@/lib/crs'
 import type { ProcessResult } from '@/lib/nmap_index'
 
-export type GeoConvertError = {
+type GeoConvertError = {
   readonly code: string
   readonly message: string
   readonly details?: unknown

@@ -175,9 +175,6 @@ const buildCommitsResult = (
   return { commitsByObject, newCommits, errors }
 }
 
-/** Сколько всего новых правок: основа для бейджа. */
-export const countNewCommits = (result: PollResult): number => result.newCommits.length
-
 /**
  * Новая отметка прочтения: id самого свежего коммита по объекту.
  * Если истории нет, отметка не меняется.

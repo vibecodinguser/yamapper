@@ -1,14 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  hideGoToTooltip,
-  isElementDescendantToOrEquals,
-  queryAllByDomId,
-  runWhenAnyElementExists,
-  runWhenElementExists,
-  showGoToTooltip,
-} from '@/lib/go_to_dom'
+import { hideGoToTooltip, runWhenAnyElementExists, showGoToTooltip } from '@/lib/go_to_dom'
 import { GO_TO_POPUP_VISIBLE_CLASS } from '@/lib/go_to_styles'
 
 const TOOLTIP_ID = 'nmapUploaderGoToTooltip'
@@ -20,68 +13,6 @@ const createAlignTarget = (rect: DOMRect): HTMLElement => {
   document.body.appendChild(target)
   return target
 }
-
-describe('queryAllByDomId', () => {
-  afterEach(() => {
-    document.body.replaceChildren()
-  })
-
-  it('находит все элементы с заданным id', () => {
-    const first = document.createElement('div')
-    first.id = 'dup'
-    const second = document.createElement('span')
-    second.id = 'dup'
-    document.body.append(first, second)
-
-    expect(queryAllByDomId('dup')).toHaveLength(2)
-  })
-})
-
-describe('isElementDescendantToOrEquals', () => {
-  it('возвращает true для элемента и его потомков', () => {
-    const parent = document.createElement('div')
-    parent.id = 'parent'
-    const child = document.createElement('span')
-    parent.appendChild(child)
-
-    expect(isElementDescendantToOrEquals(parent, 'parent')).toBe(true)
-    expect(isElementDescendantToOrEquals(child, 'parent')).toBe(true)
-  })
-
-  it('возвращает false для чужого элемента', () => {
-    const other = document.createElement('div')
-    expect(isElementDescendantToOrEquals(other, 'parent')).toBe(false)
-    expect(isElementDescendantToOrEquals(null, 'parent')).toBe(false)
-  })
-})
-
-describe('runWhenElementExists', () => {
-  afterEach(() => {
-    document.body.replaceChildren()
-  })
-
-  it('вызывает callback сразу, если элемент уже в DOM', () => {
-    const target = document.createElement('div')
-    target.className = 'target'
-    document.body.appendChild(target)
-
-    const callback = vi.fn()
-    runWhenElementExists('.target', callback)
-
-    expect(callback).toHaveBeenCalledWith(target)
-  })
-
-  it('ждёт появления элемента через MutationObserver', async () => {
-    const callback = vi.fn()
-    runWhenElementExists('.late-target', callback)
-
-    const target = document.createElement('div')
-    target.className = 'late-target'
-    document.body.appendChild(target)
-
-    await vi.waitFor(() => expect(callback).toHaveBeenCalledWith(target))
-  })
-})
 
 describe('runWhenAnyElementExists', () => {
   afterEach(() => {
@@ -97,6 +28,17 @@ describe('runWhenAnyElementExists', () => {
     runWhenAnyElementExists(['.missing', '.second'], callback)
 
     expect(callback).toHaveBeenCalledWith(second)
+  })
+
+  it('ждёт появления элемента через MutationObserver', async () => {
+    const callback = vi.fn()
+    runWhenAnyElementExists(['.late-target'], callback)
+
+    const target = document.createElement('div')
+    target.className = 'late-target'
+    document.body.appendChild(target)
+
+    await vi.waitFor(() => expect(callback).toHaveBeenCalledWith(target))
   })
 })
 

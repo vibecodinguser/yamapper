@@ -9,8 +9,6 @@ import {
   tileMercatorBbox,
   validateWmsConfig,
   validateXyzTemplate,
-  validateZoomRange,
-  worldPixelToLonLat,
 } from '@/lib/layers/tile_url'
 
 describe('validateXyzTemplate', () => {
@@ -130,25 +128,9 @@ describe('WMS', () => {
   })
 })
 
-describe('validateZoomRange', () => {
-  it('принимает пустой и корректный диапазон', () => {
-    expect(validateZoomRange(undefined, undefined)).toEqual({ ok: true })
-    expect(validateZoomRange(0, 24)).toEqual({ ok: true })
-  })
-
-  it('отклоняет дробные, отрицательные и перевёрнутые значения', () => {
-    expect(validateZoomRange(1.5, 10)).toEqual({ ok: false, code: 'INVALID_ZOOM' })
-    expect(validateZoomRange(-1, 10)).toEqual({ ok: false, code: 'INVALID_ZOOM' })
-    expect(validateZoomRange(10, 5)).toEqual({ ok: false, code: 'INVALID_ZOOM' })
-  })
-})
-
 describe('проекция Web Mercator', () => {
   it('центр мира даёт середину тайловой сетки', () => {
     expect(lonLatToWorldPixel([0, 0], 1, 256)).toEqual([256, 256])
-    const [lon, lat] = worldPixelToLonLat([256, 256], 1, 256)
-    expect(lon).toBeCloseTo(0, 6)
-    expect(lat).toBeCloseTo(0, 6)
   })
 
   it('ограничивает широту пределами Меркатора', () => {

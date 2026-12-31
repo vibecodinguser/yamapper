@@ -8,7 +8,7 @@ import type { GeometryShard } from '../model/shards'
  * ответа Диска и пережить отсутствие сети на чтение. Геометрия на 5 000
  * объектов в `storage.local` не помещается и не подходит по скорости записи.
  */
-export type CachedIcon = { bytes: Uint8Array; contentType: string }
+type CachedIcon = { bytes: Uint8Array; contentType: string }
 
 export type NotesCache = {
   readManifest: () => Promise<NotesManifest | null>

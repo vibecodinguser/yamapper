@@ -1,15 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
+import { type BatchCall, parseBatchResponse } from '@/lib/nmaps_batch'
 import {
-  type BatchCall,
   type BatchTransport,
   CsrfTokenRejectedError,
-  parseBatchResponse,
   RateLimitedError,
 } from '@/lib/object_tracker/batch_api'
 import {
   buildReadMarks,
   computeNewCommits,
-  countNewCommits,
   mergeCachedCommits,
   pollTrackedObjects,
 } from '@/lib/object_tracker/poller'
@@ -85,7 +83,6 @@ describe('object_tracker: pollTrackedObjects', () => {
     })
 
     expect(result.newCommits.map((item) => item.id)).toEqual(['10'])
-    expect(countNewCommits(result)).toBe(1)
   })
 
   it('сообщает об ошибке по конкретному объекту', async () => {

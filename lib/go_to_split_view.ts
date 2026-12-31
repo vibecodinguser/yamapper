@@ -173,8 +173,6 @@ const mountSplitView = async (): Promise<boolean> => {
 
 export const getSplitViewStatus = (): SplitViewStatus => status
 
-export const isSplitViewOpen = (): boolean => status === 'open' || status === 'opening'
-
 export const teardownSplitView = (): void => {
   if (status === 'closed' || status === 'closing') return
   status = 'closing'

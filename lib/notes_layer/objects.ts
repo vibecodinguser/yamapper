@@ -17,7 +17,7 @@ import {
 import type { LonLat, Note, NoteGeometry, NoteGroup } from '@/lib/notes/model/types'
 import { SIMPLIFY_MAX_ZOOM, simplifyRing } from './simplify'
 
-export type RenderedKind = 'point' | 'line' | 'polygon' | 'label' | 'icon'
+type RenderedKind = 'point' | 'line' | 'polygon' | 'label' | 'icon'
 
 export type RenderedNote = {
   /** id заметки, к которой относится объект. */

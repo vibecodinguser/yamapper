@@ -167,12 +167,6 @@ export const polygonPerimeterM = (polygon: AreaPolygon): number => {
 export const totalPerimeterM = (polygons: readonly AreaPolygon[]): number =>
   polygons.reduce((sum, polygon) => sum + polygonPerimeterM(polygon), 0)
 
-/** Площадь свободно отмеченной области по её точкам. */
-export const drawnAreaM2 = (points: LineCoordinates): number => {
-  const ring = normalizeRing(points)
-  return ring ? ringAreaM2(ring) : 0
-}
-
 const readGeometryType = (geometry: GeometryLike): string | null => {
   if (typeof geometry.getType === 'function') {
     const type = safeCall(() => geometry.getType?.())

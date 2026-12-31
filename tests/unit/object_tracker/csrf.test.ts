@@ -5,7 +5,6 @@ import { CSRF_HEADER, CSRF_MESSAGE_SOURCE, isCsrfMessage } from '@/lib/object_tr
 import { installCsrfCapture } from '@/lib/object_tracker/csrf_capture'
 import {
   getCsrfToken,
-  hasCsrfToken,
   installCsrfTokenListener,
   resetCsrfToken,
 } from '@/lib/object_tracker/csrf_token'
@@ -42,7 +41,6 @@ describe('object_tracker: csrf_token', () => {
 
   it('начинает с пустого токена', () => {
     expect(getCsrfToken()).toBe('')
-    expect(hasCsrfToken()).toBe(false)
   })
 
   it('запоминает токен из сообщения окна', () => {
@@ -56,7 +54,6 @@ describe('object_tracker: csrf_token', () => {
     )
 
     expect(getCsrfToken()).toBe('token-1')
-    expect(hasCsrfToken()).toBe(true)
     uninstall()
   })
 

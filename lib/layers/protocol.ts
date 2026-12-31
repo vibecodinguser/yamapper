@@ -32,7 +32,7 @@ export const LAYERS_TILE_STATUS_ACTION = 'layersTileStatus' as const
 /** Запрос попапа: пришли текущие статусы тайлов. */
 export const LAYERS_TILE_STATUS_REQUEST_ACTION = 'layersTileStatusRequest' as const
 
-export type LayersRenderLayer = {
+type LayersRenderLayer = {
   layer: Layer
   geometry?: LayerGeometry
 }

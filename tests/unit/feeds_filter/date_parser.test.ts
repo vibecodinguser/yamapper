@@ -1,11 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, it } from 'vitest'
-import {
-  getLastCardWithDate,
-  getLastCardWithDayAge,
-  getTargetThresholdMs,
-} from '@/lib/feeds_filter/card_scanner'
+import { getTargetThresholdMs } from '@/lib/feeds_filter/card_scanner'
 import {
   getEventCardDateText,
   getEventCardDayAge,
@@ -278,28 +274,6 @@ describe('feeds_filter date parsing and threshold', () => {
       `
       expect(getEventCardDateText(card)).toBe('8 октября 2026 23:24')
       expect(getEventCardDayAge(card, ref)).toBe(18)
-    })
-  })
-
-  describe('getLastCardWithDayAge and getLastCardWithDate', () => {
-    it('находит последнюю карточку с валидной давностью, игнорируя скелетоны', () => {
-      const fixedNow = new Date('2026-10-15T15:30:00.000Z').getTime()
-
-      const card1 = document.createElement('div')
-      card1.className = 'nk-event-view'
-      card1.innerHTML = '<span class="nk-date-time nk-event-view__date">сегодня, 12:00</span>'
-
-      const skeletonCard = document.createElement('div')
-      skeletonCard.className = 'nk-event-view nk-event-view_skeleton'
-
-      const result = getLastCardWithDayAge([card1, skeletonCard], fixedNow)
-      expect(result).not.toBeNull()
-      expect(result?.card).toBe(card1)
-      expect(result?.dayAge).toBe(0)
-
-      const dateResult = getLastCardWithDate([card1, skeletonCard], fixedNow)
-      expect(dateResult).not.toBeNull()
-      expect(dateResult?.card).toBe(card1)
     })
   })
 })

@@ -17,7 +17,7 @@ export type YmapsEventsLike = {
   remove: (event: string, handler: (...args: never[]) => void) => void
 }
 
-export type EditorRingLike = {
+type EditorRingLike = {
   geometry: {
     getCoordinates: () => RingCoordinates
   }
@@ -39,13 +39,13 @@ export type EditorMapLike = {
   options?: { get: (name: string) => unknown }
 }
 
-export type EditorGeometryLike = {
+type EditorGeometryLike = {
   getType?: () => string
   getMap?: () => EditorMapLike | null
   events?: YmapsEventsLike
 }
 
-export type EditorStateLike = {
+type EditorStateLike = {
   get: (key: string) => unknown
   events?: YmapsEventsLike
 }

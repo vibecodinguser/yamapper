@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   type AreaPolygon,
   collectAreaPolygons,
-  drawnAreaM2,
   polygonAreaM2,
   polygonPerimeterM,
   ringAreaM2,
@@ -41,13 +40,7 @@ describe('area_measure: геодезическая площадь', () => {
     ratioClose(polygonAreaM2(polygon), full - hole)
   })
 
-  it('возвращает ноль для вырожденной области и складывает полигоны', () => {
-    expect(
-      drawnAreaM2([
-        [37, 55],
-        [37.001, 55],
-      ]),
-    ).toBe(0)
+  it('складывает полигоны', () => {
     const polygon = { outer: square(37, 55, 0.01), holes: [] }
     ratioClose(totalAreaM2([polygon, polygon]), ringAreaM2(square(37, 55, 0.01)) * 2)
   })

@@ -3,16 +3,12 @@ import { normalizeCommits } from './commit_normalizer'
 import type { ObjectHistoryPage } from './types'
 
 export {
-  BATCH_ENDPOINT,
-  type BatchCall,
   type BatchResult,
   type BatchTransport,
   CsrfTokenRejectedError,
   createFetchTransport,
   getGeoObjectCall,
   isMissingObjectError,
-  parseBatchResponse,
-  parseRetryAfter,
   RateLimitedError,
 } from '@/lib/nmaps_batch'
 

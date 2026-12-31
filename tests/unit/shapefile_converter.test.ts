@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { encodeBinaryPayload, normalizeBinaryBuffer } from '@/lib/binary_buffer'
+import { normalizeBinaryBuffer } from '@/lib/binary_buffer'
 import { processFile } from '@/lib/converters'
 import { ERR_SHAPEFILE, isProcessingError, ProcessingError } from '@/lib/errors'
 import { createShapefileFixture, createZipBuffer } from '../fixtures/shapefile_fixtures'
@@ -156,7 +156,7 @@ describe('processFile: shapefile в ZIP', () => {
 
   it('принимает shapefile, переданный как base64 payload', async () => {
     const source = await createShapefileFixture('point_shapefile.zip')
-    const payload = encodeBinaryPayload(source)
+    const payload = Buffer.from(source).toString('base64')
 
     const result = await processFile({
       name: 'point_shapefile.zip',

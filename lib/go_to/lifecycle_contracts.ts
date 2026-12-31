@@ -7,7 +7,7 @@ import { GO_TO_ITEMS_STORAGE_KEY, GO_TO_MENU_ENABLED_STORAGE_KEY } from '@/lib/g
 import { GO_TO_SPLIT_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/go_to_split_button'
 import { NOTES_BUTTON_ENABLED_STORAGE_KEY } from '@/lib/notes_button'
 
-export interface StorageAreaEmitter {
+interface StorageAreaEmitter {
   onChanged: {
     addListener: (
       callback: (changes: Record<string, { newValue?: unknown }>, area: string) => void,
@@ -18,7 +18,7 @@ export interface StorageAreaEmitter {
   }
 }
 
-export interface RuntimeMessageEmitter {
+interface RuntimeMessageEmitter {
   onMessage: {
     addListener: (callback: (message: { action?: string }) => void) => void
     removeListener: (callback: (message: { action?: string }) => void) => void

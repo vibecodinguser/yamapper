@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
-import { parseBatchResponse } from '@/lib/object_tracker/batch_api'
+import { parseBatchResponse } from '@/lib/nmaps_batch'
 import {
   DEFAULT_TRACKER_NOTIFICATION_SETTINGS,
   type TrackerNotificationSettings,

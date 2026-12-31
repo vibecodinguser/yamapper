@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { initNativeLocaleBridge, observeLocale } from '@/lib/locale_bootstrap'
+import { initNativeLocaleBridge } from '@/lib/locale_bootstrap'
 import { NATIVE_LOCALE_MESSAGE } from '@/lib/locale_bridge'
 import { getNativeLocaleSnapshot, setNativeLocale } from '@/lib/native_locale'
 
@@ -39,17 +39,5 @@ describe('locale_bootstrap', () => {
     postFromParent({ action: 'SOMETHING_ELSE', locale: 'en' })
 
     expect(getNativeLocaleSnapshot()).toBe('ru')
-  })
-
-  it('emits the current locale and follows changes', () => {
-    const onChange = vi.fn()
-    const stop = observeLocale(onChange)
-
-    expect(onChange).toHaveBeenCalledWith('ru')
-
-    setNativeLocale('en')
-    expect(onChange).toHaveBeenLastCalledWith('en')
-
-    stop()
   })
 })

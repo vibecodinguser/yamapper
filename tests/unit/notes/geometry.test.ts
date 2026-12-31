@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { geometryAnchor, geometryBounds, zoomForBounds } from '@/lib/notes/model/geometry/bounds'
-import { circleRing, distanceMeters, radiusFromDrag } from '@/lib/notes/model/geometry/circle'
+import { circleRing, distanceMeters } from '@/lib/notes/model/geometry/circle'
 import { squareCornersFromDrag, squareFromCorners } from '@/lib/notes/model/geometry/square'
 
 describe('squareFromCorners', () => {
@@ -36,15 +36,6 @@ describe('circle', () => {
     expect(ring).toHaveLength(9)
     expect(ring[0]).toEqual(ring.at(-1))
     expect(ring[0][0]).not.toBe(37)
-  })
-
-  it('считает радиус по точке на окружности', () => {
-    const center: [number, number] = [37, 55]
-    const edge: [number, number] = [37, 55.001]
-
-    const radius = radiusFromDrag(center, edge)
-    expect(radius).toBeGreaterThan(100)
-    expect(radius).toBeLessThan(130)
   })
 
   it('измеряет расстояние по большому кругу', () => {

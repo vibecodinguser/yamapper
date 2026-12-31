@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { LayersContentController } from '@/lib/layers/controller'
 import type { LayerGeometry, LayersState } from '@/lib/layers/model'
-import { buildLayersSnapshot, collectLocalGeometryIds } from '@/lib/layers/snapshot'
+import { buildLayersSnapshot } from '@/lib/layers/snapshot'
 
 const geometry: LayerGeometry = {
   points: [{ id: 'p1', coords: [37.5, 55.7] }],
@@ -42,12 +42,6 @@ describe('snapshot', () => {
     const state: LayersState = { layers: [localLayer], presets: [] }
     const snapshot = buildLayersSnapshot(state, new Map([['local-1', geometry]]), 1)
     expect(snapshot.layers).toEqual([{ layer: localLayer, geometry }])
-  })
-
-  it('собирает id локальных слоёв', () => {
-    expect(collectLocalGeometryIds({ layers: [localLayer, tileLayer], presets: [] })).toEqual([
-      'local-1',
-    ])
   })
 })
 

@@ -9,7 +9,7 @@ import type { Note, NoteGroup } from '../model/types'
  * (порядок групп, видимость) остались в модели.
  */
 
-export type GroupHeaderRow = {
+type GroupHeaderRow = {
   type: 'group'
   /** id группы или `null` для заголовка «Без группы». */
   groupId: string | null
@@ -21,7 +21,7 @@ export type GroupHeaderRow = {
   noteIds: string[]
 }
 
-export type NoteRow = {
+type NoteRow = {
   type: 'note'
   note: Note
 }

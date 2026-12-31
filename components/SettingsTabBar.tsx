@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useCallback, useEffect, useRef } from 'react'
 
-export type SettingsTabId = 'editing' | 'moderation' | 'style'
+type SettingsTabId = 'editing' | 'moderation' | 'style'
 
 export type SettingsTabDescriptor = Readonly<{
   id: SettingsTabId

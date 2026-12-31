@@ -8,7 +8,8 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { NoteList as NoteListBase, noteRowIds } from '@/components/notes_panel/NoteList'
+import { NoteList as NoteListBase } from '@/components/notes_panel/NoteList'
+import { noteRowIds } from '@/components/notes_panel/NoteRow'
 import { SelectionBar } from '@/components/notes_panel/SelectionBar'
 import { LocaleProvider } from '@/hooks/useLocale'
 import {

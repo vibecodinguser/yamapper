@@ -2,8 +2,8 @@
 
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  extractCardStatusAndAction,
   getCommitStateStatus,
-  getEventCardAction,
   getEventCardStatus,
 } from '@/lib/feeds_filter/card_status_detector'
 
@@ -150,13 +150,13 @@ describe('feeds_filter card_status_detector', () => {
     })
   })
 
-  describe('getEventCardAction', () => {
+  describe('extractCardStatusAndAction (action)', () => {
     it('определяет действие "delete" при наличии бейджа nk-badge_color_red с текстом "удалён"', () => {
       const card = document.createElement('div')
       card.className = 'nk-event-view'
       card.innerHTML = '<div class="nk-badge nk-badge_color_red nk-event-view__badge">удалён</div>'
 
-      expect(getEventCardAction(card)).toBe('delete')
+      expect(extractCardStatusAndAction(card).action).toBe('delete')
     })
 
     it('определяет действие "create" при наличии бейджа nk-badge_color_green с текстом "создан"', () => {
@@ -165,7 +165,7 @@ describe('feeds_filter card_status_detector', () => {
       card.innerHTML =
         '<div class="nk-badge nk-badge_color_green nk-event-view__badge">создан</div>'
 
-      expect(getEventCardAction(card)).toBe('create')
+      expect(extractCardStatusAndAction(card).action).toBe('create')
     })
 
     it('определяет действие "edit", если у правки нет бейджа статуса действия', () => {
@@ -174,7 +174,7 @@ describe('feeds_filter card_status_detector', () => {
       card.innerHTML =
         '<span class="nk-icon nk-icon_id_commit-approved nk-commit-state-view nk-event-view__commit-state"></span>'
 
-      expect(getEventCardAction(card)).toBe('edit')
+      expect(extractCardStatusAndAction(card).action).toBe('edit')
     })
 
     it('возвращает "edit", если бейдж имеет другой текст или цвет', () => {
@@ -183,7 +183,7 @@ describe('feeds_filter card_status_detector', () => {
       card.innerHTML =
         '<div class="nk-badge nk-badge_color_yellow nk-event-view__badge">другое</div>'
 
-      expect(getEventCardAction(card)).toBe('edit')
+      expect(extractCardStatusAndAction(card).action).toBe('edit')
     })
   })
 })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildGoToLink, getMapLocationFromUrl, resolveMapLocationForSource } from '@/lib/go_to_link'
+import { resolveMapLocationForSource } from '@/lib/go_to/links'
+import { buildGoToLink, getMapLocationFromUrl } from '@/lib/go_to_link'
 import { GO_TO_SOURCES } from '@/lib/go_to_sources'
 
 describe('getMapLocationFromUrl', () => {

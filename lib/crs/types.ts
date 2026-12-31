@@ -3,7 +3,7 @@ import type { MessageKey } from '@/lib/i18n'
 /** Выбор системы координат исходного файла в интерфейсе загрузки. */
 export type CrsSelection = { kind: 'auto' } | { kind: 'manual'; value: string }
 
-export type CrsWarningCode = 'MISSING_PRJ' | 'UNRECOGNIZED_PRJ' | 'AMBIGUOUS_PRJ'
+type CrsWarningCode = 'MISSING_PRJ' | 'UNRECOGNIZED_PRJ' | 'AMBIGUOUS_PRJ'
 
 export type CrsReport = {
   /** Откуда взялась система координат. */

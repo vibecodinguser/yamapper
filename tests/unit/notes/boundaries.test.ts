@@ -110,11 +110,6 @@ describe('границы заметок', () => {
     expect(offenders).toEqual([])
   })
 
-  it('фасад отдаёт только модель и протокол', () => {
-    const facade = join(NOTES, 'index.ts')
-    expect(importsOf(facade).sort()).toEqual(['./model', './protocol'])
-  })
-
   it('хранилище не тянет UI и слой карты', () => {
     const offenders = offendersOf(join(NOTES, 'storage'), (specifier) =>
       /^@\/(components|hooks|entrypoints)\//.test(specifier),

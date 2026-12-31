@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   deleteLayerGeometry,
   estimateGeometryBytes,
-  getStoredLocalLayerIds,
-  getTotalLayerGeometryBytes,
   listLayerGeometryInfo,
   loadLayerGeometry,
   resetLayerGeometryMemoryForTests,
@@ -46,8 +44,6 @@ describe('geometry_store', () => {
       { id: 'layer-1', byteSize: estimateGeometryBytes(geometry) },
       { id: 'layer-2', byteSize: 0 },
     ])
-    expect(await getStoredLocalLayerIds()).toEqual(new Set(['layer-1', 'layer-2']))
-    expect(await getTotalLayerGeometryBytes()).toBe(estimateGeometryBytes(geometry))
   })
 
   it('удаляет геометрию', async () => {
@@ -55,6 +51,6 @@ describe('geometry_store', () => {
     await deleteLayerGeometry('layer-1')
 
     expect(await loadLayerGeometry('layer-1')).toBeNull()
-    expect(await getStoredLocalLayerIds()).toEqual(new Set())
+    expect(await listLayerGeometryInfo()).toEqual([])
   })
 })

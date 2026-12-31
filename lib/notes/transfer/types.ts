@@ -72,7 +72,7 @@ export type ImportCandidate = {
   groupName: string | null
 }
 
-export type ImportWarningCode = 'UNSUPPORTED_GEOMETRY' | 'INVALID_ROW'
+type ImportWarningCode = 'UNSUPPORTED_GEOMETRY' | 'INVALID_ROW'
 
 export type ImportWarning = {
   code: ImportWarningCode
