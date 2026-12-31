@@ -78,6 +78,32 @@ export const requestNspdHostAccess = async (): Promise<boolean> => {
   }
 }
 
+/** Доступ к основному домену НСПД: API поиска и WMS-подложки. */
+export const NSPD_API_ORIGIN = NSPD_HOST_PATTERNS[0]
+
+/** Выдан ли доступ к API на основном домене НСПД. */
+export const hasNspdApiAccess = async (): Promise<boolean> => {
+  try {
+    return await browser.permissions.contains({ origins: [NSPD_API_ORIGIN] })
+  } catch (error: unknown) {
+    console.warn('[yamapper] nspd api permissions.contains failed:', error)
+    return false
+  }
+}
+
+/**
+ * Запрашивает доступ к API НСПД.
+ * Вызывать только из обработчика действия пользователя — иначе браузер отклонит запрос.
+ */
+export const requestNspdApiAccess = async (): Promise<boolean> => {
+  try {
+    return await browser.permissions.request({ origins: [NSPD_API_ORIGIN] })
+  } catch (error: unknown) {
+    console.warn('[yamapper] nspd api permissions.request failed:', error)
+    return false
+  }
+}
+
 const getRegisteredNspdIds = async (): Promise<string[]> => {
   const registered = await browser.scripting.getRegisteredContentScripts()
   return registered.map((script) => script.id).filter(isNspdScriptId)

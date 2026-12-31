@@ -467,6 +467,16 @@ export const enMessages = {
     tileStatusOk: 'Tiles loaded',
     tileStatusError: 'Failed to load tiles',
     tileStatusLoading: 'Loading tiles…',
+    nspdSearchTitle: 'Search in NSPD',
+    nspdSearchHint:
+      'Enter a cadastral number — the object outline will appear on the map and open in the center.',
+    nspdSearchLabel: 'Cadastral number',
+    nspdSearchPlaceholder: 'For example, 77:01:0001076:2948',
+    nspdSearchAction: 'Search',
+    nspdSearching: 'Searching…',
+    nspdLayerName: 'Cadastral: {number}',
+    nspdFound: 'Object found: {name}',
+    nspdNotFound: 'No object found for this cadastral number',
     presetsTitle: 'Presets',
     presetNamePlaceholder: 'Preset name',
     presetCount: 'Layers: {count}',
@@ -506,6 +516,10 @@ export const enMessages = {
     errorLoad: 'Could not load layers',
     errorNameRequired: 'Enter a name',
     errorUnsupportedFile: 'Unsupported file format',
+    errorInvalidCadastral: 'Enter a cadastral number, for example 77:01:0001076:2948',
+    errorNspdPermission:
+      'Searching NSPD requires access to nspd.gov.ru. Allow it in the browser prompt.',
+    errorNspdSearch: 'Failed to search NSPD',
   },
   objectTracker: {
     menuTrack: 'Watch',

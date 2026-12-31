@@ -18,6 +18,9 @@ describe('NSPD extractor', () => {
   it('извлекает кадастровый номер из свойств объекта', () => {
     expect(extractCadastralNumber({ cad_num: '77:01:0001001:99' })).toBe('77:01:0001001:99')
     expect(extractCadastralNumber({ cadastralNumber: '23:49:0101001:5' })).toBe('23:49:0101001:5')
+    expect(extractCadastralNumber({ options: { cad_number: '77:01:0001076:2948' } })).toBe(
+      '77:01:0001076:2948',
+    )
   })
 
   it('извлекает реестровый номер из текста и свойств объекта', () => {

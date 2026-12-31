@@ -463,6 +463,15 @@ export type Messages = {
     tileStatusOk: string
     tileStatusError: string
     tileStatusLoading: string
+    nspdSearchTitle: string
+    nspdSearchHint: string
+    nspdSearchLabel: string
+    nspdSearchPlaceholder: string
+    nspdSearchAction: string
+    nspdSearching: string
+    nspdLayerName: string
+    nspdFound: string
+    nspdNotFound: string
     presetsTitle: string
     presetNamePlaceholder: string
     presetCount: string
@@ -502,6 +511,9 @@ export type Messages = {
     errorLoad: string
     errorNameRequired: string
     errorUnsupportedFile: string
+    errorInvalidCadastral: string
+    errorNspdPermission: string
+    errorNspdSearch: string
   }
   objectTracker: {
     menuTrack: string

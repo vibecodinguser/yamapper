@@ -8,12 +8,14 @@ import {
   saveLayerGeometry,
 } from '@/lib/layers/geometry_store'
 import type { LayerGeometry } from '@/lib/layers/model'
+import { searchNspdCadastralObject } from '@/lib/layers/nspd_search'
 import {
   DELETE_LAYER_GEOMETRY_ACTION,
   FETCH_LAYER_TILE_ACTION,
   GET_LAYER_GEOMETRY_ACTION,
   LIST_LAYER_GEOMETRY_ACTION,
   SAVE_LAYER_GEOMETRY_ACTION,
+  SEARCH_NSPD_CADASTRAL_ACTION,
 } from '@/lib/layers/protocol'
 import { getStoredLayersState } from '@/lib/layers/storage'
 import { fetchTileAsDataUrl } from '@/lib/layers/tile_fetch'
@@ -23,6 +25,7 @@ import {
   isTrustedPanelSender,
   logRejectedMessage,
 } from '@/lib/message_auth'
+import { hasNspdApiAccess } from '@/lib/nspd/content_scripts'
 
 /**
  * Отдаёт изолированному миру геометрию локального слоя из IndexedDB.
@@ -178,5 +181,40 @@ export const handleFetchLayerTile: MessageHandler = (message, sender, sendRespon
     }
   })()
   runBackgroundTask(task, FETCH_LAYER_TILE_ACTION)
+  return true
+}
+
+/**
+ * Ищет кадастровый объект в НСПД по просьбе попапа слоёв.
+ *
+ * Внешний запрос уходит только после явного действия пользователя и при
+ * выданном необязательном разрешении на `nspd.gov.ru`.
+ */
+export const handleSearchNspdCadastral: MessageHandler = (message, sender, sendResponse) => {
+  if (!isTrustedPanelSender(sender)) {
+    logRejectedMessage(SEARCH_NSPD_CADASTRAL_ACTION, sender)
+    sendResponse({ ok: false, error: 'FAILED' })
+    return true
+  }
+
+  const query = typeof message.query === 'string' ? message.query : ''
+  const task = (async function searchNspdCadastral() {
+    try {
+      if (!(await hasNspdApiAccess())) {
+        sendResponse({ ok: false, error: 'PERMISSION_REQUIRED' })
+        return
+      }
+      const outcome = await searchNspdCadastralObject(query)
+      if (outcome.ok) {
+        sendResponse({ ok: true, result: outcome.result })
+        return
+      }
+      sendResponse({ ok: false, error: outcome.error })
+    } catch (error: unknown) {
+      console.warn('[yamapper] searchNspdCadastral failed:', error)
+      sendResponse({ ok: false, error: 'FAILED' })
+    }
+  })()
+  runBackgroundTask(task, SEARCH_NSPD_CADASTRAL_ACTION)
   return true
 }

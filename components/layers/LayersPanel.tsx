@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { browser } from 'wxt/browser'
 import { useTranslate } from '@/hooks/useLocale'
 import { formatFileSize } from '@/lib/file_size'
 import { isAllowedFile } from '@/lib/formats'
@@ -29,14 +30,18 @@ import {
   removePresetFromState,
   updateLayerInState,
 } from '@/lib/layers/model'
+import { normalizeCadastralNumber } from '@/lib/layers/nspd_search'
+import { searchNspdCadastralThroughBackground } from '@/lib/layers/nspd_search_bridge'
 import { requestTileHostPermission, requestTileHostPermissions } from '@/lib/layers/permissions'
 import {
   LAYERS_TILE_STATUS_REQUEST_ACTION,
   parseLayersTileStatusAction,
 } from '@/lib/layers/protocol'
 import { getStoredLayersState, setStoredLayersState } from '@/lib/layers/storage'
+import { requestNspdApiAccess } from '@/lib/nspd/content_scripts'
 import { LayerCard } from './LayerCard'
 import { LocalLayerForm } from './LocalLayerForm'
+import { NspdSearchForm } from './NspdSearchForm'
 import { PresetsSection } from './PresetsSection'
 import { type NewTileLayerInput, TileLayerForm } from './TileLayerForm'
 
@@ -54,6 +59,9 @@ export const LayersPanel = () => {
   const [loadFailed, setLoadFailed] = useState(false)
   const [localBusy, setLocalBusy] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
+  const [nspdBusy, setNspdBusy] = useState(false)
+  const [nspdError, setNspdError] = useState<string | null>(null)
+  const [nspdNotice, setNspdNotice] = useState<string | null>(null)
   const [tileStatuses, setTileStatuses] = useState<Record<string, 'ok' | 'error'>>({})
   const [presetNotice, setPresetNotice] = useState<PresetNotice | null>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -194,6 +202,113 @@ export const LayersPanel = () => {
     [commit, t],
   )
 
+  const handleSearchNspd = useCallback(
+    function handleSearchNspd(rawQuery: string): void {
+      const cadNumber = normalizeCadastralNumber(rawQuery)
+      if (!cadNumber) {
+        setNspdNotice(null)
+        setNspdError(t('layers.errorInvalidCadastral'))
+        return
+      }
+      setNspdError(null)
+      setNspdNotice(null)
+      setNspdBusy(true)
+      // Разрешение запрашиваем сразу в жесте пользователя, до любого await.
+      const accessTask = requestNspdApiAccess()
+      void (async function searchNspd() {
+        try {
+          const granted = await accessTask
+          if (!mountedRef.current) return
+          if (!granted) {
+            setNspdError(t('layers.errorNspdPermission'))
+            return
+          }
+          const response = await searchNspdCadastralThroughBackground(cadNumber)
+          if (!mountedRef.current) return
+          if (!response.ok) {
+            if (response.error === 'INVALID_NUMBER') {
+              setNspdError(t('layers.errorInvalidCadastral'))
+            } else if (response.error === 'PERMISSION_REQUIRED') {
+              setNspdError(t('layers.errorNspdPermission'))
+            } else if (response.error === 'NOT_FOUND') {
+              setNspdError(t('layers.nspdNotFound'))
+            } else {
+              setNspdError(t('layers.errorNspdSearch'))
+            }
+            return
+          }
+
+          const result = response.result
+          const layerId = createLayerId('nspd')
+          let byteSize: number
+          try {
+            byteSize = await saveLayerGeometryThroughBackground(layerId, result.geometry)
+          } catch (error: unknown) {
+            console.warn('[yamapper] save NSPD layer geometry failed:', error)
+            if (mountedRef.current) setNspdError(t('layers.errorSaveGeometry'))
+            return
+          }
+          if (!mountedRef.current) return
+
+          const previousIds = new Set(
+            stateRef.current.layers
+              .filter(
+                (layer) => layer.kind === 'local' && layer.sourceFileName === result.cadNumber,
+              )
+              .map((layer) => layer.id),
+          )
+          const geometryInfo = await listLayerGeometryInfoThroughBackground()
+          const totalBytes = geometryInfo.reduce(
+            (sum, entry) => sum + (previousIds.has(entry.id) ? 0 : entry.byteSize),
+            0,
+          )
+          if (totalBytes + byteSize > LAYERS_TOTAL_MAX_BYTES) {
+            await deleteLayerGeometryThroughBackground(layerId)
+            if (mountedRef.current) {
+              setNspdError(`${t('layers.errorStorageLimit')} (${formatFileSize(byteSize)})`)
+            }
+            return
+          }
+
+          const layer = createLocalLayer({
+            id: layerId,
+            name: t('layers.nspdLayerName', { number: result.cadNumber }),
+            sourceFileName: result.cadNumber,
+            featureCount: result.featureCount,
+          })
+          const next = commit((current) => {
+            const withoutPrevious = {
+              ...current,
+              layers: current.layers.filter(
+                (item) => !(item.kind === 'local' && item.sourceFileName === result.cadNumber),
+              ),
+            }
+            return addLayerToState(withoutPrevious, layer)
+          })
+          void pruneGeometry(next)
+          if (!mountedRef.current) return
+          setNspdNotice(t('layers.nspdFound', { name: result.address ?? result.cadNumber }))
+          try {
+            await browser.runtime.sendMessage({
+              action: 'centerMap',
+              latitude: result.center[1],
+              longitude: result.center[0],
+              bbox: result.bbox,
+            })
+          } catch (error: unknown) {
+            console.warn('[yamapper] center map failed:', error)
+          }
+        } catch (error: unknown) {
+          console.warn('[yamapper] NSPD search failed:', error)
+          if (mountedRef.current) setNspdError(t('layers.errorNspdSearch'))
+        } finally {
+          if (mountedRef.current) setNspdBusy(false)
+        }
+      })()
+    },
+    [commit, pruneGeometry, t],
+  )
+
   const handleAddTile = useCallback(
     async function handleAddTile(input: NewTileLayerInput): Promise<void> {
       await requestTileHostPermission(input.url)
@@ -315,6 +430,12 @@ export const LayersPanel = () => {
             onPickFile={(file) => void handlePickFile(file)}
           />
           <TileLayerForm onSubmit={(input) => void handleAddTile(input)} />
+          <NspdSearchForm
+            busy={nspdBusy}
+            error={nspdError}
+            notice={nspdNotice}
+            onSearch={handleSearchNspd}
+          />
 
           <section className="layers-section" aria-labelledby="layers-list-title">
             <h2 id="layers-list-title" className="layers-section__title">

@@ -45,6 +45,7 @@ import {
   handlePointPicked,
   handleReloadEditor,
   handleSaveLayerGeometry,
+  handleSearchNspdCadastral,
   handleSetTrackerBadge,
   handleSetTrackerDate,
   handleSplitPresetsLoad,
@@ -76,6 +77,7 @@ import {
   GET_LAYER_GEOMETRY_ACTION,
   LIST_LAYER_GEOMETRY_ACTION,
   SAVE_LAYER_GEOMETRY_ACTION,
+  SEARCH_NSPD_CADASTRAL_ACTION,
 } from '@/lib/layers/protocol'
 import type { RuntimeMessageSender } from '@/lib/message_auth'
 import {
@@ -153,6 +155,7 @@ const messageHandlers: Record<string, MessageHandler> = {
   [DELETE_LAYER_GEOMETRY_ACTION]: handleDeleteLayerGeometry,
   [LIST_LAYER_GEOMETRY_ACTION]: handleListLayerGeometry,
   [FETCH_LAYER_TILE_ACTION]: handleFetchLayerTile,
+  [SEARCH_NSPD_CADASTRAL_ACTION]: handleSearchNspdCadastral,
   [GET_LAST_UPLOAD_BATCH_ACTION]: handleGetLastUploadBatch,
   [UNDO_LAST_UPLOAD_ACTION]: handleUndoLastUpload,
   [TRACKER_SET_BADGE_ACTION]: handleSetTrackerBadge,

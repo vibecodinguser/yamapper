@@ -40,14 +40,26 @@ export const extractCadastralNumber = (input: unknown): string | null => {
 
   if (input && typeof input === 'object') {
     const props = input as Record<string, unknown>
+    const options =
+      props.options && typeof props.options === 'object'
+        ? (props.options as Record<string, unknown>)
+        : null
     const candidates = [
       props.cad_num,
+      props.cad_number,
       props.cadastral_number,
       props.cadNumber,
       props.cadastralNumber,
       props.cn,
+      props.externalKey,
       props.name,
       props.label,
+      options?.cad_number,
+      options?.cad_num,
+      options?.cadastral_number,
+      options?.cadastralNumber,
+      options?.name,
+      options?.label,
       props.id,
     ]
 

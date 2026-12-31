@@ -27,6 +27,21 @@ export const DELETE_LAYER_GEOMETRY_ACTION = 'layersDeleteGeometry' as const
 export const LIST_LAYER_GEOMETRY_ACTION = 'layersListGeometry' as const
 /** Действие фонового скрипта: скачать тайл и вернуть data URL. */
 export const FETCH_LAYER_TILE_ACTION = 'layersFetchTile' as const
+/** Действие фонового скрипта: найти кадастровый объект в НСПД. */
+export const SEARCH_NSPD_CADASTRAL_ACTION = 'layersSearchNspdCadastral' as const
+
+/** Найденный в НСПД объект: контур в WGS84 и данные для перехода к нему. */
+export type NspdCadastralSearchResult = {
+  cadNumber: string
+  address?: string
+  categoryName?: string
+  geometry: LayerGeometry
+  featureCount: number
+  /** `[minLon, minLat, maxLon, maxLat]` в WGS84. */
+  bbox: [number, number, number, number]
+  /** `[lon, lat]` в WGS84. */
+  center: [number, number]
+}
 /** Сообщение попапу о состоянии загрузки тайлов (через iframe). */
 export const LAYERS_TILE_STATUS_ACTION = 'layersTileStatus' as const
 /** Запрос попапа: пришли текущие статусы тайлов. */

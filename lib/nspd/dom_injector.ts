@@ -38,22 +38,17 @@ export {
 /** Пытается запросить геометрию объекта у API НСПД по кадастровому номеру, если она еще не перехвачена. */
 const tryFetchNspdGeometry = async (cadNum: string): Promise<boolean> => {
   const cleanNum = cadNum.trim()
-  const searchEndpoints = [
-    `/api/geoportal/v2/search/features?query=${encodeURIComponent(cleanNum)}`,
-    `/api/geoportal/v1/spatial-data/search?query=${encodeURIComponent(cleanNum)}`,
-  ]
+  const url = `/api/geoportal/v2/search/geoportal?query=${encodeURIComponent(cleanNum)}&thematicSearchId=1`
 
-  for (const url of searchEndpoints) {
-    try {
-      const response = await fetch(url, { headers: { Accept: 'application/json' } })
-      if (!response.ok) continue
-      const data = (await response.json()) as unknown
-      const count = inspectAndStorePayload(data)
-      if (count > 0) return true
-    } catch {}
+  try {
+    const response = await fetch(url, { headers: { Accept: 'application/json' } })
+    if (!response.ok) return false
+    const data = (await response.json()) as unknown
+    const count = inspectAndStorePayload(data)
+    return count > 0
+  } catch {
+    return false
   }
-
-  return false
 }
 
 /** Текущее значение галочки «Не закрывать вкладку»; по умолчанию закрываем. */

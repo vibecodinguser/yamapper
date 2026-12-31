@@ -466,6 +466,16 @@ export const ruMessages = {
     tileStatusOk: 'Тайлы загружены',
     tileStatusError: 'Не удалось загрузить тайлы',
     tileStatusLoading: 'Загрузка тайлов…',
+    nspdSearchTitle: 'Поиск в НСПД',
+    nspdSearchHint:
+      'Введите кадастровый номер — контур объекта появится на карте и откроется в центре.',
+    nspdSearchLabel: 'Кадастровый номер',
+    nspdSearchPlaceholder: 'Например, 77:01:0001076:2948',
+    nspdSearchAction: 'Найти',
+    nspdSearching: 'Поиск…',
+    nspdLayerName: 'Кадастр: {number}',
+    nspdFound: 'Объект найден: {name}',
+    nspdNotFound: 'Объект с таким кадастровым номером не найден',
     presetsTitle: 'Пресеты',
     presetNamePlaceholder: 'Название пресета',
     presetCount: 'Слоёв: {count}',
@@ -505,6 +515,10 @@ export const ruMessages = {
     errorLoad: 'Не удалось загрузить слои',
     errorNameRequired: 'Укажите название',
     errorUnsupportedFile: 'Неподдерживаемый формат файла',
+    errorInvalidCadastral: 'Укажите кадастровый номер, например 77:01:0001076:2948',
+    errorNspdPermission:
+      'Для поиска в НСПД нужен доступ к nspd.gov.ru. Разрешите его в запросе браузера.',
+    errorNspdSearch: 'Не удалось выполнить поиск в НСПД',
   },
   objectTracker: {
     menuTrack: 'Наблюдать',
