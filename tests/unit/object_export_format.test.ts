@@ -102,12 +102,12 @@ describe('object_export: форматы файлов', () => {
     expect(exportObjectToText({ id: '1', title: null, features: [] }, 'geojson')).toBeNull()
   })
 
-  it('строит имя файла с id и названием объекта', () => {
+  it('строит имя файла с префиксом, id и названием объекта', () => {
     expect(
       buildObjectExportFileName({ id: '120112715', title: 'Участок дороги', format: 'kml' }),
-    ).toBe('object-120112715-Участок_дороги.kml')
+    ).toBe('yamapper-object-120112715-Участок_дороги.kml')
     expect(buildObjectExportFileName({ id: '120112715', title: null, format: 'gpx' })).toBe(
-      'object-120112715.gpx',
+      'yamapper-object-120112715.gpx',
     )
   })
 })

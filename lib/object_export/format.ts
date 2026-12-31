@@ -225,7 +225,7 @@ export const exportObjectToText = (
   }
 }
 
-/** Имя файла выбранного объекта: `object-<id>[-<название>].<формат>`. */
+/** Имя файла выбранного объекта: `yamapper-object-<id>[-<название>].<формат>`. */
 export const buildObjectExportFileName = ({
   id,
   title,
@@ -238,5 +238,5 @@ export const buildObjectExportFileName = ({
   const safeId = sanitizeFileNamePart(id) || 'object'
   const safeTitle = sanitizeFileNamePart(title ?? '')
   const suffix = safeTitle ? `-${safeTitle}` : ''
-  return `object-${safeId}${suffix}.${OBJECT_EXPORT_EXTENSIONS[format]}`
+  return `yamapper-object-${safeId}${suffix}.${OBJECT_EXPORT_EXTENSIONS[format]}`
 }

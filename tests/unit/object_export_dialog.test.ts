@@ -109,7 +109,7 @@ describe('object_export: диалог экспорта объекта', () => {
     }
     getButton('[data-action="export"]')?.click()
 
-    expect(downloadedName).toBe(`object-${OBJECT_ID}-Участок_дороги.kml`)
+    expect(downloadedName).toBe(`yamapper-object-${OBJECT_ID}-Участок_дороги.kml`)
     expect(getDialog()).toBeNull()
 
     dialog.teardown()
