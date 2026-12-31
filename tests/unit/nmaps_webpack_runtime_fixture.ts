@@ -6,7 +6,7 @@
  * ломались наблюдатели, поэтому в тестах нужен он, а не упрощённая подмена.
  */
 
-export type RuntimeModule = { exports: Record<string, unknown> }
+type RuntimeModule = { exports: Record<string, unknown> }
 
 export type RuntimeFactory = (
   module: RuntimeModule,
@@ -20,7 +20,7 @@ export type RuntimeChunk = [
   ((require: RuntimeRequire) => void)?,
 ]
 
-export type RuntimeRequire = {
+type RuntimeRequire = {
   (id: number | string): Record<string, unknown>
   m: Record<string, RuntimeFactory>
 }

@@ -23,7 +23,7 @@ export const OPEN_LINE: number[][] = [
   [41.423, 44.84],
 ]
 
-export type FakeElement = {
+type FakeElement = {
   id: string
   coordinates: number[][]
 }

@@ -47,7 +47,7 @@ export class FakeGeometry {
   }
 }
 
-export type FakeElement = {
+type FakeElement = {
   id: string
   coordinates: unknown
   type?: string
