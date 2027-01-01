@@ -25,10 +25,14 @@ const sections: TreeSection[] = [
     note: 'загрузка данных и работа с геометрией',
     items: [
       { text: 'Загрузка и конвертация', anchor: 'upload' },
+      { text: 'Экспорт объекта', anchor: 'export' },
       { text: 'Дата блокнота', anchor: 'notebook-date' },
       { text: 'Трассировка', anchor: 'tracing' },
       { text: 'Разрез растительности и водоёмов', anchor: 'cut' },
+      { text: 'Перемещение стрелками', anchor: 'nudge' },
+      { text: 'Измерение площади', anchor: 'area-measure' },
       { text: 'Раздельный вид', anchor: 'split-view' },
+      { text: 'Временные слои', anchor: 'layers' },
       { text: 'Заметки', anchor: 'notes' },
       { text: 'Загрузка из НСПД', anchor: 'nspd' },
       { text: 'Внешние геосервисы', anchor: 'geo-services' },
@@ -43,6 +47,7 @@ const sections: TreeSection[] = [
     items: [
       { text: 'Фильтр истории правок', anchor: 'feeds-filter' },
       { text: 'Наблюдение за объектами', anchor: 'object-tracker' },
+      { text: 'Уведомления наблюдения', anchor: 'object-tracker-notifications' },
     ],
   },
   {
@@ -50,6 +55,8 @@ const sections: TreeSection[] = [
     link: '/guide/style/',
     note: 'оформление данных и интерфейса',
     items: [
+      { text: 'Цветовые схемы для дальтонизма', anchor: 'color-scheme' },
+      { text: 'Заливка выделенного объекта', anchor: 'selection-fill' },
       { text: 'Обводка контура', anchor: 'stroke-color' },
       { text: 'Тема редактора', anchor: 'native-theme' },
       { text: 'Язык редактора', anchor: 'native-locale' },
